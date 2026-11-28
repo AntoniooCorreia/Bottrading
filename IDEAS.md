@@ -1166,3 +1166,15 @@ Leitura: as ruturas de 1h ocupam os 2 lugares antes das de 4h (que tem mais R po
 e como disparam no mesmo movimento, juntar as duas so troca trades boas por trades piores. Em baixa, a #230 (swing, max 2) sozinha continua a melhor
 carteira consistente. Duas ruturas long nao sao "pouco correlacionadas": a 2.a estrategia tem de vir de outro tipo de sinal (todos os shorts e
 ressaltos em baixa ja reprovaram) ou esperar pelo regime de alta.
+
+## 2026-11-28 (Claude, chat com o Antonio: "devia ler o bias e a estrutura e saber se estamos mais provaveis de dar longs ou shorts")
+Hipotese: ate agora a direcao vem so do regime do BTC (acima/abaixo da media de 200 dias) e, em baixa, so os longs de rutura passaram
+(#197/#221); os shorts testados (#203, #208, #214) ficaram perto de 0R. Um bias de ESTRUTURA (topos e fundos do grafico diario) pode
+separar melhor as fases: estrutura de alta (topos e fundos a subir) -> so longs; estrutura de baixa (topos e fundos a descer) -> so shorts;
+mista -> nada. Fundamento: tendencia em cripto persiste (momentum) e os pontos de viragem aparecem primeiro na estrutura.
+Estrutura diaria: topo/fundo = maximo/minimo de 5 dias centrado (2 dias de cada lado), so confirmado 2 dias depois (sem olhar o futuro);
+compara os 2 ultimos topos e os 2 ultimos fundos confirmados. Vale a partir do dia seguinte.
+Parametros fixos iguais aos da #221 (nada afinado): rutura do maximo/minimo de 20 velas de 4h com volume > 1.5x a media de 20,
+stop 2 ATR, alvo 2R, maximo 12 velas (2 dias), carteira de 8 moedas, maximo 4 abertas, perpetuos (long e short).
+- **#225 struct-own**: bias da estrutura diaria da PROPRIA moeda.
+- **#226 struct-btc**: bias da estrutura diaria do BTC (o mercado todo manda).
