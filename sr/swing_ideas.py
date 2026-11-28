@@ -1491,3 +1491,67 @@ for _n, _v in {
     IDEAS[_n] = _v
     EXITS[_n] = {"signal_exit": False}
 NO_MIN_RISK.update({"l-dc96-15m-ctx197-vol15-s3-tp2-mh32", "l-dc24-1h-ctx197-vol15-s3-tp2-mh24"})   # intraday
+
+
+# ---------- #225/#226 (2026-11-28, chat): bias de ESTRUTURA diaria (topos/fundos) decide long ou short ----------
+def _structure_bias_daily(d: pd.DataFrame, k: int = 2) -> pd.Series:
+    """+1 se os 2 ultimos topos E os 2 ultimos fundos diarios confirmados sobem (estrutura de alta), -1 se descem, 0 se mista.
+    Topo = maximo de 2k+1 dias centrado; so e conhecido k dias depois (sem lookahead). Valor do dia D vale a partir de D+1."""
+    h, l = d["high"], d["low"]
+    w = 2 * k + 1
+    is_top = h == h.rolling(w, center=True).max()
+    is_bot = l == l.rolling(w, center=True).min()
+    tops, bots, out = [], [], []
+    top_arr, bot_arr, hv, lv = is_top.to_numpy(), is_bot.to_numpy(), h.to_numpy(), l.to_numpy()
+    for i in range(len(d)):
+        j = i - k                      # o pivot do dia j so fica confirmado no fecho do dia i = j + k
+        if j >= 0:
+            if top_arr[j]:
+                tops.append(hv[j])
+            if bot_arr[j]:
+                bots.append(lv[j])
+        if len(tops) >= 2 and len(bots) >= 2:
+            up = tops[-1] > tops[-2] and bots[-1] > bots[-2]
+            dn = tops[-1] < tops[-2] and bots[-1] < bots[-2]
+            out.append(1 if up else -1 if dn else 0)
+        else:
+            out.append(0)
+    s = pd.Series(out, index=d.index, dtype=float)
+    s.index = s.index + pd.Timedelta(days=1)
+    return s
+
+
+def _bias_on(b: pd.DataFrame, src: pd.DataFrame) -> pd.Series:
+    d = src.resample("1D").agg({"high": "max", "low": "min", "close": "last"}).dropna()
+    s = _structure_bias_daily(d)
+    return s.reindex(s.index.union(b.index)).ffill().reindex(b.index).fillna(0)
+
+
+def dc_struct_entry(n: int, vol_mult: float, src: str):
+    """Rutura de n velas nos dois sentidos, so no sentido do bias de estrutura diaria (src: 'own' = a moeda, 'btc' = o BTC)."""
+    def f(b):
+        c = b["close"]
+        if src == "btc":
+            try:
+                from .swing import load_tf
+                btc = load_tf("btc", "1h", None)
+                ok = b.index.tz is not None and len(b) and btc.index[0] <= b.index[-1] and b.index[0] <= btc.index[-1]
+            except Exception:
+                ok = False
+            bias = _bias_on(b, btc) if ok else _bias_on(b, b)
+        else:
+            bias = _bias_on(b, b)
+        up = (c > b["high"].rolling(n).max().shift(1)) & (bias > 0)
+        dn = (c < b["low"].rolling(n).min().shift(1)) & (bias < 0)
+        if "volume" in b:
+            v = b["volume"]
+            vol = v > vol_mult * v.rolling(n).mean().shift(1)
+            up, dn = up & vol, dn & vol
+        return up.astype(float) - dn.astype(float)
+    return f
+
+
+for _n, _v in {"x-dc20-4h-struct-own-vol15-s2-tp2-mh12": (dc_struct_entry(20, 1.5, "own"), "4h", 2.0, 2.0, 12),
+               "x-dc20-4h-struct-btc-vol15-s2-tp2-mh12": (dc_struct_entry(20, 1.5, "btc"), "4h", 2.0, 2.0, 12)}.items():
+    IDEAS[_n] = _v
+    EXITS[_n] = {"signal_exit": False}

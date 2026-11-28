@@ -93,6 +93,15 @@ SPECS: dict[str, dict] = {
                                                 "entry": {"kind": "breakout", "n": 24}, "vol_mult": 2.0, "trend_ema": 200, "btc": "bear",
                                                 "stop_atr": 3.0, "tp_r": 2.0, "max_hold": 24, "signal_exit": False,
                                                 "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 2},
+    # #236 (2026-11-28): bias de ESTRUTURA diaria do BTC (topos e fundos) decide o sentido; a mesma ideia em dois lados
+    "x-dc20-4h-struct-btc-long": {"num": "#236", "base": "x-dc20-4h-struct-btc-vol15-s2-tp2-mh12", "tf": "4h", "side": 1,
+                                  "entry": {"kind": "breakout", "n": 20}, "vol_mult": 1.5, "trend_ema": 0, "btc": "", "bias": "btc",
+                                  "stop_atr": 2.0, "tp_r": 2.0, "max_hold": 12, "signal_exit": False,
+                                  "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 4},
+    "x-dc20-4h-struct-btc-short": {"num": "#236", "base": "x-dc20-4h-struct-btc-vol15-s2-tp2-mh12", "tf": "4h", "side": -1,
+                                   "entry": {"kind": "breakout", "n": 20}, "vol_mult": 1.5, "trend_ema": 0, "btc": "", "bias": "btc",
+                                   "stop_atr": 2.0, "tp_r": 2.0, "max_hold": 12, "signal_exit": False,
+                                   "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 4},
     "h-rsi2-1h-short": {"num": "#136", "tf": "1h", "side": -1, "entry": {"kind": "rsi2", "lo": 10, "hi": 70}, "trend_ema": 200,
                         "btc": "bear", "stop_atr": 3.0, "tp_r": 0.0, "max_hold": 24, "signal_exit": True},
     # ---- scalping (15m) ----
@@ -163,6 +172,11 @@ def entry_signal(b: pd.DataFrame, spec: dict, btc_daily: pd.DataFrame) -> pd.Ser
         sig = sig & ((c > t) if side == 1 else (c < t))
     if spec.get("btc"):
         sig = sig & btc_regime(b.index, btc_daily, spec["btc"])
+    if spec.get("bias") == "btc":   # estrutura diaria do BTC (topos/fundos) no mesmo sentido da trade
+        from sr.swing_ideas import _structure_bias_daily
+        s = _structure_bias_daily(btc_daily)
+        s = s.reindex(s.index.union(b.index)).ffill().reindex(b.index).fillna(0)
+        sig = sig & (s == side)
     return sig.fillna(False).astype(bool)
 
 

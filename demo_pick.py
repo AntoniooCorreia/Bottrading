@@ -98,6 +98,11 @@ def pick_style(res: list[dict], st: str, reg: str | None) -> tuple[list[dict], s
             break
         if fam(r) not in {fam(x) for x in pick}:
             pick.append(r)
+    # estrategias de dois lados (#236, bias de estrutura): o long e o short sao a mesma ideia -> entram sempre juntos
+    for r in list(pick):
+        bs = SPECS[r["ideia"]].get("base")
+        if SPECS[r["ideia"]].get("bias") and bs:
+            pick += [x for x in mine if x not in pick and SPECS[x["ideia"]].get("base") == bs]
     aviso = ""
     if reg and not any(active(r) for r in pick):
         extra = sorted([r for r in mine if active(r) and r not in pick], key=lambda r: (not r["ok"], -r["t"]))

@@ -42,7 +42,7 @@ def test_spec_igual_a_ideia(name):
             starts = st & ~st.shift(1, fill_value=False)
             assert (starts.iloc[skip:] <= mine.iloc[skip:]).all(), f"{name}/{coin}: entrada da ideia sem sinal na spec"
         else:
-            want = ref != 0
+            want = ref * spec["side"] > 0   # ideias de dois lados (#226): cada spec so ve o seu lado
             diff = (want.iloc[skip:] != mine.iloc[skip:]).sum()
             assert diff == 0, f"{name}/{coin}: {diff} velas diferentes"
 

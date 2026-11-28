@@ -1176,5 +1176,16 @@ Estrutura diaria: topo/fundo = maximo/minimo de 5 dias centrado (2 dias de cada 
 compara os 2 ultimos topos e os 2 ultimos fundos confirmados. Vale a partir do dia seguinte.
 Parametros fixos iguais aos da #221 (nada afinado): rutura do maximo/minimo de 20 velas de 4h com volume > 1.5x a media de 20,
 stop 2 ATR, alvo 2R, maximo 12 velas (2 dias), carteira de 8 moedas, maximo 4 abertas, perpetuos (long e short).
-- **#225 struct-own**: bias da estrutura diaria da PROPRIA moeda.
-- **#226 struct-btc**: bias da estrutura diaria do BTC (o mercado todo manda).
+- **#235 struct-own**: bias da estrutura diaria da PROPRIA moeda.
+- **#236 struct-btc**: bias da estrutura diaria do BTC (o mercado todo manda).
+  (Numeracao corrigida: registadas primeiro como #225/#226, numeros que o agente ja tinha usado na noite de 27-11.)
+Resultado (dev 2019-2024, perp, 8 moedas, max 4 abertas):
+- #235 (estrutura da propria moeda, #BK152): PASSA o criterio oficial (BTC 162, ETH 156, SOL 107 trades, todas positivas), t +4.39,
+  win 48%, +0.161R/trade, +21.1%/ano, todos os anos positivos (pior +2.3%), pior mes -10.7%, ~2.8 trades/semana. Longs 658 a +0.19R,
+  shorts 423 a +0.11R. Pre 2017-18: +7.3%/ano (>= 0, poucas trades).
+- #236 (estrutura do BTC, #BK153): PASSA o criterio oficial (BTC 162, ETH 162, SOL 120), t +5.67, win 51%, +0.198R/trade,
+  +28.8%/ano, 6/6 anos >= 14% (pior +19.3%), pior mes -11.5%, pior queda -20.1%, ~2.5 trades/semana. Longs 773 a +0.26R,
+  shorts 407 a +0.08R. Pre 2017-18: +5.0%/ano (>= 0, poucas trades).
+Leitura honesta: e a melhor de sempre (~140 ideias cripto testadas, o que pede desconfianca); o pior mes de -11% falha o objetivo
+de -5%. Os shorts ganham menos que os longs mas sao positivos. Falta o holdout 2025-26 (UMA vez, decisao do Antonio).
+A #236 entra na demo Swing (#D2) nos dois sentidos (engine.ts com structureBiasAt, testado contra o Python).

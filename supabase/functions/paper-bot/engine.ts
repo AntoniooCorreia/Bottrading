@@ -4,7 +4,7 @@ export type Bar = { t: number; o: number; h: number; l: number; c: number; v?: n
 export type Spec = {
   tf: "5m" | "15m" | "1h" | "4h" | "1d"; side: 1 | -1; vol_mult?: number;
   entry: { kind: "breakout" | "rsi2" | "lowclose" | "above_sma"; n?: number; lo?: number; hi?: number };
-  trend_ema: number; btc: "bull" | "bear" | "" | null; stop_atr: number; tp_r: number; max_hold: number; signal_exit: boolean;
+  trend_ema: number; btc: "bull" | "bear" | "" | null; bias?: "btc" | ""; stop_atr: number; tp_r: number; max_hold: number; signal_exit: boolean;
 };
 export const TF_MIN: Record<string, number> = { "5m": 5, "15m": 15, "1h": 60, "4h": 240, "1d": 1440 };
 
@@ -41,6 +41,28 @@ export function atr(b: Bar[], n = 14): number {
     s += Math.max(b[i].h - b[i].l, Math.abs(b[i].h - pc), Math.abs(b[i].l - pc));
   }
   return s / n;
+}
+// estrutura diaria do BTC (#236): +1 se os 2 ultimos topos E fundos confirmados sobem, -1 se descem, 0 se mista.
+// Topo/fundo = maximo/minimo de 5 dias centrado, so confirmado 2 dias depois; o valor do dia D vale a partir de D+1 00:00.
+export function structureBiasAt(d: Bar[], t: number, k = 2): number {
+  let last = -1;
+  for (let i = d.length - 1; i >= 0; i--) if (d[i].t + 86400000 <= t) { last = i; break; }
+  const tops: number[] = [], bots: number[] = [];
+  let out = 0;
+  for (let i = 0; i <= last; i++) {
+    const j = i - k;
+    if (j - k >= 0) {
+      let top = true, bot = true;
+      for (let q = j - k; q <= j + k; q++) { if (d[q].h > d[j].h) top = false; if (d[q].l < d[j].l) bot = false; }
+      if (top) tops.push(d[j].h);
+      if (bot) bots.push(d[j].l);
+    }
+    if (tops.length >= 2 && bots.length >= 2) {
+      const a = tops.length, b = bots.length;
+      out = tops[a - 1] > tops[a - 2] && bots[b - 1] > bots[b - 2] ? 1 : tops[a - 1] < tops[a - 2] && bots[b - 1] < bots[b - 2] ? -1 : 0;
+    } else out = 0;
+  }
+  return out;
 }
 // sinal de entrada na vela i (fechada); a entrada e na abertura da vela seguinte
 export function entryAt(b: Bar[], i: number, s: Spec, btcDaily: Bar[], cache: { ema?: number[]; rsi?: number[] } = {}): boolean {
@@ -80,6 +102,7 @@ export function entryAt(b: Bar[], i: number, s: Spec, btcDaily: Bar[], cache: { 
     if (bull === null) return false;
     if ((s.btc === "bull") !== bull) return false;
   }
+  if (s.bias === "btc" && structureBiasAt(btcDaily, b[i].t) !== s.side) return false;
   return true;
 }
 export function exitAt(b: Bar[], i: number, s: Spec, cache: { rsi?: number[] } = {}): boolean {
