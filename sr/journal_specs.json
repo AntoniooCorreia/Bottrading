@@ -18,5 +18,36 @@
   "tp_r": 2.0,
   "trend_ema": 200,
   "vol_mult": 2
+ },
+ "l-dc24-1h-bear-vol20-s3-tp2-mh24-8m~vol_mult2_5": {
+  "base": "l-dc24-1h-bear-vol20-s3-tp2-mh24-8m~vol_mult2_5",
+  "btc": "bear",
+  "coins": [
+   "btc",
+   "eth",
+   "sol",
+   "xrp",
+   "ada",
+   "doge",
+   "link",
+   "avax"
+  ],
+  "entry": {
+   "kind": "breakout",
+   "n": 24
+  },
+  "journal": true,
+  "max_hold": 24,
+  "max_open": 4,
+  "num": "#229+#237",
+  "orig_base": "l-dc24-1h-bear-vol20-s3-tp2-mh24",
+  "replaces": "l-dc24-1h-bear-vol20-s3-tp2-mh24-8m",
+  "side": 1,
+  "signal_exit": false,
+  "stop_atr": 3.0,
+  "tf": "1h",
+  "tp_r": 2.0,
+  "trend_ema": 200,
+  "vol_mult": 2.5
  }
 }

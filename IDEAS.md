@@ -1189,3 +1189,9 @@ Resultado (dev 2019-2024, perp, 8 moedas, max 4 abertas):
 Leitura honesta: e a melhor de sempre (~140 ideias cripto testadas, o que pede desconfianca); o pior mes de -11% falha o objetivo
 de -5%. Os shorts ganham menos que os longs mas sao positivos. Falta o holdout 2025-26 (UMA vez, decisao do Antonio).
 A #236 entra na demo Swing (#D2) nos dois sentidos (engine.ts com structureBiasAt, testado contra o Python).
+
+- **#237 diario da demo** (l-dc24-1h-bear-vol20-s3-tp2-mh24-8m): vai testar Pedir volume 2.5x a media na rutura (era 2). Proposta por 1 perda(s) ao vivo. Regra fixa do journal_lab.py: aplica se R/trade sobe >= 0.02R, t >= t atual + 0.3 e trades >= 50%.
+  Resultado #237: #237: antes t +3.76, +0.118R/trade, win 48%, 1353 trades -> depois t +4.57, +0.161R/trade, win 48%, 1102 trades (BTC +0.18R, ETH +0.18R, SOL +0.18R, XRP -0.02R, ADA +0.27R, DOGE +0.08R, LINK +0.25R, AVAX +0.16R). APLICADA: a demo passa a usar a variante. Atencao: continua negativa em alguma moeda (so para ver ao vivo).
+
+- **#238 diario da demo** (s-rsi2-15m-long): vai testar So entrar com RSI(2) abaixo de 3 (era 5): sobrevenda mais extrema. Proposta por 2 perda(s) ao vivo. Regra fixa do journal_lab.py: aplica se R/trade sobe >= 0.02R, t >= t atual + 0.3 e trades >= 50%.
+  Resultado #238: #238: antes t -15.95, -0.119R/trade, win 56%, 7091 trades -> depois t -10.79, -0.113R/trade, win 56%, 3821 trades (BTC -0.16R, ETH -0.12R, SOL -0.05R). REJEITADA (R por trade nao subiu 0.02R): a estrategia fica como esta.
