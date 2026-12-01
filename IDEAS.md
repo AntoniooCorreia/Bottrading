@@ -1200,3 +1200,5 @@ A #236 entra na demo Swing (#D2) nos dois sentidos (engine.ts com structureBiasA
 - **#239 #236 com max 2 abertas** (8 moedas, perp): as 8 moedas mexem quase juntas, por isso 4 trades abertas no mesmo sentido sao quase
   4R na mesma aposta; o pior mes da #236 (-11.5%) deve vir dai. Hipotese: limitar a 2 abertas corta o pior mes para perto de -5% e perde
   menos de metade do ganho. Uma mudanca so (--max-open 2), regra igual.
+  Resultado #239 (#BK156): +17.2%/ano (antes +28.8%), pior mes -7.6% (antes -11.5%), pior queda -12.0% (antes -20.1%), pior ano +8.7%,
+  85 trades/ano (antes 132), win 51%. O limite corta a queda quase a metade mas tambem ~40% do ganho; o pior mes ainda passa os -5%.
