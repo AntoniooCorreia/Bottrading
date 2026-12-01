@@ -104,6 +104,8 @@ def pick_style(res: list[dict], st: str, reg: str | None) -> tuple[list[dict], s
         if SPECS[r["ideia"]].get("bias") and bs:
             pick += [x for x in mine if x not in pick and SPECS[x["ideia"]].get("base") == bs]
     aviso = ""
+    if st == "scalp" and not pick:   # (Antonio, 2026-12-01) scalping que nao passa nao corre so para ver: perde por construcao
+        return [], "Nenhum scalping passa no backtest com custos de perpetuos: esta conta fica parada (decisao do Antonio, 2026-12-01)."
     if reg and not any(active(r) for r in pick):
         extra = sorted([r for r in mine if active(r) and r not in pick], key=lambda r: (not r["ok"], -r["t"]))
         if extra:

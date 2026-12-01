@@ -50,6 +50,25 @@ opere, marcada "nao passa no backtest (so para ver ao vivo)". O Antonio quer VER
   swing (diario/4h, dias). Sempre --venue perp, --num, carteira no painel. Scalping em spot continua proibido (custos matam).
 - Cron paper-bot-5min (?mode=fast) trata das estrategias de 5m/15m; nao e preciso deploy para specs novas nas familias existentes.
 
+## REVISAO DA SEMANA: SEXTA 23h -> SABADO 05h (pedido do Antonio, 2026-12-01)
+Sessoes as 23:03 de sexta e 00:03, 01:03, 02:03, 03:03, 04:03 de sabado (Lisboa). Objetivo: estudar a semana da demo, perceber o que
+falhou e porque, criar melhorias, testa-las no backtest e aplicar as que passam. Fluxo de CADA sessao:
+1. git pull; `python journal_lab.py` (mudancas do diario com >= 3 perdas iguais).
+2. So a 1.a sessao (23h): `python weekly_review.py` (factos da semana: cada conta #D vs o que o backtest esperava, NORMAL ou FORA DO
+   NORMAL, causas do diario, mercado: regime, estrutura do BTC, volatilidade). Escreve em IDEAS.md "## Revisao da semana AAAA-MM-DD":
+   o que aconteceu, porque, e um PLANO de 8-20 melhorias (cada uma UMA mudanca a uma estrategia da demo ou ideia nova para o regime
+   atual, com hipotese e parametros fixos), commit ANTES de correr. As sessoes seguintes continuam o plano (le o IDEAS.md).
+3. "Trabalhadores": corre os backtests do plano EM PARALELO, ate 4 de cada vez (`python crypto_lab.py ... > /tmp/wN.log 2>&1 &` e
+   `wait`), sempre --venue perp, --num, --push, carteira de 8 moedas quando fizer sentido. Ate 4 por sessao, 24 na revisao toda.
+4. Aplica sozinho (sem perguntar): uma variante de uma estrategia da demo que bate a atual pela regra do journal_lab (R/trade +0.02R,
+   t +0.3, trades >= 50%) entra em SPECS (pytest) e no fim `python demo_pick.py --push`. Ideia nova so entra se passar as regras da
+   demo. Holdout: so com o OK do Antonio. K1 (#D1) nao muda. Nada de afinar parametros em grelha.
+5. `python sync.py --log teste` por teste (antes -> depois). Nenhuma ideia nova depois das 04:40.
+6. A ultima sessao (04:03) faz `python demo_pick.py --push` e `python sync.py --log fim "Revisao da semana: N melhorias testadas, X aplicadas"`
+   com -b por conta (#D2/#D3/#D4: o que aconteceu ao vivo vs esperado e porque), -b por melhoria testada (APLICADA/REJEITADA com numeros),
+   -b "Demo para a semana que vem: o que cada conta corre" e -b "Foco da proxima semana". Vai para o Telegram.
+A pesquisa de sexta 19h-22h continua igual (sessoes das :00).
+
 ## DIARIO DO BOT + MUDANCAS AUTOMATICAS (pedido do Antonio, 2026-11-27: "quero que a cada loss perceba porque e aplique melhorias")
 - A Edge Function analisa CADA trade fechada da demo (paper_journal: porque, licao, metricas MFE/MAE/custos) e, numa perda com causa
   corrigivel, propoe UMA mudanca de parametro (estado "proposta"). Perdas normais nao mudam nada. Pausa automatica de 7 dias por

@@ -31,7 +31,7 @@ from sr.demo_spec import SPECS
 from sr.journal import idea_from_spec, load_specs, save_specs, vary
 from sr.swing import MAIN_COINS
 
-MIN_DT, MIN_DR, MAX_TESTS = 0.3, 0.02, 3
+MIN_DT, MIN_DR, MAX_TESTS, MIN_PERDAS = 0.3, 0.02, 3, 3
 
 
 def proposals() -> list[dict]:
@@ -103,7 +103,7 @@ def main():
         return
     applied = load_specs()
     log = []
-    for var, ps in list(groups.items())[:MAX_TESTS]:
+    for var, ps in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:MAX_TESTS]:   # as mais repetidas primeiro
         mu, strat, ids = ps[0]["mudanca"], ps[0]["strategy"], [p["id"] for p in ps]
         print(f"\n=== {var}: {mu['texto']} (proposta por {len(ps)} perda(s)) ===")
         if strat not in SPECS:
@@ -111,6 +111,9 @@ def main():
             continue
         if var in applied or var in SPECS:
             update(ids, "aplicada", f"Esta mudanca ja tinha sido aplicada antes ({var}).")
+            continue
+        if len(ps) < MIN_PERDAS:   # (Antonio, 2026-12-01) 1 perda e ruido: so se testa com 3 perdas da mesma causa
+            print(f"  so {len(ps)} perda(s) com esta causa: fica a espera de {MIN_PERDAS}")
             continue
         if a.dry:
             continue

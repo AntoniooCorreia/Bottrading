@@ -97,11 +97,11 @@ SPECS: dict[str, dict] = {
     "x-dc20-4h-struct-btc-long": {"num": "#236", "base": "x-dc20-4h-struct-btc-vol15-s2-tp2-mh12", "tf": "4h", "side": 1,
                                   "entry": {"kind": "breakout", "n": 20}, "vol_mult": 1.5, "trend_ema": 0, "btc": "", "bias": "btc",
                                   "stop_atr": 2.0, "tp_r": 2.0, "max_hold": 12, "signal_exit": False,
-                                  "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 4},
+                                  "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 2},
     "x-dc20-4h-struct-btc-short": {"num": "#236", "base": "x-dc20-4h-struct-btc-vol15-s2-tp2-mh12", "tf": "4h", "side": -1,
                                    "entry": {"kind": "breakout", "n": 20}, "vol_mult": 1.5, "trend_ema": 0, "btc": "", "bias": "btc",
                                    "stop_atr": 2.0, "tp_r": 2.0, "max_hold": 12, "signal_exit": False,
-                                   "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 4},
+                                   "coins": ["btc", "eth", "sol", "xrp", "ada", "doge", "link", "avax"], "max_open": 2},
     "h-rsi2-1h-short": {"num": "#136", "tf": "1h", "side": -1, "entry": {"kind": "rsi2", "lo": 10, "hi": 70}, "trend_ema": 200,
                         "btc": "bear", "stop_atr": 3.0, "tp_r": 0.0, "max_hold": 24, "signal_exit": True},
     # ---- scalping (15m) ----

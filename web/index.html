@@ -689,7 +689,7 @@ function vDemo(){
 function journalCard(D0,AC){
   const J=(D0.jr||[]).filter(j=>+j.account===AC), PZ=(D0.pz||[]).filter(p=>+p.account===AC&&new Date(p.ate)>new Date());
   const CAU={custos:["Custos comeram o ganho","mid"],falsa_partida:["Entrada falsa","bad"],devolveu_lucro:["Devolveu o lucro","mid"],sem_forca:["Sem força (tempo)","mid"],perda_normal:["Perda normal","neu"],ganho:["Ganho","ok"]};
-  const EST={"proposta":["🧪 vai ser testada no backtest","neu"],"em teste":["⏳ a testar","mid"],"aplicada":["✅ aplicada na demo","ok"],"rejeitada":["❌ não melhorou: fica como está","bad"],"precisa do OK do Antonio":["✋ precisa do teu OK (K1)","mid"],"sem mudanca":["nada a mudar","neu"]};
+  const EST={"proposta":["⏳ à espera de 3 perdas com a mesma causa para testar","neu"],"em teste":["⏳ a testar","mid"],"aplicada":["✅ aplicada na demo","ok"],"rejeitada":["❌ não melhorou: fica como está","bad"],"precisa do OK do Antonio":["✋ precisa do teu OK (K1)","mid"],"sem mudanca":["nada a mudar","neu"]};
   const n=J.length, perdas=J.filter(j=>+j.r<0), cnt={}; perdas.forEach(j=>cnt[j.causa]=(cnt[j.causa]||0)+1);
   const ap=J.filter(j=>j.estado==="aplicada").length, rj=J.filter(j=>j.estado==="rejeitada").length, pr=J.filter(j=>j.estado==="proposta"||j.estado==="em teste").length;
   const resumo=n?`<div class="kpis sm" style="margin:0 0 10px">${kpi("Trades analisadas",n,`${perdas.length} perdas · ${n-perdas.length} ganhos`)}${kpi("Porque perdeu",perdas.length?Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v}× ${(CAU[k]||[k])[0].toLowerCase()}`).join(" · "):"—","")}${kpi("Mudanças",`${ap} aplicadas`,`${rj} rejeitadas · ${pr} à espera de teste`)}</div>`:"";
@@ -701,7 +701,7 @@ function journalCard(D0,AC){
       <div class="small" style="margin-top:4px"><b>Lição:</b> ${esc(j.licao||"")}</div>
       ${mu?`<div class="small" style="margin-top:4px"><b>O que vai mudar:</b> ${esc(mu.texto)} <span class="badge ${e[1]}">${e[0]}</span></div>`:""}
       ${j.resultado?`<div class="small" style="margin-top:4px;color:var(--text-2)"><b>Resultado do teste:</b> ${esc(j.resultado)}</div>`:""}</div>`;};
-  return `<div class="card"><h2>📓 Diário do bot</h2><p class="hint">Cada trade que fecha é analisada sozinha: quanto andou a favor e contra, quanto custou e porque ganhou ou perdeu. Quando a causa tem correção, o bot propõe <b>uma</b> mudança. O agente testa-a no backtest 2019–2024 e <b>só a aplica se melhorar</b> (R por trade +0,02R, t +0,3, sem perder metade das trades). Perder faz parte: uma perda normal não muda nada. Se as perdas passarem o normal (6 seguidas ou −5R), a estratégia fica pausada 7 dias nesta conta.</p>
+  return `<div class="card"><h2>📓 Diário do bot</h2><p class="hint">Cada trade que fecha é analisada sozinha: quanto andou a favor e contra, quanto custou e porque ganhou ou perdeu. Quando a causa tem correção, o bot propõe <b>uma</b> mudança; só a testa quando <b>3 perdas</b> apontam para a mesma causa (uma perda sozinha é ruído). O agente testa-a no backtest 2019–2024 e <b>só a aplica se melhorar</b> (R por trade +0,02R, t +0,3, sem perder metade das trades). Perder faz parte: uma perda normal não muda nada. Se as perdas passarem o normal (6 seguidas ou −5R), a estratégia fica pausada 7 dias nesta conta.</p>
     ${pz}${resumo}${n?J.slice(0,40).map(row).join(""):`<div class="empty">Ainda nenhuma trade fechada nesta conta.</div>`}</div>`;
 }
 /* o que falta para LONG (as 4 estrategias da K1) e para SHORT (espelho, so informativo: spot na Kraken nao permite short) */
