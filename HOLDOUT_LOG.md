@@ -48,3 +48,13 @@
   pre +0.034R/trade em 77 trades, >= 0) -> holdout UMA vez: BTC -0.043R/49, ETH -0.071R/47, SOL -0.106R/45; junto 141 trades
   -0.072R, t -0.86, win rate 52%; confirmacao 0/5. Carteira: 2025 +0.9%, 2026 -11.1%, pior queda -25.8%. REPROVADA.
   Leitura: o stop mais curto so acrescenta custo; fora do dev perde. Holdout gasto; nada se afina.
+- 2026-12-01 cripto #236 `x-dc20-4h-struct-btc-vol15-s2-tp2-mh12` (rutura 20 velas 4h com volume 1.5x, so no sentido da estrutura diaria
+  do BTC, long e short, 8 moedas, perp; PASSA no dev: t 5.67, win 51%, todas as 8 moedas positivas; pre 2017-18 +5%/ano, >= 0).
+  OK do Antonio no chat. Regra escrita ANTES: passa no holdout se o R por trade junto for > 0 e a carteira (max 2 abertas, a da demo)
+  for positiva em 2025-26. Corre UMA vez, 2025-01-01 ate ao fim dos dados, custos de perpetuos.
+  Resultado (UMA vez): 496 trades, +0.089R/trade (dev +0.198R), t 1.62, win rate 42% (dev 51%); 7 das 8 moedas positivas (BTC -0.009R).
+  Longs 268 a +0.072R, shorts 228 a +0.109R (os shorts aguentaram melhor fora do dev). Carteira max 2 abertas: 2025 +4.6%, 2026 -0.8%
+  (ate agora), +1.9%/ano, pior mes -5.9%, pior queda -14.6%. Regra escrita antes: R junto > 0 (SIM) e carteira positiva em 2025-26
+  no total (SIM, +3.8%). PASSA a regra minima, mas a vantagem caiu para menos de metade e o t (1.62) ja nao e convincente.
+  Leitura: e a primeira ideia cripto que fica positiva no holdout em 7/8 moedas; e fraca, nao e a maquina de 28%/ano do dev.
+  Fica na demo (Swing #D2) para medir ao vivo; nada se afina com base neste holdout.
