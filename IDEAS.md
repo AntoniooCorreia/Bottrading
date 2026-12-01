@@ -1195,3 +1195,8 @@ A #236 entra na demo Swing (#D2) nos dois sentidos (engine.ts com structureBiasA
 
 - **#238 diario da demo** (s-rsi2-15m-long): vai testar So entrar com RSI(2) abaixo de 3 (era 5): sobrevenda mais extrema. Proposta por 2 perda(s) ao vivo. Regra fixa do journal_lab.py: aplica se R/trade sobe >= 0.02R, t >= t atual + 0.3 e trades >= 50%.
   Resultado #238: #238: antes t -15.95, -0.119R/trade, win 56%, 7091 trades -> depois t -10.79, -0.113R/trade, win 56%, 3821 trades (BTC -0.16R, ETH -0.12R, SOL -0.05R). REJEITADA (R por trade nao subiu 0.02R): a estrategia fica como esta.
+
+## 2026-12-01 (Claude, chat: "o que podemos mudar para melhorar")
+- **#239 #236 com max 2 abertas** (8 moedas, perp): as 8 moedas mexem quase juntas, por isso 4 trades abertas no mesmo sentido sao quase
+  4R na mesma aposta; o pior mes da #236 (-11.5%) deve vir dai. Hipotese: limitar a 2 abertas corta o pior mes para perto de -5% e perde
+  menos de metade do ganho. Uma mudanca so (--max-open 2), regra igual.
