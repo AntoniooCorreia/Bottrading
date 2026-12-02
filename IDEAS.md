@@ -1202,3 +1202,8 @@ A #236 entra na demo Swing (#D2) nos dois sentidos (engine.ts com structureBiasA
   menos de metade do ganho. Uma mudanca so (--max-open 2), regra igual.
   Resultado #239 (#BK156): +17.2%/ano (antes +28.8%), pior mes -7.6% (antes -11.5%), pior queda -12.0% (antes -20.1%), pior ano +8.7%,
   85 trades/ano (antes 132), win 51%. O limite corta a queda quase a metade mas tambem ~40% do ganho; o pior mes ainda passa os -5%.
+
+## 2026-12-02 (Claude, chat: "tirar as moedas todas e deixar so o BTC e uma altcoin volatil")
+Escolha da altcoin feita ANTES e SEM olhar para o holdout: SOL (a altcoin mais liquida e mais volatil das 8, com perpetuos na Kraken).
+- **#240 #236 so BTC + SOL** (max 2 abertas, perp, dev 2019-2024): menos moedas = menos risco junto, mas menos trades.
+- **#241 #236 so BTC + ETH + SOL** (max 2 abertas): o meio-termo, as 3 moedas do criterio oficial.
