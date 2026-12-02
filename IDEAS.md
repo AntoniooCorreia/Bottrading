@@ -1311,3 +1311,5 @@ Fasquia: >= 100 trades no NQ no dev, meanR > 0 e t >= 3.0; mostra-se o resultado
   #250 (com BE): -0.090R, t -3.60, win 29% (516 trades em BE); Asia -0.105R, NY -0.057R. REPROVADA.
   #251 (com ES no mesmo bias): 855 trades, -0.093R, t -2.60, win 47%; Asia -0.128R, NY -0.029R. REPROVADA.
   Controlo (nao e ideia nova): #248 com futuros reais -0.098R (com BE) / -0.135R (sem BE), igual ao CFD (-0.104R): os dados nao eram o problema.
+- **#252 nq-continuacao-wick** (2026-12-02, regra do Antonio dita ANTES de correr: "o stop fica no fim da wick"): = #249 mas o stop
+  fica no extremo da wick da manipulacao + 1 tick (0.25), sem ir ao outro lado do gap. Sem BE. Resto igual.
