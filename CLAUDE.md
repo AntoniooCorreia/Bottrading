@@ -85,9 +85,9 @@ A pesquisa de sexta 19h-22h continua igual (sessoes das :00).
 - Testes de backtesting = #BK<n> (a carteira K138 aparece como #BK138); contas demo = #D1 (K1), #D2 Swing, #D3 Day trade, #D4 Scalping.
   No diario, Telegram, SUMMARY e commits escreve SEMPRE #BK<n> para carteiras de backtesting e #D<n> para a demo (internamente o
   ficheiro continua results/carteiras/K<n>.json e a chave portfolio_K<n>; o --label continua K<n>). As estrategias mantem #2xx.
-- O painel mostra so as 30 melhores #BK (pontuacao do best.py) + as que passam o criterio oficial. A poda e AUTOMATICA no Supabase
-  (2026-12-02): cada vez que chega uma carteira portfolio_K*, o trigger corre private.prune_backtests(): fora do top 30 vai para
-  arquivo.backtests_podados, e os testes (tabela runs) sem grafico proprio e sem carteira no painel vao para arquivo.runs_podados.
+- O painel mostra SO as carteiras cripto #BK que passam o criterio oficial e nao falharam fora da amostra (pedido do Antonio,
+  2026-12-02: "remove tudo o que e backtesting de crypto que foi reprovado"). A poda e AUTOMATICA no Supabase: cada vez que chega uma
+  carteira portfolio_K*, o trigger corre private.prune_backtests(): as reprovadas vao logo para arquivo.backtests_podados (e ficam no git), e os testes (tabela runs) sem grafico proprio e sem carteira no painel vao para arquivo.runs_podados.
   Ficam no git (results/). NAO voltes a enviar carteiras podadas. Ordem certa: crypto_lab grava o teste e depois a carteira (ja e assim).
 - "Vale a pena por em producao?" (pedido do Antonio, 2026-12-02): o painel da a cada carteira um veredicto automatico (prodVerdict em
   web/index.html): verde = criterio oficial + 2017-18 >= 0 + holdout positivo + pior ano > -10% + >= 1 trade/semana (so estas podem ir
