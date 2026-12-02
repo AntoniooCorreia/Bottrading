@@ -8,7 +8,9 @@ nq = load_fut1m("nq", "dev", adjusted=True)
 weeks = (nq.index[-1] - nq.index[0]).days / 7
 VAR = {"#253": ("dol", "htf", {}), "#254": ("1r2r", "htf", {}), "#255": ("dol", "sessao", {}),
        "#256": ("dol", "htf", {"day_rule": "1loss"}), "#257": ("dol", "sessao", {"day_rule": "1loss"}),
-       "#258": ("dol", "sessao", {"day_rule": "1loss", "min_pilares": 2})}
+       "#258": ("dol", "sessao", {"day_rule": "1loss", "min_pilares": 2}),
+       "#259": ("dol", "htf", {"wait": 4}), "#260": ("dol", "sessao", {"wait": 4}),
+       "#261": ("dol", "sessao", {"day_rule": "1loss", "min_pilares": 2, "wait": 4})}
 for num, (mode, setup, kw) in VAR.items():
     if len(sys.argv) > 1 and num.strip("#") not in sys.argv[1].split(","):
         continue

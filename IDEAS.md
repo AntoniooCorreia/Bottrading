@@ -1374,3 +1374,9 @@ nao foi a manipulacao certa.
 - **#259 nq-bionic-dol-4v** = #253 (condicao 15m+, TP liquidez oposta 1R-3R) com iFVG ate 4 velas.
 - **#260 nq-bionic-sessao-4v** = #255 (setup de sessao) com iFVG ate 4 velas.
 - **#261 nq-bionic-sessao-ab-4v** = #258 (sessao, notas A/B, max 1 loss por dia) com iFVG ate 4 velas.
+  Resultados (NQ futuro real, dev 2019-2024, custos MNQ): com a iFVG ate 4 velas ha 3x menos trades e o resultado piora.
+  #259 (vs #253): 21 trades (antes 62), -0.242R (antes +0.078), win 33%. REPROVADA.
+  #260 (vs #255): 47 trades (antes 170), -0.068R (antes +0.005), win 38%. REPROVADA.
+  #261 (vs #258): 17 trades (antes 42), +0.316R (antes +0.527), win 53%, t 0.99. REPROVADA.
+  Leitura: nas regras mecanicas, as confirmacoes que demoram 5-30 min depois do sweep sao das que mais ganham; cortar a janela
+  tira as boas e deixa as rapidas, que nao sao melhores.

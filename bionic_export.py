@@ -14,7 +14,10 @@ from sr.swing import FUT_COST
 OUT = os.path.join("web", "bt", "nq-bionic")
 STRATS = {"#253": ("BionicNQ, alvo na liquidez do outro lado", "dol", "htf"), "#254": ("BionicNQ, alvo 1R-2R (regras do Antonio)", "1r2r", "htf"),
           "#255": ("BionicNQ, setup de sessao (sem condicao obrigatoria)", "dol", "sessao"),
-          "#258": ("BionicNQ sessao, so notas A/B, max 1 loss por dia", "dol", "sessao", {"day_rule": "1loss", "min_pilares": 2})}
+          "#258": ("BionicNQ sessao, so notas A/B, max 1 loss por dia", "dol", "sessao", {"day_rule": "1loss", "min_pilares": 2}),
+          "#259": ("BionicNQ #253 com iFVG ate 4 velas", "dol", "htf", {"wait": 4}),
+          "#260": ("BionicNQ #255 com iFVG ate 4 velas", "dol", "sessao", {"wait": 4}),
+          "#261": ("BionicNQ #258 com iFVG ate 4 velas", "dol", "sessao", {"day_rule": "1loss", "min_pilares": 2, "wait": 4})}
 
 
 def journal(r) -> dict:
