@@ -1,0 +1,31 @@
+# Demo SIMULADA do NQ (#D5): repete o backtest da C22 e do #258 com os precos do Yahoo (NQ=F) e espelha as trades no painel.
+# Nenhuma ordem real. Precisa do segredo BT_WRITE_TOKEN (Settings > Secrets and variables > Actions).
+name: nq-paper
+on:
+  schedule:
+    - cron: "*/10 13-17 * * 1-5"   # sessao de NY (9:30-12:00 NY, inverno e verao)
+    - cron: "*/10 0-7 * * 2-6"     # sessao da Asia (20:00-03:00 NY)
+    - cron: "12 * * * *"           # resto do dia: de hora a hora (C22 diaria e de 1h)
+  workflow_dispatch:
+concurrency:
+  group: nq-paper
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            sr
+            live
+            bionic_export.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy
+      - run: python live/nq_paper.py
+        env:
+          BT_WRITE_TOKEN: ${{ secrets.BT_WRITE_TOKEN }}

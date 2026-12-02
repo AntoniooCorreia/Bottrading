@@ -1,0 +1,184 @@
+"""
+Demo SIMULADA do NQ (conta 5 do painel, #D5) - pedido do Antonio, 2026-12-02. Nenhuma ordem real, nenhum broker.
+
+Precos: Yahoo Finance NQ=F (futuro do contrato da frente, ~10 min de atraso, gratis). Corre no GitHub Actions
+(.github/workflows/nq-paper.yml). Em cada corrida REPETE o backtest com os precos mais recentes e espelha no Supabase as
+trades com entrada depois de START: assim a demo decide exatamente como o backtest (mesmo codigo, entradas no fecho/abertura
+das velas), so que com dados novos. O atraso do Yahoo so atrasa a hora a que a trade aparece no painel, nao o preco.
+
+Estrategias (cada uma com 1% de risco = 1000 USD numa conta de 100 000):
+  * C22 (SUMMARY.md): rsi2-dip-d, #42 ibs-cash-1h, down3-d, ibs-bear-d, double7-d; 1 trade de cada vez; paragem do mes a -3%.
+  * #258 BionicNQ (sr/bionic.py): setup de sessao, so notas A/B, no maximo 1 loss por dia.
+Uso: BT_WRITE_TOKEN=... python live/nq_paper.py   (sem token so imprime o que faria)
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from sr import supa  # noqa: E402
+from sr.bionic import backtest_bionic  # noqa: E402
+from sr.data import SPEC  # noqa: E402
+from sr.swing import FUT_COST, run_positions  # noqa: E402
+from sr.swing_ideas import IDEAS  # noqa: E402
+
+START = pd.Timestamp(os.environ.get("NQ_START", "2026-12-02T15:30:00Z"))   # a demo so conta trades depois disto
+CONTA, SALDO0, RISCO_USD, USD_PONTO = 5, 100_000.0, 1000.0, 20.0           # NQ: 20 USD por ponto (MNQ = 2)
+C22 = ["rsi2-dip-d", "ibs-cash-1h", "down3-d", "ibs-bear-d", "double7-d"]
+FONTE = "Yahoo NQ=F (~10 min de atraso)"
+
+
+def yahoo(interval: str, rng: str) -> pd.DataFrame:
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?interval={interval}&range={rng}&includePrePost=true"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (bottrading demo)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.load(r)["chart"]["result"][0]
+    q = j["indicators"]["quote"][0]
+    df = pd.DataFrame({k: q[k] for k in ("open", "high", "low", "close")},
+                      index=pd.to_datetime(j["timestamp"], unit="s", utc=True)).dropna().astype(float)
+    return df[~df.index.duplicated(keep="last")].sort_index()
+
+
+def com_abertura(df: pd.DataFrame) -> pd.DataFrame:
+    """A ultima vela ainda nao fechou: fica so com a abertura (o motor pode entrar nela, como no backtest)."""
+    df = df.copy()
+    o = df["open"].iloc[-1]
+    df.iloc[-1] = [o, o, o, o]
+    return df
+
+
+def velas(df: pd.DataFrame, a, b, n_max: int = 400) -> list:
+    if df.index.tz is None:   # velas diarias (datas sem fuso)
+        nv = lambda t: pd.Timestamp(t).tz_convert("UTC").tz_localize(None) if pd.Timestamp(t).tzinfo else pd.Timestamp(t)
+        a, b = nv(a), nv(b)
+    seg = df[(df.index >= a) & (df.index <= b)].tail(n_max)
+    return [[int(t.timestamp()), round(o, 2), round(h, 2), round(l, 2), round(c, 2)]
+            for t, o, h, l, c in zip(seg.index, seg["open"], seg["high"], seg["low"], seg["close"])]
+
+
+# ---------------------------------------------------------------- C22
+def c22_trades(d1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
+    todas = []
+    for ideia in C22:
+        fn, tf, st, tp, mh = IDEAS[ideia]
+        b = d1 if tf == "1d" else h1
+        tr, cur = run_positions(b, fn(b), st, SPEC["nq"]["cost_pts"], FUT_COST["nq"], tp, mh, return_open=True)
+        for t in tr.itertuples():
+            todas.append({"ideia": ideia, "tf": tf, "t0": t.time, "t1": t.exit, "side": int(t.dir), "ent": t.entry_px, "sl": t.stop_px,
+                          "tp": t.tp_px, "saida": t.exit_px, "R": float(t.R_fut), "risco": t.risk_pts})
+        if cur is not None:
+            todas.append({"ideia": ideia, "tf": tf, "t0": cur["t"], "t1": None, "side": int(cur["d"]), "ent": cur["entry"],
+                          "sl": cur["stop0"], "tp": cur["tp"] if tp > 0 else None, "saida": None, "R": None, "risco": cur["risk"]})
+    utc = lambda t: pd.Timestamp(t).tz_localize("UTC") if pd.Timestamp(t).tzinfo is None else pd.Timestamp(t).tz_convert("UTC")
+    for x in todas:
+        x["t0"], x["t1"] = utc(x["t0"]), (utc(x["t1"]) if x["t1"] is not None else None)
+    todas = [x for x in todas if x["t0"] >= START]
+    todas.sort(key=lambda x: (x["t0"], C22.index(x["ideia"])))
+    keep, aberta, fechadas = [], None, []
+    for x in todas:   # regras da carteira C22: 1 trade de cada vez, paragem do mes a -3%
+        if aberta is not None and aberta["t1"] is not None and aberta["t1"] <= x["t0"]:
+            fechadas.append(aberta)
+            aberta = None
+        if aberta is not None:
+            continue
+        if sum(f["R"] for f in fechadas if (f["t1"].year, f["t1"].month) == (x["t0"].year, x["t0"].month)) <= -3:
+            continue
+        keep.append(x)
+        aberta = x
+    rows = []
+    for x in keep:
+        src = d1 if x["tf"] == "1d" else h1
+        dt = pd.Timedelta(days=40) if x["tf"] == "1d" else pd.Timedelta(hours=60)
+        fim = x["t1"] if x["t1"] is not None else pd.Timestamp(src.index[-1])
+        fim = fim.tz_localize("UTC") if fim.tzinfo is None else fim
+        motivo = None
+        if x["t1"] is not None:
+            motivo = "stop" if abs(x["saida"] - x["sl"]) < 1e-6 else "alvo" if x["tp"] and abs(x["saida"] - x["tp"]) < 1e-6 else "sinal de saida ou tempo"
+        porque = {"rsi2-dip-d": "RSI(2) diario em sobrevenda com o NQ acima da media de 200 dias",
+                  "ibs-cash-1h": "IBS da sessao cash abaixo de 0.2 as 16:00 NY com o fecho acima da media de 200 dias (#42)",
+                  "down3-d": "3 dias seguidos a descer dentro da tendencia de subida",
+                  "ibs-bear-d": "IBS diario abaixo de 0.2 com o NQ abaixo da media de 200 dias (ressalto)",
+                  "double7-d": "fecho no minimo de 7 dias acima da media de 200 dias"}[x["ideia"]]
+        rows.append(_row(f"C22|{x['ideia']}|{x['t0'].isoformat()}", f"C22 {x['ideia']}", x["t0"], x["t1"], x["side"], x["ent"], x["sl"],
+                         x["tp"], x["saida"], x["R"], motivo, x["risco"], x["tf"],
+                         {"porque": f"Entrada da C22: {porque}. Stop a 3 ATR ({x['risco']:.1f} pontos), risco 1% da conta.",
+                          "aconteceu": "" if x["t1"] is None else f"Saiu por {motivo} com {x['R']:+.2f}R."},
+                         velas(src, x["t0"] - dt, fim + dt / 4)))
+    return rows
+
+
+# ---------------------------------------------------------------- #258 BionicNQ
+def bionic_trades(m1: pd.DataFrame) -> list[dict]:
+    from bionic_export import journal
+    tr = backtest_bionic(m1, FUT_COST["nq"], tp_mode="dol", setup="sessao", day_rule="1loss", min_pilares=2, return_open=True)
+    rows = []
+    for _, r in tr.iterrows():
+        t0 = pd.Timestamp(r["entry_time"]).tz_convert("UTC")
+        if t0 < START:
+            continue
+        t1 = pd.Timestamp(r["exit_time"]).tz_convert("UTC") if r["exit_time"] is not None and not pd.isna(r["exit_time"]) else None
+        j = journal(r) if t1 is not None else {"porque": f"Sweep do {r['liq']}, iFVG de 1m com displacement {r['disp']:.1f}x; alvo {r['alvo']}.",
+                                               "aconteceu": "Trade aberta."}
+        motivo = None if t1 is None else {"TP": "alvo", "SL": "stop", "tempo": "tempo (fim da sessao)"}[r["motivo"]]
+        rows.append(_row(f"#258|{t0.isoformat()}", "#258 BionicNQ", t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
+                         None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m", j,
+                         velas(m1, pd.Timestamp(r["sweep_t"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
+                         zonas={"liq": [r["liq"], float(r["liq_px"])], "ifvg": [float(r["ifvg_lo"]), float(r["ifvg_hi"])],
+                                "cond": [r["cond_tf"], float(r["cond_lo"]), float(r["cond_hi"])] if isinstance(r["cond_tf"], str) else None}))
+    return rows
+
+
+def _row(key, strategy, t0, t1, side, ent, sl, tp, saida, R, motivo, risco, tf, journal, vel, zonas=None) -> dict:
+    qty = RISCO_USD / (float(risco) * USD_PONTO)
+    return {"strategy": strategy, "status": "open" if t1 is None else "closed", "entry_time": t0.isoformat(),
+            "entry_price": round(float(ent), 2), "stop": round(float(sl), 2), "tp": None if tp is None or pd.isna(tp) else round(float(tp), 2),
+            "side": side, "qty": round(qty, 4), "fee_eur": round(FUT_COST["nq"] * USD_PONTO * qty, 2),
+            "exit_time": "" if t1 is None else t1.isoformat(), "exit_price": "" if saida is None else round(float(saida), 2),
+            "exit_reason": motivo, "pnl_eur": "" if R is None else round(R * RISCO_USD, 2), "r": "" if R is None else round(R, 3),
+            "spec": {"key": key, "tf": tf, "fonte": FONTE, "journal": journal, "velas": vel, "zonas": zonas, "mnq": round(qty * 10, 1)}}
+
+
+def ja_no_painel() -> dict:
+    url = f"{supa.URL}/rest/v1/paper_positions?select=spec->>key,status&account=eq.{CONTA}"
+    req = urllib.request.Request(url, headers={"apikey": supa.PUBLISHABLE, "Authorization": f"Bearer {supa.PUBLISHABLE}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return {x["key"]: x["status"] for x in json.load(r)}
+    except Exception:
+        return {}
+
+
+def main():
+    d1 = yahoo("1d", "5y")
+    d1.index = d1.index.tz_convert("America/New_York").normalize().tz_localize(None)
+    d1 = com_abertura(d1[d1.index.dayofweek < 5])
+    h1 = com_abertura(yahoo("60m", "730d"))
+    m1 = yahoo("1m", "7d").iloc[:-1]
+    rows = c22_trades(d1, h1) + bionic_trades(m1)
+    fechadas = [r for r in rows if r["status"] == "closed"]
+    saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
+    print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")
+    antes = ja_no_painel()
+    for r in rows:
+        k, est = r["spec"]["key"], antes.get(r["spec"]["key"])
+        lado = "LONG" if r["side"] == 1 else "SHORT"
+        if est is None:
+            supa.log_event("demo", f"#D5 NQ: {lado} {r['strategy']} a {r['entry_price']}",
+                           [f"Stop {r['stop']}" + (f", alvo {r['tp']}" if r["tp"] else ""), f"{r['spec']['mnq']} MNQ = 1% da conta",
+                            r["spec"]["journal"]["porque"], FONTE])
+        if r["status"] == "closed" and est != "closed":
+            supa.log_event("demo", f"#D5 NQ: fechou {r['strategy']} {float(r['r']):+.2f}R ({float(r['pnl_eur']):+,.0f} USD)",
+                           [f"Motivo: {r['exit_reason']}", r["spec"]["journal"].get("aconteceu", ""), r["spec"]["journal"].get("licao", "")])
+    if rows or not antes:
+        ok = supa._rpc("nq_paper_sync", {"p_rows": rows, "p_balance": round(saldo, 2)})
+        print("painel:", "ok" if ok else "sem token / falhou")
+
+
+if __name__ == "__main__":
+    main()

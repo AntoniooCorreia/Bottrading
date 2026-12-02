@@ -149,7 +149,7 @@ async function journal(p: any, exitPx: number, reason: string, pnl: number, fee:
 async function journalMissing() {   // trades fechadas sem entrada no diario (ex.: antes de o diario existir)
   const { data: done } = await sb.from("paper_journal").select("position_id");
   const have = new Set((done ?? []).map((x: any) => Number(x.position_id)));
-  const { data: cl } = await sb.from("paper_positions").select("*").eq("status", "closed").gte("exit_time", new Date(Date.now() - 7 * 86400000).toISOString());
+  const { data: cl } = await sb.from("paper_positions").select("*").eq("status", "closed").neq("coin", "nq").gte("exit_time", new Date(Date.now() - 7 * 86400000).toISOString());
   for (const p of cl ?? []) if (!have.has(Number(p.id))) {
     try { await journal({ ...p, account: p.account ?? 1 }, Number(p.exit_price), p.exit_reason ?? "", Number(p.pnl_eur), Number(p.fee_eur), false); } catch (_) { /* segue */ }
   }
@@ -277,7 +277,7 @@ async function closeExp(p: any, exitPx: number, reason: string, balance: number,
   return { balance, pnl };
 }
 async function runStopsExp() {
-  const { data: opens } = await sb.from("paper_positions").select("*").eq("status", "open").gte("account", 2);
+  const { data: opens } = await sb.from("paper_positions").select("*").eq("status", "open").gte("account", 2).neq("coin", "nq");   // conta 5 (NQ) e do robo nq_paper.py
   if (!opens?.length) return { open: 0 };
   const cfg = { ...DEF, ...((await expCfg()) ?? {}) } as any;
   const px = await ticker();
@@ -310,7 +310,7 @@ async function runExp(fast: boolean) {
     if (!cache[coin][tf]) cache[coin][tf] = coin === "btc" && tf === 1440 ? btcD : await ohlc(ALL_COINS[coin], tf);
     return cache[coin][tf];
   };
-  const { data: accs } = await sb.from("paper_account").select("*").gte("id", 2).order("id");
+  const { data: accs } = await sb.from("paper_account").select("*").gte("id", 2).neq("venue", "nq").order("id");
   const { data: pz } = await sb.from("paper_pause").select("account,strategy").gt("ate", new Date().toISOString());
   const paused = new Set((pz ?? []).map((x: any) => `${x.account}|${x.strategy}`));
   if (!fast) await journalMissing().catch(() => null);

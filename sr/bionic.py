@@ -29,7 +29,8 @@ def _week_levels(m5: pd.DataFrame) -> list:
 
 
 def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max_risk: float = 50.0,
-                    min_risk_cost: float = 4.0, wait: int = 30, disp_mult: float = 1.5, setup: str = "htf", day_rule: str = "1trade", min_pilares: int = 0) -> pd.DataFrame:
+                    min_risk_cost: float = 4.0, wait: int = 30, disp_mult: float = 1.5, setup: str = "htf", day_rule: str = "1trade", min_pilares: int = 0,
+                    return_open: bool = False) -> pd.DataFrame:
     """setup='htf': #253/#254 (condicao FVG 15m+ obrigatoria). setup='sessao': #255 (so liquidez de sessao/dia/semana, condicao opcional).
     day_rule='1trade': 1 trade por dia; '1loss': varias por dia ate a 1.a perda (#256-#258). min_pilares: #258 (>= 2 de 3)."""
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
@@ -204,4 +205,7 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
         pos = (side, ent, stop, tp, i, risk, info)
         if day_rule == "1trade":
             done_days.add(tday[i])
+    if return_open and pos is not None:   # demo ao vivo (live/nq_paper.py): a trade ainda aberta no fim dos dados
+        side, ent, stop, tp, ti, risk, info = pos
+        trades.append({**info, "exit_time": None, "saida": None, "R": None, "motivo": "aberta", "minutos": n - 1 - ti})
     return pd.DataFrame(trades)
