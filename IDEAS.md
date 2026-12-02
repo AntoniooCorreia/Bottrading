@@ -1272,3 +1272,16 @@ tomar os melhores, ~3 por semana. Opera so o NQ (MNQ); ES/Dow correm so como det
   NY 662 trades -0.066R; Asia 254 trades -0.288R. REPROVADA.
   A ficha nao separa os bons setups: ficha <=2 -0.07R, 2-4 -0.09R, 4-6 -0.13R, 6-8 -0.12R, >8 -0.05R (146). Gaps de 3h -0.05R vs 15m -0.12R.
   "Bias a favor" (-0.12R vs -0.05R) e "caminho livre" (-0.12R vs -0.07R) nao ajudam; vela forte e sweep ajudam pouco (+0.02R).
+
+## 2026-12-02 (Claude, chat: regras do Antonio para o setup dele no NQ, ditas por ele ANTES de correr)
+- **#248 nq-antonio-v2** (NQ/MNQ, velas de 1m 2019-2024; ES/Dow so como detetor de sorte):
+  Sessoes em hora de NY: 9:30-11:00 e 20:00-21:30 (abertura de NY e da Asia). Maximo 1 trade por DIA. Sai as 12:00 / 03:00 NY.
+  Bias: ultimo FVG de 1h furado (como #245). Zona: o preco toca um FVG ativo de 15m, 30m ou 1h do lado do bias (SEM velas de 3h).
+  Entrada (ate 60 min depois do toque), o que vier primeiro: (a) displacement bom = vela de 1m com corpo >= 2x a media dos 20
+  corpos anteriores, a favor, a fechar acima/abaixo do maximo/minimo das 5 velas anteriores; (b) IFVG de 1m = um FVG de 1m contra
+  a trade, formado na perna, fechado atraves. (O IFVG de 30s fica de fora: nao ha velas de 30s.)
+  Stop em zona protegida: se o toque foi num FVG de 30m, stop para la do gap; senao no extremo do stop hunt (extremo da perna) +1 ponto.
+  Setups "nao muito grandes": risco maximo 50 pontos de NQ (100 USD por MNQ). Risco minimo 4x o custo.
+  Alvo: liquidez (maximo/minimo do dia anterior, Asia, Londres, topos/fundos de 1h) entre 1R e 2R; se nao houver, 1R.
+  Break-even: se ha um FVG de 5m contrario entre a entrada e o alvo, quando o preco lhe toca o stop passa para a entrada.
+  Custos MNQ. Dados: CFD do US100 (Dukascopy) como aproximacao do NQ (o Antonio quer futuro NQ: falta arranjar esses dados).
