@@ -1,4 +1,4 @@
-"""Exporta as trades do NQ (#249-#252) e as velas de 1m a volta de cada uma para o visualizador (estilo TradingView).
+"""Exporta as trades do NQ (#249-#252, #262-#264) e as velas de 1m a volta de cada uma para o visualizador (estilo TradingView).
 
 Uso: python viewer_export.py <pasta de saida>
 Cria trades.json (uma linha por trade) e c/<AAAA-MM>.json (velas de 1m por janela de sessao). Precos REAIS do contrato
@@ -19,6 +19,9 @@ STRATS = {
     "#250": ("Continuacao + BE no gap de 5m", dict(use_be=True)),
     "#251": ("Continuacao + ES a confirmar", "es"),
     "#252": ("Continuacao + stop no fim da wick", dict(stop_mode="wick")),
+    "#262": ("Continuacao + sweep de liquidez real", dict(liq_sweep=True)),
+    "#263": ("Continuacao + BE na liquidez real", dict(use_be=True, be_mode="liq")),
+    "#264": ("Continuacao + sweep + BE na liquidez real", dict(liq_sweep=True, use_be=True, be_mode="liq")),
 }
 
 

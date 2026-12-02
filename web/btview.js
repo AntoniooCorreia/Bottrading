@@ -434,7 +434,7 @@ function vRevisao() {
   S.rv.sel = Math.min(Math.max(0, S.rv.sel), Math.max(0, L.length - 1));
   const t = L[S.rv.sel], N = t ? (S.notes || {})[t.key] || {} : {};
   const tfOk = s => !(src && src.kind === "nq" && s < 60);
-  const tfs = `<div class="seg">${RV_TF.map(([k, s]) => `<button class="${k === S.rv.tf ? "on" : ""}" ${tfOk(s) ? "" : "disabled title='O NQ so tem velas de 1m (15s/30s precisam de dados de 1s)'"} onclick="S.rv.tf='${k}';render()">${k}</button>`).join("")}</div>`;
+  const tfs = `<div class="seg">${RV_TF.filter(([k, s]) => tfOk(s)).map(([k, s]) => `<button class="${k === S.rv.tf ? "on" : ""}" onclick="S.rv.tf='${k}';render()">${k}</button>`).join("")}</div>${src && src.kind === "nq" ? `<span class="muted" style="font-size:12px;margin-left:8px">15s/30s só nas carteiras cripto (o NQ só tem velas de 1m)</span>` : ""}`;
   const rrr = t && t.tp != null ? Math.abs(t.tp - t.entry) / Math.abs(t.entry - t.sl) : null;
   const info = t ? `<div class="kpis sm">${kpi((t.up ? "Long ▲ " : "Short ▼ ") + (CN[t.mercado] || t.mercado.toUpperCase()), btFmt(t.t0), esc(t.sessao || ""))}
       ${kpi("Entrada", btPx(t.entry), "stop " + btPx(t.sl))}${kpi("Alvo", t.tp != null ? btPx(t.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "")}

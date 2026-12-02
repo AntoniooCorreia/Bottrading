@@ -1392,3 +1392,10 @@ onde ha stops (PDH/PDL, maximo/minimo da Asia e de Londres, topos/fundos de 1h).
   (em vez do 1.o gap de 5m contrario). Hipotese: gaps de 5m estao muito perto e mandam para BE trades que depois iam ao TP.
 - **#264 nq-continuacao-sweep-be-liq**: #262 + #263 juntos.
 Fasquia: >= 100 trades, meanR > 0, t >= 3.0 no dev 2019-2024 com custos de futuros MNQ. Holdout so com o OK do Antonio.
+Resultados (dev 2019-2024, futuros MNQ):
+  #262 (sweep de liquidez real): 476 trades (1.5/semana), -0.131R, t -2.73, win 44%; 4 anos negativos. REPROVADA.
+  #263 (BE na liquidez real): 1051 trades, -0.127R, t -4.43, win 36% (317 BE). PIOR que o #250 (-0.090R): o BE no gap de 5m
+       ajudava, porque corta perdas cedo; o problema nao e o BE.
+  #264 (os dois): 476 trades, -0.123R, t -3.17, win 29%. REPROVADA.
+  Leitura: antes de custos (~0.07-0.09R) o modelo esta perto de 0 com qualquer definicao de liquidez. A perda vem da ENTRADA
+  (IFVG de 1m depois do recuo ao gap), nao do sitio do BE nem do tipo de liquidez.
