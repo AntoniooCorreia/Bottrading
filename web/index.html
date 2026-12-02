@@ -557,7 +557,7 @@ function vTestes(){
       <div class="kpis sm">${MK.map(k=>{const m=r.markets[k]||{}; return kpi(nm(k)+(k==="nq"?" (o teu)":""),m.n?rr(m.meanR,3):"—",m.n?`${m.n} trades · ${nf(m["win%"],0)}% ganhas · t ${nf(m.t,2)} · ${rr(m["R/mes"],2)}/mês`:"",cls(m.meanR));}).join("")}${kpi("Juntos",nf(r.pooled.t,2),"t-stat conjunto · fasquia 3,0")}</div>
       <h2 style="margin-top:6px">Curva acumulada</h2>${lineChart("teq",ser,{unit:"R",h:230,fmt:v=>rr(v,1)})}
       <div class="card-head" style="margin-top:16px"><div><h2>Calendário diário</h2><p class="hint">R por dia em que fecharam trades.</p></div>${seg(MK.map(k=>[k,k.toUpperCase()]),mkk,"(v=>{S.tests.mk=v;S.tests.cal.y=null;render()})")}</div>
-      ${calendar(dm,S.tests.cal,"tcal","R")}</div>`;
+      ${r.params&&r.params.chart?"":calendar(dm,S.tests.cal,"tcal","R")}</div>${r.params&&r.params.chart&&window.btSection?btSection(r):""}`;
   }
   return `<div class="kpis">${kpi("Variantes testadas",Object.keys(by).length,"estratégias com número no catálogo")}${kpi("Passaram",npass,"no critério oficial (2019–2024)",npass?"pos":"")}${TM==="crypto"?kpi("Conta demo","K1","4 estratégias de tendência"):kpi("Na carteira",4,"rsi2-dip-d, ibs-dip-d, down3-d, ibs-bear-d")}${kpi("Melhor t",nf(Math.max(0,...Object.values(by).filter(x=>x.dev).map(x=>x.dev.pooled.t)),2),"fasquia 3,0")}</div>
   ${det}
@@ -872,7 +872,7 @@ function render(){
   if(!["testes","diario","plano","demo","carteiras"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
   document.getElementById("acc").value=S.acc;
   hideTip();
-  try{ document.getElementById("view").innerHTML=VIEWS[S.route](); }
+  try{ document.getElementById("view").innerHTML=VIEWS[S.route](); if(window.btMount) btMount(); }
   catch(e){ console.error(e); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">Erro a mostrar esta secção: ${esc(e.message)}</div></div>`; }
 }
 window.addEventListener("hashchange",()=>{render(); window.scrollTo({top:0});});
@@ -918,6 +918,7 @@ render(); load(); loadDemo(); livePx(); setInterval(()=>{load();loadDemo();},600
 window.loadDemo=loadDemo;
 window.load=load;
 </script>
+<script src="btview.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const sb=createClient("https://ctyndeyumrvcwlxzdgnz.supabase.co","sb_publishable_hMd_xtAGBa1zcJY30QRNIA_LupFPdfp");

@@ -1,0 +1,90 @@
+"""Exporta as trades do NQ (#249-#252) e as velas de 1m a volta de cada uma para o visualizador (estilo TradingView).
+
+Uso: python viewer_export.py <pasta de saida>
+Cria trades.json (uma linha por trade) e c/<AAAA-MM>.json (velas de 1m por janela de sessao). Precos REAIS do contrato
+da frente (como o NQ1! do TradingView), nao os ajustados que o backtest usa (a diferenca e constante dentro da janela).
+"""
+import json
+import os
+import sys
+
+import pandas as pd
+
+from sr.continuacao import backtest_cont
+from sr.data import load_fut1m
+from sr.swing import FUT_COST
+
+STRATS = {
+    "#249": ("Continuacao", dict()),
+    "#250": ("Continuacao + BE no gap de 5m", dict(use_be=True)),
+    "#251": ("Continuacao + ES a confirmar", "es"),
+    "#252": ("Continuacao + stop no fim da wick", dict(stop_mode="wick")),
+}
+
+
+def main(out: str) -> None:
+    os.makedirs(os.path.join(out, "c"), exist_ok=True)
+    nq = load_fut1m("nq", "dev", adjusted=True)
+    raw = load_fut1m("nq", "dev", adjusted=False)
+    es = load_fut1m("es", "dev", adjusted=True)
+    adj = (nq["close"] - raw["close"]).round(2)
+    rows = []
+    for num, (name, kw) in STRATS.items():
+        kw = dict(es=es) if kw == "es" else kw
+        tr = backtest_cont(nq, FUT_COST["nq"], **kw)
+        tr["num"] = num
+        rows.append(tr)
+    tr = pd.concat(rows, ignore_index=True)
+    # janela de velas: do gap (ou 90 min antes do toque) ate 30 min depois da saida
+    w0 = pd.concat([tr["gap_t"] - pd.Timedelta(minutes=30), tr["toque"] - pd.Timedelta(minutes=60)], axis=1).min(axis=1)
+    tr["w0"] = pd.concat([w0, tr["toque"] - pd.Timedelta(hours=4)], axis=1).max(axis=1)
+    tr["w1"] = tr["exit_time"] + pd.Timedelta(minutes=30)
+    # junta janelas que se sobrepoem (mesma sessao, estrategias diferentes)
+    tr = tr.sort_values("w0").reset_index(drop=True)
+    wid, cur_end, ids = -1, None, []
+    spans = []
+    for w0, w1 in zip(tr["w0"], tr["w1"]):
+        if cur_end is None or w0 > cur_end:
+            wid += 1
+            spans.append([w0, w1])
+            cur_end = w1
+        else:
+            cur_end = max(cur_end, w1)
+            spans[-1][1] = cur_end
+        ids.append(wid)
+    tr["win"] = ids
+    files = {}
+    for k, (w0, w1) in enumerate(spans):
+        seg = raw[(raw.index >= w0) & (raw.index <= w1)]
+        t0 = int(seg.index[0].timestamp())
+        bars = [[int((ts.timestamp() - t0) // 60), int(round(o * 4)), int(round(h * 4)), int(round(l * 4)), int(round(c * 4))]
+                for ts, o, h, l, c in zip(seg.index, seg["open"], seg["high"], seg["low"], seg["close"])]
+        month = w0.strftime("%Y-%m")
+        files.setdefault(month, {})[str(k)] = {"t0": t0, "b": bars}
+    for month, d in files.items():
+        with open(os.path.join(out, "c", f"{month}.json"), "w") as f:
+            json.dump(d, f, separators=(",", ":"))
+
+    def px(v, a):
+        return None if v is None or pd.isna(v) else round(float(v) - a, 2)
+
+    recs = []
+    for i, r in tr.iterrows():
+        a = float(adj.get(r["entry_time"], 0.0))
+        recs.append({
+            "id": i, "num": r["num"], "nome": STRATS[r["num"]][0], "lado": "long" if r["side"] == 1 else "short",
+            "sessao": r["sessao"], "R": round(float(r["R"]), 3), "be": bool(r["be"]),
+            "entrada_t": int(r["entry_time"].timestamp()), "saida_t": int(r["exit_time"].timestamp()),
+            "toque_t": int(r["toque"].timestamp()), "wick_t": int(r["wick"].timestamp()), "gap_t": int(r["gap_t"].timestamp()),
+            "entrada": px(r["ent"], a), "sl": px(r["sl"], a), "tp": px(r["tp"], a), "saida": px(r["saida"], a),
+            "be_nivel": px(r["be_lvl"], a), "gap_lo": px(r["gap_lo"], a), "gap_hi": px(r["gap_hi"], a),
+            "risco": round(float(r["risk_pts"]), 2), "janela": int(r["win"]), "mes": spans[r["win"]][0].strftime("%Y-%m"),
+        })
+    recs.sort(key=lambda x: (x["entrada_t"], x["num"]))
+    with open(os.path.join(out, "trades.json"), "w") as f:
+        f.write("[\n" + ",\n".join(json.dumps(x, separators=(",", ":")) for x in recs) + "\n]\n")
+    print(len(recs), "trades,", len(spans), "janelas,", len(files), "meses")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
