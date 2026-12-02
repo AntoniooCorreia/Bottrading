@@ -433,8 +433,9 @@ function vRevisao() {
   const L = rvFilter(L0), nNotas = L0.filter(t => (S.notes || {})[t.key]).length;
   S.rv.sel = Math.min(Math.max(0, S.rv.sel), Math.max(0, L.length - 1));
   const t = L[S.rv.sel], N = t ? (S.notes || {})[t.key] || {} : {};
-  const tfOk = s => !(src && src.kind === "nq" && s < 60);
-  const tfs = `<div class="seg">${RV_TF.filter(([k, s]) => tfOk(s)).map(([k, s]) => `<button class="${k === S.rv.tf ? "on" : ""}" onclick="S.rv.tf='${k}';render()">${k}</button>`).join("")}</div>${src && src.kind === "nq" ? `<span class="muted" style="font-size:12px;margin-left:8px">15s/30s só nas carteiras cripto (o NQ só tem velas de 1m)</span>` : ""}`;
+  if (S.rv.s15 === undefined) { S.rv.s15 = null; rvJson("bt/nq/s15/index.json").then(x => { S.rv.s15 = !!x; if (x) render(); }); }
+  const tfOk = s => !(src && src.kind === "nq" && s < 60 && !S.rv.s15);
+  const tfs = `<div class="seg">${RV_TF.filter(([k, s]) => tfOk(s)).map(([k, s]) => `<button class="${k === S.rv.tf ? "on" : ""}" onclick="S.rv.tf='${k}';render()">${k}</button>`).join("")}</div>${src && src.kind === "nq" && !S.rv.s15 ? `<span class="muted" style="font-size:12px;margin-left:8px">15s/30s do NQ: falta correr o workflow nq-seconds (Databento)</span>` : ""}`;
   const rrr = t && t.tp != null ? Math.abs(t.tp - t.entry) / Math.abs(t.entry - t.sl) : null;
   const info = t ? `<div class="kpis sm">${kpi((t.up ? "Long ▲ " : "Short ▼ ") + (CN[t.mercado] || t.mercado.toUpperCase()), btFmt(t.t0), esc(t.sessao || ""))}
       ${kpi("Entrada", btPx(t.entry), "stop " + btPx(t.sl))}${kpi("Alvo", t.tp != null ? btPx(t.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "")}
@@ -506,6 +507,12 @@ document.addEventListener("keydown", e => {
 function rvJson(path) { return S.rv.cache[path] || (S.rv.cache[path] = fetch(path).then(x => x.ok ? x.json() : null).catch(() => null)); }
 function rvUnpack(p) { return p ? p.b.map(b => [p.t0 + b[0] * p.step, b[1] / 4, b[2] / 4, b[3] / 4, b[4] / 4]) : []; }
 async function rvNQ(tf, a, b) {
+  if (tf < 60) {   // 15s/30s: velas de 15s da Databento so a volta das trades (nq_seconds.py)
+    const ms = [], d = new Date(a * 1000); d.setUTCDate(1);
+    while (d.getTime() / 1000 <= b) { ms.push(d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0")); d.setUTCMonth(d.getUTCMonth() + 1); }
+    const parts = await Promise.all(ms.map(m => rvJson("bt/nq/s15/" + m + ".json")));
+    return parts.flatMap(rvUnpack).filter(x => x[0] >= a && x[0] <= b);
+  }
   if (tf >= 86400) return rvUnpack(await rvJson("bt/nq/d1.json")).filter(x => x[0] >= a - 86400 && x[0] <= b);
   if (tf >= 3600) return rvUnpack(await rvJson("bt/nq/h1.json")).filter(x => x[0] >= a && x[0] <= b);
   const ms = [], d = new Date(a * 1000); d.setUTCDate(1);
@@ -633,7 +640,7 @@ function rvMount() {
   if (S.rv.key === key && S.rv.chart) return;
   S.rv.key = key; S.rv.el.style.opacity = ".4";
   const crypto = t.mercado !== "nq";
-  const back = tf < 60 ? 1500 : tf >= 86400 ? 200 * 86400 : 250 * tf, fwd = tf < 60 ? 900 : 80 * tf;
+  const back = tf < 60 ? Math.max(1500, t.t0 - rvSpan(t)[0] + 900) : tf >= 86400 ? 200 * 86400 : 250 * tf, fwd = tf < 60 ? 900 : 80 * tf;
   const a = t.t0 - back, b = (t.t1 || t.t0) + fwd;
   (crypto ? rvCrypto(t.mercado, tf, a, b) : rvNQ(tf, a, b)).then(raw => Promise.all([btLib(), raw])).then(([, raw]) => {
     if (S.rv.key !== key) return;

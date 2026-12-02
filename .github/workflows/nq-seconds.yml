@@ -1,0 +1,36 @@
+# Velas de 15s do NQ a volta das trades dos testes (Revisao de trades: 15s e 30s). Corre SO a mao (Actions > nq-seconds > Run workflow).
+# Precisa do segredo DATABENTO_API_KEY. Modo "custo" so diz quanto custa (gratis); "baixar" so gasta se o custo for <= max_usd.
+name: nq-seconds
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "custo (so ver o preco) ou baixar"
+        default: custo
+        type: choice
+        options: [custo, baixar]
+      max_usd:
+        description: "custo maximo em USD (para sem gastar se passar)"
+        default: "20"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy databento
+      - run: python nq_seconds.py ${{ inputs.modo }} --max ${{ inputs.max_usd }}
+        env:
+          DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
+      - if: inputs.modo == 'baixar'
+        run: |
+          git config user.name "nq-seconds"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/bt/nq/s15
+          git commit -m "Velas de 15s do NQ a volta das trades (Databento OHLCV-1s)" || exit 0
+          git push
