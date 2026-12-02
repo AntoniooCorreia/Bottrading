@@ -413,7 +413,8 @@ function rvOutcome(t) {
   const risk = Math.abs(t.entry - t.sl) || 1e-9, near = (a, b) => a != null && b != null && Math.abs(a - b) <= risk * 0.03;
   const ex = t.exit, nq = t.mercado === "nq";
   if (t.t1 == null || ex == null) return {k: "ABERTA", c: "neu", txt: "Trade ainda aberta."};
-  const fim = nq ? "fim da sessão (12:00 NY / 03:00 NY)" : "sinal de saída ou tempo máximo da estratégia";
+  const hNY = new Date(t.t1 * 1000).toLocaleTimeString("pt-PT", {timeZone: "America/New_York", hour: "2-digit", minute: "2-digit"});
+  const fim = nq ? `fim da janela da estratégia: às ${hNY} de Nova Iorque fecha tudo o que estiver aberto (${hNY < "06:00" ? "sessão da Ásia acaba às 03:00 NY" : "sessão de NY acaba às 12:00 NY"}), sem ter tocado no TP nem no SL` : "sinal de saída ou tempo máximo da estratégia";
   if (near(ex, t.entry) || (t.be != null && near(ex, t.be)))
     return {k: "BE", c: "mid", txt: `Break-even: ${t.be != null ? `o preço chegou a ${btPx(t.be)} (o 1.º gap de 5m contrário no caminho), o stop passou para a entrada e ` : "o stop estava na entrada e "}o preço voltou à entrada antes do TP. Resultado ${rr(t.R, 2)} (só custos).`};
   if (near(ex, t.tp)) return {k: "WIN", c: "ok", txt: `Bateu o TP em ${btPx(t.tp)}${t.journal && /alvo: ([^.]+)/i.exec(t.journal.porque || "") ? " (" + /alvo: ([^.]+)/i.exec(t.journal.porque)[1] + ")" : ""}: o preço foi entregar à liquidez/alvo. ${rr(t.R, 2)}.`};
