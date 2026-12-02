@@ -23,6 +23,8 @@ STRATS = {
     "#262": ("Continuacao + sweep de liquidez real", dict(liq_sweep=True)),
     "#263": ("Continuacao + BE na liquidez real", dict(use_be=True, be_mode="liq")),
     "#264": ("Continuacao + sweep + BE na liquidez real", dict(liq_sweep=True, use_be=True, be_mode="liq")),
+    "#265": ("Continuacao + BE, sem saida por tempo (BE a hora de fecho)", dict(use_be=True, time_exit="be")),
+    "#266": ("Continuacao + BE, sem saida por tempo (BE em consolidacao)", dict(use_be=True, time_exit="cons")),
 }
 
 
@@ -75,7 +77,9 @@ def main(out: str) -> None:
     ctx = Contexto(nq)
     MOD = {"#249": "", "#250": " BE quando toca o 1.o gap de 5m contrario.", "#251": " So com o ES no mesmo bias de 1h.",
            "#252": " Stop no fim da wick.", "#262": " So se a manipulacao varrer liquidez real.", "#263": " BE na 1.a liquidez real.",
-           "#264": " So com sweep de liquidez real; BE na 1.a liquidez real."}
+           "#264": " So com sweep de liquidez real; BE na 1.a liquidez real.",
+           "#265": " Sem saida por tempo: so TP ou SL; a hora de fecho da janela, se estiver em lucro, stop para a entrada.",
+           "#266": " Sem saida por tempo: so TP ou SL; 30 min com range < 0.5R e em lucro -> stop para a entrada."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -88,7 +92,7 @@ def main(out: str) -> None:
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
                   ("no fim da wick." if r["num"] == "#252" else "abaixo do gap/wick (1 pt).") +
-                  " Alvo: liquidez entre 1R e 2R, senao 1R. Sai as 12:00 / 03:00 NY." + MOD.get(r["num"], ""))
+                  " Alvo: liquidez entre 1R e 2R, senao 1R." + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         recs.append({
             "id": i, "num": r["num"], "nome": STRATS[r["num"]][0], "lado": "long" if r["side"] == 1 else "short",

@@ -1417,3 +1417,8 @@ e ou vai BE ou TP". Base #250 (BE no 1.o gap de 5m contrario). Parametros fixos,
 Hipotese: as trades que nao chegam ao alvo na janela ainda tem a continuacao por fazer; segurar com o risco a zero apanha os TP
 que a saida por tempo cortava. Em ambos, se o mercado abrir para la do stop/alvo (gap), sai na abertura (realista).
 Aviso: so 21 de 1051 trades do #250 saiam por tempo; o #266 mexe em muitas mais (o BE por consolidacao atua dentro da janela).
+Resultados (dev 2019-2024, futuros MNQ; base #250: 1051 trades, -0.090R, t -3.60, win 28.7%, 516 BE):
+  #265 (sem tempo, BE a hora de fecho): 1051 trades, -0.108R, t -4.32, win 28.0%, 531 BE. PIOR. REPROVADA.
+  #266 (sem tempo, BE em consolidacao): 1051 trades, -0.105R, t -4.24, win 27.0%, 557 BE. PIOR. REPROVADA.
+  Leitura: a duracao mediana de uma trade e ~9 minutos; quase tudo se decide logo (SL, BE ou TP). As poucas que chegavam a hora de
+  fecho, se ficam abertas, acabam mais vezes no stop do que no alvo. A saida por tempo protegia; o problema continua a ser a entrada.
