@@ -28,6 +28,7 @@ STRATS = {
     "#267": ("Continuacao + BE so em gap de 5m sponsored", dict(use_be=True, be_mode="gap5s")),
     "#268": ("Continuacao + BE, so com 1h e diario a favor", dict(use_be=True, filtro="estrutura")),
     "#269": ("Continuacao + BE, long em discount / short em premium", dict(use_be=True, filtro="premium")),
+    "#270": ("Continuacao + BE, estrutura a favor, so NY", dict(use_be=True, filtro="estrutura", so_ny=True)),
 }
 
 
@@ -84,7 +85,8 @@ def main(out: str) -> None:
            "#265": " Sem saida por tempo: so TP ou SL; a hora de fecho da janela, se estiver em lucro, stop para a entrada.",
            "#266": " Sem saida por tempo: so TP ou SL; 30 min com range < 0.5R e em lucro -> stop para a entrada.",
            "#267": " BE so no 1.o gap de 5m contrario SPONSORED.", "#268": " BE no 1.o gap de 5m contrario. So entra com 1h e diario a favor.",
-           "#269": " BE no 1.o gap de 5m contrario. Long so em discount, short so em premium (range de 24h)."}
+           "#269": " BE no 1.o gap de 5m contrario. Long so em discount, short so em premium (range de 24h).",
+           "#270": " BE no 1.o gap de 5m contrario. So entra com 1h e diario a favor. So a sessao de NY 9:30."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))

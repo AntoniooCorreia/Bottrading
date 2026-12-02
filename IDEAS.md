@@ -1447,3 +1447,6 @@ Resultados (dev 2019-2024, futuros MNQ; base #250: 1051 trades, -0.090R, t -3.60
   AVISO: escolhido DEPOIS de ver o #268 por sessao (NY -0.002R vs Asia -0.075R) -> o dev esta inflacionado por construcao.
   So conta se se confirmar fora da amostra (holdout 2025-26, so com o OK do Antonio). Fasquia normal: >= 100 trades, t >= 3.0.
 Tambem: a observacao do Claude deixa de chamar "compra cara" ao long em premium (o #269 mostrou o contrario nesta familia).
+Resultado #270 (dev 2019-2024): 95 trades (0.3/semana), -0.015R, t -0.17, win 35.8%, pior queda -5.4R; long -0.082R (69), short +0.164R (26).
+  Praticamente 0 (antes de custos ~+0.04R), mesmo com a escolha feita a olhar para os numeros. Menos de 100 trades. REPROVADA.
+  Leitura: o modelo de continuacao mecanizado nao tem vantagem no NQ 2019-2024; os filtros so o aproximam de 0.
