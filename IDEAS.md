@@ -1230,3 +1230,18 @@ max 2 abertas, perpetuos, stop 2 ATR, alvo 2R, parametros fixos:
   - #244 discount + BOS 1h (#BK161): REPROVADA, -0.107R/trade, win 39%, todas negativas, -9.0%/ano.
   Leitura: o que funciona do SMC e a ESTRUTURA (topos/fundos, ja usada na #236); as entradas finas em 1h (sweep, discount) perdem para
   os custos e para o ruido. O FVG de 4h tem um pouco de vantagem mas e mais fraco que a rutura simples com volume (#236).
+
+## 2026-12-02 (Claude, chat: modelo do PB Blake, ICT, do video "How To Start ICT Trading For Beginners 2026")
+Regras confirmadas pelo Antonio ANTES de correr (sessoes: 14:30 e 01:00 hora de Portugal, sempre), NQ (MNQ) com ES/Dow como confirmacao,
+velas de 1m 2019-2024, custos de micro-futuros (oficial) e de CFD:
+- Sessoes de entrada (Lisboa): NY 14:30-16:00 e Asia 01:00-02:30. Sai de tudo as 21:00 (NY) / 08:00 (Asia). Max 1 trade por sessao.
+- Bias: no grafico de 1h, o ultimo FVG "desrespeitado" (corpo fecha atraves dele) manda: FVG de baixa furado para cima -> so longs;
+  FVG de alta furado para baixo -> so shorts.
+- Zona chave: o preco entra num FVG ativo de 15m, 1h ou 4h do lado certo (short: FVG de baixa acima; long: FVG de alta abaixo),
+  com menos de 5 dias e ainda nao furado.
+- Perna: do extremo dos 60 minutos antes do toque ate ao extremo depois do toque. Entrada: o FVG da perna no timeframe MAIS ALTO
+  entre 1 e 5 minutos; entra a mercado no fecho da vela desse timeframe que fecha atraves de todos esses gaps (IFVG), ate 60 min
+  depois do extremo. Stop no extremo da perna. Risco minimo 4x o custo.
+- **#245 pbblake-tp1**: alvo 1R (o "low hanging fruit" ~1:1 do video). **#246 pbblake-tp2**: alvo 2R.
+Criterio (indices, run.py): >= 100 trades por indice, meanR > 0 em cada indice, t junto >= 3.0. Ja testado parecido: #19-#21
+(setup do Antonio com IFVG 1m, -0.17R/trade com custos de CFD).
