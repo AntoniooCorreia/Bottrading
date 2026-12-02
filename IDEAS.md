@@ -1422,3 +1422,14 @@ Resultados (dev 2019-2024, futuros MNQ; base #250: 1051 trades, -0.090R, t -3.60
   #266 (sem tempo, BE em consolidacao): 1051 trades, -0.105R, t -4.24, win 27.0%, 557 BE. PIOR. REPROVADA.
   Leitura: a duracao mediana de uma trade e ~9 minutos; quase tudo se decide logo (SL, BE ou TP). As poucas que chegavam a hora de
   fecho, se ficam abertas, acabam mais vezes no stop do que no alvo. A saida por tempo protegia; o problema continua a ser a entrada.
+
+## 2026-12-02 20:45 (Claude, chat com o Antonio): 3 filtros ao #250 vindos das notas dele e da ficha das trades
+Base #250 (1051 trades, -0.090R, t -3.60). Parametros fixos, registado ANTES de correr:
+- **#267 nq-continuacao-be-sponsored**: o BE so acontece num gap de 5m contrario que seja SPONSORED (vela do meio com corpo >= 1.5x
+  a media), em vez de qualquer gap de 5m. Hipotese (nota do Antonio em 2 trades): um gap sem displacement e insignificante e manda
+  para BE trades que iam ao TP. Aviso: veio de notas escritas nestas trades -> o dev pode estar inflacionado.
+- **#268 nq-continuacao-estrutura**: so entra se a estrutura de 1h (ultimos 2 topos e 2 fundos, fractal 2+2 confirmado) E o
+  diario (fecho de ontem vs media de 20 dias) estiverem a favor do lado. Hipotese: continuacao contra a estrutura maior e ruido.
+- **#269 nq-continuacao-premium-discount**: long so em discount (preco abaixo de 50% do range das ultimas 24h), short so em
+  premium (acima de 50%). Hipotese: comprar no topo do range deixa pouco espaco ate a liquidez (visto na ficha: muitas perdas em premium).
+Os tres mantem o resto do #250 (BE no gap, saida as 12:00/03:00 NY). Fasquia: >= 100 trades, meanR > 0, t >= 3.0.

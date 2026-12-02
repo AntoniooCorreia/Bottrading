@@ -45,6 +45,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
                   wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
+                  filtro: str | None = None,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -61,6 +62,11 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         esb = eb.reindex(eb.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
     m5 = _rs(m1, "5min")
     sg = sponsored_gaps(m5)
+    sgt = np.array([g["t"] for g in sg], dtype=np.int64)
+    ctx = None
+    if filtro:   # #268/#269: filtros da ficha (sr/ficha.py), so com informacao conhecida antes da entrada
+        from sr.ficha import Contexto
+        ctx = Contexto(m1)
     g5 = _fvgs(m5, 5, "5m")
     g5t = np.array([g["t"] for g in g5], dtype=np.int64)
     lev = _levels(m5)
@@ -148,6 +154,12 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             if not swept:
                 arm = None
                 continue
+        if ctx is not None:
+            _, e = ctx.estrutura(int(t // 10 ** 9), side, c[i], 0.0)   # inclui a vela i (ja fechada: entrada no fecho), nao a seguinte
+            ok = e["favor"] == 2 if filtro == "estrutura" else (e["p24"] < 0.5 if side == 1 else e["p24"] > 0.5)
+            if not ok:
+                arm = None
+                continue
         ent = c[i]
         arm_i0 = arm["i0"]
         if stop_mode == "wick":   # #252: no fim da wick da manipulacao + 1 tick
@@ -171,6 +183,13 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             for (_, _, px) in pools:
                 if side * (px - ent) > 0 and side * (tp - px) > 0 and (be is None or side * (px - be) < 0):
                     be = px
+        elif use_be and be_mode == "gap5s":   # #267: BE so num gap de 5m contrario que seja SPONSORED (nota do Antonio)
+            k5 = np.searchsorted(sgt, t, side="right")
+            for g in sg[max(0, k5 - 60):k5]:
+                if g["side"] == -side and t - g["t"] < 2 * 86400 * 10 ** 9:
+                    edge = g["lo"] if side == 1 else g["hi"]
+                    if side * (edge - ent) > 0 and side * (tp - edge) > 0 and (be is None or side * (edge - be) < 0):
+                        be = edge
         elif use_be:
             k5 = np.searchsorted(g5t, t, side="right")
             for g in g5[max(0, k5 - 60):k5]:
