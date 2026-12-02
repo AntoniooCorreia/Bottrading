@@ -1224,3 +1224,9 @@ max 2 abertas, perpetuos, stop 2 ATR, alvo 2R, parametros fixos:
 - **#244 smc-discount-bos-1h** (premium/discount + BOS): com estrutura de alta, so compra em DISCOUNT (abaixo do meio do
   intervalo dos ultimos 20 dias) quando a vela de 1h fecha acima do maximo das 5 velas anteriores (quebra de estrutura curta);
   espelho em PREMIUM para short. Max 24 velas.
+  Resultado (dev 2019-2024, perp, 8 moedas, max 2):
+  - #242 sweep 1h (#BK159): REPROVADA, -0.077R/trade, win 42%, 7/8 moedas negativas, -25.6%/ano. Comprar o "liquidity grab" do PDL perde.
+  - #243 FVG 4h (#BK160): REPROVADA (t +2.72 < 3; BTC e XRP negativos), +0.075R/trade, win 48%, +6.1%/ano, pior mes -6.8%. A unica com algo.
+  - #244 discount + BOS 1h (#BK161): REPROVADA, -0.107R/trade, win 39%, todas negativas, -9.0%/ano.
+  Leitura: o que funciona do SMC e a ESTRUTURA (topos/fundos, ja usada na #236); as entradas finas em 1h (sweep, discount) perdem para
+  os custos e para o ruido. O FVG de 4h tem um pouco de vantagem mas e mais fraco que a rutura simples com volume (#236).

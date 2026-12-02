@@ -1555,3 +1555,81 @@ for _n, _v in {"x-dc20-4h-struct-own-vol15-s2-tp2-mh12": (dc_struct_entry(20, 1.
                "x-dc20-4h-struct-btc-vol15-s2-tp2-mh12": (dc_struct_entry(20, 1.5, "btc"), "4h", 2.0, 2.0, 12)}.items():
     IDEAS[_n] = _v
     EXITS[_n] = {"signal_exit": False}
+
+
+# ---------- #24x (2026-12-02, chat): Smart Money Concepts / ICT em regras mecanicas, no sentido da estrutura diaria do BTC ----------
+def _btc_struct_bias(b: pd.DataFrame) -> pd.Series:
+    try:
+        from .swing import load_tf
+        btc = load_tf("btc", "1h", None)
+        ok = b.index.tz is not None and len(b) and btc.index[0] <= b.index[-1] and b.index[0] <= btc.index[-1]
+    except Exception:
+        ok = False
+    return _bias_on(b, btc) if ok else _bias_on(b, b)
+
+
+def _daily_prev(b: pd.DataFrame, col: str, how: str) -> pd.Series:
+    """Valor do dia ANTERIOR (maximo/minimo), conhecido a partir das 00:00 do dia seguinte."""
+    d = b[col].resample("1D").agg(how).dropna()
+    d.index = d.index + pd.Timedelta(days=1)
+    return d.reindex(d.index.union(b.index)).ffill().reindex(b.index)
+
+
+def smc_sweep_entry():
+    def f(b):
+        bias = _btc_struct_bias(b)
+        pdl, pdh = _daily_prev(b, "low", "min"), _daily_prev(b, "high", "max")
+        up = (b["low"] < pdl) & (b["close"] > pdl) & (bias > 0)
+        dn = (b["high"] > pdh) & (b["close"] < pdh) & (bias < 0)
+        return up.astype(float) - dn.astype(float)
+    return f
+
+
+def smc_fvg_entry(disp: float = 1.5, look: int = 12):
+    def f(b):
+        bias = _btc_struct_bias(b).to_numpy()
+        h, l, c = b["high"].to_numpy(), b["low"].to_numpy(), b["close"].to_numpy()
+        rng = (b["high"] - b["low"])
+        big = (rng > disp * rng.rolling(20).mean().shift(1)).to_numpy()
+        out = np.zeros(len(b))
+        bull = bear = None   # (inicio, topo do gap, fundo do gap, indice de criacao)
+        for i in range(2, len(b)):
+            # gap criado na vela i (confirmado no fecho de i); a vela de deslocamento e a i-1
+            if big[i - 1] and l[i] > h[i - 2]:
+                bull = (l[i], h[i - 2], i)
+            if big[i - 1] and h[i] < l[i - 2]:
+                bear = (h[i], l[i - 2], i)
+            if bull and i > bull[2] and i - bull[2] <= look:
+                top, bot, _ = bull
+                if l[i] <= top and c[i] > bot and bias[i] > 0:
+                    out[i] = 1.0
+                    bull = None
+            if bear and i > bear[2] and i - bear[2] <= look:
+                bot, top, _ = bear
+                if h[i] >= bot and c[i] < top and bias[i] < 0:
+                    out[i] = -1.0
+                    bear = None
+        return pd.Series(out, index=b.index)
+    return f
+
+
+def smc_discount_bos_entry(days: int = 20, n: int = 5):
+    def f(b):
+        bias = _btc_struct_bias(b)
+        d = b.resample("1D").agg({"high": "max", "low": "min"}).dropna()
+        hi, lo = d["high"].rolling(days).max(), d["low"].rolling(days).min()
+        mid = (hi + lo) / 2
+        mid.index = mid.index + pd.Timedelta(days=1)
+        mid = mid.reindex(mid.index.union(b.index)).ffill().reindex(b.index)
+        c = b["close"]
+        up = (bias > 0) & (c < mid) & (c > b["high"].rolling(n).max().shift(1))
+        dn = (bias < 0) & (c > mid) & (c < b["low"].rolling(n).min().shift(1))
+        return up.astype(float) - dn.astype(float)
+    return f
+
+
+for _n, _v in {"smc-sweep-1h-struct-s2-tp2-mh24": (smc_sweep_entry(), "1h", 2.0, 2.0, 24),
+               "smc-fvg-4h-struct-s2-tp2-mh12": (smc_fvg_entry(), "4h", 2.0, 2.0, 12),
+               "smc-discount-bos-1h-struct-s2-tp2-mh24": (smc_discount_bos_entry(), "1h", 2.0, 2.0, 24)}.items():
+    IDEAS[_n] = _v
+    EXITS[_n] = {"signal_exit": False}

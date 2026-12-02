@@ -59,7 +59,9 @@ falhou e porque, criar melhorias, testa-las no backtest e aplicar as que passam.
    o que aconteceu, porque, e um PLANO de 8-20 melhorias (cada uma UMA mudanca a uma estrategia da demo ou ideia nova para o regime
    atual, com hipotese e parametros fixos), commit ANTES de correr. As sessoes seguintes continuam o plano (le o IDEAS.md).
 3. "Trabalhadores": corre os backtests do plano EM PARALELO, ate 4 de cada vez (`python crypto_lab.py ... > /tmp/wN.log 2>&1 &` e
-   `wait`), sempre --venue perp, --num, --push, carteira de 8 moedas quando fizer sentido. Ate 4 por sessao, 24 na revisao toda.
+   `wait`), sempre --venue perp, --num, --push, carteira de 8 moedas quando fizer sentido. EM PARALELO da SEMPRE um --label K<n>
+   diferente a cada um (calcula os proximos com `python -c "import crypto_lab;print(crypto_lab.next_label())"` e soma 1, 2, 3): sem isso
+   os testes paralelos gravam todos na mesma carteira (aconteceu a 2026-12-02). Ate 4 por sessao, 24 na revisao toda.
 4. Aplica sozinho (sem perguntar): uma variante de uma estrategia da demo que bate a atual pela regra do journal_lab (R/trade +0.02R,
    t +0.3, trades >= 50%) entra em SPECS (pytest) e no fim `python demo_pick.py --push`. Ideia nova so entra se passar as regras da
    demo. Holdout: so com o OK do Antonio. K1 (#D1) nao muda. Nada de afinar parametros em grelha.
