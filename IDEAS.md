@@ -1366,3 +1366,11 @@ trade com R < 0 o dia acaba. Cada nova trade precisa de um sweep novo. Tudo o re
   long 21 trades +0.95R, short 21 +0.11R. REPROVADA no criterio (precisa de >= 100 trades e t >= 3.0). Aviso: a regra dos pilares
   nasceu de olhar para o journal do #255 (mesmos dados), por isso este resultado esta inflacionado ate ser visto fora da amostra
   (holdout 2025-26, so com o OK do Antonio, ou mais dados antigos de futuros).
+
+## 2026-12-02 (Claude, chat: regra do Antonio "a iFVG depois do sweep tem de ser feita no maximo em 4 velas"; registado ANTES de correr)
+Mesma mecanica, so muda a janela da confirmacao: a vela de 1m que inverte o FVG (iFVG com displacement) tem de fechar ate 4 velas
+depois da vela do sweep (antes: 30 minutos). Hipotese do Antonio: uma reacao rapida a liquidez mostra intencao; se demora, o sweep
+nao foi a manipulacao certa.
+- **#259 nq-bionic-dol-4v** = #253 (condicao 15m+, TP liquidez oposta 1R-3R) com iFVG ate 4 velas.
+- **#260 nq-bionic-sessao-4v** = #255 (setup de sessao) com iFVG ate 4 velas.
+- **#261 nq-bionic-sessao-ab-4v** = #258 (sessao, notas A/B, max 1 loss por dia) com iFVG ate 4 velas.
