@@ -11,3 +11,6 @@ live/state.json
 live/diario.log
 live/config.json
 data/crypto/*_5m.csv.gz
+live/state_c22.json
+live/config_c22.json
+live/diario_c22.log
