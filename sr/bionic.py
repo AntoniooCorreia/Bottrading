@@ -29,8 +29,9 @@ def _week_levels(m5: pd.DataFrame) -> list:
 
 
 def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max_risk: float = 50.0,
-                    min_risk_cost: float = 4.0, wait: int = 30, disp_mult: float = 1.5, setup: str = "htf") -> pd.DataFrame:
-    """setup='htf': #253/#254 (condicao FVG 15m+ obrigatoria). setup='sessao': #255 (so liquidez de sessao/dia/semana, condicao opcional)."""
+                    min_risk_cost: float = 4.0, wait: int = 30, disp_mult: float = 1.5, setup: str = "htf", day_rule: str = "1trade", min_pilares: int = 0) -> pd.DataFrame:
+    """setup='htf': #253/#254 (condicao FVG 15m+ obrigatoria). setup='sessao': #255 (so liquidez de sessao/dia/semana, condicao opcional).
+    day_rule='1trade': 1 trade por dia; '1loss': varias por dia ate a 1.a perda (#256-#258). min_pilares: #258 (>= 2 de 3)."""
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
     n = len(m1)
@@ -101,8 +102,11 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
             ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
             if ex is not None:
                 info["mfe"], info["mae"] = round(min(info["mfe"], 9.99), 2), round(min(info["mae"], 1.0), 2)
-                trades.append({**info, "exit_time": m1.index[i], "saida": float(ex), "R": (side * (ex - ent) - cost_pts) / risk,
+                rr_ = (side * (ex - ent) - cost_pts) / risk
+                trades.append({**info, "exit_time": m1.index[i], "saida": float(ex), "R": rr_,
                                "motivo": "SL" if hs else "TP" if ht else "tempo", "minutos": i - ti})
+                if day_rule == "1loss" and rr_ < 0:
+                    done_days.add(info["_tday"])
                 pos = None
             continue
         if ses[i] == 0 or tday[i] in done_days:
@@ -185,6 +189,8 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
             tgt = t12
             tp = t12[2] if t12 is not None else ent + side * risk
         lr = bool(tgt is not None and any(q is not tgt and abs(q[2] - tgt[2]) <= 5.0 for q in opp))
+        if min_pilares and (int(a["cond"] is not None) + int(bias[i] == side) + int(not lr)) < min_pilares:
+            continue
         z = a["cond"] or {"tf": None, "lo": np.nan, "hi": np.nan, "t": a["pool"][0]}
         info = {"mfe": 0.0, "mae": 0.0, "prem": round(float(a["prem"]), 2), "bias1h": int(bias[i]), "disp": round(float(body[i] / avgb[i]), 1),
                 "rr_alvo": round(abs(tp - ent) / risk, 2), "sweep_pts": round(float(h[a["ext"]] - a["pool"][2] if side == -1 else a["pool"][2] - l[a["ext"]]), 2),
@@ -194,6 +200,8 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
                 "sweep_t": m1.index[a["i0"]], "wick_t": m1.index[a["ext"]],
                 "cond_tf": z["tf"], "cond_lo": float(z["lo"]), "cond_hi": float(z["hi"]), "cond_t": pd.Timestamp(z["t"], tz="UTC"),
                 "ifvg_lo": float(g[1]), "ifvg_hi": float(g[2]), "ifvg_t": m1.index[g[0]], "be_lvl": None}
+        info["_tday"] = tday[i]
         pos = (side, ent, stop, tp, i, risk, info)
-        done_days.add(tday[i])
+        if day_rule == "1trade":
+            done_days.add(tday[i])
     return pd.DataFrame(trades)

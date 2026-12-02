@@ -6,15 +6,18 @@ from sr.bionic import backtest_bionic
 
 nq = load_fut1m("nq", "dev", adjusted=True)
 weeks = (nq.index[-1] - nq.index[0]).days / 7
-for mode, num, setup in (("dol", "#253", "htf"), ("1r2r", "#254", "htf"), ("dol", "#255", "sessao")):
+VAR = {"#253": ("dol", "htf", {}), "#254": ("1r2r", "htf", {}), "#255": ("dol", "sessao", {}),
+       "#256": ("dol", "htf", {"day_rule": "1loss"}), "#257": ("dol", "sessao", {"day_rule": "1loss"}),
+       "#258": ("dol", "sessao", {"day_rule": "1loss", "min_pilares": 2})}
+for num, (mode, setup, kw) in VAR.items():
     if len(sys.argv) > 1 and num.strip("#") not in sys.argv[1].split(","):
         continue
     t0 = time.time()
-    tr = backtest_bionic(nq, FUT_COST["nq"], tp_mode=mode, setup=setup)
+    tr = backtest_bionic(nq, FUT_COST["nq"], tp_mode=mode, setup=setup, **kw)
     r = tr["R"]
     t = r.mean() / (r.std(ddof=1) / math.sqrt(len(r)))
     g = lambda m: [int(m.sum()), round(r[m].mean(), 3) if m.sum() else None, round((r[m] > 0).mean() * 100, 1) if m.sum() else None]
-    out = {"num": num, "n": len(r), "por_semana": round(len(r) / weeks, 2), "meanR": round(r.mean(), 3), "t": round(t, 2),
+    out = {"num": num, "n": len(r), "por_semana": round(len(r) / weeks, 2), "dias_com_trade": int(tr["entry_time"].dt.tz_convert("America/New_York").dt.date.nunique()), "meanR": round(r.mean(), 3), "t": round(t, 2),
            "win": round((r > 0).mean() * 100, 1), "risco_mediano": round(tr["risk_pts"].median(), 1),
            "custo_medio_R": round((FUT_COST["nq"] / tr["risk_pts"]).mean(), 3),
            "por_ano": {str(y): round(v, 1) for y, v in r.groupby(tr["exit_time"].dt.year).sum().items()},

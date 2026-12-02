@@ -1359,3 +1359,10 @@ trade com R < 0 o dia acaba. Cada nova trade precisa de um sweep novo. Tudo o re
 - **#257 nq-bionic-sessao-1loss**: = #255 (setup de sessao) com a regra de 1 loss por dia.
 - **#258 nq-bionic-sessao-ab-1loss**: = #257 mas so entra com >= 2 dos 3 pilares do journal (condicao 15m+, bias de 1h a favor,
   alvo sem iguais) - a pista do journal do #255, agora testada como regra fixa.
+  Resultados (NQ futuro real, dev 2019-2024, custos MNQ):
+  #256 = igual ao #253 e #257 = igual ao #255 (0 dias com 2 trades): depois de uma trade ganha nunca aparece um 2.o setup no mesmo dia
+  (a liquidez do dia ja foi varrida e a sessao acaba). A regra de 1 loss por dia nao muda nada neste modelo. REPROVADAS.
+  #258 (so notas A/B): 42 trades (0.13/semana), +0.527R/trade, t +2.53, win 62%; todos os anos positivos menos 2021 (-0.8%);
+  long 21 trades +0.95R, short 21 +0.11R. REPROVADA no criterio (precisa de >= 100 trades e t >= 3.0). Aviso: a regra dos pilares
+  nasceu de olhar para o journal do #255 (mesmos dados), por isso este resultado esta inflacionado ate ser visto fora da amostra
+  (holdout 2025-26, so com o OK do Antonio, ou mais dados antigos de futuros).

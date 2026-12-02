@@ -13,7 +13,8 @@ from sr.swing import FUT_COST
 
 OUT = os.path.join("web", "bt", "nq-bionic")
 STRATS = {"#253": ("BionicNQ, alvo na liquidez do outro lado", "dol", "htf"), "#254": ("BionicNQ, alvo 1R-2R (regras do Antonio)", "1r2r", "htf"),
-          "#255": ("BionicNQ, setup de sessao (sem condicao obrigatoria)", "dol", "sessao")}
+          "#255": ("BionicNQ, setup de sessao (sem condicao obrigatoria)", "dol", "sessao"),
+          "#258": ("BionicNQ sessao, so notas A/B, max 1 loss por dia", "dol", "sessao", {"day_rule": "1loss", "min_pilares": 2})}
 
 
 def journal(r) -> dict:
@@ -58,8 +59,8 @@ def main():
     raw = load_fut1m("nq", "dev", adjusted=False)
     adj = (nq["close"] - raw["close"]).round(2)
     rows = []
-    for num, (_, mode, setup) in STRATS.items():
-        tr = backtest_bionic(nq, FUT_COST["nq"], tp_mode=mode, setup=setup)
+    for num, (_, mode, setup, *kw) in STRATS.items():
+        tr = backtest_bionic(nq, FUT_COST["nq"], tp_mode=mode, setup=setup, **(kw[0] if kw else {}))
         tr["num"] = num
         rows.append(tr)
     tr = pd.concat(rows, ignore_index=True)
