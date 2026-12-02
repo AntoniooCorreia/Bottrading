@@ -106,7 +106,12 @@ function btChart(el, bars, sp, old) {
     if (seen[k]) { seen[k].text += " · " + m.text; return false; }
     seen[k] = m; return true;
   }));
-  if (bars.length) ch.timeScale().setVisibleRange({from: Math.max(bars[0].time, sp.from), to: Math.min(bars[bars.length - 1].time, sp.e2 + sp.tf * 20)});
+  if (bars.length && sp.center) {   // centra no setup: do inicio do setup a saida, com margem e pelo menos ~60 velas visiveis
+    const off = btOff(sp.center[0]), tf = sp.tf;
+    const a = Math.floor((sp.center[0] + (tf < 86400 ? off : 0)) / tf) * tf, b = Math.floor((sp.center[1] + (tf < 86400 ? off : 0)) / tf) * tf;
+    const span = Math.max(b - a, 0), pad = Math.max(span * 0.35, 25 * tf), extra = Math.max(0, (60 * tf - (span + 2 * pad)) / 2);
+    ch.timeScale().setVisibleRange({from: Math.max(bars[0].time, a - pad - extra), to: Math.min(bars[bars.length - 1].time, b + pad + extra)});
+  } else if (bars.length) ch.timeScale().setVisibleRange({from: Math.max(bars[0].time, sp.from), to: Math.min(bars[bars.length - 1].time, sp.e2 + sp.tf * 20)});
   return ch;
 }
 
@@ -398,9 +403,23 @@ function rvFilter(L) {
   const f = S.rv.f;
   if (f === "g") return L.filter(t => t.R > 0);
   if (f === "p") return L.filter(t => t.R <= 0);
+  if (f === "be") return L.filter(t => rvOutcome(t).k === "BE");
   if (f === "sem") return L.filter(t => !(S.notes || {})[t.key]);
   if (f === "com") return L.filter(t => (S.notes || {})[t.key]);
   return L;
+}
+/* WIN / LOSS / BE e porque fechou (TP, SL, BE, tempo/sinal), a partir dos precos da trade */
+function rvOutcome(t) {
+  const risk = Math.abs(t.entry - t.sl) || 1e-9, near = (a, b) => a != null && b != null && Math.abs(a - b) <= risk * 0.03;
+  const ex = t.exit, nq = t.mercado === "nq";
+  if (t.t1 == null || ex == null) return {k: "ABERTA", c: "neu", txt: "Trade ainda aberta."};
+  const fim = nq ? "fim da sessão (12:00 NY / 03:00 NY)" : "sinal de saída ou tempo máximo da estratégia";
+  if (near(ex, t.entry) || (t.be != null && near(ex, t.be)))
+    return {k: "BE", c: "mid", txt: `Break-even: ${t.be != null ? `o preço chegou a ${btPx(t.be)} (o 1.º gap de 5m contrário no caminho), o stop passou para a entrada e ` : "o stop estava na entrada e "}o preço voltou à entrada antes do TP. Resultado ${rr(t.R, 2)} (só custos).`};
+  if (near(ex, t.tp)) return {k: "WIN", c: "ok", txt: `Bateu o TP em ${btPx(t.tp)}${t.journal && /alvo: ([^.]+)/i.exec(t.journal.porque || "") ? " (" + /alvo: ([^.]+)/i.exec(t.journal.porque)[1] + ")" : ""}: o preço foi entregar à liquidez/alvo. ${rr(t.R, 2)}.`};
+  if (near(ex, t.sl)) return {k: "LOSS", c: "bad", txt: `Bateu o SL em ${btPx(t.sl)} (stop inicial${nq ? ", fim da wick do sweep / manipulação" : ""}): o preço invalidou o setup antes de chegar ao alvo. ${rr(t.R, 2)}.`};
+  return t.R > 0 ? {k: "WIN", c: "ok", txt: `Fechou com lucro sem chegar ao TP: saiu por ${fim} em ${btPx(ex)}. ${rr(t.R, 2)}.`}
+                 : {k: "LOSS", c: "bad", txt: `Fechou a perder sem tocar no SL: saiu por ${fim} em ${btPx(ex)}. ${rr(t.R, 2)}.`};
 }
 function vRevisao() {
   rvLoadNotes();
@@ -440,14 +459,15 @@ function vRevisao() {
         <span class="small muted" id="rvMsg">${N.atualizado_em ? "guardada a " + new Date(N.atualizado_em).toLocaleString("pt-PT", {dateStyle: "short", timeStyle: "short"}) : "ainda sem opinião"}</span></div></div>` : "";
   const per = 20, pg = Math.floor(S.rv.sel / per), vis = L.slice(pg * per, pg * per + per);
   return `<div class="card"><div class="card-head"><div style="min-width:0;flex:1"><h2>Revisão de trades</h2><p class="hint">Escolhe o teste, passa setup a setup (← →), muda de timeframe e diz o que achas de cada trade. ${L0.length} trades · ${nNotas} com a tua opinião.</p>${sel}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${seg([["all", "Todas"], ["g", "Ganhas"], ["p", "Perdidas"], ["sem", "Sem opinião"], ["com", "Com opinião"]], S.rv.f, "(v=>{S.rv.f=v;S.rv.sel=0;render()})")}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${seg([["all", "Todas"], ["g", "Win"], ["p", "Loss"], ["be", "BE"], ["sem", "Sem opinião"], ["com", "Com opinião"]], S.rv.f, "(v=>{S.rv.f=v;S.rv.sel=0;render()})")}</div></div>
+    ${t ? (() => { const o = rvOutcome(t); return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px 14px;border-radius:10px;background:var(--surface-2);border-left:5px solid ${o.c === "ok" ? "var(--pos)" : o.c === "bad" ? "var(--neg)" : "var(--warn)"}"><span class="badge ${o.c}" style="font-size:15px;padding:4px 12px">${o.k}</span><span><b>Porque fechou:</b> ${esc(o.txt)}</span></div>`; })() : ""}
     ${info}${jtxt}
     <div style="display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap"><button class="btn" ${S.rv.sel > 0 ? "" : "disabled"} onclick="rvGo(-1)">‹ Anterior</button>
       <span class="small muted">trade ${L.length ? S.rv.sel + 1 : 0} de ${L.length}</span><button class="btn" ${S.rv.sel < L.length - 1 ? "" : "disabled"} onclick="rvGo(1)">Seguinte ›</button>${tfs}</div>
     <div id="rvslot" style="height:520px;border:1px solid var(--border);border-radius:10px;overflow:hidden"></div></div>
     ${form}
-    <div class="card"><div class="scroll"><table class="t"><thead><tr><th>Entrada (Lisboa)</th><th>Mercado</th><th>Lado</th><th class="num">Resultado</th><th>A tua opinião</th></tr></thead><tbody>
-      ${vis.map((x, i) => { const n = (S.notes || {})[x.key]; return `<tr class="click ${pg * per + i === S.rv.sel ? "sel" : ""}" onclick="S.rv.sel=${pg * per + i};render()"><td>${btFmt(x.t0)}</td><td>${esc(CN[x.mercado] || x.mercado)}</td><td>${x.up ? "▲ Long" : "▼ Short"}</td><td class="num ${cls(x.R)}">${rr(x.R, 2)}</td><td class="small">${n ? `${n.tinha_entrado ? "tinha entrado: " + (n.tinha_entrado === "nao" ? "não" : n.tinha_entrado) : ""} ${n.nota ? "· " + n.nota : ""} ${(n.tags || []).slice(0, 2).map(esc).join(", ")}` : `<span class="muted">—</span>`}</td></tr>`; }).join("")}
+    <div class="card"><div class="scroll"><table class="t"><thead><tr><th>Entrada (Lisboa)</th><th>Mercado</th><th>Lado</th><th>Fecho</th><th class="num">Resultado</th><th>A tua opinião</th></tr></thead><tbody>
+      ${vis.map((x, i) => { const n = (S.notes || {})[x.key]; return `<tr class="click ${pg * per + i === S.rv.sel ? "sel" : ""}" onclick="S.rv.sel=${pg * per + i};render()"><td>${btFmt(x.t0)}</td><td>${esc(CN[x.mercado] || x.mercado)}</td><td>${x.up ? "▲ Long" : "▼ Short"}</td><td>${(o => `<span class="badge ${o.c}">${o.k}</span>`)(rvOutcome(x))}</td><td class="num ${cls(x.R)}">${rr(x.R, 2)}</td><td class="small">${n ? `${n.tinha_entrado ? "tinha entrado: " + (n.tinha_entrado === "nao" ? "não" : n.tinha_entrado) : ""} ${n.nota ? "· " + n.nota : ""} ${(n.tags || []).slice(0, 2).map(esc).join(", ")}` : `<span class="muted">—</span>`}</td></tr>`; }).join("")}
     </tbody></table></div><div class="pager"><button class="btn icon" ${pg ? "" : "disabled"} onclick="S.rv.sel=${(pg - 1) * per};render()">‹</button><span>página ${pg + 1} de ${Math.max(1, Math.ceil(L.length / per))}</span><button class="btn icon" ${(pg + 1) * per < L.length ? "" : "disabled"} onclick="S.rv.sel=${(pg + 1) * per};render()">›</button></div></div>`;
 }
 function rvList() { const s = rvSources().find(x => x.id === S.rv.src); return s && S.rv.listKey === s.id && S.rv.list ? rvFilter(S.rv.list) : []; }
@@ -503,6 +523,12 @@ async function rvCrypto(coin, tf, a, b) {
   }
   return out.filter(x => x[0] <= b);
 }
+/* inicio do setup (liquidez/zonas/marcas, ou a entrada) e fim (saida): o grafico centra-se aqui em qualquer timeframe */
+function rvSpan(t) {
+  const ts = [t.t0, ...t.marks.map(m => m.t), ...t.zones.map(z => z.t2)].filter(v => v != null);
+  const ini = Math.min(...ts, t.t0 - 600), fim = Math.max(t.t1 || t.t0, t.t0);
+  return [ini, fim];
+}
 function rvMount() {
   const slot = document.getElementById("rvslot");
   if (!slot) return;
@@ -526,7 +552,7 @@ function rvMount() {
       if (z && z.time === tt) { z.high = Math.max(z.high, h); z.low = Math.min(z.low, l); z.close = c; } else bars.push({time: tt, open: o, high: h, low: l, close: c}); }
     const e1 = sh(t.t0), x = sh(t.t1 || t.t0), b0 = bars[0].time, cl = v => Math.max(b0, sh(v));
     const COL = {o: "rgba(255,152,0,", p: "rgba(156,39,176,", b: "rgba(41,98,255,"};
-    S.rv.chart = btChart(S.rv.el, bars, {up: t.up, tf, e1, e2: Math.max(x, e1 + 15 * tf), x, entry: t.entry, sl: t.sl, tp: t.tp, be: t.be,
+    S.rv.chart = btChart(S.rv.el, bars, {up: t.up, tf, e1, e2: Math.max(x, e1 + 15 * tf), x, center: rvSpan(t), entry: t.entry, sl: t.sl, tp: t.tp, be: t.be,
       exit: t.exit != null ? t.exit : bars[bars.length - 1].close, R: t.R, Rtxt: rr(t.R, 2), minMove: crypto ? undefined : .25, from: e1 - 120 * tf,
       zones: t.zones.map(z => ({t1: cl(z.t1), t2: sh(z.t2), lo: z.lo, hi: z.hi, label: z.label, c: COL[z.c] || COL.o})),
       lines: t.lines.map(q => ({t1: cl(q.t1), t2: sh(q.t2), p: q.p, label: q.label})),
