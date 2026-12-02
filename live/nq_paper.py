@@ -135,13 +135,13 @@ def bionic_trades(m1: pd.DataFrame) -> list[dict]:
 
 
 def _row(key, strategy, t0, t1, side, ent, sl, tp, saida, R, motivo, risco, tf, journal, vel, zonas=None) -> dict:
-    qty = RISCO_USD / (float(risco) * USD_PONTO)
+    qty = RISCO_USD / float(risco)   # USD por ponto (como as moedas: qty x variacao do preco = USD); MNQ = qty / 2
     return {"strategy": strategy, "status": "open" if t1 is None else "closed", "entry_time": t0.isoformat(),
             "entry_price": round(float(ent), 2), "stop": round(float(sl), 2), "tp": None if tp is None or pd.isna(tp) else round(float(tp), 2),
-            "side": side, "qty": round(qty, 4), "fee_eur": round(FUT_COST["nq"] * USD_PONTO * qty, 2),
+            "side": side, "qty": round(qty, 4), "fee_eur": round(FUT_COST["nq"] * qty, 2),
             "exit_time": "" if t1 is None else t1.isoformat(), "exit_price": "" if saida is None else round(float(saida), 2),
             "exit_reason": motivo, "pnl_eur": "" if R is None else round(R * RISCO_USD, 2), "r": "" if R is None else round(R, 3),
-            "spec": {"key": key, "tf": tf, "fonte": FONTE, "journal": journal, "velas": vel, "zonas": zonas, "mnq": round(qty * 10, 1)}}
+            "spec": {"key": key, "tf": tf, "fonte": FONTE, "journal": journal, "velas": vel, "zonas": zonas, "mnq": round(qty / 2, 1)}}
 
 
 def ja_no_painel() -> dict:
@@ -164,6 +164,19 @@ def main():
     fechadas = [r for r in rows if r["status"] == "closed"]
     saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
     print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")
+    # info de mercado para o painel (Conta demo > #D5): ultimo preco, variacao do dia e o que cada estrategia esta a fazer
+    hoje = d1.index[-1]
+    abertas = {r["strategy"]: r for r in rows if r["status"] == "open"}
+    estado = [{"estrategia": f"C22 {i}", "agora": ("em trade desde " + abertas[f"C22 {i}"]["entry_time"][:16].replace("T", " ") + " UTC")
+               if f"C22 {i}" in abertas else "sem sinal"} for i in C22]
+    estado.append({"estrategia": "#258 BionicNQ", "agora": "em trade" if "#258 BionicNQ" in abertas else
+                   "espera um sweep de liquidez nas sessoes NY 14:30-16:30 / Asia 01:00-03:00 (Lisboa)"})
+    px = float(m1["close"].iloc[-1])
+    supa.set_state("nq_live", {"px": round(px, 2), "at": m1.index[-1].isoformat(), "abertura_dia": round(float(d1["open"].iloc[-1]), 2),
+                               "fecho_ontem": round(float(d1["close"].iloc[-2]), 2), "dia": str(hoje.date()), "fonte": FONTE,
+                               "max_dia": round(float(m1[m1.index >= m1.index[-1].normalize()]["high"].max()), 2),
+                               "min_dia": round(float(m1[m1.index >= m1.index[-1].normalize()]["low"].min()), 2),
+                               "estrategias": estado, "corrida": pd.Timestamp.now(tz="UTC").isoformat()})
     antes = ja_no_painel()
     for r in rows:
         k, est = r["spec"]["key"], antes.get(r["spec"]["key"])

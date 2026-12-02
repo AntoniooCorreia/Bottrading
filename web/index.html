@@ -631,7 +631,7 @@ function vDemo(){
   const D={...D0,acc:D0.accs.find(x=>x.id===AC),pos:D0.pos.filter(p=>(p.account||1)===AC),eq:(D0.eq||[]).filter(e=>(e.account||1)===AC)};
   if(!D.acc) return tabs+`<div class="card"><div class="empty">Conta ainda não criada.</div></div>`;
   const a=D.acc||{balance:100000,start_balance:100000}, open=D.pos.filter(p=>p.status==="open"), closed=D.pos.filter(p=>p.status==="closed");
-  const px=D.px||{}; const unreal=open.reduce((s,p)=>s+(px[p.coin]?(+(p.side||1))*(+p.qty)*(px[p.coin]-(+p.entry_price)):0),0);
+  const px={...(D.px||{}),...(D0.nq?{nq:D0.nq.px}:{})}; const unreal=open.reduce((s,p)=>s+(px[p.coin]?(+(p.side||1))*(+p.qty)*(px[p.coin]-(+p.entry_price)):0),0);
   const eq=(+a.balance)+unreal, ret=(eq/(+a.start_balance)-1)*100;
   const wins=closed.filter(p=>+p.pnl_eur>0).length;
   const last=a.last_run?new Date(a.last_run).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"}):"ainda não correu";
@@ -676,7 +676,7 @@ function vDemo(){
     ${kpi("Rentabilidade",pc(ret,2),"desde o início da demo",cls(ret))}
     ${kpi("Trades fechadas",closed.length,closed.length?`${wins} ganhas (${Math.round(wins/closed.length*100)}%)`:"ainda nenhuma")}
     ${kpi("Abertas agora",open.length,`${X?"1 por moeda e estratégia":"máximo 1 por moeda"} · última verificação ${last}`)}</div>${how}${jcard}
-    <div class="card"><h2>Preços ao vivo</h2><p class="hint">Kraken, em dólares. Atualiza de 5 em 5 segundos${D.pxAt?" · "+D.pxAt.toLocaleTimeString("pt-PT"):""}. Variação desde a abertura do dia.</p>
+    ${AC===5?nqCard(D0.nq,open):""}<div class="card" style="${AC===5?"display:none":""}"><h2>Preços ao vivo</h2><p class="hint">Kraken, em dólares. Atualiza de 5 em 5 segundos${D.pxAt?" · "+D.pxAt.toLocaleTimeString("pt-PT"):""}. Variação desde a abertura do dia.</p>
       <div class="kpis sm" style="margin:0">${(()=>{const L=X?[...new Set(((conta&&conta.estrategias)||[]).flatMap(e=>e.coins||["btc","eth","sol"]))]:[]; return L.length?L:["btc","eth","sol"];})().map(c=>{const o=open.find(p=>p.coin===c); return `<div class="kpi"><div class="k">${CN[c]}</div><div class="v">${px[c]?nf(px[c],2)+" $":"—"}</div><div class="s"><span class="${cls((D.chg||{})[c])}">${pc((D.chg||{})[c],2)}</span>${o?` · em posição, stop ${nf(+o.stop,2)} $`:" · sem posição"}</div></div>`;}).join("")}</div></div>
     ${X?expSigCard(D,open,AC):sigCard(D,open)}
     ${X?"":`<div class="card"><h2>Como funciona</h2><div class="small" style="color:var(--text-2)">
@@ -785,11 +785,21 @@ async function loadSig(){
     S.demo={...(S.demo||{}),sig}; if(S.route==="demo"&&S.demo.acc) render();
   }catch(e){console.error(e);}
 }
+/* #D5: info do mercado do NQ (gravada pelo robo live/nq_paper.py a cada corrida; Yahoo NQ=F, ~10 min de atraso) */
+function nqCard(n,open){
+  if(!n) return `<div class="card"><h2>Mercado do NQ</h2><div class="empty">O robô da demo NQ ainda não correu (falta o segredo BT_WRITE_TOKEN no GitHub ou a primeira corrida).</div></div>`;
+  const ch=(n.px/n.fecho_ontem-1)*100, at=new Date(n.at), mins=Math.round((Date.now()-at)/60000), o=open[0];
+  return `<div class="card"><h2>Mercado do NQ</h2><p class="hint">${esc(n.fonte)} · última vela ${at.toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})} (há ${mins} min) · o robô atualiza de 10 em 10 min nas sessões e de hora a hora no resto do dia.</p>
+    <div class="kpis sm" style="margin:0"><div class="kpi"><div class="k">Nasdaq (NQ=F)</div><div class="v">${nf(n.px,2)}</div><div class="s"><span class="${cls(ch)}">${pc(ch,2)}</span> desde o fecho de ontem${o?` · em posição, stop ${nf(+o.stop,2)}`:" · sem posição"}</div></div>
+      <div class="kpi"><div class="k">Hoje</div><div class="v">${nf(n.min_dia,2)} – ${nf(n.max_dia,2)}</div><div class="s">mínimo – máximo · abertura ${nf(n.abertura_dia,2)}</div></div></div>
+    <table class="t" style="margin-top:10px"><thead><tr><th>Estratégia</th><th>Agora</th></tr></thead><tbody>${(n.estrategias||[]).map(e=>`<tr><td><code>${esc(e.estrategia)}</code></td><td>${esc(e.agora)}</td></tr>`).join("")}</tbody></table></div>`;
+}
 async function loadDemo(){
   try{
     const [acc,pos,eqs,jr,pz]=await Promise.all([q("paper_account?select=*&order=id.asc"),q("paper_positions?select=*&order=id.asc"),q("paper_equity?select=at,equity,account&order=at.asc&limit=10000"),
       q("paper_journal?select=*&order=id.desc&limit=300").catch(()=>[]),q("paper_pause?select=*").catch(()=>[])]);
-    S.demo={...(S.demo||{}),accs:acc,acc:acc[0],pos,eq:eqs,jr,pz}; if(S.route==="demo") render();
+    const nq=await q("state?select=value&key=eq.nq_live").then(r=>r[0]&&r[0].value).catch(()=>null);
+    S.demo={...(S.demo||{}),accs:acc,acc:acc[0],pos,eq:eqs,jr,pz,nq}; if(S.route==="demo") render();
   }catch(e){console.error(e);}
 }
 /* precos ao vivo da Kraken de 5 em 5 segundos (so no browser; o bot vigia os stops de minuto a minuto) */
