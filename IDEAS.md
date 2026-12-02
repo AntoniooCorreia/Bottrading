@@ -1351,3 +1351,11 @@ Fasquia: >= 100 trades no NQ, meanR > 0, t >= 3.0; mostrar Asia vs NY.
   sem condicao 15m+ (124) -0.08R vs com condicao 1h (26) +0.44R; bias de 1h a favor (60) +0.24R vs contra (110) -0.12R. REPROVADA.
   Journal por nota (so pista, visto depois): A 10 trades +0.89R, B 32 +0.41R, C 128 -0.17R. Nem soltando a condicao se chega a 3/semana:
   o que corta e o sweep de liquidez de sessao + premium/tempo + iFVG em 30 min + alvo 1R-3R, com 1 trade por dia.
+
+## 2026-12-02 (Claude, chat: regra do Antonio "no maximo 1 loss por dia"; registado ANTES de correr)
+Em vez de 1 trade por dia: pode haver varias trades no mesmo dia de negociacao (NY + Asia), uma de cada vez, mas depois da 1.a
+trade com R < 0 o dia acaba. Cada nova trade precisa de um sweep novo. Tudo o resto igual ao modelo de origem.
+- **#256 nq-bionic-dol-1loss**: = #253 (condicao 15m+, TP liquidez oposta 1R-3R) com a regra de 1 loss por dia.
+- **#257 nq-bionic-sessao-1loss**: = #255 (setup de sessao) com a regra de 1 loss por dia.
+- **#258 nq-bionic-sessao-ab-1loss**: = #257 mas so entra com >= 2 dos 3 pilares do journal (condicao 15m+, bias de 1h a favor,
+  alvo sem iguais) - a pista do journal do #255, agora testada como regra fixa.
