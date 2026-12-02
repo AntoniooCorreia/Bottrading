@@ -266,7 +266,9 @@ function btOpenDemo(id) {
   const ts0 = Math.floor(Date.parse(p.entry_time) / 1000), open = p.status === "open";
   const ts1 = open ? Math.floor(Date.now() / 1000) : Math.floor(Date.parse(p.exit_time) / 1000);
   const sd = +(p.side || 1), e = +p.entry_price, st = +p.stop, risk = Math.abs(e - st), ex = open ? null : +p.exit_price;
-  btShow({coin: p.coin, title: "#D" + (p.account || 1) + " · " + p.strategy + (open ? " · ABERTA" : ""), tf: (p.spec || {}).tf || "1h", ts0, ts1, up: sd === 1,
+  const sp = p.spec || {};
+  btShow({coin: p.coin, title: "#D" + (p.account || 1) + " · " + p.strategy + (open ? " · ABERTA" : ""), tf: sp.tf || "1h", ts0, ts1, up: sd === 1,
+    velas: sp.velas, journal: sp.journal, fonte: sp.fonte, zonas: sp.zonas,
     entry: e, sl: st, tp: p.tp ? +p.tp : null, be: null, exit: ex, open, R: p.r != null ? +p.r : (ex != null && risk ? sd * (ex - e) / risk : 0),
     Rtxt: p.r != null ? rr(+p.r, 2) : open ? "em aberto" : "—"});
 }
@@ -290,11 +292,11 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") btGo(-1);
 });
 function btShow(s) {
-  const tfs = BTTF[s.tf] || 3600, sym = BTSYM[s.coin];
+  const tfs = BTTF[s.tf] || 3600, sym = BTSYM[s.coin] || "NQ";
   const risk = Math.abs(s.entry - s.sl), rrr = s.tp != null && risk ? Math.abs(s.tp - s.entry) / risk : null;
   const nome = (typeof CN !== "undefined" && CN[s.coin]) || s.coin.toUpperCase();
   btModal(`<div class="card-head" style="margin-bottom:6px"><div><h2 style="margin:0">${esc(nome)} · ${s.up ? "Long ▲" : "Short ▼"}</h2>
-      <p class="hint" style="margin:2px 0 0"><code>${esc(s.title)}</code> · velas de ${esc(s.tf)} (Binance ${sym}) · hora de Lisboa</p></div>
+      <p class="hint" style="margin:2px 0 0"><code>${esc(s.title)}</code> · velas de ${esc(s.tf)} (${esc(s.fonte || "Binance " + sym)}) · hora de Lisboa</p></div>
       <button class="btn" onclick="btClose()">Fechar ✕</button></div>
     <div class="kpis sm">
       ${kpi("Entrada", btPx(s.entry), btFmt(s.ts0))}
@@ -302,12 +304,19 @@ function btShow(s) {
       ${kpi("Alvo", s.tp != null ? btPx(s.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "sai pelo sinal ou pelo tempo máximo")}
       ${kpi("Resultado", s.Rtxt, s.open ? "trade ainda aberta" : "saída " + btPx(s.exit) + " · " + btFmt(s.ts1), cls(s.R))}
     </div>
+    ${s.journal ? `<div style="border:1px solid var(--border);border-left:4px solid ${s.R > 0 ? "var(--pos)" : "var(--neg)"};border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface-2)">
+      <b>📓 Journal</b>${s.journal.nota ? ` <span class="badge">Nota ${esc(s.journal.nota)}</span>` : ""}${s.journal.causa ? ` <span class="badge">${esc(s.journal.causa)}</span>` : ""}
+      <p style="margin:4px 0 2px"><b>Porque entrou:</b> ${esc(s.journal.porque || "")}</p>${s.journal.aconteceu ? `<p style="margin:2px 0"><b>O que aconteceu:</b> ${esc(s.journal.aconteceu)}</p>` : ""}${s.journal.licao ? `<p style="margin:2px 0"><b>Lição:</b> ${esc(s.journal.licao)}</p>` : ""}</div>` : ""}
     <div id="btmchart" style="height:min(520px,60vh);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px"><div class="empty">A carregar as velas…</div></div>
     <p class="hint" style="margin-top:8px">Caixa verde = até ao alvo · caixa vermelha = até ao stop · tracejado azul = BE · tracejado da entrada à saída = o caminho da trade. Velas da Binance (podem diferir uns cêntimos da Kraken). Esc fecha.</p>`);
   const pre = 80, post = 25, n = Math.min(1000, Math.ceil((s.ts1 - s.ts0) / tfs) + pre + post);
   const start = (Math.floor(s.ts0 / tfs) - pre) * tfs;
   const iv = BTTF[s.tf] ? s.tf : "1h";
-  Promise.all([btLib(), fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${start * 1000}&limit=${n}`).then(x => x.json())])
+  const kl = s.velas ? Promise.resolve(s.velas.map(v => [v[0] * 1000, v[1], v[2], v[3], v[4]])) :
+    fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${start * 1000}&limit=${n}`).then(x => x.json());
+  Promise.all([btLib(), kl])
+  /* velas guardadas com a trade (NQ, demo #D5) ou Binance (cripto) */
+  .then(x => x)
     .then(([, k]) => {
       const el = document.getElementById("btmchart");
       if (!el) return;
@@ -317,7 +326,10 @@ function btShow(s) {
       const bars = k.map(r => ({time: Math.floor(r[0] / 1000) + off, open: +r[1], high: +r[2], low: +r[3], close: +r[4]}));
       const e1 = sh(s.ts0), x = sh(s.ts1);
       S.btm = btChart(el, bars, {up: s.up, tf: tfs, e1, e2: Math.max(x, e1 + 12 * tfs), x, entry: s.entry, sl: s.sl, tp: s.tp, be: s.be,
-        exit: s.exit != null ? s.exit : bars[bars.length - 1].close, R: s.R, Rtxt: s.Rtxt, from: e1 - pre * tfs}, S.btm);
+        exit: s.exit != null ? s.exit : bars[bars.length - 1].close, R: s.R, Rtxt: s.Rtxt, from: e1 - pre * tfs,
+        lines: s.zonas && s.zonas.liq ? [{t1: bars[0].time, t2: e1, p: s.zonas.liq[1], label: s.zonas.liq[0] + " (liquidez)"}] : [],
+        zones: s.zonas ? [s.zonas.cond && {t1: bars[0].time, t2: e1, lo: s.zonas.cond[1], hi: s.zonas.cond[2], label: "FVG " + s.zonas.cond[0] + " (condição)"},
+          s.zonas.ifvg && {t1: Math.max(bars[0].time, e1 - 20 * tfs), t2: e1, lo: s.zonas.ifvg[0], hi: s.zonas.ifvg[1], label: "iFVG 1m", c: "rgba(156,39,176,"}].filter(Boolean) : []}, S.btm);
     })
     .catch(() => { const el = document.getElementById("btmchart"); if (el) el.innerHTML = '<div class="empty">Não consegui carregar as velas da Binance.</div>'; });
 }
