@@ -45,7 +45,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
                   wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
-                  filtro: str | None = None,
+                  filtro: str | None = None, so_ny: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -53,6 +53,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     ny = m1.index.tz_convert(NY)
     mins = np.asarray(ny.hour * 60 + ny.minute)
     ses = np.where((mins >= 570) & (mins < 660), 1, np.where((mins >= 1200) & (mins < 1290), 2, 0))
+    if so_ny:   # #270: so a sessao de NY 9:30
+        ses = np.where(ses == 1, 1, 0)
     tday = np.asarray((ny + pd.Timedelta(hours=6)).normalize().asi8)
     flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 180) & (mins < 570))
     bias = _bias_on(m1)

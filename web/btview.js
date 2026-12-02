@@ -616,8 +616,6 @@ function rvFichaCrypto(t) {
     if (con.length === 2) o.push("Contra o 1h e o diario: eu nao pegava nesta.");
     else if (fav.length === 2) o.push("Tudo alinhado (1h e diario a favor).");
     else if (con.length && !fav.length) o.push("Contra uma tendencia e nenhuma a favor: setup fraco.");
-    if (side === 1 && p24 > .75) o.push(`Long em premium (${Math.round(p24 * 100)}% do range de 24h): compra cara.`);
-    if (side === -1 && p24 < .25) o.push(`Short em discount (${Math.round(p24 * 100)}% do range de 24h): venda barata.`);
     S.rv.fc[t.key] = {...I, estrutura: est, obs: (o.join(" ") || "Trade normal do setup.") + ` (MFE +${nf(mfe, 2)}R, MAE -${nf(mae, 2)}R, velas de 1h.)`};
     const cur = rvList()[S.rv.sel];
     if (cur && cur.key === t.key) render();

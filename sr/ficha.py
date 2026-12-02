@@ -135,10 +135,6 @@ def observacao(e: dict, d: dict, R: float, be: bool, risk_pts: float, cost_pts: 
         o.append("Contra uma das tendencias e sem nenhuma a favor: setup fraco.")
     elif e["favor"] == 2:
         o.append("Tudo alinhado (1h e diario a favor): era das boas para tamanho normal.")
-    if side == 1 and e["p24"] > 0.75:
-        o.append(f"Long em premium ({e['p24']:.0%} do range de 24h): compra cara, pouco espaco ate ao topo.")
-    elif side == -1 and e["p24"] < 0.25:
-        o.append(f"Short em discount ({e['p24']:.0%} do range de 24h): venda barata, pouco espaco ate ao fundo.")
     cr = cost_pts / max(risk_pts, 1e-9)
     if cr >= 0.12:
         o.append(f"Stop curto ({risk_pts:.1f} pts): so os custos levam {cr:.2f}R; com stops destes nao ha vantagem que sobreviva.")

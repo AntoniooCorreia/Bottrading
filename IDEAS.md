@@ -1441,3 +1441,9 @@ Resultados (dev 2019-2024, futuros MNQ; base #250: 1051 trades, -0.090R, t -3.60
   #269 (long em discount / short em premium): 325 trades, -0.106R, t -2.93, win 17.5%. PIOR. REPROVADA.
   Leitura: a estrutura maior e o unico filtro que ajuda; premium/discount no range de 24h nao. Proximo passo com fundamento:
   #268 so na sessao de NY (registar antes; e escolha feita depois de ver os numeros por sessao -> desconfiar).
+
+## 2026-12-02 20:50 (Claude, chat com o Antonio): #270 = #268 so na sessao de NY
+- **#270 nq-continuacao-estrutura-ny**: = #268 (BE no 1.o gap de 5m contrario, so com 1h e diario a favor) e so a sessao de NY 9:30.
+  AVISO: escolhido DEPOIS de ver o #268 por sessao (NY -0.002R vs Asia -0.075R) -> o dev esta inflacionado por construcao.
+  So conta se se confirmar fora da amostra (holdout 2025-26, so com o OK do Antonio). Fasquia normal: >= 100 trades, t >= 3.0.
+Tambem: a observacao do Claude deixa de chamar "compra cara" ao long em premium (o #269 mostrou o contrario nesta familia).

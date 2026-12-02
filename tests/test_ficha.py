@@ -29,4 +29,4 @@ def test_observacao_casos():
     e = {"contra": 2, "favor": 0, "p24": 0.9}
     d = {"mfe": 0.1, "mae": 1.0, "tp_depois": False, "sl_depois": False, "min": 10}
     txt = observacao(e, d, -1.0, False, 10, 1.1, 1, 1.0)
-    assert "falsa partida" in txt and "nao pegava" in txt and "premium" in txt
+    assert "falsa partida" in txt and "nao pegava" in txt
