@@ -1285,3 +1285,7 @@ tomar os melhores, ~3 por semana. Opera so o NQ (MNQ); ES/Dow correm so como det
   Alvo: liquidez (maximo/minimo do dia anterior, Asia, Londres, topos/fundos de 1h) entre 1R e 2R; se nao houver, 1R.
   Break-even: se ha um FVG de 5m contrario entre a entrada e o alvo, quando o preco lhe toca o stop passa para a entrada.
   Custos MNQ. Dados: CFD do US100 (Dukascopy) como aproximacao do NQ (o Antonio quer futuro NQ: falta arranjar esses dados).
+  Resultado #248 (NQ dev, aproximacao CFD, custos MNQ): 1472 trades (~4.7/semana, 1 por dia), -0.104R/trade, t -5.01, win 26%;
+  843 trades acabaram em break-even (o FVG de 5m no caminho existe quase sempre e e tocado cedo); todos os anos negativos.
+  NY 9:30: 336 trades -0.084R; Asia 20:00: 1136 trades -0.110R. Diagnostico (nao e variante nova): sem a regra de BE -0.143R,
+  win 45%; sem BE e sem custos ~-0.02R. REPROVADA. Os custos pesam ~0.12R por trade porque os stops sao curtos.
