@@ -44,7 +44,7 @@ def _bias_on(m1: pd.DataFrame) -> np.ndarray:
 def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: pd.DataFrame | None = None,
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
                   wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
-                  liq_sweep: bool = False, be_mode: str = "gap5",
+                  liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -88,12 +88,22 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             side, ent, stop, tp, ti, be_lvl, risk, s0, info = pos
             hs = (l[i] <= stop) if side == 1 else (h[i] >= stop)
             ht = (h[i] >= tp) if side == 1 else (l[i] <= tp)
-            ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
+            if time_exit == "flat":
+                ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
+            else:   # #265/#266: sem saida por tempo, so TP ou SL (se abrir ja para la do stop, sai na abertura: gap)
+                gap_sl = (o[i] <= stop) if side == 1 else (o[i] >= stop)
+                gap_tp = (o[i] >= tp) if side == 1 else (o[i] <= tp)
+                ex = o[i] if (gap_sl or gap_tp) else stop if hs else tp if ht else None
             if ex is not None:
                 trades.append({"entry_time": m1.index[ti], "exit_time": m1.index[i], "side": side, "sessao": s0,
                                "risk_pts": risk, "R": (side * (ex - ent) - cost_pts) / risk, "be": stop == ent, "saida": ex, **info})
                 pos = None
             elif be_lvl is not None and ((side == 1 and h[i] >= be_lvl) or (side == -1 and l[i] <= be_lvl)):
+                pos = (side, ent, ent, tp, ti, None, risk, s0, info)
+            elif stop != ent and side * (c[i] - ent) > 0 and (
+                    (time_exit == "be" and flat[i]) or
+                    (time_exit == "cons" and i - ti >= 30 and h[i - 29:i + 1].max() - l[i - 29:i + 1].min() < 0.5 * risk)):
+                # PA lenta: #265 = chegou a hora de fecho da janela; #266 = 30 min com range < 0.5R. Em lucro -> stop para a entrada
                 pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             continue
         # gaps furados (fecho para la do outro lado) morrem

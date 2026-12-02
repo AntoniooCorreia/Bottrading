@@ -1406,3 +1406,14 @@ Observacao do Claude. Codigo em sr/ficha.py (NQ e demo) e rvFichaCrypto em web/b
 Estrutura = so o que se sabia antes da entrada: swings de 1h (fractal 2+2, confirmados 2h depois), diario (fecho de ontem vs media 20,
 PDH/PDL) e posicao no range de 24h. Observacao = regras fixas (BE e depois TP, devolveu > 0.8R, falsa partida < 0.2R, stop caçado,
 contra 1h e diario, long em premium > 75% / short em discount < 25%, custos >= 0.12R, alvo < 1.05R). Nao e afinada aos resultados.
+
+## 2026-12-02 18:55 (Claude, chat com o Antonio): sem saida por tempo, so TP ou SL; PA lenta -> BE
+Pedido do Antonio: "nao sair por tempo... quero que a trade bata nos limites, se tiver a consolidar colocas BE porque a PA esta lenta
+e ou vai BE ou TP". Base #250 (BE no 1.o gap de 5m contrario). Parametros fixos, registado ANTES de correr:
+- **#265 nq-continuacao-semtempo-be**: = #250 sem a saida das 12:00/03:00 NY. Quando chega essa hora com a trade ainda aberta:
+  se esta em lucro, o stop vai para a entrada (BE); se esta a perder, fica o stop original. A trade so acaba no TP, SL ou BE.
+- **#266 nq-continuacao-semtempo-cons**: = #250 sem saida por tempo; a qualquer altura, se os ultimos 30 min tiverem range < 0.5R
+  (consolidacao) e o preco estiver em lucro, o stop vai para a entrada.
+Hipotese: as trades que nao chegam ao alvo na janela ainda tem a continuacao por fazer; segurar com o risco a zero apanha os TP
+que a saida por tempo cortava. Em ambos, se o mercado abrir para la do stop/alvo (gap), sai na abertura (realista).
+Aviso: so 21 de 1051 trades do #250 saiam por tempo; o #266 mexe em muitas mais (o BE por consolidacao atua dentro da janela).
