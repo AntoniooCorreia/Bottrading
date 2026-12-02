@@ -1267,3 +1267,8 @@ tomar os melhores, ~3 por semana. Opera so o NQ (MNQ); ES/Dow correm so como det
   fundo/topo de 5m das ultimas 2h dentro do gap +1; sessao NY +1; alvo >= 2R +1; gap com mais de 2 dias -1; gap ja tocado antes -1.
   Limiar: o valor minimo da ficha que da ~3 trades/semana no NQ, escolhido SO pela contagem de setups (sem olhar para o R).
   Cada trade fica com a lista de pros e contras (narrativa).
+  Resultado #247 (NQ, dev 2019-2024, custos MNQ): 13 449 setups de rejeicao; limiar escolhido pela contagem = ficha >= 6 -> 916 trades
+  (2.9/semana), -0.128R/trade, t -2.96, win 38%; todos os anos negativos (2019 -19%, 2020 -34%, 2021 -22%, 2022 -16%, 2023 -6%, 2024 -21%).
+  NY 662 trades -0.066R; Asia 254 trades -0.288R. REPROVADA.
+  A ficha nao separa os bons setups: ficha <=2 -0.07R, 2-4 -0.09R, 4-6 -0.13R, 6-8 -0.12R, >8 -0.05R (146). Gaps de 3h -0.05R vs 15m -0.12R.
+  "Bias a favor" (-0.12R vs -0.05R) e "caminho livre" (-0.12R vs -0.07R) nao ajudam; vela forte e sweep ajudam pouco (+0.02R).
