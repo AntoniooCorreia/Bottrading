@@ -1207,3 +1207,7 @@ A #236 entra na demo Swing (#D2) nos dois sentidos (engine.ts com structureBiasA
 Escolha da altcoin feita ANTES e SEM olhar para o holdout: SOL (a altcoin mais liquida e mais volatil das 8, com perpetuos na Kraken).
 - **#240 #236 so BTC + SOL** (max 2 abertas, perp, dev 2019-2024): menos moedas = menos risco junto, mas menos trades.
 - **#241 #236 so BTC + ETH + SOL** (max 2 abertas): o meio-termo, as 3 moedas do criterio oficial.
+  Resultado: BTC+SOL (#BK157) +7.4%/ano, pior mes -4.4%, pior queda -14.1%, 39 trades/ano (~0.75/semana), win 50%.
+  BTC+ETH+SOL (#BK158) +12.7%/ano, pior mes -5.5%, queda -17.7%, 54 trades/ano (~1/semana). 8 moedas max 2 (#239): +17.2%/ano,
+  pior mes -7.6%, queda -12.0%, 85 trades/ano. Menos moedas = menos trades e MENOS ganho, e a queda nao melhora (fica pior que com 8):
+  o que segura o risco e o limite de abertas, nao cortar moedas.
