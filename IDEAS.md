@@ -1315,3 +1315,18 @@ Fasquia: >= 100 trades no NQ no dev, meanR > 0 e t >= 3.0; mostra-se o resultado
   fica no extremo da wick da manipulacao + 1 tick (0.25), sem ir ao outro lado do gap. Sem BE. Resto igual.
   Resultado #252 (stop no fim da wick): 1069 trades (3.4/semana), -0.141R, t -4.33, win 45%; risco mediano 12 pontos -> custo 0.10R;
   Asia -0.163R, NY -0.102R; todos os anos negativos. REPROVADA (stop mais curto = mais custo por R, sem melhorar a win rate).
+
+## 2026-12-02 (Claude, chat: modelo do mentor BionicNQ "4 Pillars to Profitability", PowerPoint enviado pelo Antonio; registado ANTES de correr)
+Regras tiradas dos slides (liquidez, imbalances, condicao + confirmacao em LTF, tempo + preco) e confirmadas pelo Antonio
+(sessoes NY + Asia, dois alvos). NQ futuro real (data/fut1m), 1m, dev 2019-2024, custos MNQ. Parametros fixos.
+- **#253 nq-bionic-dol**: liquidez = PWH/PWL, PDH/PDL, maximos/minimos da Asia e de Londres, topos/fundos de 1h confirmados, ainda nao
+  tocados. Sessoes (hora de NY): 9:30-11:30 e 20:00-22:00; 1 trade por dia; sai as 12:00 / 03:00. Setup short (long ao contrario):
+  (1) uma vela de 1m da sessao varre um maximo de liquidez (high acima); (2) premium: o maximo do sweep esta acima dos 50% do range das
+  ultimas 24h; (3) condicao: o extremo das ultimas 15 velas toca um FVG bearish ativo de 15m, 30m ou 1h (ativo = nenhum corpo fechou
+  atraves); (4) tempo: o fecho da vela do sweep esta acima da abertura das 9:30 e das 10:00 (Asia: 20:00 e 21:00), as que ja existam;
+  (5) confirmacao ate 30 min depois do sweep: uma vela de 1m bearish com corpo >= 1.5x a media dos 20 anteriores fecha abaixo de um FVG
+  bullish de 1m formado desde 20 min antes do sweep (iFVG). Entrada no fecho. SL no fim da wick do sweep (extremo ate a entrada) + 1 tick.
+  Risco 4x custo a 50 pontos. TP = a liquidez do outro lado ainda nao tocada mais proxima a >= 1R; se estiver acima de 3R ou nao existir,
+  nao ha trade. Marca "LR" se essa liquidez tiver outra a <= 5 pontos (iguais = baixa resistencia); resultado separado com e sem LR.
+- **#254 nq-bionic-1r2r**: mesmas entradas; TP = liquidez entre 1R e 2R, senao 1R (regras do Antonio). Trades sem TP no #253 entram aqui.
+Fasquia: >= 100 trades no NQ, meanR > 0, t >= 3.0; mostrar Asia vs NY.
