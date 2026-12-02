@@ -1450,3 +1450,10 @@ Tambem: a observacao do Claude deixa de chamar "compra cara" ao long em premium 
 Resultado #270 (dev 2019-2024): 95 trades (0.3/semana), -0.015R, t -0.17, win 35.8%, pior queda -5.4R; long -0.082R (69), short +0.164R (26).
   Praticamente 0 (antes de custos ~+0.04R), mesmo com a escolha feita a olhar para os numeros. Menos de 100 trades. REPROVADA.
   Leitura: o modelo de continuacao mecanizado nao tem vantagem no NQ 2019-2024; os filtros so o aproximam de 0.
+
+## 2026-12-02 21:00 (Claude, chat): C22 reconfirmada com futuros reais (Databento, dev 2019-2024, nada novo afinado)
+As 5 ideias da C22 (feitas com precos Dukascopy) corridas nas velas reais do NQ: rsi2-dip-d 39 trades +0.067R; ibs-cash-1h 250
++0.131R (t 1.79); down3-d 49 +0.077R; ibs-bear-d 55 +0.077R; double7-d 72 +0.128R. TODAS positivas, nenhuma com t >= 3.
+Carteira (1 de cada vez, paragem do mes a -3%): 266 trades (0.85/semana), +0.090R, t 1.52, win 58%, ~+4%/ano,
+por ano 2019 +2.8, 2020 +14.4, 2021 +0.5, 2022 +0.4, 2023 +11.8, 2024 -6.0; pior mes -3.8%, pior queda -16.5%.
+Leitura: a vantagem de comprar quedas no NQ confirma-se nos dados reais, mas e pequena e nao passa o criterio (t < 3).
