@@ -43,7 +43,7 @@ def _bias_on(m1: pd.DataFrame) -> np.ndarray:
 
 def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: pd.DataFrame | None = None,
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
-                  wait: int = 45, disp_mult: float = 1.5) -> pd.DataFrame:
+                  wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap") -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
     n = len(m1)
@@ -83,16 +83,16 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             small.append((i - 1, h[i - 1], l[i - 3], -1))
         small = small[-80:]
         if pos is not None:
-            side, ent, stop, tp, ti, be_lvl, risk, s0 = pos
+            side, ent, stop, tp, ti, be_lvl, risk, s0, info = pos
             hs = (l[i] <= stop) if side == 1 else (h[i] >= stop)
             ht = (h[i] >= tp) if side == 1 else (l[i] <= tp)
             ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
             if ex is not None:
                 trades.append({"entry_time": m1.index[ti], "exit_time": m1.index[i], "side": side, "sessao": s0,
-                               "risk_pts": risk, "R": (side * (ex - ent) - cost_pts) / risk, "be": stop == ent})
+                               "risk_pts": risk, "R": (side * (ex - ent) - cost_pts) / risk, "be": stop == ent, "saida": ex, **info})
                 pos = None
             elif be_lvl is not None and ((side == 1 and h[i] >= be_lvl) or (side == -1 and l[i] <= be_lvl)):
-                pos = (side, ent, ent, tp, ti, None, risk, s0)
+                pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             continue
         # gaps furados (fecho para la do outro lado) morrem
         act = [g for g in act if not ((g["side"] == 1 and c[i] < g["lo"]) or (g["side"] == -1 and c[i] > g["hi"]))]
@@ -130,7 +130,12 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             arm = None
             continue
         ent = c[i]
-        stop = (min(l[arm["ext"]], gp["lo"]) - 1.0) if side == 1 else (max(h[arm["ext"]], gp["hi"]) + 1.0)
+        arm_i0 = arm["i0"]
+        if stop_mode == "wick":   # #252: no fim da wick da manipulacao + 1 tick
+            stop = (l[arm["ext"]] - 0.25) if side == 1 else (h[arm["ext"]] + 0.25)
+        else:
+            stop = (min(l[arm["ext"]], gp["lo"]) - 1.0) if side == 1 else (max(h[arm["ext"]], gp["hi"]) + 1.0)
+        ext_i = arm["ext"]
         risk = abs(ent - stop)
         arm = None
         if risk > max_risk or risk < min_risk_cost * cost_pts:
@@ -150,6 +155,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                     edge = g["lo"] if side == 1 else g["hi"]
                     if side * (edge - ent) > 0 and side * (tp - edge) > 0 and (be is None or side * (edge - be) < 0):
                         be = edge
-        pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30")
+        info = {"ent": ent, "sl": stop, "tp": tp, "be_lvl": be, "gap_lo": gp["lo"], "gap_hi": gp["hi"], "gap_t": pd.Timestamp(gp["t"], tz="UTC"),
+                "toque": m1.index[arm_i0], "wick": m1.index[ext_i], "es_bias": int(esb[i]) if esb is not None else None, "bias": side}
+        pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30", info)
         done_days.add(tday[i])
     return pd.DataFrame(trades)
