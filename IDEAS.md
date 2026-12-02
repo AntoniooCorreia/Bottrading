@@ -1336,3 +1336,14 @@ Fasquia: >= 100 trades no NQ, meanR > 0, t >= 3.0; mostrar Asia vs NY.
   #253 (TP na liquidez do outro lado, 1R-3R): 62 trades (0.2/semana), +0.078R/trade, t +0.45, win 42%; NY 58 trades +0.04R, Asia 4;
   sem LR +0.41R (21) vs LR -0.09R (41); condicao 1h +0.28R (32), 15m +0.13R (14), 30m -0.38R (16). REPROVADA (poucas trades, t baixo).
   #254 (TP 1R-2R senao 1R): 277 trades (0.9/semana), -0.075R, t -1.24, win 48%; NY -0.08R, Asia -0.06R. REPROVADA.
+
+## 2026-12-02 (Claude, chat: Antonio quer 3 trades por semana + journal de cada trade; registado ANTES de correr)
+- **#255 nq-bionic-sessao**: o 2.o setup dos slides do BionicNQ (slide 3 "How to use": "Sweep a session low -> displacement + FVG
+  respect -> target the opposite untapped pool"). = #253 mas: (a) so conta como sweep a liquidez de sessao/dia/semana (Asia, Londres,
+  PDH/PDL, PWH/PWL; os topos/fundos de 1h continuam como ALVO); (b) a condicao de FVG 15m+ deixa de ser obrigatoria (fica registada
+  no journal: com/sem condicao); (c) premium/discount de preco e de tempo, iFVG 1m com displacement, SL no fim da wick, 1 trade por
+  dia, TP na liquidez oposta entre 1R e 3R (senao nao ha trade) - iguais ao #253. Sessoes NY 9:30-11:30 e Asia 20:00-22:00.
+  Hipotese: o sweep de uma liquidez de sessao ja e a "razao" para o preco rejeitar; a condicao de 15m+ cortava 98% dos setups.
+- Journal de cada trade (nao muda o resultado): porque entrou (liquidez, premium %, tempo, condicao, displacement, bias de 1h),
+  o que aconteceu (MFE/MAE em R, minutos, TP/SL/tempo) e a licao (causa por regra fixa: falsa partida, devolveu lucro, contra o
+  bias de 1h, alvo longe, normal), com nota A/B/C pela contagem de pilares cumpridos.
