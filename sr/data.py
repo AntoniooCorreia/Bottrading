@@ -27,8 +27,10 @@ SPEC = {
     "hsi": {"cost_pts": 12.0, "round": 1000.0},
 }
 PERIODS = {
-    "dev": ("2019-01-01", "2024-12-31"),       # para escolher / afinar
-    "holdout": ("2025-01-01", "2030-12-31"),   # FECHADO: so com --unlock-holdout
+    # 2026-12-02 (pedido do Antonio): TODOS os backtests passam a ser 2019 -> ultimo dado (2026). O antigo holdout 2025-26
+    # entra no dev; ja nao ha periodo fechado. Resultados antigos com "dev" eram 2019-2024 (ficam no git com a data).
+    "dev": ("2019-01-01", "2030-12-31"),
+    "holdout": ("2025-01-01", "2030-12-31"),   # historico: agora faz parte do dev
     "pre": ("2012-01-01", "2018-12-31"),
     "tudo": ("2012-01-01", "2024-12-31"),      # pre + dev juntos (nunca inclui o holdout)       # anos antigos: teste "as cegas" para ideias ja vistas no dev
 }

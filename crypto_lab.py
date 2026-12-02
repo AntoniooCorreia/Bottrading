@@ -36,7 +36,7 @@ def main():
     ap.add_argument("--ideas", required=True)
     ap.add_argument("--coins", default=",".join(MAIN_COINS))
     ap.add_argument("--confirm", default=",".join(CONFIRM_COINS), help="moedas de confirmacao ('' para nao correr)")
-    ap.add_argument("--period", default="tudo", choices=["dev", "pre", "tudo", "holdout", "completo"])
+    ap.add_argument("--period", default="dev", choices=["dev", "pre", "tudo", "holdout", "completo"])
     ap.add_argument("--label", default="", help="nome da carteira (K2, K3...). Com --push e sem --label usa o proximo K livre")
     ap.add_argument("--push", action="store_true", help="guarda SEMPRE a carteira no painel (aprovada ou reprovada)")
     ap.add_argument("--ref", action="store_true", help="tambem a torna a carteira de referencia (so com OK do Antonio)")
@@ -224,13 +224,14 @@ def save_run(a, name: str, o: dict, rr: dict | None, conf: dict) -> None:
         periods[k] = R.period_tables(tr)
         allt.append(tr)
     pooled = summarize(pd.concat(allt), 1.0)
+    span = max((max(b.index[-1] for b in rr["b"].values()) - min(b.index[0] for b in rr["b"].values())).days / 7, 1.0)
     periods["all"] = R.period_tables(pd.concat(allt))
     vd = "PASSA" if o["passa"] else "REPROVADA (" + "; ".join(o["motivos"]) + ")"
     doc = {"id": f"{variant}__{a.period}", "variant": variant, "period": a.period, "verdict": vd,
            "params": {"play": "crypto", "levels": name, "tf": tf, "stop_atr": st, "tp_r": tp, "max_hold": mh,
                       "custos": a.venue, "num": a.num, "nota": a.nota,
                       "date": pd.Timestamp.now(tz="Europe/Lisbon").strftime("%Y-%m-%d")},
-           "pooled": pooled, "markets": per, "yearly": yearly, "equity": curves, "periods": periods,
+           "pooled": pooled, "markets": per, "yearly": yearly, "equity": curves, "periods": periods, "weeks": round(span, 1),
            "fut": {"confirmacao": {k: {"n": int(len(v)), "meanR": round(float(v.mean()), 3)} for k, v in conf.items()}}}
     os.makedirs(R.RUNS_DIR, exist_ok=True)
     with open(os.path.join(R.RUNS_DIR, f"{variant}__{a.period}.json"), "w") as f:

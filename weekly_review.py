@@ -37,7 +37,7 @@ def kraken_daily(pair="XBTUSD") -> pd.DataFrame:
 
 
 def backtest(s: str) -> dict:
-    """O que o backtest 2019-2024 (perpetuos) espera desta estrategia, mesmo que ja nao esteja na demo."""
+    """O que o backtest 2019-2026 (perpetuos) espera desta estrategia, mesmo que ja nao esteja na demo."""
     try:
         from demo_pick import evaluate
         from sr.demo_spec import SPECS

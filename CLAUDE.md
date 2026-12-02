@@ -1,3 +1,11 @@
+# PERIODO UNICO 2019-2026 (pedido do Antonio, 2026-12-02: "todos os backtestings agora serao apenas de 2019 a 2026"). MANDA SOBRE TUDO.
+- `--period dev` (e o defeito do crypto_lab) = 2019-01-01 ate ao ultimo dado (NQ ate 12-2026, cripto ate 10-2026). O antigo holdout 2025-26
+  ENTROU no dev: ja nao ha holdout nem pre (2017-18) para correr. Ignora no resto deste ficheiro tudo o que manda correr `--period pre`,
+  `--period holdout`, "2019-2024" ou HOLDOUT_LOG: o veredicto e so o criterio oficial em 2019-2026 (>= 60 trades por moeda cripto /
+  >= 100 no NQ, meanR > 0 em cada mercado, t >= 3.0). Resultados antigos marcados "dev" eram 2019-2024 (ficam no git com a data).
+- Consequencia honesta: sem periodo fechado, a unica prova fora da amostra passa a ser a DEMO ao vivo. Mais testes = mais desconfianca.
+- prodVerdict (painel) ainda pede holdout positivo: nao mudar sem o Antonio decidir a regra nova.
+
 # FOCO ATUAL (2026-11-18): SO CRIPTO (Kraken spot, long-only). ESTA SECCAO MANDA SOBRE O RESTO DO FICHEIRO.
 Decisao do Antonio: o laboratorio de indices foi arquivado (Supabase schema `arquivo`); agora so se testa cripto
 (BTC, ETH, SOL; dados 1h da Binance em data/crypto, `python crypto_download.py` se faltarem). Custos Kraken: 0.26% por lado + 0.05% slippage

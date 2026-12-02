@@ -4,7 +4,7 @@ Diario do bot -> mudancas testadas e aplicadas SOZINHAS (pedido do Antonio, 2026
 A Edge Function paper-bot analisa cada trade fechada da demo e grava em paper_journal o porque e, quando a causa e corrigivel,
 UMA mudanca de parametro (ex.: "so sair com RSI(2) > 70 em vez de 60"). Este script:
   1. le as mudancas com estado "proposta" (junta as iguais: a mesma variante proposta por varias perdas = 1 teste);
-  2. corre no backtest 2019-2024 (perpetuos, as mesmas moedas da demo) a estrategia como esta e a variante, as duas geradas
+  2. corre no backtest 2019-2026 (perpetuos, as mesmas moedas da demo) a estrategia como esta e a variante, as duas geradas
      a partir da spec da demo (comparacao justa, so muda o parametro);
   3. REGRA FIXA (escrita antes de qualquer teste, nao se afina): APLICA se
        R por trade da variante >= R por trade atual + 0.02R   E   t >= t atual + 0.3   E   trades >= 50% das atuais;
@@ -120,7 +120,7 @@ def main():
         orig = SPECS[strat]
         base_spec = {**orig, "orig_base": orig.get("base", strat)}
         var_spec = {**vary(orig, mu["param"], mu["para"]), "orig_base": orig.get("base", strat)}
-        update(ids, "em teste", f"A testar no backtest 2019-2024: {mu['texto']}")
+        update(ids, "em teste", f"A testar no backtest 2019-2026: {mu['texto']}")
         num = f"#{next_num()}"
         with open("IDEAS.md", "a") as f:   # registo ANTES de correr (protocolo)
             f.write(f"\n- **{num} diario da demo** ({strat}): vai testar {mu['texto']} Proposta por {len(ps)} perda(s) ao vivo. "

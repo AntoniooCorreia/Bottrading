@@ -3,7 +3,7 @@ Escolhe SOZINHO a estrategia da conta demo EXPERIMENTAL (conta 2 da Edge Functio
 Pedido do Antonio (2026-11-22): os bots decidem sozinhos o que corre na demo experimental, com mais trades (minimo 1/semana, ideal 3).
 Regras (fixas, nao afinar):
   - so ideias que a demo sabe correr ao vivo (sr/demo_spec.py SPECS, testadas contra o backtest);
-  - backtest dev 2019-2024 com custos de PERPETUOS (crypto_lab --venue perp): R/trade > 0 em BTC, ETH e SOL;
+  - backtest dev 2019-2026 com custos de PERPETUOS (crypto_lab --venue perp): R/trade > 0 em BTC, ETH e SOL;
   - pelo menos 1 trade por semana (BTC+ETH+SOL juntos);
   - entre as que passam, ordena por t junto e junta estrategias (no maximo 3) ate a soma chegar a 3 trades/semana.
     Cada estrategia tem as suas posicoes (1 por moeda) e 1% de risco por trade.
@@ -28,7 +28,7 @@ import pandas as pd
 from sr import supa
 from sr.demo_spec import REPLACED, SPECS, style
 
-WEEKS_DEV = (pd.Timestamp("2024-12-31") - pd.Timestamp("2019-01-01")).days / 7
+WEEKS_DEV = (pd.Timestamp("2024-12-31") - pd.Timestamp("2019-01-01")).days / 7   # so para runs antigos (sem "weeks")
 
 
 def evaluate(name: str) -> dict:
@@ -38,7 +38,7 @@ def evaluate(name: str) -> dict:
     if sp.get("max_open") and sp["max_open"] != 4:
         suf += f"-mo{sp['max_open']}"  # igual ao crypto_lab.save_run
     f = f"results/runs/{base}-perp{suf}__dev.json"
-    if not os.path.exists(f):
+    if not os.path.exists(f) or "weeks" not in json.load(open(f)):   # 2026-12-02: runs antigos (2019-2026) refazem-se em 2019-2026
         cmd = [sys.executable, "crypto_lab.py", "--ideas", base, "--period", "dev", "--venue", "perp",
                "--confirm", "", "--num", sp["num"], "--coins", ",".join(coins)]
         if sp.get("max_open"):
@@ -47,7 +47,7 @@ def evaluate(name: str) -> dict:
     d = json.load(open(f))
     m = d["markets"]
     n = sum(m[k]["n"] for k in coins if k in m)
-    tpw = n / WEEKS_DEV
+    tpw = n / d.get("weeks", WEEKS_DEV)
     pos_all = all(k in m and m[k]["meanR"] > 0 for k in coins)
     motivos = [f"{k.upper()} {m[k]['meanR']:+.3f}R" for k in coins if k in m and m[k]["meanR"] <= 0]
     if tpw < 1:
@@ -138,7 +138,7 @@ def main():
         contas.append({"id": acc, "estilo": st, "nome": nome, "aviso": aviso,
                        "estrategias": [{"ideia": r["ideia"], **SPECS[r["ideia"]], "t": r["t"], "trades_semana": r["trades_semana"],
                                         "win": r["win"], "r_trade": r["r_trade"], "estado": r["estado"]} for r in pick],
-                       "porque": f"~{tpw:.1f} trades/semana no backtest 2019-2024 (custos de perpetuos). " + "; ".join(
+                       "porque": f"~{tpw:.1f} trades/semana no backtest 2019-2026 (custos de perpetuos). " + "; ".join(
                            f"{r['num']} {r['ideia']}: t {r['t']:+.2f}, win {r['win']:.0f}%, {r['r_trade']:+.3f}R ({r['estado']})" for r in pick)})
         print(f"\n[{nome}] " + contas[-1]["porque"] + (f"\n  AVISO: {aviso}" if aviso else ""))
     doc = {"contas": contas, "estrategias": contas[0]["estrategias"], "porque": contas[0]["porque"], "aviso": contas[0]["aviso"],

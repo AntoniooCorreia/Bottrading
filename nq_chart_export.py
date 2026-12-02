@@ -22,7 +22,7 @@ def pack(df, step):
 def main():
     os.makedirs(os.path.join(OUT, "m1"), exist_ok=True)
     m1 = load_fut1m("nq", "dev", adjusted=False)[["open", "high", "low", "close"]]
-    m1 = m1[m1.index < "2025-01-01"]
+    m1 = m1[m1.index >= "2019-01-01"]   # 2026-12-02: 2019 -> ultimo dado (2026)
     for (y, m), g in m1.groupby([m1.index.year, m1.index.month]):
         with open(os.path.join(OUT, "m1", f"{y}-{m:02d}.json"), "w") as f:
             json.dump(pack(g, 60), f, separators=(",", ":"))
