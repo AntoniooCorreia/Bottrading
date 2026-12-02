@@ -295,3 +295,15 @@ numeros concretos. Usa `python sync.py --log <tipo> "titulo" -b "ponto" -b "pont
   timeframe, BE] (crypto_lab.py draw_row; sr/swing.py guarda entry_px/stop_px/tp_px/exit_px/be_px). Nao mexer nisto: o painel usa-o.
 - Carteiras antigas: `python bt_details.py` gera web/bt/k/K<n>.json (sem mudar resultados). O painel mostra um botao 📈 em cada trade
   (Trades, Calendario, Conta demo) com velas da Binance; os testes NQ #249-#252 tem o cartao "Trades no grafico" (web/bt/nq-cont).
+
+## OPINIAO DO ANTONIO + MECANICA (pedido do Antonio, 2026-12-02: "quero que comeces a ter mais opiniao e juntes isso com a mecanica")
+- O painel tem a pagina "Revisao de trades": o Antonio passa setup a setup em qualquer teste (NQ com futuros reais ou carteira cripto #BK),
+  muda de timeframe (15s/30s so cripto; 1m a diario) e escreve em cada trade: tinha entrado (sim/talvez/nao), nota A/B/C, tags, porque
+  ganhou/perdeu e o que faria diferente. Fica na tabela trade_notes (Supabase; leitura publica, escrita com token).
+- No INICIO de cada sessao (depois do journal_lab.py): `python notes_lab.py`. Num teste com >= 15 notas, as REGRAS CANDIDATAS que ele
+  imprime (o que as trades que o Antonio "tinha entrado" tem em comum, e as tags das perdas) passam a ideias: escreve cada uma no IDEAS.md
+  como UMA mudanca ao teste original (parametros fixos, hipotese = a opiniao dele), commit, e testa. Aviso obrigatorio no registo e no
+  --log teste: a regra veio de notas escritas nessas mesmas trades, por isso o resultado no dev esta inflacionado; so conta o que se
+  confirmar fora da amostra (pre ou holdout, este so com o OK do Antonio). Ao responder ao Antonio, da SEMPRE a tua opiniao sobre as
+  notas dele (onde concordas, onde a mecanica o contradiz).
+- Dados do grafico do NQ no painel: `python nq_chart_export.py` (web/bt/nq: 1m por mes, 1h, diario; so 2019-2024).

@@ -261,6 +261,7 @@ const ROUTES=[
   ["periodos","Meses e semanas",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ["trades","Trades",'<path d="M4 6h16M4 12h16M4 18h10"/>'],
   ["indices","Índices e estratégias",'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 5"/>'],
+  ["revisao","Revisão de trades",'<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
   ["testes","Testes",'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>'],
   ["diario","Diário do agente",'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/>',"Agente"],
   ["plano","Plano e ideias",'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],
@@ -909,21 +910,21 @@ function vCarteiras(){
   </div>`;
 }
 /* ---------- render ---------- */
-const VIEWS={demo:vDemo,carteiras:vCarteiras,inicio:vInicio,calendario:vCalendario,periodos:vPeriodos,trades:vTrades,indices:vIndices,testes:vTestes,diario:vDiario,plano:vPlano};
-const SUBS={demo:"Bots em paper trading: cripto (preços da Kraken) e NQ (#D5, preços do Yahoo). Trades simuladas, nenhuma ordem real",carteiras:"Todas as carteiras testadas, as melhores em cima, e porquê",inicio:"Resumo da carteira escolhida",calendario:"Resultado de cada dia, semana e mês",periodos:"Todos os meses e todas as semanas",trades:"Lista completa, com filtros",indices:"De onde vem o resultado",testes:"Catálogo numerado de todas as estratégias testadas",diario:"O que o agente fez",plano:"Conclusões, plano e ideias"};
+const VIEWS={revisao:()=>window.vRevisao?vRevisao():"",demo:vDemo,carteiras:vCarteiras,inicio:vInicio,calendario:vCalendario,periodos:vPeriodos,trades:vTrades,indices:vIndices,testes:vTestes,diario:vDiario,plano:vPlano};
+const SUBS={revisao:"Passa setup a setup em qualquer teste, muda de timeframe e diz o que achas de cada trade",demo:"Bots em paper trading: cripto (preços da Kraken) e NQ (#D5, preços do Yahoo). Trades simuladas, nenhuma ordem real",carteiras:"Todas as carteiras testadas, as melhores em cima, e porquê",inicio:"Resumo da carteira escolhida",calendario:"Resultado de cada dia, semana e mês",periodos:"Todos os meses e todas as semanas",trades:"Lista completa, com filtros",indices:"De onde vem o resultado",testes:"Catálogo numerado de todas as estratégias testadas",diario:"O que o agente fez",plano:"Conclusões, plano e ideias"};
 function render(){
   S.route=(location.hash.slice(1)||"demo"); if(!VIEWS[S.route]) S.route="demo";
   renderNav();
   const lab=ROUTES.find(r=>r[0]===S.route)[1];
   document.getElementById("ttl").innerHTML=`${lab}<span class="sub">${SUBS[S.route]}</span>`;
-  document.getElementById("pfCtl").style.display=["testes","diario","plano","demo","carteiras"].includes(S.route)?"none":"";
+  document.getElementById("pfCtl").style.display=["testes","diario","plano","demo","carteiras","revisao"].includes(S.route)?"none":"";
   if(!S.data){document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar dados…</div></div>`; return;}
   const L=portfolios(); document.getElementById("pfSel").innerHTML=L.map(p=>`<option value="${p.id}" ${p.id===(curPf()||{}).id?"selected":""}>${esc(pfName(p))}</option>`).join("");
-  if(!["testes","diario","plano","demo","carteiras"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
+  if(!["testes","diario","plano","demo","carteiras","revisao"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
   document.getElementById("acc").value=S.acc;
   hideTip();
   if(window.btReset) btReset();
-  try{ document.getElementById("view").innerHTML=VIEWS[S.route](); if(window.btMount) btMount(); }
+  try{ document.getElementById("view").innerHTML=VIEWS[S.route](); if(window.btMount) btMount(); if(window.rvMount) rvMount(); }
   catch(e){ console.error(e); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">Erro a mostrar esta secção: ${esc(e.message)}</div></div>`; }
 }
 window.addEventListener("hashchange",()=>{render(); window.scrollTo({top:0});});

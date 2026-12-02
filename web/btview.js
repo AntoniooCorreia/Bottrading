@@ -333,3 +333,203 @@ function btShow(s) {
     })
     .catch(() => { const el = document.getElementById("btmchart"); if (el) el.innerHTML = '<div class="empty">Não consegui carregar as velas da Binance.</div>'; });
 }
+
+/* ===================== REVISAO DE TRADES (pedido do Antonio, 2026-12-02) =====================
+   Escolhe um teste (NQ com futuros reais ou carteira cripto #BK), passa setup a setup, muda de timeframe (15s ate diario)
+   e escreve a tua opiniao em cada trade (tinhas entrado?, nota, tags, porque perdeu). As notas vao para trade_notes e o
+   agente junta-as a mecanica (notes_lab.py). */
+S.rv = {src: null, tf: "5m", sel: 0, f: "all", el: null, chart: null, key: null, cache: {}, list: null, listKey: null};
+S.notes = null;
+const RV_TF = [["15s", 15], ["30s", 30], ["1m", 60], ["2m", 120], ["3m", 180], ["4m", 240], ["5m", 300], ["15m", 900], ["30m", 1800],
+               ["1h", 3600], ["2h", 7200], ["4h", 14400], ["1d", 86400]];
+const RV_TAGS = ["setup A+", "perda normal", "contra o bias", "sem liquidez clara", "sem displacement", "entrada cedo", "entrada tarde",
+                 "stop curto", "stop largo", "alvo longe", "devia ter ido a BE", "sessao errada", "noticia", "nao tinha entrado"];
+const rvTok = () => { try { return localStorage.getItem("bt_note_token") || ""; } catch (_) { return ""; } };
+function rvLoadNotes() {
+  if (S.notes) return;
+  S.notes = {};
+  q("trade_notes?select=*&limit=10000").then(r => { S.notes = Object.fromEntries(r.map(n => [n.trade_key, n])); render(); }).catch(() => {});
+}
+function rvSources() {
+  const out = [];
+  for (const r of (S.data && S.data.runs || [])) if (r.params && r.params.chart && r.period === "dev")
+    out.push({id: "nq:" + r.params.num, lab: r.params.num + " · NQ · " + r.variant, kind: "nq", set: r.params.chart, num: r.params.num});
+  out.sort((a, b) => b.lab.localeCompare(a.lab));
+  for (const P of portfolios().filter(p => !p.demo && p.mercado === "crypto"))
+    out.push({id: "bk:" + P.id, lab: tag(P) + " · " + (P.nota || (P.ideas || []).join(" + ")).slice(0, 70), kind: "bk", P});
+  return out;
+}
+/* lista normalizada de trades do teste escolhido */
+function rvTrades(src) {
+  const k = src.id;
+  if (S.rv.listKey === k && S.rv.list) return S.rv.list;
+  S.rv.list = null; S.rv.listKey = k;
+  if (src.kind === "nq") {
+    fetch("bt/" + src.set + "/trades.json").then(x => x.json()).then(all => {
+      S.rv.list = all.filter(t => t.num === src.num).map(t => {
+        const z = t.zones ? t.zones.map(z => ({t1: z[0], t2: z[1], lo: z[2], hi: z[3], label: z[4], c: z[5]})) :
+          [{t1: t.gap_t - 900, t2: t.entrada_t, lo: t.gap_lo, hi: t.gap_hi, label: "gap 5m", c: "o"}];
+        const mk = t.marks ? t.marks.map(m => ({t: m[0], text: m[1], color: m[2], shape: m[3], position: m[4]})) : t.toque_t ? [
+          {t: t.toque_t, text: "toque no gap", color: "#ff9800", shape: t.lado === "long" ? "arrowUp" : "arrowDown", position: t.lado === "long" ? "belowBar" : "aboveBar"},
+          {t: t.wick_t, text: "wick", color: "#9c27b0", shape: "circle", position: t.lado === "long" ? "belowBar" : "aboveBar"}] : [];
+        return {key: src.num + "|" + t.entrada_t, teste: src.num, mercado: "nq", up: t.lado === "long", t0: t.entrada_t, t1: t.saida_t,
+          entry: t.entrada, sl: t.sl, tp: t.tp, exit: t.saida, be: t.be_nivel, R: t.R, sessao: t.sessao, setup: t.nota || "", journal: t.journal,
+          zones: z, lines: (t.lines || []).map(q => ({t1: q[0], t2: q[1], p: q[2], label: q[3]})), marks: mk, tf0: "1m"};
+      });
+      render();
+    }).catch(() => { S.rv.list = []; render(); });
+    return null;
+  }
+  const P = src.P;
+  if (!P.trades) { ensureFull(P); return null; }
+  const done = det => {
+    S.rv.list = P.trades.map((t, i) => { const d = det(t, i); if (!d) return null;
+      const [ts0, ts1, side, entry, sl, tp, exit, tf, be] = d;
+      return {key: P.label + "|" + t[2] + "|" + ts0, teste: tag(P), mercado: t[2], up: side !== -1, t0: ts0, t1: ts1, entry, sl, tp, exit, be,
+        R: t[4], sessao: t[3], setup: t[3], zones: [], lines: [], marks: [], tf0: tf};
+    }).filter(Boolean);
+    render();
+  };
+  if (P.trades.length && P.trades[0].length >= 14) done(t => t.slice(5));
+  else fetch("bt/k/" + P.label + ".json").then(x => x.ok ? x.json() : []).then(L => done((t, i) => L[i])).catch(() => done(() => null));
+  return null;
+}
+function rvFilter(L) {
+  const f = S.rv.f;
+  if (f === "g") return L.filter(t => t.R > 0);
+  if (f === "p") return L.filter(t => t.R <= 0);
+  if (f === "sem") return L.filter(t => !(S.notes || {})[t.key]);
+  if (f === "com") return L.filter(t => (S.notes || {})[t.key]);
+  return L;
+}
+function vRevisao() {
+  rvLoadNotes();
+  if (!S.data) return `<div class="card"><div class="empty">A carregar…</div></div>`;
+  const SRC = rvSources();
+  if (!S.rv.src || !SRC.find(s => s.id === S.rv.src)) S.rv.src = SRC.length ? SRC[0].id : null;
+  const src = SRC.find(s => s.id === S.rv.src);
+  const sel = `<select id="rvSrc" onchange="S.rv.src=this.value;S.rv.sel=0;S.rv.key=null;render()" style="max-width:100%">${SRC.map(s => `<option value="${esc(s.id)}" ${s.id === S.rv.src ? "selected" : ""}>${esc(s.lab)}</option>`).join("")}</select>`;
+  const L0 = src ? rvTrades(src) : [];
+  if (!L0) return `<div class="card"><h2>Revisão de trades</h2>${sel}<div class="empty">A carregar as trades…</div></div>`;
+  const L = rvFilter(L0), nNotas = L0.filter(t => (S.notes || {})[t.key]).length;
+  S.rv.sel = Math.min(Math.max(0, S.rv.sel), Math.max(0, L.length - 1));
+  const t = L[S.rv.sel], N = t ? (S.notes || {})[t.key] || {} : {};
+  const tfOk = s => !(src && src.kind === "nq" && s < 60);
+  const tfs = `<div class="seg">${RV_TF.map(([k, s]) => `<button class="${k === S.rv.tf ? "on" : ""}" ${tfOk(s) ? "" : "disabled title='O NQ so tem velas de 1m (15s/30s precisam de dados de 1s)'"} onclick="S.rv.tf='${k}';render()">${k}</button>`).join("")}</div>`;
+  const rrr = t && t.tp != null ? Math.abs(t.tp - t.entry) / Math.abs(t.entry - t.sl) : null;
+  const info = t ? `<div class="kpis sm">${kpi((t.up ? "Long ▲ " : "Short ▼ ") + (CN[t.mercado] || t.mercado.toUpperCase()), btFmt(t.t0), esc(t.sessao || ""))}
+      ${kpi("Entrada", btPx(t.entry), "stop " + btPx(t.sl))}${kpi("Alvo", t.tp != null ? btPx(t.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "")}
+      ${kpi("Resultado", rr(t.R, 2), t.t1 ? "saída " + (t.exit != null ? btPx(t.exit) : "") + " · " + btFmt(t.t1) : "", cls(t.R))}</div>` : "";
+  const J = t && t.journal;
+  const jtxt = J ? `<p class="small" style="margin:6px 0 0"><b>Journal do bot:</b> ${esc(J.porque)} ${esc(J.aconteceu || "")} <i>${esc(J.licao || "")}</i></p>` : t && t.setup ? `<p class="small" style="margin:6px 0 0"><b>Setup:</b> ${esc(t.setup)}</p>` : "";
+  const chip = (v, cur, fn) => `<button class="${v === cur ? "on" : ""}" onclick="${fn}('${v}')">${v === "nao" ? "não" : v}</button>`;
+  const tags = new Set(N.tags || S.rv.draft && S.rv.draft.key === (t && t.key) && S.rv.draft.tags || []);
+  const D = S.rv.draft && t && S.rv.draft.key === t.key ? S.rv.draft : {key: t && t.key, tinha_entrado: N.tinha_entrado || "", nota: N.nota || "", tags: [...(N.tags || [])], porque: N.porque || "", opiniao: N.opiniao || ""};
+  S.rv.draft = D;
+  const form = t ? `<div class="card" style="border-left:4px solid var(--accent)"><h2>📝 A tua opinião sobre esta trade</h2>
+      <p class="hint">O agente lê isto e junta à mecânica: procura o que as trades em que "tinhas entrado" têm em comum, transforma em regras e testa-as no backtest.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:6px 0">
+        <span>Tinhas entrado? <span class="seg">${["sim", "talvez", "nao"].map(v => chip(v, D.tinha_entrado, "rvSet.bind(null,'tinha_entrado')")).join("")}</span></span>
+        <span>Nota do setup <span class="seg">${["A", "B", "C"].map(v => chip(v, D.nota, "rvSet.bind(null,'nota')")).join("")}</span></span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${RV_TAGS.map(g => `<button class="btn ${D.tags.includes(g) ? "on" : ""}" style="${D.tags.includes(g) ? "background:var(--accent-soft);color:var(--accent);border-color:var(--accent)" : ""}" onclick="rvTag('${g}')">${esc(g)}</button>`).join("")}</div>
+      <label class="small">Porque ganhou / perdeu (na tua opinião)<textarea id="rvPorque" rows="2" style="width:100%;font:inherit;margin-top:4px" oninput="S.rv.draft.porque=this.value">${esc(D.porque)}</textarea></label>
+      <label class="small">O que farias diferente / o que viste que o bot não vê<textarea id="rvOp" rows="2" style="width:100%;font:inherit;margin-top:4px" oninput="S.rv.draft.opiniao=this.value">${esc(D.opiniao)}</textarea></label>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        ${rvTok() ? "" : `<input id="rvTok" placeholder="código para gravar (só a 1.ª vez)" style="padding:8px;border:1px solid var(--border);border-radius:8px;min-width:240px">`}
+        <button class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent)" onclick="rvSave()">Guardar e seguinte ›</button>
+        <span class="small muted" id="rvMsg">${N.atualizado_em ? "guardada a " + new Date(N.atualizado_em).toLocaleString("pt-PT", {dateStyle: "short", timeStyle: "short"}) : "ainda sem opinião"}</span></div></div>` : "";
+  const per = 20, pg = Math.floor(S.rv.sel / per), vis = L.slice(pg * per, pg * per + per);
+  return `<div class="card"><div class="card-head"><div style="min-width:0;flex:1"><h2>Revisão de trades</h2><p class="hint">Escolhe o teste, passa setup a setup (← →), muda de timeframe e diz o que achas de cada trade. ${L0.length} trades · ${nNotas} com a tua opinião.</p>${sel}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${seg([["all", "Todas"], ["g", "Ganhas"], ["p", "Perdidas"], ["sem", "Sem opinião"], ["com", "Com opinião"]], S.rv.f, "(v=>{S.rv.f=v;S.rv.sel=0;render()})")}</div></div>
+    ${info}${jtxt}
+    <div style="display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap"><button class="btn" ${S.rv.sel > 0 ? "" : "disabled"} onclick="rvGo(-1)">‹ Anterior</button>
+      <span class="small muted">trade ${L.length ? S.rv.sel + 1 : 0} de ${L.length}</span><button class="btn" ${S.rv.sel < L.length - 1 ? "" : "disabled"} onclick="rvGo(1)">Seguinte ›</button>${tfs}</div>
+    <div id="rvslot" style="height:520px;border:1px solid var(--border);border-radius:10px;overflow:hidden"></div></div>
+    ${form}
+    <div class="card"><div class="scroll"><table class="t"><thead><tr><th>Entrada (Lisboa)</th><th>Mercado</th><th>Lado</th><th class="num">Resultado</th><th>A tua opinião</th></tr></thead><tbody>
+      ${vis.map((x, i) => { const n = (S.notes || {})[x.key]; return `<tr class="click ${pg * per + i === S.rv.sel ? "sel" : ""}" onclick="S.rv.sel=${pg * per + i};render()"><td>${btFmt(x.t0)}</td><td>${esc(CN[x.mercado] || x.mercado)}</td><td>${x.up ? "▲ Long" : "▼ Short"}</td><td class="num ${cls(x.R)}">${rr(x.R, 2)}</td><td class="small">${n ? `${n.tinha_entrado ? "tinha entrado: " + (n.tinha_entrado === "nao" ? "não" : n.tinha_entrado) : ""} ${n.nota ? "· " + n.nota : ""} ${(n.tags || []).slice(0, 2).map(esc).join(", ")}` : `<span class="muted">—</span>`}</td></tr>`; }).join("")}
+    </tbody></table></div><div class="pager"><button class="btn icon" ${pg ? "" : "disabled"} onclick="S.rv.sel=${(pg - 1) * per};render()">‹</button><span>página ${pg + 1} de ${Math.max(1, Math.ceil(L.length / per))}</span><button class="btn icon" ${(pg + 1) * per < L.length ? "" : "disabled"} onclick="S.rv.sel=${(pg + 1) * per};render()">›</button></div></div>`;
+}
+function rvList() { const s = rvSources().find(x => x.id === S.rv.src); return s && S.rv.listKey === s.id && S.rv.list ? rvFilter(S.rv.list) : []; }
+function rvGo(d) { const L = rvList(); const n = S.rv.sel + d; if (n >= 0 && n < L.length) { S.rv.sel = n; S.rv.draft = null; render(); } }
+function rvSet(campo, v) { S.rv.draft[campo] = S.rv.draft[campo] === v ? "" : v; render(); }
+function rvTag(g) { const a = S.rv.draft.tags; const i = a.indexOf(g); if (i >= 0) a.splice(i, 1); else a.push(g); render(); }
+async function rvSave() {
+  const L = rvList(), t = L[S.rv.sel]; if (!t) return;
+  const el = document.getElementById("rvTok");
+  if (el && el.value.trim()) { try { localStorage.setItem("bt_note_token", el.value.trim()); } catch (_) {} }
+  const tok = rvTok() || (el && el.value.trim());
+  const msg = document.getElementById("rvMsg");
+  if (!tok) { if (msg) msg.textContent = "falta o código para gravar"; return; }
+  const D = S.rv.draft, note = {trade_key: t.key, teste: t.teste, mercado: t.mercado, lado: t.up ? 1 : -1, r: t.R, entrada_t: new Date(t.t0 * 1000).toISOString(),
+    tinha_entrado: D.tinha_entrado, nota: D.nota, tags: D.tags, porque: D.porque, opiniao: D.opiniao};
+  try {
+    const r = await fetch(SB + "rpc/save_trade_note", {method: "POST", headers: {apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_token: tok, p_note: note})});
+    if (!r.ok) throw new Error((await r.text()).slice(0, 120));
+    S.notes[t.key] = {...note, atualizado_em: new Date().toISOString()};
+    S.rv.draft = null;
+    if (S.rv.sel < L.length - 1) S.rv.sel++;
+    render();
+  } catch (e) { if (msg) msg.textContent = "não gravou: " + e.message + (String(e.message).includes("token") ? " (código errado?)" : ""); if (String(e.message).includes("token")) try { localStorage.removeItem("bt_note_token"); } catch (_) {} }
+}
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("rvslot") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") rvGo(1);
+  if (e.key === "ArrowLeft") rvGo(-1);
+});
+/* velas: NQ a partir dos ficheiros do painel (1m por mes, 1h, diario); cripto da Binance (1s/1m/... nativos, 2m/4m/15s/30s agregados) */
+function rvJson(path) { return S.rv.cache[path] || (S.rv.cache[path] = fetch(path).then(x => x.ok ? x.json() : null).catch(() => null)); }
+function rvUnpack(p) { return p ? p.b.map(b => [p.t0 + b[0] * p.step, b[1] / 4, b[2] / 4, b[3] / 4, b[4] / 4]) : []; }
+async function rvNQ(tf, a, b) {
+  if (tf >= 86400) return rvUnpack(await rvJson("bt/nq/d1.json")).filter(x => x[0] >= a - 86400 && x[0] <= b);
+  if (tf >= 3600) return rvUnpack(await rvJson("bt/nq/h1.json")).filter(x => x[0] >= a && x[0] <= b);
+  const ms = [], d = new Date(a * 1000); d.setUTCDate(1);
+  while (d.getTime() / 1000 <= b) { ms.push(d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0")); d.setUTCMonth(d.getUTCMonth() + 1); }
+  const parts = await Promise.all(ms.map(m => rvJson("bt/nq/m1/" + m + ".json")));
+  return parts.flatMap(rvUnpack).filter(x => x[0] >= a && x[0] <= b);
+}
+async function rvCrypto(coin, tf, a, b) {
+  const sym = BTSYM[coin]; if (!sym) return [];
+  const native = {60: "1m", 180: "3m", 300: "5m", 900: "15m", 1800: "30m", 3600: "1h", 7200: "2h", 14400: "4h", 86400: "1d"}[tf];
+  const iv = native || (tf < 60 ? "1s" : "1m"), ivs = {"1s": 1, "1m": 60}[iv] || tf;
+  const out = []; let s = a;
+  for (let k = 0; k < 8 && s < b; k++) {
+    const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${s * 1000}&limit=1000`).then(x => x.json()).catch(() => []);
+    if (!Array.isArray(r) || !r.length) break;
+    for (const x of r) out.push([Math.floor(x[0] / 1000), +x[1], +x[2], +x[3], +x[4]]);
+    s = Math.floor(r[r.length - 1][0] / 1000) + ivs;
+    if (r.length < 1000) break;
+  }
+  return out.filter(x => x[0] <= b);
+}
+function rvMount() {
+  const slot = document.getElementById("rvslot");
+  if (!slot) return;
+  const t = rvList()[S.rv.sel];
+  if (!S.rv.el) { S.rv.el = document.createElement("div"); S.rv.el.style.cssText = "width:100%;height:100%"; }
+  slot.appendChild(S.rv.el);
+  if (!t) return;
+  const tf = (RV_TF.find(x => x[0] === S.rv.tf) || [0, 300])[1], key = t.key + "|" + tf + "|" + btDark();
+  if (S.rv.key === key && S.rv.chart) return;
+  S.rv.key = key; S.rv.el.style.opacity = ".4";
+  const crypto = t.mercado !== "nq";
+  const back = tf < 60 ? 1500 : tf >= 86400 ? 200 * 86400 : 250 * tf, fwd = tf < 60 ? 900 : 80 * tf;
+  const a = t.t0 - back, b = (t.t1 || t.t0) + fwd;
+  (crypto ? rvCrypto(t.mercado, tf, a, b) : rvNQ(tf, a, b)).then(raw => Promise.all([btLib(), raw])).then(([, raw]) => {
+    if (S.rv.key !== key) return;
+    S.rv.el.style.opacity = "1";
+    if (!raw.length) { if (S.rv.chart) { S.rv.chart.remove(); S.rv.chart = null; } S.rv.el.innerHTML = '<div class="empty">Sem velas para este período/timeframe.</div>'; return; }
+    S.rv.el.innerHTML = "";
+    const off = tf < 86400 ? btOff(t.t0) : 0, sh = x => Math.floor((x + off) / tf) * tf, bars = [];
+    for (const [ts, o, h, l, c] of raw) { const tt = sh(ts), z = bars[bars.length - 1];
+      if (z && z.time === tt) { z.high = Math.max(z.high, h); z.low = Math.min(z.low, l); z.close = c; } else bars.push({time: tt, open: o, high: h, low: l, close: c}); }
+    const e1 = sh(t.t0), x = sh(t.t1 || t.t0), b0 = bars[0].time, cl = v => Math.max(b0, sh(v));
+    const COL = {o: "rgba(255,152,0,", p: "rgba(156,39,176,", b: "rgba(41,98,255,"};
+    S.rv.chart = btChart(S.rv.el, bars, {up: t.up, tf, e1, e2: Math.max(x, e1 + 15 * tf), x, entry: t.entry, sl: t.sl, tp: t.tp, be: t.be,
+      exit: t.exit != null ? t.exit : bars[bars.length - 1].close, R: t.R, Rtxt: rr(t.R, 2), minMove: crypto ? undefined : .25, from: e1 - 120 * tf,
+      zones: t.zones.map(z => ({t1: cl(z.t1), t2: sh(z.t2), lo: z.lo, hi: z.hi, label: z.label, c: COL[z.c] || COL.o})),
+      lines: t.lines.map(q => ({t1: cl(q.t1), t2: sh(q.t2), p: q.p, label: q.label})),
+      marks: t.marks.map(m => ({time: sh(m.t), text: m.text, color: m.color, shape: m.shape, position: m.position}))}, S.rv.chart);
+  }).catch(() => { S.rv.el.innerHTML = '<div class="empty">Não consegui carregar as velas.</div>'; });
+}
