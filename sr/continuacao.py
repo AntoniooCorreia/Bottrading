@@ -43,7 +43,8 @@ def _bias_on(m1: pd.DataFrame) -> np.ndarray:
 
 def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: pd.DataFrame | None = None,
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
-                  wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap") -> pd.DataFrame:
+                  wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
+                  return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
     n = len(m1)
@@ -159,4 +160,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 "toque": m1.index[arm_i0], "wick": m1.index[ext_i], "es_bias": int(esb[i]) if esb is not None else None, "bias": side}
         pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30", info)
         done_days.add(tday[i])
+    if return_open and pos is not None:   # demo ao vivo (live/nq_paper.py): a trade ainda aberta no fim dos dados
+        side, ent, stop, tp, ti, be_lvl, risk, s0, info = pos
+        trades.append({"entry_time": m1.index[ti], "exit_time": None, "side": side, "sessao": s0, "risk_pts": risk, "R": None,
+                       "be": stop == ent, "saida": None, **info})
     return pd.DataFrame(trades)

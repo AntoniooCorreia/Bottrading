@@ -9,6 +9,8 @@ das velas), so que com dados novos. O atraso do Yahoo so atrasa a hora a que a t
 Estrategias (cada uma com 1% de risco = 1000 USD numa conta de 100 000):
   * C22 (SUMMARY.md): rsi2-dip-d, #42 ibs-cash-1h, down3-d, ibs-bear-d, double7-d; 1 trade de cada vez; paragem do mes a -3%.
   * #258 BionicNQ (sr/bionic.py): setup de sessao, so notas A/B, no maximo 1 loss por dia.
+  * "so para ver ao vivo" (PERDEM no backtest; pedido do Antonio para ter ~3 trades/semana, 2026-12-02):
+    #250 continuacao do Antonio com BE (sr/continuacao.py, -0.09R, ~3.4/semana) e #254 BionicNQ alvo 1R-2R (-0.075R, ~0.9/semana).
 Uso: BT_WRITE_TOKEN=... python live/nq_paper.py   (sem token so imprime o que faria)
 """
 from __future__ import annotations
@@ -24,6 +26,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sr import supa  # noqa: E402
 from sr.bionic import backtest_bionic  # noqa: E402
+from sr.continuacao import backtest_cont  # noqa: E402
 from sr.data import SPEC  # noqa: E402
 from sr.swing import FUT_COST, run_positions  # noqa: E402
 from sr.swing_ideas import IDEAS  # noqa: E402
@@ -114,9 +117,14 @@ def c22_trades(d1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
 
 
 # ---------------------------------------------------------------- #258 BionicNQ
-def bionic_trades(m1: pd.DataFrame) -> list[dict]:
+def bionic_trades(m1: pd.DataFrame, num: str = "#258") -> list[dict]:
     from bionic_export import journal
-    tr = backtest_bionic(m1, FUT_COST["nq"], tp_mode="dol", setup="sessao", day_rule="1loss", min_pilares=2, return_open=True)
+    if num == "#258":
+        tr = backtest_bionic(m1, FUT_COST["nq"], tp_mode="dol", setup="sessao", day_rule="1loss", min_pilares=2, return_open=True)
+        nome = "#258 BionicNQ"
+    else:   # #254: so para ver ao vivo (perde no backtest)
+        tr = backtest_bionic(m1, FUT_COST["nq"], tp_mode="1r2r", setup="htf", return_open=True)
+        nome = "#254 BionicNQ 1R-2R (ver ao vivo)"
     rows = []
     for _, r in tr.iterrows():
         t0 = pd.Timestamp(r["entry_time"]).tz_convert("UTC")
@@ -126,11 +134,37 @@ def bionic_trades(m1: pd.DataFrame) -> list[dict]:
         j = journal(r) if t1 is not None else {"porque": f"Sweep do {r['liq']}, iFVG de 1m com displacement {r['disp']:.1f}x; alvo {r['alvo']}.",
                                                "aconteceu": "Trade aberta."}
         motivo = None if t1 is None else {"TP": "alvo", "SL": "stop", "tempo": "tempo (fim da sessao)"}[r["motivo"]]
-        rows.append(_row(f"#258|{t0.isoformat()}", "#258 BionicNQ", t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
+        rows.append(_row(f"{num}|{t0.isoformat()}", nome, t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
                          None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m", j,
                          velas(m1, pd.Timestamp(r["sweep_t"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
                          zonas={"liq": [r["liq"], float(r["liq_px"])], "ifvg": [float(r["ifvg_lo"]), float(r["ifvg_hi"])],
                                 "cond": [r["cond_tf"], float(r["cond_lo"]), float(r["cond_hi"])] if isinstance(r["cond_tf"], str) else None}))
+    return rows
+
+
+def cont_trades(m1: pd.DataFrame) -> list[dict]:
+    """#250 continuacao do Antonio com BE (so para ver ao vivo; perde no backtest: -0.09R, ~3.4 trades/semana)."""
+    tr = backtest_cont(m1, FUT_COST["nq"], use_be=True, return_open=True)
+    rows = []
+    for _, r in tr.iterrows():
+        t0 = pd.Timestamp(r["entry_time"]).tz_convert("UTC")
+        if t0 < START:
+            continue
+        t1 = pd.Timestamp(r["exit_time"]).tz_convert("UTC") if r["exit_time"] is not None and not pd.isna(r["exit_time"]) else None
+        lado = "Long" if r["side"] == 1 else "Short"
+        porque = (f"{lado} de continuacao ({r['sessao']}): bias de 1h a favor, o preco voltou ao gap de 5m sponsored "
+                  f"({r['gap_lo']:.2f}-{r['gap_hi']:.2f}) e inverteu um FVG de 1m com displacement. Stop para la da manipulacao "
+                  f"({r['risk_pts']:.1f} pontos); BE quando tocar o 1.o gap de 5m contrario" + (f" ({r['be_lvl']:.2f})." if r["be_lvl"] else "."))
+        motivo = None
+        if t1 is not None:
+            motivo = "BE" if r["be"] and abs(r["saida"] - r["ent"]) < 1e-6 else "stop" if abs(r["saida"] - r["sl"]) < 1e-6 else \
+                "alvo" if abs(r["saida"] - r["tp"]) < 1e-6 else "tempo (fim da sessao)"
+        rows.append(_row(f"#250|{t0.isoformat()}", "#250 Continuacao + BE (ver ao vivo)", t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
+                         None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m",
+                         {"porque": porque + " ATENCAO: no backtest 2019-2024 esta estrategia perde (-0.09R por trade); esta aqui so para ver ao vivo.",
+                          "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R."},
+                         velas(m1, pd.Timestamp(r["toque"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
+                         zonas={"liq": None, "ifvg": None, "cond": ["5m", float(r["gap_lo"]), float(r["gap_hi"])]}))
     return rows
 
 
@@ -160,7 +194,7 @@ def main():
     d1 = com_abertura(d1[d1.index.dayofweek < 5])
     h1 = com_abertura(yahoo("60m", "730d"))
     m1 = yahoo("1m", "7d").iloc[:-1]
-    rows = c22_trades(d1, h1) + bionic_trades(m1)
+    rows = c22_trades(d1, h1) + bionic_trades(m1) + bionic_trades(m1, "#254") + cont_trades(m1)
     fechadas = [r for r in rows if r["status"] == "closed"]
     saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
     print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")
@@ -171,6 +205,8 @@ def main():
                if f"C22 {i}" in abertas else "sem sinal"} for i in C22]
     estado.append({"estrategia": "#258 BionicNQ", "agora": "em trade" if "#258 BionicNQ" in abertas else
                    "espera um sweep de liquidez nas sessoes NY 14:30-16:30 / Asia 01:00-03:00 (Lisboa)"})
+    estado.append({"estrategia": "#254 BionicNQ 1R-2R (ver ao vivo, perde no backtest)", "agora": "em trade" if any(k.startswith("#254") for k in abertas) else "espera setup nas sessoes"})
+    estado.append({"estrategia": "#250 Continuacao + BE (ver ao vivo, perde no backtest)", "agora": "em trade" if any(k.startswith("#250") for k in abertas) else "espera gap de 5m + iFVG 1m nas sessoes"})
     px = float(m1["close"].iloc[-1])
     supa.set_state("nq_live", {"px": round(px, 2), "at": m1.index[-1].isoformat(), "abertura_dia": round(float(d1["open"].iloc[-1]), 2),
                                "fecho_ontem": round(float(d1["close"].iloc[-2]), 2), "dia": str(hoje.date()), "fonte": FONTE,
