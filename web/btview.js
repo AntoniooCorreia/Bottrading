@@ -311,7 +311,7 @@ function btShow(s) {
     </div>
     ${s.journal ? `<div style="border:1px solid var(--border);border-left:4px solid ${s.R > 0 ? "var(--pos)" : "var(--neg)"};border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface-2)">
       <b>📓 Journal</b>${s.journal.nota ? ` <span class="badge">Nota ${esc(s.journal.nota)}</span>` : ""}${s.journal.causa ? ` <span class="badge">${esc(s.journal.causa)}</span>` : ""}
-      <p style="margin:4px 0 2px"><b>Porque entrou:</b> ${esc(s.journal.porque || "")}</p>${s.journal.aconteceu ? `<p style="margin:2px 0"><b>O que aconteceu:</b> ${esc(s.journal.aconteceu)}</p>` : ""}${s.journal.licao ? `<p style="margin:2px 0"><b>Lição:</b> ${esc(s.journal.licao)}</p>` : ""}</div>` : ""}
+      <p style="margin:4px 0 2px"><b>Porque entrou:</b> ${esc(s.journal.porque || "")}</p>${s.journal.aconteceu ? `<p style="margin:2px 0"><b>O que aconteceu:</b> ${esc(s.journal.aconteceu)}</p>` : ""}${s.journal.licao ? `<p style="margin:2px 0"><b>Lição:</b> ${esc(s.journal.licao)}</p>` : ""}${s.journal.estrutura ? `<p style="margin:2px 0"><b>🧭 Estrutura do mercado:</b> ${esc(s.journal.estrutura)}</p>` : ""}${s.journal.modelo ? `<p style="margin:2px 0"><b>⚙️ Entry model:</b> ${esc(s.journal.modelo)}</p>` : ""}${s.journal.obs ? `<p style="margin:2px 0"><b>🧠 Observação do Claude:</b> ${esc(s.journal.obs)}</p>` : ""}</div>` : ""}
     <div id="btmchart" style="height:min(520px,60vh);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px"><div class="empty">A carregar as velas…</div></div>
     <p class="hint" style="margin-top:8px">Caixa verde = até ao alvo · caixa vermelha = até ao stop · tracejado azul = BE · tracejado da entrada à saída = o caminho da trade. Velas da Binance (podem diferir uns cêntimos da Kraken). Esc fecha.</p>`);
   const pre = 80, post = 25, n = Math.min(1000, Math.ceil((s.ts1 - s.ts0) / tfs) + pre + post);
@@ -378,7 +378,7 @@ function rvTrades(src) {
           {t: t.toque_t, text: "toque no gap", color: "#ff9800", shape: t.lado === "long" ? "arrowUp" : "arrowDown", position: t.lado === "long" ? "belowBar" : "aboveBar"},
           {t: t.wick_t, text: "wick", color: "#9c27b0", shape: "circle", position: t.lado === "long" ? "belowBar" : "aboveBar"}] : [];
         return {key: src.num + "|" + t.entrada_t, teste: src.num, mercado: "nq", up: t.lado === "long", t0: t.entrada_t, t1: t.saida_t,
-          entry: t.entrada, sl: t.sl, tp: t.tp, exit: t.saida, be: t.be_nivel, R: t.R, sessao: t.sessao, setup: t.nota || "", journal: t.journal,
+          entry: t.entrada, sl: t.sl, tp: t.tp, exit: t.saida, be: t.be_nivel, R: t.R, sessao: t.sessao, setup: t.nota || "", journal: t.journal, ficha: t.ficha,
           zones: z, lines: (t.lines || []).map(q => ({t1: q[0], t2: q[1], p: q[2], label: q[3]})), marks: mk, tf0: "1m"};
       });
       render();
@@ -440,7 +440,11 @@ function vRevisao() {
       ${kpi("Entrada", btPx(t.entry), "stop " + btPx(t.sl))}${kpi("Alvo", t.tp != null ? btPx(t.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "")}
       ${kpi("Resultado", rr(t.R, 2), t.t1 ? "saída " + (t.exit != null ? btPx(t.exit) : "") + " · " + btFmt(t.t1) : "", cls(t.R))}</div>` : "";
   const J = t && t.journal;
-  const jtxt = J ? `<p class="small" style="margin:6px 0 0"><b>Journal do bot:</b> ${esc(J.porque)} ${esc(J.aconteceu || "")} <i>${esc(J.licao || "")}</i></p>` : t && t.setup ? `<p class="small" style="margin:6px 0 0"><b>Setup:</b> ${esc(t.setup)}</p>` : "";
+  const F = t ? (t.ficha || rvFichaCrypto(t)) : null;
+  const jtxt = t ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0">
+      ${[["🎯 Porque da entrada", F && F.porque], ["🧭 Estrutura do mercado", F && F.estrutura], ["⚙️ Entry model", F && F.modelo], ["🧠 Observação do Claude", F && F.obs]]
+        .map(([h, v]) => `<div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)"><div style="font-weight:600;margin-bottom:4px">${h}</div><div class="small">${v ? esc(v) : '<span class="muted">a calcular…</span>'}</div></div>`).join("")}
+    </div>` : "";
   const chip = (v, cur, fn) => `<button class="${v === cur ? "on" : ""}" onclick="${fn}('${v}')">${v === "nao" ? "não" : v}</button>`;
   const tags = new Set(N.tags || S.rv.draft && S.rv.draft.key === (t && t.key) && S.rv.draft.tags || []);
   const D = S.rv.draft && t && S.rv.draft.key === t.key ? S.rv.draft : {key: t && t.key, tinha_entrado: N.tinha_entrado || "", nota: N.nota || "", tags: [...(N.tags || [])], porque: N.porque || "", opiniao: N.opiniao || ""};
@@ -522,6 +526,95 @@ async function rvCrypto(coin, tf, a, b) {
     if (r.length < 1000) break;
   }
   return out.filter(x => x[0] <= b);
+}
+/* ficha das trades cripto: modelo a partir do nome da ideia; estrutura e observacao a partir das velas de 1h/1d da Binance (so o que se sabia antes da entrada) */
+function rvIdea(name, up) {
+  const n = String(name || ""), f = [], m = [];
+  const g = re => { const x = re.exec(n); return x ? x : null; };
+  let x;
+  const tf = (g(/-(\d+[hd]|d)(?:-|$)/) || [0, "d"])[1].replace(/^d$/, "diario");
+  if ((x = g(/(?:dc|donchian)(\d+)/))) { f.push(`rutura do ${up ? "maximo" : "minimo"} das ultimas ${x[1]} velas de ${tf}`); m.push(`Rutura Donchian ${x[1]} (${tf})`); }
+  if ((x = g(/sma(\d+)(up)?/))) { f.push(`fecho ${up ? "acima" : "abaixo"} da media de ${x[1]} velas de ${tf}${x[2] ? " com a media a subir" : ""}`); m.push(`Tendencia: preco vs media ${x[1]} (${tf})`); }
+  if (/rsi2/.test(n)) { f.push("RSI(2) em sobrevenda (compra da queda)"); m.push("Reversao curta RSI(2)"); }
+  if (/ibs/.test(n)) { f.push("fecho perto do minimo do dia (IBS baixo)"); m.push("Reversao IBS"); }
+  if (/persist/.test(n)) f.push("6 fechos seguidos do mesmo lado da media (sem serras)");
+  if (/struct-btc/.test(n)) f.push("lado decidido pela estrutura diaria do BTC");
+  if (/struct-own/.test(n)) f.push("lado decidido pela estrutura diaria da propria moeda");
+  if (/bull50/.test(n)) f.push("BTC acima da media de 50 dias"); else if (/bull|bw/.test(n)) f.push("regime do BTC em alta (acima da media de 200 dias)");
+  if (/b100/.test(n)) f.push("BTC acima da media de 100 dias");
+  if (/bear/.test(n)) f.push("regime do BTC em baixa (abaixo da media de 200 dias)");
+  if ((x = g(/vol(\d+)/))) f.push(`volume >= ${(+x[1] / 10).toFixed(1)}x a media`);
+  if ((x = g(/mom(\d+)/))) f.push(`moeda a subir nos ultimos ${x[1]} dias`);
+  const st = g(/-s(\d+)(?:-|$)/), tp = g(/tp(\d+)/), mh = g(/mh(\d+)/);
+  const tpv = tp ? (tp[1].startsWith("0") ? +("0." + tp[1].slice(1)) : +tp[1]) : null;
+  const gest = [st ? `stop ${st[1]} ATR` : "stop em ATR", tpv ? `alvo ${tpv}R` : "sem alvo fixo (sai pelo sinal)", mh ? `tempo maximo ${mh[1]} velas` : "",
+                /lose7/.test(n) ? "sai ao 7.o dia se estiver a perder" : "", /rx/.test(n) ? "sai quando o regime do BTC desliga" : ""].filter(Boolean).join(", ");
+  return {porque: `${up ? "Long" : "Short"} porque: ${f.join("; ") || n}.`, modelo: `${m.join(" + ") || n} (${n}). Entrada no fecho da vela de ${tf}; ${gest}.`};
+}
+async function rvKl(sym, iv, q) { return fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${iv}&${q}`).then(x => x.json()).then(r => Array.isArray(r) ? r.map(x => [Math.floor(x[0] / 1000), +x[1], +x[2], +x[3], +x[4]]) : []).catch(() => []); }
+function rvFichaCrypto(t) {
+  S.rv.fc = S.rv.fc || {};
+  const c = S.rv.fc[t.key];
+  if (c) return c === 1 ? null : c;
+  S.rv.fc[t.key] = 1;
+  const sym = BTSYM[t.mercado], I = rvIdea(t.setup, t.up);
+  if (!sym) return (S.rv.fc[t.key] = {...I, estrutura: "sem dados", obs: ""});
+  Promise.all([rvKl(sym, "1h", `endTime=${t.t0 * 1000}&limit=300`), rvKl(sym, "1d", `endTime=${t.t0 * 1000}&limit=25`), rvKl(sym, "1h", `startTime=${t.t0 * 1000}&limit=1000`)]).then(([h1, d1, af]) => {
+    h1 = h1.filter(b => b[0] + 3600 <= t.t0); d1 = d1.filter(b => b[0] + 86400 <= t.t0);
+    if (h1.length < 30 || !af.length) {   // Binance sem velas (rede ou moeda ainda nao listada nessa data)
+      delete S.rv.fc[t.key];
+      S.rv.fc[t.key] = {...I, estrutura: "Sem velas de 1h da Binance para esta data (a moeda ainda nao tinha historico ou a rede falhou).", obs: rvOutcome(t).txt};
+      const cur = rvList()[S.rv.sel]; if (cur && cur.key === t.key) render();
+      return;
+    }
+    const side = t.up ? 1 : -1, px = t.entry, sh = [], sl = [];
+    for (let j = 2; j < h1.length - 2; j++) {
+      const w = h1.slice(j - 2, j + 3);
+      if (h1[j][2] === Math.max(...w.map(b => b[2]))) sh.push(h1[j][2]);
+      if (h1[j][3] === Math.min(...w.map(b => b[3]))) sl.push(h1[j][3]);
+    }
+    let e1 = "sem swings suficientes", t1h = 0;
+    if (sh.length >= 2 && sl.length >= 2) {
+      const [a2, a1] = sh.slice(-2), [b2, b1] = sl.slice(-2);
+      if (a1 > a2 && b1 > b2) { t1h = 1; e1 = `ALTA (topo ${btPx(a1)} > ${btPx(a2)}, fundo ${btPx(b1)} > ${btPx(b2)})`; }
+      else if (a1 < a2 && b1 < b2) { t1h = -1; e1 = `BAIXA (topo ${btPx(a1)} < ${btPx(a2)}, fundo ${btPx(b1)} < ${btPx(b2)})`; }
+      else e1 = "LATERAL / em transicao";
+      if (px > a1) e1 += `; preco acima do ultimo topo de 1h (${btPx(a1)}) = quebra para cima`;
+      else if (px < b1) e1 += `; preco abaixo do ultimo fundo de 1h (${btPx(b1)}) = quebra para baixo`;
+    }
+    let e2 = "sem dados", td = 0;
+    if (d1.length >= 20) {
+      const ma = d1.slice(-20).reduce((s, b) => s + b[4], 0) / 20, y = d1[d1.length - 1];
+      td = y[4] > ma ? 1 : -1;
+      e2 = `${td === 1 ? "ALTA" : "BAIXA"} (fecho de ontem ${td === 1 ? "acima" : "abaixo"} da media de 20 dias); preco ` +
+        (px > y[2] ? `acima do maximo de ontem (${btPx(y[2])})` : px < y[3] ? `abaixo do minimo de ontem (${btPx(y[3])})` : `dentro do range de ontem, a ${Math.round((px - y[3]) / (y[2] - y[3] || 1) * 100)}%`);
+    }
+    const l24 = h1.slice(-24), hi = Math.max(...l24.map(b => b[2])), lo = Math.min(...l24.map(b => b[3])), p24 = (px - lo) / (hi - lo || 1);
+    const fav = [["1h", t1h], ["diario", td]].filter(z => z[1] === side).map(z => z[0]), con = [["1h", t1h], ["diario", td]].filter(z => z[1] === -side).map(z => z[0]);
+    const est = `1h: ${e1}. Diario: ${e2}. Range das ultimas 24h: ${Math.round(p24 * 100)}% (${p24 > .5 ? "premium" : "discount"}). ` +
+      (fav.length ? `A FAVOR do ${fav.join(" e do ")}` : "") + (fav.length && con.length ? "; " : "") + (con.length ? `CONTRA o ${con.join(" e o ")}` : "") + (fav.length || con.length ? "." : "Sem tendencia clara.");
+    // MFE/MAE com velas de 1h e se foi ao alvo nas 24h depois da saida
+    const risk = Math.abs(t.entry - t.sl) || 1e-9, inT = af.filter(b => b[0] >= t.t0 - 3600 && b[0] < (t.t1 || t.t0)), dep = af.filter(b => b[0] >= (t.t1 || 0) && b[0] < (t.t1 || 0) + 86400);
+    const mfe = inT.length ? Math.max(0, side === 1 ? (Math.max(...inT.map(b => b[2])) - t.entry) / risk : (t.entry - Math.min(...inT.map(b => b[3]))) / risk) : 0;
+    const mae = inT.length ? Math.max(0, side === 1 ? (t.entry - Math.min(...inT.map(b => b[3]))) / risk : (Math.max(...inT.map(b => b[2])) - t.entry) / risk) : 0;
+    const tpD = t.tp != null && dep.some(b => side === 1 ? b[2] >= t.tp : b[3] <= t.tp), o = [], k = rvOutcome(t).k;
+    if (k === "BE") o.push(tpD ? "Foi a BE e a seguir foi ao alvo: BE cedo demais." : `BE bem posto: chegou a +${nf(mfe, 2)}R e voltou.`);
+    else if (t.R < -0.05 && mfe >= 0.8) o.push(`Chegou a +${nf(mfe, 2)}R e devolveu tudo: parcial ou BE a 1R salvava.`);
+    else if (t.R < -0.05 && mfe < 0.2) o.push("Nunca andou a favor: falsa partida.");
+    else if (t.R < -0.05 && tpD) o.push("Tirou o stop e depois foi ao alvo: stop apertado.");
+    else if (t.R < -0.05) o.push(`Perda normal: andou +${nf(mfe, 2)}R e nao teve forca para o alvo.`);
+    else if (t.R > 0.05 && mae < 0.3) o.push("Trade limpa: quase nao andou contra.");
+    else if (t.R > 0.05) o.push(`Ganhou mas sofreu ate -${nf(mae, 2)}R antes: entrada cedo.`);
+    if (con.length === 2) o.push("Contra o 1h e o diario: eu nao pegava nesta.");
+    else if (fav.length === 2) o.push("Tudo alinhado (1h e diario a favor).");
+    else if (con.length && !fav.length) o.push("Contra uma tendencia e nenhuma a favor: setup fraco.");
+    if (side === 1 && p24 > .75) o.push(`Long em premium (${Math.round(p24 * 100)}% do range de 24h): compra cara.`);
+    if (side === -1 && p24 < .25) o.push(`Short em discount (${Math.round(p24 * 100)}% do range de 24h): venda barata.`);
+    S.rv.fc[t.key] = {...I, estrutura: est, obs: (o.join(" ") || "Trade normal do setup.") + ` (MFE +${nf(mfe, 2)}R, MAE -${nf(mae, 2)}R, velas de 1h.)`};
+    const cur = rvList()[S.rv.sel];
+    if (cur && cur.key === t.key) render();
+  });
+  return null;
 }
 /* inicio do setup (liquidez/zonas/marcas, ou a entrada) e fim (saida): o grafico centra-se aqui em qualquer timeframe */
 function rvSpan(t) {

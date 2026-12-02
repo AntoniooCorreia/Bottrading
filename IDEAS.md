@@ -1399,3 +1399,10 @@ Resultados (dev 2019-2024, futuros MNQ):
   #264 (os dois): 476 trades, -0.123R, t -3.17, win 29%. REPROVADA.
   Leitura: antes de custos (~0.07-0.09R) o modelo esta perto de 0 com qualquer definicao de liquidez. A perda vem da ENTRADA
   (IFVG de 1m depois do recuo ao gap), nao do sitio do BE nem do tipo de liquidez.
+
+## 2026-12-02 (Claude, chat): ficha de cada trade (pedido do Antonio)
+Cada trade (Revisao de trades, NQ e cripto, e a demo #D5) tem agora 4 campos: Porque da entrada, Estrutura do mercado, Entry model e
+Observacao do Claude. Codigo em sr/ficha.py (NQ e demo) e rvFichaCrypto em web/btview.js (cripto, velas da Binance).
+Estrutura = so o que se sabia antes da entrada: swings de 1h (fractal 2+2, confirmados 2h depois), diario (fecho de ontem vs media 20,
+PDH/PDL) e posicao no range de 24h. Observacao = regras fixas (BE e depois TP, devolveu > 0.8R, falsa partida < 0.2R, stop caçado,
+contra 1h e diario, long em premium > 75% / short em discount < 25%, custos >= 0.12R, alvo < 1.05R). Nao e afinada aos resultados.

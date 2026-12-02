@@ -307,3 +307,8 @@ numeros concretos. Usa `python sync.py --log <tipo> "titulo" -b "ponto" -b "pont
   confirmar fora da amostra (pre ou holdout, este so com o OK do Antonio). Ao responder ao Antonio, da SEMPRE a tua opiniao sobre as
   notas dele (onde concordas, onde a mecanica o contradiz).
 - Dados do grafico do NQ no painel: `python nq_chart_export.py` (web/bt/nq: 1m por mes, 1h, diario; so 2019-2024).
+
+## FICHA DE CADA TRADE (pedido do Antonio, 2026-12-02)
+Toda a trade nova (testes NQ, carteiras cripto, demo #D5) leva: porque da entrada, estrutura do mercado, entry model e a observacao do
+Claude. NQ: sr/ficha.py (Contexto + ficha) chamado em viewer_export.py, bionic_export.py e live/nq_paper.py; cripto: rvFichaCrypto em
+web/btview.js. Estrategias NQ novas tem de passar pela ficha antes de ir para o painel. tests/test_ficha.py garante que nao ha lookahead.

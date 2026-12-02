@@ -134,6 +134,9 @@ def bionic_trades(m1: pd.DataFrame, num: str = "#258") -> list[dict]:
         j = journal(r) if t1 is not None else {"porque": f"Sweep do {r['liq']}, iFVG de 1m com displacement {r['disp']:.1f}x; alvo {r['alvo']}.",
                                                "aconteceu": "Trade aberta."}
         motivo = None if t1 is None else {"TP": "alvo", "SL": "stop", "tempo": "tempo (fim da sessao)"}[r["motivo"]]
+        modelo = ("BionicNQ: sweep de liquidez -> iFVG de 1m com displacement >= 1.5x -> entrada no fecho. Stop no extremo do sweep. "
+                  + ("Alvo: liquidez do outro lado. Maximo 1 loss por dia; so notas A/B." if num == "#258" else "Alvo: 1R-2R. Condicao: FVG de 15m/30m/1h tocado."))
+        j = {**j, **_ficha(m1, r, j["porque"], modelo, t1 is None)}
         rows.append(_row(f"{num}|{t0.isoformat()}", nome, t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
                          None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m", j,
                          velas(m1, pd.Timestamp(r["sweep_t"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
@@ -155,6 +158,9 @@ def cont_trades(m1: pd.DataFrame) -> list[dict]:
         porque = (f"{lado} de continuacao ({r['sessao']}): bias de 1h a favor, o preco voltou ao gap de 5m sponsored "
                   f"({r['gap_lo']:.2f}-{r['gap_hi']:.2f}) e inverteu um FVG de 1m com displacement. Stop para la da manipulacao "
                   f"({r['risk_pts']:.1f} pontos); BE quando tocar o 1.o gap de 5m contrario" + (f" ({r['be_lvl']:.2f})." if r["be_lvl"] else "."))
+        modelo = ("Continuacao: gap de 5m sponsored a favor do bias de 1h -> recuo ao gap -> IFVG de 1m com displacement -> entrada no fecho. "
+                  "Stop para la do gap/wick. Alvo: liquidez entre 1R e 2R, senao 1R. BE no 1.o gap de 5m contrario. Sai as 12:00 / 03:00 NY.")
+        fic = _ficha(m1, r, porque, modelo, t1 is None)
         motivo = None
         if t1 is not None:
             motivo = "BE" if r["be"] and abs(r["saida"] - r["ent"]) < 1e-6 else "stop" if abs(r["saida"] - r["sl"]) < 1e-6 else \
@@ -162,10 +168,24 @@ def cont_trades(m1: pd.DataFrame) -> list[dict]:
         rows.append(_row(f"#250|{t0.isoformat()}", "#250 Continuacao + BE (ver ao vivo)", t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
                          None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m",
                          {"porque": porque + " ATENCAO: no backtest 2019-2024 esta estrategia perde (-0.09R por trade); esta aqui so para ver ao vivo.",
-                          "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R."},
+                          "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R.",
+                          "estrutura": fic["estrutura"], "modelo": fic["modelo"], "obs": fic["obs"]},
                          velas(m1, pd.Timestamp(r["toque"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
                          zonas={"liq": None, "ifvg": None, "cond": ["5m", float(r["gap_lo"]), float(r["gap_hi"])]}))
     return rows
+
+
+def _ficha(m1: pd.DataFrame, r, porque: str, modelo: str, aberta: bool) -> dict:
+    """Porque da entrada, estrutura do mercado, entry model e observacao do Claude (sr/ficha.py), como na Revisao de trades."""
+    from sr.ficha import Contexto, ficha
+    ctx = _ficha.ctx if getattr(_ficha, "key", None) is m1 else None
+    if ctx is None:
+        ctx = Contexto(m1); _ficha.ctx, _ficha.key = ctx, m1
+    t0 = int(pd.Timestamp(r["entry_time"]).timestamp())
+    if aberta:
+        est, _ = ctx.estrutura(t0, int(r["side"]), float(r["ent"]), 0.0)
+        return {"porque": porque, "estrutura": est, "modelo": modelo, "obs": "Trade ainda aberta: a observacao aparece quando fechar."}
+    return ficha(ctx, r, 0.0, porque, modelo, FUT_COST["nq"])
 
 
 def _row(key, strategy, t0, t1, side, ent, sl, tp, saida, R, motivo, risco, tf, journal, vel, zonas=None) -> dict:

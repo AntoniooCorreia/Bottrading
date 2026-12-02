@@ -12,6 +12,7 @@ import pandas as pd
 
 from sr.continuacao import backtest_cont
 from sr.data import load_fut1m
+from sr.ficha import Contexto, ficha, _ny
 from sr.swing import FUT_COST
 
 STRATS = {
@@ -71,9 +72,24 @@ def main(out: str) -> None:
     def px(v, a):
         return None if v is None or pd.isna(v) else round(float(v) - a, 2)
 
+    ctx = Contexto(nq)
+    MOD = {"#249": "", "#250": " BE quando toca o 1.o gap de 5m contrario.", "#251": " So com o ES no mesmo bias de 1h.",
+           "#252": " Stop no fim da wick.", "#262": " So se a manipulacao varrer liquidez real.", "#263": " BE na 1.a liquidez real.",
+           "#264": " So com sweep de liquidez real; BE na 1.a liquidez real."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
+        up = r["side"] == 1
+        wk = nq.loc[r["wick"], "low" if up else "high"] - a
+        porque = (f"Bias de 1h {'de alta (long)' if up else 'de baixa (short)'}. As {_ny(r['gap_t'])} NY ficou feito um gap de 5m 'sponsored' "
+                  f"a favor ({r['gap_lo'] - a:.2f}-{r['gap_hi'] - a:.2f}). As {_ny(r['toque'])} o preco voltou ao gap (manipulacao), fez a wick em "
+                  f"{wk:.2f} as {_ny(r['wick'])} e voltou com uma vela de displacement que inverteu um FVG de 1m (IFVG). "
+                  f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
+        modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
+                  "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
+                  ("no fim da wick." if r["num"] == "#252" else "abaixo do gap/wick (1 pt).") +
+                  " Alvo: liquidez entre 1R e 2R, senao 1R. Sai as 12:00 / 03:00 NY." + MOD.get(r["num"], ""))
+        fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         recs.append({
             "id": i, "num": r["num"], "nome": STRATS[r["num"]][0], "lado": "long" if r["side"] == 1 else "short",
             "sessao": r["sessao"], "R": round(float(r["R"]), 3), "be": bool(r["be"]),
@@ -82,10 +98,11 @@ def main(out: str) -> None:
             "entrada": px(r["ent"], a), "sl": px(r["sl"], a), "tp": px(r["tp"], a), "saida": px(r["saida"], a),
             "be_nivel": px(r["be_lvl"], a), "gap_lo": px(r["gap_lo"], a), "gap_hi": px(r["gap_hi"], a),
             "risco": round(float(r["risk_pts"]), 2), "janela": int(r["win"]), "mes": spans[r["win"]][0].strftime("%Y-%m"),
+            "ficha": fic,
         })
     recs.sort(key=lambda x: (x["entrada_t"], x["num"]))
     with open(os.path.join(out, "trades.json"), "w") as f:
-        f.write("[\n" + ",\n".join(json.dumps(x, separators=(",", ":")) for x in recs) + "\n]\n")
+        f.write("[\n" + ",\n".join(json.dumps(x, separators=(",", ":"), ensure_ascii=False) for x in recs) + "\n]\n")
     print(len(recs), "trades,", len(spans), "janelas,", len(files), "meses")
 
 

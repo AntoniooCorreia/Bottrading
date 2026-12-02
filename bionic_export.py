@@ -10,6 +10,7 @@ import pandas as pd
 from sr.bionic import backtest_bionic
 from sr.data import load_fut1m
 from sr.swing import FUT_COST
+from sr.ficha import Contexto, ficha
 
 OUT = os.path.join("web", "bt", "nq-bionic")
 STRATS = {"#253": ("BionicNQ, alvo na liquidez do outro lado", "dol", "htf"), "#254": ("BionicNQ, alvo 1R-2R (regras do Antonio)", "1r2r", "htf"),
@@ -91,9 +92,17 @@ def main():
         with open(os.path.join(OUT, "c", f"{m}.json"), "w") as f:
             json.dump(d, f, separators=(",", ":"))
     ts = lambda x: int(pd.Timestamp(x).timestamp())
+    ctx = Contexto(nq)
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
+        kw = STRATS[r["num"]][3] if len(STRATS[r["num"]]) > 3 else {}
+        j = journal(r)
+        modelo = (f"BionicNQ: sweep de liquidez ({'de sessao' if STRATS[r['num']][2] == 'sessao' else 'com condicao: FVG de 15m/30m/1h tocado'}) -> "
+                  f"iFVG de 1m com displacement >= 1.5x ate {kw.get('wait', 30)} velas depois do sweep -> entrada no fecho. Stop no extremo do sweep. "
+                  + ("Alvo: liquidez do outro lado (draw on liquidity)." if STRATS[r["num"]][1] == "dol" else "Alvo: 1R-2R.")
+                  + (" Maximo 1 loss por dia; so notas A/B." if kw.get("day_rule") == "1loss" else " 1 trade por dia."))
+        fic = ficha(ctx, r, a, j["porque"], modelo, FUT_COST["nq"])
         p = lambda v: None if v is None or pd.isna(v) else round(float(v) - a, 2)
         up = r["side"] == 1
         recs.append({
@@ -105,7 +114,7 @@ def main():
             "zones": ([[ts(r["cond_t"]) - {"15m": 2700, "30m": 5400, "1h": 10800}[r["cond_tf"]], ts(r["entry_time"]), p(r["cond_lo"]), p(r["cond_hi"]),
                         "FVG " + r["cond_tf"] + " (condicao)", "o"]] if isinstance(r["cond_tf"], str) else [])
                      + [[ts(r["ifvg_t"]) - 120, ts(r["entry_time"]), p(r["ifvg_lo"]), p(r["ifvg_hi"]), "iFVG 1m", "p"]],
-            "journal": journal(r),
+            "journal": j, "ficha": fic,
             "lines": [[ts(r["liq_t"]), ts(r["sweep_t"]), p(r["liq_px"]), r["liq"] + " (liquidez)"]],
             "marks": [[ts(r["sweep_t"]), "sweep", "#ff9800", "arrowDown" if not up else "arrowUp", "aboveBar" if not up else "belowBar"],
                       [ts(r["wick_t"]), "wick", "#9c27b0", "circle", "aboveBar" if not up else "belowBar"]],
