@@ -1457,3 +1457,9 @@ As 5 ideias da C22 (feitas com precos Dukascopy) corridas nas velas reais do NQ:
 Carteira (1 de cada vez, paragem do mes a -3%): 266 trades (0.85/semana), +0.090R, t 1.52, win 58%, ~+4%/ano,
 por ano 2019 +2.8, 2020 +14.4, 2021 +0.5, 2022 +0.4, 2023 +11.8, 2024 -6.0; pior mes -3.8%, pior queda -16.5%.
 Leitura: a vantagem de comprar quedas no NQ confirma-se nos dados reais, mas e pequena e nao passa o criterio (t < 3).
+
+## 2026-12-02 21:20 (Claude, chat): todos os testes NQ refeitos em 2019-2026 (pedido do Antonio: periodo unico)
+Continuacao #249-#270: todas continuam negativas (melhor #268 -0.011R, 283 trades); em 2025-26 a familia esteve positiva (#249 +7.2R
+em 2025, +12.3R em 2026) mas nao chega para virar o total. BionicNQ #253-#261: so #258 positivo (51 trades, +0.412R, t 2.21) e as 9
+trades novas de 2025-26 deram ~-0.12R em media (a regra veio do diario; fora da amostra nao se confirmou). C22 (futuros reais):
+349 trades (~0.85/semana), +0.069R, t 1.32, win 56%; 2025 +1.2%, 2026 -1.2%; pior queda -16.5%. Nenhum passa o criterio.
