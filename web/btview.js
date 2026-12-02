@@ -85,7 +85,8 @@ function btChart(el, bars, sp, old) {
   const d = new BtDraw();
   se.attachPrimitive(d);
   const up = sp.up, items = [];
-  for (const z of sp.zones || []) items.push({t1: z.t1, t2: z.t2, p1: z.lo, p2: z.hi, fill: "rgba(255,152,0,.16)", stroke: "rgba(255,152,0,.9)", label: z.label, top: true});
+  for (const z of sp.zones || []) { const k = z.c || "rgba(255,152,0,"; items.push({t1: z.t1, t2: z.t2, p1: z.lo, p2: z.hi, fill: k + ".16)", stroke: k + ".9)", label: z.label, top: true}); }
+  for (const q of sp.lines || []) items.push({line: true, t1: q.t1, t2: q.t2, p1: q.p, p2: q.p, stroke: "#787b86", label: q.label, top: true, lc: "#787b86"});
   const rrr = sp.tp != null ? Math.abs(sp.tp - sp.entry) / Math.abs(sp.entry - sp.sl) : null;
   if (sp.tp != null) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.tp, fill: "rgba(38,166,154,.22)", stroke: "rgba(38,166,154,.9)", label: "TP " + btPx(sp.tp) + " · RR 1:" + nf(rrr, 2), top: up});
   else if ((sp.exit - sp.entry) * (up ? 1 : -1) > 0) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.exit, fill: "rgba(38,166,154,.14)", stroke: "rgba(38,166,154,.6)", label: "sem alvo fixo (sai pelo sinal ou pelo tempo)", top: up});
@@ -151,7 +152,9 @@ function btSection(r) {
     </div>` : "";
   return `<div class="card" id="btcard"><div class="card-head"><div><h2>Trades no gráfico</h2>
     <p class="hint">Cada trade deste teste desenhada como no TradingView: velas reais do NQ (contrato da frente, como o NQ1!), hora de Lisboa.
-    Laranja = gap de 5m do setup · ↑↓ laranja = toque no gap · ● roxo = wick (stop hunt) · caixa verde = até ao TP · caixa vermelha = até ao SL · tracejado azul = BE.</p></div>
+    ${cur && cur.zones ? "Cinzento tracejado = liquidez varrida · laranja = FVG de 15m+ (condição) · roxo = iFVG de 1m (confirmação) · ↑↓ = sweep · ● = wick · caixa verde = até ao TP · caixa vermelha = até ao SL."
+      : "Laranja = gap de 5m do setup · ↑↓ laranja = toque no gap · ● roxo = wick (stop hunt) · caixa verde = até ao TP · caixa vermelha = até ao SL · tracejado azul = BE."}</p>
+    ${cur && cur.nota ? `<p class="small" style="margin:4px 0 0"><b>Setup:</b> ${esc(cur.nota)}</p>` : ""}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       ${seg([["1", "1m"], ["5", "5m"], ["15", "15m"]], String(S.bt.tf), "(v=>{S.bt.tf=+v;render()})")}
       ${seg([["all", "Todas"], ["g", "Ganhas"], ["p", "Perdidas"], ["be", "BE"]], S.bt.f, "(v=>{S.bt.f=v;S.bt.page=0;render()})")}
@@ -199,6 +202,16 @@ function btMount() {
       else bars.push({time: tt, open: o, high: h, low: l, close: c});
     }
     const up = t.lado === "long", e1 = sh(t.entrada_t);
+    if (t.zones) {   // desenho generico guardado pelo teste (BionicNQ e seguintes)
+      const b0 = bars.length ? bars[0].time : 0, cl = x => Math.max(b0, sh(x)), COL = {o: "rgba(255,152,0,", p: "rgba(156,39,176,", b: "rgba(41,98,255,"};
+      S.bt.chart = btChart(S.bt.el, bars, {up, tf, e1, e2: Math.max(sh(t.saida_t), e1 + 15 * tf), x: sh(t.saida_t), entry: t.entrada, sl: t.sl, tp: t.tp,
+        be: t.be_nivel, exit: t.saida, R: t.R, Rtxt: rr(t.R, 2), minMove: .25, from: sh(t.from_t || t.entrada_t - 7200),
+        zones: t.zones.map(z => ({t1: cl(z[0]), t2: sh(z[1]), lo: z[2], hi: z[3], label: z[4], c: COL[z[5]] || COL.o})),
+        lines: (t.lines || []).map(q => ({t1: cl(q[0]), t2: sh(q[1]), p: q[2], label: q[3]})),
+        marks: (t.marks || []).map(m => ({time: sh(m[0]), text: m[1], color: m[2], shape: m[3], position: m[4]}))}, S.bt.chart);
+      S.bt.key = key;
+      return;
+    }
     S.bt.chart = btChart(S.bt.el, bars, {up, tf, e1, e2: Math.max(sh(t.saida_t), e1 + 15 * tf), x: sh(t.saida_t), entry: t.entrada, sl: t.sl, tp: t.tp,
       be: t.be_nivel, exit: t.saida, R: t.R, Rtxt: rr(t.R, 2), minMove: .25, from: sh(Math.min(t.gap_t - 1800, t.toque_t - 3600)),
       zones: [{t1: sh(t.gap_t - 900), t2: e1, lo: t.gap_lo, hi: t.gap_hi, label: "gap 5m"}],

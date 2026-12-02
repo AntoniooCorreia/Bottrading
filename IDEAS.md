@@ -1330,3 +1330,9 @@ Regras tiradas dos slides (liquidez, imbalances, condicao + confirmacao em LTF, 
   nao ha trade. Marca "LR" se essa liquidez tiver outra a <= 5 pontos (iguais = baixa resistencia); resultado separado com e sem LR.
 - **#254 nq-bionic-1r2r**: mesmas entradas; TP = liquidez entre 1R e 2R, senao 1R (regras do Antonio). Trades sem TP no #253 entram aqui.
 Fasquia: >= 100 trades no NQ, meanR > 0, t >= 3.0; mostrar Asia vs NY.
+  Correcoes ao codigo ANTES dos numeros finais (fieis as regras registadas): a condicao de um short e um FVG bearish (estava invertido);
+  o corpo da vela do sweep tambem invalida a condicao; um fecho atraves da condicao depois do sweep cancela o setup (regra do slide 6).
+  Resultados finais (NQ futuro real, dev 2019-2024, custos MNQ):
+  #253 (TP na liquidez do outro lado, 1R-3R): 62 trades (0.2/semana), +0.078R/trade, t +0.45, win 42%; NY 58 trades +0.04R, Asia 4;
+  sem LR +0.41R (21) vs LR -0.09R (41); condicao 1h +0.28R (32), 15m +0.13R (14), 30m -0.38R (16). REPROVADA (poucas trades, t baixo).
+  #254 (TP 1R-2R senao 1R): 277 trades (0.9/semana), -0.075R, t -1.24, win 48%; NY -0.08R, Asia -0.06R. REPROVADA.
