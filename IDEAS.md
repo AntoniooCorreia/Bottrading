@@ -1245,3 +1245,9 @@ velas de 1m 2019-2024, custos de micro-futuros (oficial) e de CFD:
 - **#245 pbblake-tp1**: alvo 1R (o "low hanging fruit" ~1:1 do video). **#246 pbblake-tp2**: alvo 2R.
 Criterio (indices, run.py): >= 100 trades por indice, meanR > 0 em cada indice, t junto >= 3.0. Ja testado parecido: #19-#21
 (setup do Antonio com IFVG 1m, -0.17R/trade com custos de CFD).
+  Resultado (dev 2019-2024, velas de 1m, custos de micro-futuros; ~1.1-1.2 trades/semana por indice):
+  - #245 alvo 1R: NQ 374 trades -0.042R (win 52%), ES -0.150R, Dow -0.166R -> REPROVADA. No NQ: sessao NY 14:30 +0.012R
+    (187 trades, win 54%), Asia 01:00 -0.096R; antes de custos ~0R. Anos NQ: 2019 +7, 2020 -0.6, 2021 -0.5, 2022 +5.4, 2023 -13.5, 2024 -13.5.
+  - #246 alvo 2R: NQ -0.013R (win 38%), ES -0.100R, Dow -0.184R -> REPROVADA.
+  Leitura: as regras mecanicas do video ficam em ~0R antes de custos (igual aos #19-#21); a sessao de NY no NQ empata e a Asia perde.
+  O que o PB Blake acrescenta e o olho humano (escolher a perna, a zona "obvia", o alvo de liquidez): isso nao se testa sem regras.
