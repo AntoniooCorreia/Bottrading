@@ -1251,3 +1251,19 @@ Criterio (indices, run.py): >= 100 trades por indice, meanR > 0 em cada indice, 
   - #246 alvo 2R: NQ -0.013R (win 38%), ES -0.100R, Dow -0.184R -> REPROVADA.
   Leitura: as regras mecanicas do video ficam em ~0R antes de custos (igual aos #19-#21); a sessao de NY no NQ empata e a Asia perde.
   O que o PB Blake acrescenta e o olho humano (escolher a perna, a zona "obvia", o alvo de liquidez): isso nao se testa sem regras.
+
+## 2026-12-02 (Claude, chat: "falta narrativa e discretion, pros e contras; so NQ; 3 trades/semana; gaps 15m/30m/1h/3h;
+## low resistance liquidity; rejeicoes de gaps")
+Ideia: imitar a "discricao" com uma ficha de PROS e CONTRAS por setup (pesos fixos escritos AGORA, antes de ver resultados) e so
+tomar os melhores, ~3 por semana. Opera so o NQ (MNQ); ES/Dow correm so como detetor de sorte, nunca para operar.
+- **#247 nq-narrativa**: velas de 5m (gestao em 5m), sessoes 14:30-16:00 e 01:00-02:30 Lisboa, 1 trade por sessao, sai as 21:00/08:00.
+  Setup = REJEICAO de um FVG ativo de 15m, 30m, 1h ou 3h (< 5 dias, nao furado): a vela de 5m entra no gap e fecha fora dele do
+  lado certo (long: mecha dentro de um FVG de alta, fecho acima do topo do gap; short: espelho). Entrada no fecho; stop no extremo
+  da mecha (ou no fundo/topo do gap, o mais longe) + 2 pontos.
+  Alvo = "low resistance liquidity": a liquidez mais proxima no sentido da trade (maximo/minimo do dia anterior, da Asia 00-06h e
+  de Londres 07-12h ja fechadas, topos/fundos de 1h confirmados) a >= 1R. Sem alvo a >= 1R -> nao ha trade.
+  Ficha (pesos fixos): gap 15m +1, 30m +1.5, 1h +2, 3h +3; bias de 1h a favor +2 / contra -2; caminho ate ao alvo SEM FVG contrario
+  de 15m-3h (low resistance) +2 / com FVG contrario -2; vela de rejeicao forte (fecho no quarto do lado certo) +1; mecha varreu um
+  fundo/topo de 5m das ultimas 2h dentro do gap +1; sessao NY +1; alvo >= 2R +1; gap com mais de 2 dias -1; gap ja tocado antes -1.
+  Limiar: o valor minimo da ficha que da ~3 trades/semana no NQ, escolhido SO pela contagem de setups (sem olhar para o R).
+  Cada trade fica com a lista de pros e contras (narrativa).
