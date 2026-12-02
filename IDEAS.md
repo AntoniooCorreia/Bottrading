@@ -1211,3 +1211,16 @@ Escolha da altcoin feita ANTES e SEM olhar para o holdout: SOL (a altcoin mais l
   BTC+ETH+SOL (#BK158) +12.7%/ano, pior mes -5.5%, queda -17.7%, 54 trades/ano (~1/semana). 8 moedas max 2 (#239): +17.2%/ano,
   pior mes -7.6%, queda -12.0%, 85 trades/ano. Menos moedas = menos trades e MENOS ganho, e a queda nao melhora (fica pior que com 8):
   o que segura o risco e o limite de abertas, nao cortar moedas.
+
+## 2026-12-02 (Claude, chat: "testar conceitos smart money / ICT")
+Ja testado antes (indices, 1m): FVG HTF + IFVG (negativo), sweep de sessao + FVG (sem sinais). Em cripto nunca. Regras SMC/ICT tornadas
+MECANICAS (sem olho humano), todas so no sentido da estrutura diaria do BTC (o bias da #236 = BOS/CHoCH no diario), 8 moedas,
+max 2 abertas, perpetuos, stop 2 ATR, alvo 2R, parametros fixos:
+- **#242 smc-sweep-1h** (liquidity sweep): vela de 1h passa o minimo do dia anterior (PDL) e FECHA de volta acima -> long
+  (espelho no PDH -> short). Hipotese: os stops por baixo do PDL dao liquidez a quem compra; o fecho de volta mostra rejeicao. Max 24 velas.
+- **#243 smc-fvg-4h** (fair value gap): vela de 4h com deslocamento (amplitude > 1.5x a media de 20) que deixa um FVG
+  (minimo da vela seguinte > maximo da anterior); entra quando o preco volta a entrar no gap nas 12 velas seguintes e fecha dentro
+  ou acima dele -> long (espelho para short). Max 12 velas.
+- **#244 smc-discount-bos-1h** (premium/discount + BOS): com estrutura de alta, so compra em DISCOUNT (abaixo do meio do
+  intervalo dos ultimos 20 dias) quando a vela de 1h fecha acima do maximo das 5 velas anteriores (quebra de estrutura curta);
+  espelho em PREMIUM para short. Max 24 velas.
