@@ -11,6 +11,7 @@ Uso (corre no GitHub Actions, workflow nq-seconds, com o segredo DATABENTO_API_K
 import argparse
 import json
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
@@ -64,10 +65,19 @@ def main():
     horas = sum(p["b"] - p["a"] for p in P) / 3600
     q = dict(dataset="GLBX.MDP3", schema="ohlcv-1s", stype_in="raw_symbol")
 
-    def custo(p):
-        return cli.metadata.get_cost(symbols=[p["symbol"]], start=p["start"], end=p["end"], **q)
+    def tenta(fn):   # a Databento limita pedidos por segundo (429): espera e tenta outra vez
+        for k in range(8):
+            try:
+                return fn()
+            except Exception as e:
+                if "429" not in str(e) or k == 7:
+                    raise
+                time.sleep(1.5 * (k + 1))
 
-    with ThreadPoolExecutor(8) as ex:
+    def custo(p):
+        return tenta(lambda: cli.metadata.get_cost(symbols=[p["symbol"]], start=p["start"], end=p["end"], **q))
+
+    with ThreadPoolExecutor(2) as ex:
         total = sum(ex.map(custo, P))
     print(f"{len(P)} janelas, {horas:.0f} horas de dados, custo estimado {total:.2f} USD (limite {args.max:.2f})")
     if args.modo == "custo":
@@ -76,13 +86,13 @@ def main():
         raise SystemExit(f"Custo {total:.2f} USD acima do limite {args.max:.2f}: nao baixei nada.")
 
     def baixa(p):
-        df = cli.timeseries.get_range(symbols=[p["symbol"]], start=p["start"], end=p["end"], **q).to_df()
+        df = tenta(lambda: cli.timeseries.get_range(symbols=[p["symbol"]], start=p["start"], end=p["end"], **q).to_df())
         if df.empty:
             return None
         df = df[["open", "high", "low", "close"]].astype(float)
         return df.resample("15s").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
 
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(3) as ex:
         parts = [x for x in ex.map(baixa, P) if x is not None]
     s15 = pd.concat(parts).sort_index()
     s15 = s15[~s15.index.duplicated()]
