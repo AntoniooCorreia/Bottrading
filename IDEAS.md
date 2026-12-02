@@ -1305,3 +1305,9 @@ reversoes/inversoes. Dados novos: futuros NQ e ES reais em 1m da Databento (GLBX
 - **#250 nq-continuacao-be**: = #249 + break-even quando o preco toca o 1.o FVG de 5m contrario entre a entrada e o alvo (regra do Antonio).
 - **#251 nq-continuacao-es**: = #249 + so entra se o ES (futuro) tiver o mesmo bias de 1h no momento da entrada (confirmacao do ES).
 Fasquia: >= 100 trades no NQ no dev, meanR > 0 e t >= 3.0; mostra-se o resultado por sessao (Asia 20:00 vs NY 9:30).
+  Resultados (NQ futuro real, dev 2019-2024, custos MNQ; risco mediano 15 pontos, custo ~0.09R por trade):
+  #249: 1051 trades (3.4/semana), -0.135R/trade, t -4.19, win 45%; todos os anos negativos; Asia 721 trades -0.134R, NY 330 -0.139R;
+  antes de custos ~-0.05R. REPROVADA.
+  #250 (com BE): -0.090R, t -3.60, win 29% (516 trades em BE); Asia -0.105R, NY -0.057R. REPROVADA.
+  #251 (com ES no mesmo bias): 855 trades, -0.093R, t -2.60, win 47%; Asia -0.128R, NY -0.029R. REPROVADA.
+  Controlo (nao e ideia nova): #248 com futuros reais -0.098R (com BE) / -0.135R (sem BE), igual ao CFD (-0.104R): os dados nao eram o problema.

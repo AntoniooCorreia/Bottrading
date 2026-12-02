@@ -1,0 +1,29 @@
+"""#249-#251: continuacao do Antonio no NQ com futuros reais. python cont_test.py [dev|holdout] [249,250,251]"""
+import json, math, sys, time
+import pandas as pd
+from sr.data import load_fut1m
+from sr.swing import FUT_COST
+from sr.continuacao import backtest_cont
+
+period = sys.argv[1] if len(sys.argv) > 1 else "dev"
+if period == "holdout":
+    raise SystemExit("Holdout fechado: so com o OK do Antonio")
+which = (sys.argv[2] if len(sys.argv) > 2 else "249,250,251").split(",")
+nq = load_fut1m("nq", period, adjusted=True)
+es = load_fut1m("es", period, adjusted=True) if "251" in which else None
+weeks = (nq.index[-1] - nq.index[0]).days / 7
+VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es)}
+for num in which:
+    t0 = time.time()
+    tr = backtest_cont(nq, FUT_COST["nq"], **VAR[num])
+    r = tr["R"]
+    t = r.mean() / (r.std(ddof=1) / math.sqrt(len(r)))
+    out = {"num": "#" + num, "n": len(r), "por_semana": round(len(r) / weeks, 2), "meanR": round(r.mean(), 3), "t": round(t, 2),
+           "win": round((r > 0).mean() * 100, 1), "be": int(tr["be"].sum()), "risco_mediano_pts": round(tr["risk_pts"].median(), 1),
+           "custo_medio_R": round((FUT_COST["nq"] / tr["risk_pts"]).mean(), 3),
+           "por_ano_R": {str(y): round(v, 1) for y, v in r.groupby(tr["exit_time"].dt.year).sum().items()},
+           "sessoes": {s: [int(len(g)), round(g.mean(), 3), round((g > 0).mean() * 100, 1)] for s, g in r.groupby(tr["sessao"])},
+           "long_short": {("long" if s == 1 else "short"): [int(len(g)), round(g.mean(), 3)] for s, g in r.groupby(tr["side"])},
+           "segundos": round(time.time() - t0)}
+    print(json.dumps(out, ensure_ascii=False))
+    tr.to_pickle(f"/tmp/cont_{num}.pkl")

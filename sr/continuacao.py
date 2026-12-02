@@ -1,0 +1,155 @@
+"""
+#249-#251 (2026-12-02): modelo de CONTINUACAO do Antonio no NQ (IDEAS.md), com futuros reais (data/fut1m).
+Velas de 1m, indice UTC, precos ajustados entre rolls (as distancias em pontos sao as reais).
+Bias de 1h -> gap de 5m "sponsored" a favor -> o preco volta ao gap (manipulacao) -> IFVG de 1m com displacement -> entrada.
+Stop para la da manipulacao / do gap; alvo liquidez 1R-2R senao 1R; opcional break-even (#250) e confirmacao do ES (#251).
+Sem lookahead: um gap so existe depois de fechada a 3.a vela; o bias de 1h so depois de fechada a hora.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .narrativa import _bias_1h, _fvgs, _levels, _rs
+
+NY = "America/New_York"
+NS_MIN = 60 * 10 ** 9
+H3 = 180 * NS_MIN
+
+
+def sponsored_gaps(m5: pd.DataFrame, mult: float = 1.5, look: int = 12) -> list[dict]:
+    """FVG de 5m cuja vela do meio tem corpo >= mult x a media dos `look` corpos anteriores. t = quando fica conhecido."""
+    o, h, l, c = (m5[k].to_numpy() for k in ("open", "high", "low", "close"))
+    body = np.abs(c - o)
+    avg = pd.Series(body).rolling(look).mean().shift(1).to_numpy()   # media dos corpos antes da vela k
+    t = m5.index.as_unit("ns").asi8 + 5 * NS_MIN
+    out = []
+    for k in range(2, len(m5)):
+        m = k - 1
+        if not (avg[m] > 0 and body[m] >= mult * avg[m]):
+            continue
+        if l[k] > h[k - 2] and c[m] > o[m]:
+            out.append({"t": t[k], "lo": h[k - 2], "hi": l[k], "side": 1})
+        elif h[k] < l[k - 2] and c[m] < o[m]:
+            out.append({"t": t[k], "lo": h[k], "hi": l[k - 2], "side": -1})
+    return out
+
+
+def _bias_on(m1: pd.DataFrame) -> np.ndarray:
+    m5 = _rs(m1, "5min")
+    b5 = _bias_1h(m5)
+    return pd.Series(b5, index=m5.index).reindex(m5.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
+
+
+def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: pd.DataFrame | None = None,
+                  max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
+                  wait: int = 45, disp_mult: float = 1.5) -> pd.DataFrame:
+    o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
+    t1 = m1.index.as_unit("ns").asi8
+    n = len(m1)
+    ny = m1.index.tz_convert(NY)
+    mins = np.asarray(ny.hour * 60 + ny.minute)
+    ses = np.where((mins >= 570) & (mins < 660), 1, np.where((mins >= 1200) & (mins < 1290), 2, 0))
+    tday = np.asarray((ny + pd.Timedelta(hours=6)).normalize().asi8)
+    flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 180) & (mins < 570))
+    bias = _bias_on(m1)
+    esb = None
+    if es is not None:
+        eb = pd.Series(_bias_on(es), index=es.index)
+        esb = eb.reindex(eb.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
+    m5 = _rs(m1, "5min")
+    sg = sponsored_gaps(m5)
+    g5 = _fvgs(m5, 5, "5m")
+    g5t = np.array([g["t"] for g in g5], dtype=np.int64)
+    lev = _levels(m5)
+    body = np.abs(c - o)
+    avgb = pd.Series(body).rolling(20).mean().shift(1).to_numpy()
+
+    act, si, li, pools, small = [], 0, 0, [], []
+    trades, done_days = [], set()
+    arm, pos = None, None
+    for i in range(3, n):
+        t = t1[i]
+        while si < len(sg) and sg[si]["t"] <= t:
+            act.append(dict(sg[si])); si += 1
+        while li < len(lev) and lev[li][0] <= t:
+            pools.append(lev[li]); li += 1
+        if i % 30 == 0:
+            act = [g for g in act if t - g["t"] < H3]
+            pools = [p for p in pools if t - p[0] < 3 * 86400 * 10 ** 9][-300:]
+        if l[i - 1] > h[i - 3]:
+            small.append((i - 1, h[i - 3], l[i - 1], 1))
+        elif h[i - 1] < l[i - 3]:
+            small.append((i - 1, h[i - 1], l[i - 3], -1))
+        small = small[-80:]
+        if pos is not None:
+            side, ent, stop, tp, ti, be_lvl, risk, s0 = pos
+            hs = (l[i] <= stop) if side == 1 else (h[i] >= stop)
+            ht = (h[i] >= tp) if side == 1 else (l[i] <= tp)
+            ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
+            if ex is not None:
+                trades.append({"entry_time": m1.index[ti], "exit_time": m1.index[i], "side": side, "sessao": s0,
+                               "risk_pts": risk, "R": (side * (ex - ent) - cost_pts) / risk, "be": stop == ent})
+                pos = None
+            elif be_lvl is not None and ((side == 1 and h[i] >= be_lvl) or (side == -1 and l[i] <= be_lvl)):
+                pos = (side, ent, ent, tp, ti, None, risk, s0)
+            continue
+        # gaps furados (fecho para la do outro lado) morrem
+        act = [g for g in act if not ((g["side"] == 1 and c[i] < g["lo"]) or (g["side"] == -1 and c[i] > g["hi"]))]
+        if ses[i] == 0 or tday[i] in done_days or bias[i] == 0:
+            if ses[i] == 0:
+                arm = None
+            continue
+        side = int(bias[i])
+        if arm is not None and arm["side"] != side:
+            arm = None
+        if arm is None:
+            hit = None
+            for g in act:
+                if g["side"] == side and t - g["t"] < H3 and ((side == 1 and l[i] <= g["hi"]) or (side == -1 and h[i] >= g["lo"])):
+                    if hit is None or g["t"] > hit["t"]:
+                        hit = g
+            if hit is not None:
+                arm = {"side": side, "gap": hit, "i0": i, "start": max(0, i - 20), "ext": i}
+            continue
+        gp = arm["gap"]
+        if (side == 1 and c[i] < gp["lo"]) or (side == -1 and c[i] > gp["hi"]) or i - arm["i0"] > wait:
+            arm = None
+            continue
+        if (side == 1 and l[i] <= l[arm["ext"]]) or (side == -1 and h[i] >= h[arm["ext"]]):
+            arm["ext"] = i
+        disp = avgb[i] > 0 and body[i] >= disp_mult * avgb[i] and (c[i] > o[i] if side == 1 else c[i] < o[i])
+        if not disp:
+            continue
+        ifvg = any(g[3] == -side and arm["start"] <= g[0] < i and
+                   ((side == 1 and c[i] > g[2] and c[i - 1] <= g[2]) or (side == -1 and c[i] < g[1] and c[i - 1] >= g[1]))
+                   for g in small)
+        if not ifvg:
+            continue
+        if esb is not None and esb[i] != side:
+            arm = None
+            continue
+        ent = c[i]
+        stop = (min(l[arm["ext"]], gp["lo"]) - 1.0) if side == 1 else (max(h[arm["ext"]], gp["hi"]) + 1.0)
+        risk = abs(ent - stop)
+        arm = None
+        if risk > max_risk or risk < min_risk_cost * cost_pts:
+            continue
+        tgt = None
+        for (_, _, px) in sorted(pools, key=lambda p: side * (p[2] - ent)):
+            rr = side * (px - ent) / risk
+            if 1.0 <= rr <= 2.0:
+                tgt = px
+                break
+        tp = tgt if tgt is not None else ent + side * tp_default * risk
+        be = None
+        if use_be:
+            k5 = np.searchsorted(g5t, t, side="right")
+            for g in g5[max(0, k5 - 60):k5]:
+                if g["side"] == -side and t - g["t"] < 2 * 86400 * 10 ** 9:
+                    edge = g["lo"] if side == 1 else g["hi"]
+                    if side * (edge - ent) > 0 and side * (tp - edge) > 0 and (be is None or side * (edge - be) < 0):
+                        be = edge
+        pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30")
+        done_days.add(tday[i])
+    return pd.DataFrame(trades)

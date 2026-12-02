@@ -79,3 +79,32 @@ def load_m1(key: str, period: str | None = None) -> pd.DataFrame:
     m1 = pd.concat(parts).sort_index()
     m1 = m1[~m1.index.duplicated(keep="last")]
     return m1[(m1.index >= pd.Timestamp(a, tz=TZ)) & (m1.index <= pd.Timestamp(b, tz=TZ) + pd.Timedelta(days=1))]
+
+
+FUT1M_DIR = os.path.join("data", "fut1m")
+
+
+def load_fut1m(key: str, period: str | None = None, adjusted: bool = False) -> pd.DataFrame:
+    """Futuros reais em 1m (Databento, contrato da frente; fut_pack.py). key: nq | es. Indice UTC.
+    adjusted=True soma o ajuste Panama (serie continua entre rolls); por defeito precos reais."""
+    import glob
+    files = sorted(glob.glob(os.path.join(FUT1M_DIR, f"{key}_*.csv.gz")))
+    if not files:
+        raise SystemExit(f"Faltam futuros de 1m em {FUT1M_DIR}: python fut_pack.py <ficheiro da Databento>")
+    a, b = PERIODS[period] if period else ("1900-01-01", "2100-01-01")
+    parts = []
+    for f in files:
+        y = int(os.path.basename(f).split("_")[-1][:4])
+        if y < int(a[:4]) or y > int(b[:4]):
+            continue
+        df = pd.read_csv(f)
+        df.index = pd.to_datetime(df["timestamp"].astype("int64"), unit="ms", utc=True)
+        parts.append(df)
+    m1 = pd.concat(parts).sort_index()
+    m1 = m1[~m1.index.duplicated(keep="last")]
+    cols = ["open", "high", "low", "close"]
+    out = m1[cols + ["volume"]].astype(float)
+    if adjusted:
+        for k in cols:
+            out[k] = out[k] + m1["adj"].astype(float)
+    return out[(out.index >= pd.Timestamp(a, tz=TZ)) & (out.index <= pd.Timestamp(b, tz=TZ) + pd.Timedelta(days=1))]
