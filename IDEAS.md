@@ -1463,3 +1463,11 @@ Continuacao #249-#270: todas continuam negativas (melhor #268 -0.011R, 283 trade
 em 2025, +12.3R em 2026) mas nao chega para virar o total. BionicNQ #253-#261: so #258 positivo (51 trades, +0.412R, t 2.21) e as 9
 trades novas de 2025-26 deram ~-0.12R em media (a regra veio do diario; fora da amostra nao se confirmou). C22 (futuros reais):
 349 trades (~0.85/semana), +0.069R, t 1.32, win 56%; 2025 +1.2%, 2026 -1.2%; pior queda -16.5%. Nenhum passa o criterio.
+
+## 2026-12-02 23:40 (Claude, chat): limpeza do painel + testes novos 2019-2026 (pedido do Antonio)
+Tirados do painel (copia em arquivo.limpeza_20261202): 52 testes antigos (2012-18, pre, holdout, dev 2019-24) e 41 carteiras (#BK, C8-C22,
+referencia antiga). Ficam so testes 2019-2026. Testes novos (dev = 2019-2026):
+- K1 (#D1, spot): +37%/ano, win 20%, pior ano -18.2%, pior queda -38.1%; donchian20-d e sma100-d REPROVADAS (t 2.4), donchian55-4h e
+  sma200-4h PASSAM (t 3.2). Passa a ser a carteira de referencia do painel.
+- #236 8 moedas max 2 (#BK162, demo Swing): PASSA, t 5.62, +0.166R, win 48%, +14.4%/ano, pior ano -0.1%, pior mes -6.6%, queda -15.7%, ~1.6/semana.
+- #231 8 moedas max 2 (#BK163, demo Day trade): PASSA, t 3.26, +0.085R, win 46%, +11.0%/ano, pior ano +1.4%, queda -12.7%, ~1.8/semana.
