@@ -1289,3 +1289,19 @@ tomar os melhores, ~3 por semana. Opera so o NQ (MNQ); ES/Dow correm so como det
   843 trades acabaram em break-even (o FVG de 5m no caminho existe quase sempre e e tocado cedo); todos os anos negativos.
   NY 9:30: 336 trades -0.084R; Asia 20:00: 1136 trades -0.110R. Diagnostico (nao e variante nova): sem a regra de BE -0.143R,
   win 45%; sem BE e sem custos ~-0.02R. REPROVADA. Os custos pesam ~0.12R por trade porque os stops sao curtos.
+
+## 2026-12-02 (Claude, chat: modelo de CONTINUACAO do Antonio, com futuros NQ reais; registado ANTES de correr)
+Origem: o journal do Antonio no Notion (49 trades jul-dez 2026, dados dele, nao do backtest): Continuacao +5 894 EUR (20 trades),
+Inversao -2 171 EUR (19); sessao 20:00 NY +5 292 EUR (9); entrada 1m +4 554 EUR vs 30s -3 083 EUR. Os #245-#248 testaram sobretudo
+reversoes/inversoes. Dados novos: futuros NQ e ES reais em 1m da Databento (GLBX.MDP3, contrato da frente, fut_pack.py -> data/fut1m),
+2019-2026; so se usa 2019-2024 (dev). Custos MNQ (FUT_COST). Parametros fixos, sem grelhas.
+- **#249 nq-continuacao** (NQ futuro, 1m): sessoes NY 9:30-11:00 e 20:00-21:30 (hora de NY), 1 trade por dia, sai as 12:00 / 03:00 NY.
+  Bias = 1h (ultimo FVG de 1h furado, como #248). Gap "sponsored": FVG de 5m a favor do bias cuja vela do meio tem corpo >= 1.5x
+  a media dos 12 corpos de 5m anteriores, criado nas ultimas 3 horas. Manipulacao: o preco volta a entrar no gap; morre se uma vela
+  de 1m fechar para la do outro lado. Entrada (ate 45 min depois do 1.o toque): IFVG de 1m (FVG de 1m contra a trade formado desde
+  20 min antes do toque, fechado atraves) E displacement na mesma vela (corpo >= 1.5x a media dos 20 corpos de 1m anteriores).
+  Stop: para la do extremo da manipulacao ou do fundo/topo do gap (o mais longe) + 1 ponto. Risco 4x custo a 50 pontos.
+  Alvo: liquidez entre 1R e 2R (como #248), senao 1R. Sem break-even.
+- **#250 nq-continuacao-be**: = #249 + break-even quando o preco toca o 1.o FVG de 5m contrario entre a entrada e o alvo (regra do Antonio).
+- **#251 nq-continuacao-es**: = #249 + so entra se o ES (futuro) tiver o mesmo bias de 1h no momento da entrada (confirmacao do ES).
+Fasquia: >= 100 trades no NQ no dev, meanR > 0 e t >= 3.0; mostra-se o resultado por sessao (Asia 20:00 vs NY 9:30).
