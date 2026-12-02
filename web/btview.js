@@ -1,22 +1,115 @@
-/* Trades do backtest desenhadas no grafico (estilo TradingView), no separador Testes.
-   Velas de 1m reais (web/bt/<set>/c/AAAA-MM.json), gap do setup, wick, caixa de long/short com TP e SL, linha de BE.
-   Dados gerados por viewer_export.py. Usa as funcoes globais do index.html (S, render, kpi, seg, nf, rr, cls, esc). */
+/* Desenho de QUALQUER trade no grafico (estilo TradingView): caixa de long/short com TP (verde) e SL (vermelho),
+   linha de BE, entrada e saida marcadas, e o setup (gap, toque, wick) quando o teste o guarda.
+   - Testes NQ #249-#252 (separador Testes): cartao "Trades no grafico" com velas reais do NQ (web/bt/<set>/).
+   - Qualquer trade de cripto (Trades, Calendario, Conta demo): botao 📈 abre o grafico com velas da Binance.
+   Dados das carteiras antigas: web/bt/k/K<n>.json (bt_details.py); carteiras novas trazem o desenho do crypto_lab.py.
+   Usa as funcoes globais do index.html (S, render, kpi, seg, nf, rr, pc, cls, esc, curPf, tag, CN). */
 S.bt = {set: null, trades: null, months: {}, sel: null, tf: 1, f: "all", ses: "all", page: 0, el: null, chart: null, key: null, loading: false};
+S.btk = {};
 const BTLIB = "https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js";
 const BTPER = 15;
+const BTSYM = {btc: "BTCUSDT", eth: "ETHUSDT", sol: "SOLUSDT", xrp: "XRPUSDT", ada: "ADAUSDT", doge: "DOGEUSDT", link: "LINKUSDT", avax: "AVAXUSDT"};
+const BTTF = {"5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "4h": 14400, "1d": 86400};
 
 function btFmt(ts) {
   return new Date(ts * 1000).toLocaleString("pt-PT", {timeZone: "Europe/Lisbon", weekday: "short", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"});
 }
-function btHora(ts) {
-  return new Date(ts * 1000).toLocaleTimeString("pt-PT", {timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit"});
-}
+function btHora(ts) { return new Date(ts * 1000).toLocaleTimeString("pt-PT", {timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit"}); }
 function btOff(ts) {
   const d = new Date(ts * 1000);
-  const l = new Date(d.toLocaleString("en-US", {timeZone: "Europe/Lisbon"}));
-  const u = new Date(d.toLocaleString("en-US", {timeZone: "UTC"}));
+  const l = new Date(d.toLocaleString("en-US", {timeZone: "Europe/Lisbon"})), u = new Date(d.toLocaleString("en-US", {timeZone: "UTC"}));
   return Math.round((l - u) / 1000);
 }
+function btPx(x) { const a = Math.abs(x); return nf(x, a >= 10 ? 2 : a >= 1 ? 4 : 6); }
+function btDark() {
+  const r = document.documentElement.dataset.theme;
+  return r === "dark" || (r !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function btLib() {
+  return window.LightweightCharts ? Promise.resolve() : new Promise((ok, ko) => {
+    const sc = document.createElement("script"); sc.src = BTLIB; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+  });
+}
+
+/* caixas e linhas por baixo das velas (primitiva da lightweight-charts) */
+class BtDraw {
+  constructor() { this.items = []; this.p = null; }
+  attached(p) { this.p = p; }
+  detached() { this.p = null; }
+  set(items) { this.items = items; if (this.p) this.p.requestUpdate(); }
+  updateAllViews() {}
+  paneViews() {
+    const me = this;
+    return [{zOrder: () => "bottom", renderer: () => ({draw: target => {
+      if (!me.p) return;
+      const ts = me.p.chart.timeScale(), se = me.p.series;
+      target.useBitmapCoordinateSpace(sc => {
+        const c = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio;
+        for (const it of me.items) {
+          const x1 = ts.timeToCoordinate(it.t1), x2 = ts.timeToCoordinate(it.t2);
+          if (x1 == null || x2 == null) continue;
+          const ya = se.priceToCoordinate(it.p1), yb = se.priceToCoordinate(it.p2);
+          if (ya == null || yb == null) continue;
+          const X = Math.round(Math.min(x1, x2) * hr), W = Math.max(2, Math.round(Math.abs(x2 - x1) * hr));
+          const Y = Math.round(Math.min(ya, yb) * vr), H = Math.max(1, Math.round(Math.abs(yb - ya) * vr));
+          if (it.line) {
+            c.save(); c.strokeStyle = it.stroke; c.lineWidth = Math.max(1, hr * 1.5); c.setLineDash([6 * hr, 4 * hr]);
+            c.beginPath(); c.moveTo(Math.round(x1 * hr), Math.round(ya * vr)); c.lineTo(Math.round(x2 * hr), Math.round(yb * vr)); c.stroke(); c.restore();
+          } else {
+            c.fillStyle = it.fill; c.fillRect(X, Y, W, H);
+            if (it.stroke) { c.strokeStyle = it.stroke; c.lineWidth = Math.max(1, hr); c.strokeRect(X + .5, Y + .5, W - 1, H - 1); }
+          }
+          if (it.label) {
+            c.font = `${Math.round(11 * vr)}px system-ui,sans-serif`; c.fillStyle = it.lc || it.stroke || "#888";
+            c.fillText(it.label, X + 4 * hr, it.top ? Y - 4 * vr : Y + H + 12 * vr);
+          }
+        }
+      });
+    }})}];
+  }
+}
+
+/* desenha uma trade. bars ja em hora local; sp: {up, tf, e1, e2, x, entry, sl, tp, be, exit, R, Rtxt, zones, marks, from, minMove} */
+function btChart(el, bars, sp, old) {
+  if (old) old.remove();
+  const dark = btDark(), tx = dark ? "#d1d4dc" : "#131722", gr = dark ? "#2a2e39" : "#f0f3fa";
+  const ch = LightweightCharts.createChart(el, {autoSize: true,
+    layout: {background: {color: dark ? "#131722" : "#ffffff"}, textColor: tx, fontSize: 11},
+    grid: {vertLines: {color: gr}, horzLines: {color: gr}},
+    timeScale: {timeVisible: sp.tf < 86400, secondsVisible: false, rightOffset: 8, borderColor: gr},
+    rightPriceScale: {borderColor: gr}, crosshair: {mode: 0}});
+  const ref = Math.abs(sp.entry), prec = ref >= 10 ? 2 : ref >= 1 ? 4 : 6;
+  const se = ch.addCandlestickSeries({upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a",
+    wickDownColor: "#ef5350", priceFormat: {type: "price", precision: prec, minMove: sp.minMove || Math.pow(10, -prec)}});
+  se.setData(bars);
+  const d = new BtDraw();
+  se.attachPrimitive(d);
+  const up = sp.up, items = [];
+  for (const z of sp.zones || []) items.push({t1: z.t1, t2: z.t2, p1: z.lo, p2: z.hi, fill: "rgba(255,152,0,.16)", stroke: "rgba(255,152,0,.9)", label: z.label, top: true});
+  const rrr = sp.tp != null ? Math.abs(sp.tp - sp.entry) / Math.abs(sp.entry - sp.sl) : null;
+  if (sp.tp != null) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.tp, fill: "rgba(38,166,154,.22)", stroke: "rgba(38,166,154,.9)", label: "TP " + btPx(sp.tp) + " · RR 1:" + nf(rrr, 2), top: up});
+  else if ((sp.exit - sp.entry) * (up ? 1 : -1) > 0) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.exit, fill: "rgba(38,166,154,.14)", stroke: "rgba(38,166,154,.6)", label: "sem alvo fixo (sai pelo sinal ou pelo tempo)", top: up});
+  items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.sl, fill: "rgba(239,83,80,.22)", stroke: "rgba(239,83,80,.9)", label: "SL " + btPx(sp.sl), top: !up});
+  if (sp.be != null) items.push({line: true, t1: sp.e1, t2: sp.e2, p1: sp.be, p2: sp.be, stroke: "#2962ff", label: "BE " + btPx(sp.be), top: true});
+  if (sp.x > sp.e1) items.push({line: true, t1: sp.e1, t2: sp.x, p1: sp.entry, p2: sp.exit, stroke: sp.R > 0 ? "rgba(38,166,154,.9)" : "rgba(239,83,80,.9)"});
+  d.set(items);
+  se.createPriceLine({price: sp.entry, color: "#2962ff", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: up ? "Long" : "Short"});
+  if (sp.tp != null) se.createPriceLine({price: sp.tp, color: "#26a69a", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "TP"});
+  se.createPriceLine({price: sp.sl, color: "#ef5350", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "SL"});
+  const mk = (sp.marks || []).concat([
+    {time: sp.e1, position: up ? "belowBar" : "aboveBar", color: "#2962ff", shape: up ? "arrowUp" : "arrowDown", text: (up ? "LONG " : "SHORT ") + btPx(sp.entry)},
+    {time: sp.x, position: up ? "aboveBar" : "belowBar", color: sp.R > 0 ? "#26a69a" : "#ef5350", shape: "square", text: "saída " + sp.Rtxt}]);
+  const seen = {};
+  se.setMarkers(mk.sort((a, b) => a.time - b.time).filter(m => {
+    const k = m.time + m.position;
+    if (seen[k]) { seen[k].text += " · " + m.text; return false; }
+    seen[k] = m; return true;
+  }));
+  if (bars.length) ch.timeScale().setVisibleRange({from: Math.max(bars[0].time, sp.from), to: Math.min(bars[bars.length - 1].time, sp.e2 + sp.tf * 20)});
+  return ch;
+}
+
+/* ---------- 1) testes do NQ (#249-#252): cartao "Trades no grafico" no separador Testes ---------- */
 const btBE = t => t.be && Math.abs(t.saida - t.entrada) < 0.01;   // saiu mesmo em break-even
 function btFilter(L) {
   if (S.bt.f === "g") L = L.filter(t => t.R > 0);
@@ -78,54 +171,6 @@ function btSection(r) {
 }
 function btGo(d) { const L = btList(); const k = L.findIndex(t => t.id === S.bt.sel); const n = L[k + d]; if (n) { S.bt.sel = n.id; render(); } }
 function btPage(d) { const L = btList(); const t = L[Math.max(0, S.bt.page + d) * BTPER]; if (t) { S.bt.sel = t.id; render(); } }
-document.addEventListener("keydown", e => {
-  if (!document.getElementById("btslot") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.key === "ArrowRight") btGo(1);
-  if (e.key === "ArrowLeft") btGo(-1);
-});
-function btLib() {
-  return window.LightweightCharts ? Promise.resolve() : new Promise((ok, ko) => {
-    const sc = document.createElement("script"); sc.src = BTLIB; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
-  });
-}
-
-/* desenhos (caixas e linhas) por baixo das velas: plugin de primitiva da lightweight-charts */
-class BtDraw {
-  constructor() { this.items = []; this.p = null; }
-  attached(p) { this.p = p; }
-  detached() { this.p = null; }
-  set(items) { this.items = items; if (this.p) this.p.requestUpdate(); }
-  updateAllViews() {}
-  paneViews() {
-    const me = this;
-    return [{zOrder: () => "bottom", renderer: () => ({draw: target => {
-      if (!me.p) return;
-      const ts = me.p.chart.timeScale(), se = me.p.series;
-      target.useBitmapCoordinateSpace(sc => {
-        const c = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio;
-        for (const it of me.items) {
-          const x1 = ts.timeToCoordinate(it.t1), x2 = ts.timeToCoordinate(it.t2);
-          if (x1 == null || x2 == null) continue;
-          const ya = se.priceToCoordinate(it.p1), yb = se.priceToCoordinate(it.p2);
-          if (ya == null || yb == null) continue;
-          const X = Math.round(Math.min(x1, x2) * hr), W = Math.max(2, Math.round(Math.abs(x2 - x1) * hr));
-          const Y = Math.round(Math.min(ya, yb) * vr), H = Math.max(1, Math.round(Math.abs(yb - ya) * vr));
-          if (it.line) {
-            c.save(); c.strokeStyle = it.stroke; c.lineWidth = Math.max(1, hr * 1.5); c.setLineDash([6 * hr, 4 * hr]);
-            c.beginPath(); c.moveTo(X, Y); c.lineTo(X + W, Y); c.stroke(); c.restore();
-          } else {
-            c.fillStyle = it.fill; c.fillRect(X, Y, W, H);
-            if (it.stroke) { c.strokeStyle = it.stroke; c.lineWidth = Math.max(1, hr); c.strokeRect(X + .5, Y + .5, W - 1, H - 1); }
-          }
-          if (it.label) {
-            c.font = `${Math.round(11 * vr)}px system-ui,sans-serif`; c.fillStyle = it.lc || it.stroke || "#888";
-            c.fillText(it.label, X + 4 * hr, it.top ? Y - 4 * vr : Y + H + 12 * vr);
-          }
-        }
-      });
-    }})}];
-  }
-}
 
 function btMount() {
   const slot = document.getElementById("btslot");
@@ -134,9 +179,7 @@ function btMount() {
   if (!t) return;
   if (!S.bt.el) { S.bt.el = document.createElement("div"); S.bt.el.style.cssText = "width:100%;height:100%"; }
   slot.appendChild(S.bt.el);   // o mesmo grafico volta ao sitio depois de cada render (nao perde o zoom)
-  const dark = document.documentElement.dataset.theme === "dark" ||
-    (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const key = t.id + "|" + S.bt.tf + "|" + dark;
+  const key = t.id + "|" + S.bt.tf + "|" + btDark();
   if (S.bt.key === key && S.bt.chart) return;
   const mo = S.bt.months[t.mes];
   if (!mo) {
@@ -155,42 +198,99 @@ function btMount() {
       if (z && z.time === tt) { z.high = Math.max(z.high, h); z.low = Math.min(z.low, l); z.close = c; }
       else bars.push({time: tt, open: o, high: h, low: l, close: c});
     }
-    if (S.bt.chart) { S.bt.chart.remove(); S.bt.chart = null; }
-    const tx = dark ? "#d1d4dc" : "#131722", gr = dark ? "#2a2e39" : "#f0f3fa";
-    const ch = LightweightCharts.createChart(S.bt.el, {autoSize: true,
-      layout: {background: {color: dark ? "#131722" : "#ffffff"}, textColor: tx, fontSize: 11},
-      grid: {vertLines: {color: gr}, horzLines: {color: gr}},
-      timeScale: {timeVisible: true, secondsVisible: false, rightOffset: 8, borderColor: gr},
-      rightPriceScale: {borderColor: gr}, crosshair: {mode: 0}});
-    const se = ch.addCandlestickSeries({upColor: "#26a69a", downColor: "#ef5350", borderVisible: false,
-      wickUpColor: "#26a69a", wickDownColor: "#ef5350", priceFormat: {type: "price", precision: 2, minMove: .25}});
-    se.setData(bars);
-    const up = t.lado === "long", e1 = sh(t.entrada_t), e2 = Math.max(sh(t.saida_t), e1 + 15 * tf);   // caixa com pelo menos 15 velas, como a ferramenta do TradingView
-    const rrr = Math.abs(t.tp - t.entrada) / Math.abs(t.entrada - t.sl);
-    const d = new BtDraw();
-    se.attachPrimitive(d);
-    const items = [
-      {t1: sh(t.gap_t - 900), t2: e1, p1: t.gap_lo, p2: t.gap_hi, fill: "rgba(255,152,0,.16)", stroke: "rgba(255,152,0,.9)", label: "gap 5m", top: true},
-      {t1: e1, t2: e2, p1: t.entrada, p2: t.tp, fill: "rgba(38,166,154,.22)", stroke: "rgba(38,166,154,.9)", label: "TP " + nf(t.tp, 2) + " · RR 1:" + nf(rrr, 2), top: up},
-      {t1: e1, t2: e2, p1: t.entrada, p2: t.sl, fill: "rgba(239,83,80,.22)", stroke: "rgba(239,83,80,.9)", label: "SL " + nf(t.sl, 2), top: !up}];
-    if (t.be_nivel != null) items.push({line: true, t1: e1, t2: e2, p1: t.be_nivel, p2: t.be_nivel, stroke: "#2962ff", label: "BE " + nf(t.be_nivel, 2), top: true});
-    d.set(items);
-    se.createPriceLine({price: t.entrada, color: "#2962ff", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: up ? "Long" : "Short"});
-    se.createPriceLine({price: t.tp, color: "#26a69a", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "TP"});
-    se.createPriceLine({price: t.sl, color: "#ef5350", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "SL"});
-    const mk = [
-      {time: sh(t.toque_t), position: up ? "belowBar" : "aboveBar", color: "#ff9800", shape: up ? "arrowUp" : "arrowDown", text: "toque no gap"},
-      {time: sh(t.wick_t), position: up ? "belowBar" : "aboveBar", color: "#9c27b0", shape: "circle", text: "wick"},
-      {time: e1, position: up ? "belowBar" : "aboveBar", color: "#2962ff", shape: up ? "arrowUp" : "arrowDown", text: (up ? "LONG " : "SHORT ") + nf(t.entrada, 2)},
-      {time: sh(t.saida_t), position: up ? "aboveBar" : "belowBar", color: t.R > 0 ? "#26a69a" : "#ef5350", shape: "square", text: "saída " + rr(t.R, 2)}];
-    const seen = {};
-    se.setMarkers(mk.sort((a, b) => a.time - b.time).filter(m => {
-      const k2 = m.time + m.position;
-      if (seen[k2]) { seen[k2].text += " · " + m.text; return false; }
-      seen[k2] = m; return true;
-    }));
-    const v0 = sh(Math.min(t.gap_t - 1800, t.toque_t - 3600));
-    ch.timeScale().setVisibleRange({from: Math.max(bars[0].time, v0), to: Math.min(bars[bars.length - 1].time, e2 + tf * 20)});
-    S.bt.chart = ch; S.bt.key = key;
+    const up = t.lado === "long", e1 = sh(t.entrada_t);
+    S.bt.chart = btChart(S.bt.el, bars, {up, tf, e1, e2: Math.max(sh(t.saida_t), e1 + 15 * tf), x: sh(t.saida_t), entry: t.entrada, sl: t.sl, tp: t.tp,
+      be: t.be_nivel, exit: t.saida, R: t.R, Rtxt: rr(t.R, 2), minMove: .25, from: sh(Math.min(t.gap_t - 1800, t.toque_t - 3600)),
+      zones: [{t1: sh(t.gap_t - 900), t2: e1, lo: t.gap_lo, hi: t.gap_hi, label: "gap 5m"}],
+      marks: [{time: sh(t.toque_t), position: up ? "belowBar" : "aboveBar", color: "#ff9800", shape: up ? "arrowUp" : "arrowDown", text: "toque no gap"},
+              {time: sh(t.wick_t), position: up ? "belowBar" : "aboveBar", color: "#9c27b0", shape: "circle", text: "wick"}]}, S.bt.chart);
+    S.bt.key = key;
   }).catch(() => { S.bt.el.innerHTML = '<div class="empty">Não consegui carregar o gráfico.</div>'; });
+}
+
+/* ---------- 2) qualquer trade de cripto: botao 📈 -> janela com o grafico ---------- */
+const BTREG = [];
+function btReset() { BTREG.length = 0; }
+function btBtn(t) {   // botao numa linha de trade (t = [entrada, saida, moeda, estrategia, R, ...desenho])
+  if (!BTSYM[t[2]]) return "";
+  BTREG.push(t);
+  return `<button class="btn icon" title="Ver a trade no gráfico" onclick="event.stopPropagation();btOpenT(${BTREG.length - 1})">📈</button>`;
+}
+function btDetail(P, t) {   // [ts0, ts1, lado, entrada, stop, alvo, saida, tf, BE] ou null
+  if (t.length >= 14) return Promise.resolve(t.slice(5));
+  const lab = P && P.label;
+  if (!lab) return Promise.resolve(null);
+  const get = S.btk[lab] || (S.btk[lab] = fetch("bt/k/" + lab + ".json").then(x => x.ok ? x.json() : null).catch(() => null));
+  return get.then(L => { const i = (P.trades || []).indexOf(t); return L && i >= 0 ? L[i] : null; });
+}
+function btOpenT(n) {
+  const t = BTREG[n], P = typeof curPf === "function" ? curPf() : null;
+  btModal(`<div class="empty">A carregar…</div>`);
+  btDetail(P, t).then(d => {
+    if (!d) { btModal(`<div class="card-head"><h2>Sem desenho</h2><button class="btn" onclick="btClose()">Fechar ✕</button></div><div class="empty">Esta trade não tem o desenho guardado (carteira de um teste antigo cuja estratégia já não existe).</div>`); return; }
+    const [ts0, ts1, side, entry, sl, tp, exit, tf, be] = d;
+    btShow({coin: t[2], title: (P && P.label ? (typeof tag === "function" ? tag(P) : P.label) + " · " : "") + t[3], tf, ts0, ts1, up: side !== -1,
+      entry, sl, tp, be, exit, R: t[4], Rtxt: P && P.demo ? pc(t[4], 2) + " da conta" : rr(t[4], 2)});
+  });
+}
+function btOpenDemo(id) {
+  const p = ((S.demo || {}).pos || []).find(x => x.id === id);
+  if (!p) return;
+  const ts0 = Math.floor(Date.parse(p.entry_time) / 1000), open = p.status === "open";
+  const ts1 = open ? Math.floor(Date.now() / 1000) : Math.floor(Date.parse(p.exit_time) / 1000);
+  const sd = +(p.side || 1), e = +p.entry_price, st = +p.stop, risk = Math.abs(e - st), ex = open ? null : +p.exit_price;
+  btShow({coin: p.coin, title: "#D" + (p.account || 1) + " · " + p.strategy + (open ? " · ABERTA" : ""), tf: (p.spec || {}).tf || "1h", ts0, ts1, up: sd === 1,
+    entry: e, sl: st, tp: p.tp ? +p.tp : null, be: null, exit: ex, open, R: p.r != null ? +p.r : (ex != null && risk ? sd * (ex - e) / risk : 0),
+    Rtxt: p.r != null ? rr(+p.r, 2) : open ? "em aberto" : "—"});
+}
+function btModal(html) {
+  let m = document.getElementById("btmodal");
+  if (!m) {
+    m = document.createElement("div"); m.id = "btmodal";
+    m.style.cssText = "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    m.addEventListener("click", e => { if (e.target === m) btClose(); });
+    document.body.appendChild(m);
+  }
+  if (S.btm) { S.btm.remove(); S.btm = null; }
+  m.innerHTML = `<div style="background:var(--surface);color:var(--text);border-radius:14px;width:min(1100px,100%);max-height:96vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">${html}</div>`;
+  return m;
+}
+function btClose() { if (S.btm) { S.btm.remove(); S.btm = null; } const m = document.getElementById("btmodal"); if (m) m.remove(); }
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") btClose();
+  if (document.getElementById("btmodal") || !document.getElementById("btslot") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") btGo(1);
+  if (e.key === "ArrowLeft") btGo(-1);
+});
+function btShow(s) {
+  const tfs = BTTF[s.tf] || 3600, sym = BTSYM[s.coin];
+  const risk = Math.abs(s.entry - s.sl), rrr = s.tp != null && risk ? Math.abs(s.tp - s.entry) / risk : null;
+  const nome = (typeof CN !== "undefined" && CN[s.coin]) || s.coin.toUpperCase();
+  btModal(`<div class="card-head" style="margin-bottom:6px"><div><h2 style="margin:0">${esc(nome)} · ${s.up ? "Long ▲" : "Short ▼"}</h2>
+      <p class="hint" style="margin:2px 0 0"><code>${esc(s.title)}</code> · velas de ${esc(s.tf)} (Binance ${sym}) · hora de Lisboa</p></div>
+      <button class="btn" onclick="btClose()">Fechar ✕</button></div>
+    <div class="kpis sm">
+      ${kpi("Entrada", btPx(s.entry), btFmt(s.ts0))}
+      ${kpi("Stop", btPx(s.sl), "risco " + nf(risk / s.entry * 100, 2) + "% do preço")}
+      ${kpi("Alvo", s.tp != null ? btPx(s.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "sai pelo sinal ou pelo tempo máximo")}
+      ${kpi("Resultado", s.Rtxt, s.open ? "trade ainda aberta" : "saída " + btPx(s.exit) + " · " + btFmt(s.ts1), cls(s.R))}
+    </div>
+    <div id="btmchart" style="height:min(520px,60vh);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px"><div class="empty">A carregar as velas…</div></div>
+    <p class="hint" style="margin-top:8px">Caixa verde = até ao alvo · caixa vermelha = até ao stop · tracejado azul = BE · tracejado da entrada à saída = o caminho da trade. Velas da Binance (podem diferir uns cêntimos da Kraken). Esc fecha.</p>`);
+  const pre = 80, post = 25, n = Math.min(1000, Math.ceil((s.ts1 - s.ts0) / tfs) + pre + post);
+  const start = (Math.floor(s.ts0 / tfs) - pre) * tfs;
+  const iv = BTTF[s.tf] ? s.tf : "1h";
+  Promise.all([btLib(), fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${start * 1000}&limit=${n}`).then(x => x.json())])
+    .then(([, k]) => {
+      const el = document.getElementById("btmchart");
+      if (!el) return;
+      if (!Array.isArray(k) || !k.length) { el.innerHTML = '<div class="empty">A Binance não devolveu velas para este período.</div>'; return; }
+      el.innerHTML = "";
+      const off = tfs < 86400 ? btOff(s.ts0) : 0, sh = x => Math.floor((x + off) / tfs) * tfs;
+      const bars = k.map(r => ({time: Math.floor(r[0] / 1000) + off, open: +r[1], high: +r[2], low: +r[3], close: +r[4]}));
+      const e1 = sh(s.ts0), x = sh(s.ts1);
+      S.btm = btChart(el, bars, {up: s.up, tf: tfs, e1, e2: Math.max(x, e1 + 12 * tfs), x, entry: s.entry, sl: s.sl, tp: s.tp, be: s.be,
+        exit: s.exit != null ? s.exit : bars[bars.length - 1].close, R: s.R, Rtxt: s.Rtxt, from: e1 - pre * tfs}, S.btm);
+    })
+    .catch(() => { const el = document.getElementById("btmchart"); if (el) el.innerHTML = '<div class="empty">Não consegui carregar as velas da Binance.</div>'; });
 }

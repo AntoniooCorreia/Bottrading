@@ -283,3 +283,9 @@ numeros concretos. Usa `python sync.py --log <tipo> "titulo" -b "ponto" -b "pont
    teste de carteira o seguinte C (C9, C10, ...), sempre com a data. Os numeros nunca mudam. Usa o numero no titulo do
    `--log teste` (ex.: "#40 nome: REPROVADA, t junto +0.5"), no TODO e no commit.
 6. Commit + push para `research`; se nao houver PR aberto de research -> main, abre um.
+
+## TRADES DESENHADAS NO PAINEL (pedido do Antonio, 2026-12-02: "quero ver em qualquer trade o seu desenho")
+- Cada trade das carteiras (#BK) leva agora [entrada, saida, moeda, ideia, R] + [ts entrada, ts saida, lado, entrada, stop, alvo, saida,
+  timeframe, BE] (crypto_lab.py draw_row; sr/swing.py guarda entry_px/stop_px/tp_px/exit_px/be_px). Nao mexer nisto: o painel usa-o.
+- Carteiras antigas: `python bt_details.py` gera web/bt/k/K<n>.json (sem mudar resultados). O painel mostra um botao 📈 em cada trade
+  (Trades, Calendario, Conta demo) com velas da Binance; os testes NQ #249-#252 tem o cartao "Trades no grafico" (web/bt/nq-cont).

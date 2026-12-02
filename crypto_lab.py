@@ -69,7 +69,7 @@ def main():
                          "win%": s["win%"], "%/ano": s["R/ano"], "pior_queda": s["maxDD_R"]})
             t0 = pd.DatetimeIndex(tr["time"]).tz_localize(None)
             t1 = pd.DatetimeIndex(tr["exit"]).tz_localize(None)
-            allt.append(pd.DataFrame({"t0": t0, "t": t1, "R": tr["R"].to_numpy(), "mk": k, "idea": name}))
+            allt.append(pd.DataFrame({"t0": t0, "t": t1, "R": tr["R"].to_numpy(), "mk": k, "idea": name, **draw_cols(tr, tf)}))
     conf = {}
     for name in a.ideas.split(","):
         fn, tf, st, tp, mh = IDEAS[name]
@@ -161,7 +161,8 @@ def main():
                "por_mes": {k: round(v, 2) for k, v in monthly.items()},
                "por_indice": per.rename(columns={"moeda": "indice"}).to_dict(orient="records"),
                "markets": sorted(p["mk"].unique().tolist()), "anos_neg": int((yearly < 0).sum()),
-               "trades": [[r.t0.strftime("%Y-%m-%d"), r.t.strftime("%Y-%m-%d"), r.mk, r.idea, round(float(r.R), 3)]
+               # [entrada, saida, moeda, ideia, R] + desenho no painel: [ts entrada, ts saida, lado, entrada, stop, alvo, saida, timeframe, BE]
+               "trades": [[r.t0.strftime("%Y-%m-%d"), r.t.strftime("%Y-%m-%d"), r.mk, r.idea, round(float(r.R), 3)] + draw_row(r)
                           for r in p.sort_values("t0").itertuples()]}
         if a.out:
             with open(a.out, "w") as f:
@@ -175,6 +176,19 @@ def main():
             print(f"carteira {label} no painel:", supa.set_state("portfolio_" + label, doc))
             if a.ref:
                 print("referencia:", supa.set_state("portfolio", doc))
+
+
+def draw_cols(tr: pd.DataFrame, tf: str) -> dict:
+    """Colunas para o painel desenhar cada trade (entrada, stop, alvo, saida); vazias se o motor nao as tiver."""
+    n = len(tr)
+    g = lambda k: tr[k].to_numpy() if k in tr else [None] * n
+    return {"side": g("dir"), "px0": g("entry_px"), "sl": g("stop_px"), "tp": g("tp_px"), "px1": g("exit_px"), "be": g("be_px"),
+            "tf": [tf] * n, "ts0": pd.DatetimeIndex(tr["time"]).as_unit("s").asi8, "ts1": pd.DatetimeIndex(tr["exit"]).as_unit("s").asi8}
+
+
+def draw_row(r) -> list:
+    f = lambda v: None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), 6)
+    return [int(r.ts0), int(r.ts1), int(r.side) if r.side is not None else None, f(r.px0), f(r.sl), f(r.tp), f(r.px1), r.tf, f(r.be)]
 
 
 def funding(tr: pd.DataFrame, b: pd.DataFrame, venue: str) -> pd.DataFrame:

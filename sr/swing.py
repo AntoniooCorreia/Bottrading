@@ -112,7 +112,10 @@ def run_positions(b: pd.DataFrame, pos: pd.Series, stop_atr: float, cfd_cost: fl
         pc = cur["entry"] * cost_pct / cur["risk"]
         trades.append({"time": cur["t"], "exit": idx[i], "dir": d, "gross_R": g,
                        "R": g - cfd_cost / cur["risk"] - fin - pc, "R_fut": g - fut_cost / cur["risk"] - pc,
-                       "risk_pts": cur["risk"], "nights": nights, "play": "swing", "level": ""})
+                       "risk_pts": cur["risk"], "nights": nights, "play": "swing", "level": "",
+                       # para desenhar a trade no painel: precos de entrada, stop inicial, alvo, saida e se o stop foi para BE
+                       "entry_px": cur["entry"], "stop_px": cur["stop0"], "tp_px": cur["tp"] if tp_r > 0 else None,
+                       "exit_px": float(px), "be_px": cur["stop"] if cur["stop"] != cur["stop0"] else None})
         cur = None
 
     for i in range(1, n):
@@ -149,7 +152,7 @@ def run_positions(b: pd.DataFrame, pos: pd.Series, stop_atr: float, cfd_cost: fl
             entry = o[i + 1]
             risk = stop_atr * a[i]
             if risk >= min_risk_cost * cfd_cost and risk >= min_risk_cost * entry * cost_pct:
-                cur = {"d": w, "entry": entry, "stop": entry - w * risk, "risk": risk,
+                cur = {"d": w, "entry": entry, "stop": entry - w * risk, "stop0": entry - w * risk, "risk": risk,
                        "tp": entry + w * tp_r * risk, "i": i + 1, "t": idx[i + 1]}
                 # a posicao so vive a partir da vela i+1: gerida na proxima iteracao
     if return_open:   # usado pelo bot da demo: devolve a trade ainda aberta no fim (sem a fechar)

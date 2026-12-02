@@ -284,7 +284,8 @@ const DEMO_NOME={1:"K1 referência (spot)",2:"Swing",3:"Day trade",4:"Scalping"}
 function demoPfs(){const D=S.demo; if(!D||!D.accs) return [];
   const mk=(id,accs,nome)=>{const P=D.pos.filter(p=>accs.includes(p.account||1)&&p.status==="closed"&&p.exit_time);
     const start=accs.reduce((a,i)=>a+(+(D.accs.find(x=>x.id===i)||{}).start_balance||100000),0);
-    const T=P.map(p=>[ymd(new Date(p.entry_time)),ymd(new Date(p.exit_time)),p.coin,"#D"+(p.account||1)+" "+p.strategy,(+p.pnl_eur)/start*100]).sort((a,b)=>a[1]<b[1]?-1:1);
+    const T=P.map(p=>[ymd(new Date(p.entry_time)),ymd(new Date(p.exit_time)),p.coin,"#D"+(p.account||1)+" "+p.strategy,(+p.pnl_eur)/start*100,
+      Math.floor(Date.parse(p.entry_time)/1000),Math.floor(Date.parse(p.exit_time)/1000),+(p.side||1),+p.entry_price,+p.stop,p.tp?+p.tp:null,+p.exit_price,(p.spec||{}).tf||"1h",null]).sort((a,b)=>a[1]<b[1]?-1:1);
     const pa={},pm={}; T.forEach(t=>{pa[t[1].slice(0,4)]=(pa[t[1].slice(0,4)]||0)+t[4]; pm[t[1].slice(0,7)]=(pm[t[1].slice(0,7)]||0)+t[4];});
     let eq=0,pk=0,dd=0; T.forEach(t=>{eq+=t[4]; pk=Math.max(pk,eq); dd=Math.min(dd,eq-pk);});
     const days=T.length?Math.max(7,(Date.now()-pd(T[0][0]))/864e5):7, ys=Object.values(pa), ms=Object.values(pm);
@@ -400,8 +401,8 @@ function calMove(ns,d){const st=nsState(ns); if(st.mode==="ano") st.y+=d; else {
 
 function tradeTable(list,unit="%"){
   if(!list.length) return `<div class="empty">Sem trades.</div>`;
-  return `<div class="scroll"><table class="t"><thead><tr><th>Entrada</th><th>Saída</th><th>Índice</th><th>Estratégia</th><th class="num">Dias</th><th class="num">Resultado</th>${unit==="%"?`<th class="num">$</th>`:""}</tr></thead><tbody>
-    ${list.map(t=>`<tr><td>${fdate(t[0])}</td><td>${fdate(t[1])}</td><td>${esc(nm(t[2]))}</td><td><code>${esc(t[3])}</code></td><td class="num">${Math.round((pd(t[1])-pd(t[0]))/864e5)}</td><td class="num"><b class="${cls(t[4])}">${unit==="%"?pc(t[4],2):rr(t[4],2)}</b></td>${unit==="%"?`<td class="num ${cls(t[4])}">${eur(t[4]/100*S.acc)}</td>`:""}</tr>`).join("")}
+  return `<div class="scroll"><table class="t"><thead><tr><th>Entrada</th><th>Saída</th><th>Índice</th><th>Estratégia</th><th class="num">Dias</th><th class="num">Resultado</th>${unit==="%"?`<th class="num">$</th>`:""}<th></th></tr></thead><tbody>
+    ${list.map(t=>`<tr><td>${fdate(t[0])}</td><td>${fdate(t[1])}</td><td>${esc(nm(t[2]))}</td><td><code>${esc(t[3])}</code></td><td class="num">${Math.round((pd(t[1])-pd(t[0]))/864e5)}</td><td class="num"><b class="${cls(t[4])}">${unit==="%"?pc(t[4],2):rr(t[4],2)}</b></td>${unit==="%"?`<td class="num ${cls(t[4])}">${eur(t[4]/100*S.acc)}</td>`:""}<td>${window.btBtn?btBtn(t):""}</td></tr>`).join("")}
   </tbody></table></div>`;
 }
 
@@ -502,8 +503,8 @@ function vTrades(){
     <label class="ctl">Resultado ${sel("fR",[["all","Todas"],["g","Ganhas"],["p","Perdidas"]],F.res,set("res"))}</label>
     <button class="btn" onclick="S.tr={y:'all',m:'all',mk:'all',idea:'all',res:'all',sort:'saida',dir:-1,page:0};render()">Limpar filtros</button></div>
     <div class="kpis sm">${kpi("Trades",s.n,`${s.w} ganhas · ${s.n-s.w} perdidas`)}${kpi("Resultado",pc(s.r,1),eur(s.r/100*S.acc),cls(s.r))}${kpi("Ganhas",s.n?nf(s.wr,0)+"%":"—",s.pf?`fator de lucro ${nf(s.pf,2)}`:"")}${kpi("Média por trade",pc(s.avg,3),`melhor ${pc(s.best,2)} · pior ${pc(s.worst,2)}`,cls(s.avg))}</div>
-    <div class="scroll"><table class="t"><thead><tr>${th("entrada","Entrada")}${th("saida","Saída")}${th("indice","Índice")}${th("estrategia","Estratégia")}${th("dias","Dias",1)}${th("resultado","Resultado",1)}<th class="num">$</th></tr></thead><tbody>
-      ${vis.map(t=>`<tr class="click" onclick="S.cal.y=${+t[1].slice(0,4)};S.cal.m=${+t[1].slice(5,7)-1};S.cal.mode='mes';S.cal.sel='${t[1]}';location.hash='#calendario'"><td>${fdate(t[0])}</td><td>${fdate(t[1])}</td><td>${esc(nm(t[2]))}</td><td><code>${esc(t[3])}</code></td><td class="num">${Math.round((pd(t[1])-pd(t[0]))/864e5)}</td><td class="num"><b class="${cls(t[4])}">${pc(t[4],2)}</b></td><td class="num ${cls(t[4])}">${eur(t[4]/100*S.acc)}</td></tr>`).join("")||`<tr><td colspan="7"><div class="empty">Sem trades com estes filtros.</div></td></tr>`}
+    <div class="scroll"><table class="t"><thead><tr>${th("entrada","Entrada")}${th("saida","Saída")}${th("indice","Índice")}${th("estrategia","Estratégia")}${th("dias","Dias",1)}${th("resultado","Resultado",1)}<th class="num">$</th><th title="Ver no gráfico">Gráfico</th></tr></thead><tbody>
+      ${vis.map(t=>`<tr class="click" onclick="S.cal.y=${+t[1].slice(0,4)};S.cal.m=${+t[1].slice(5,7)-1};S.cal.mode='mes';S.cal.sel='${t[1]}';location.hash='#calendario'"><td>${fdate(t[0])}</td><td>${fdate(t[1])}</td><td>${esc(nm(t[2]))}</td><td><code>${esc(t[3])}</code></td><td class="num">${Math.round((pd(t[1])-pd(t[0]))/864e5)}</td><td class="num"><b class="${cls(t[4])}">${pc(t[4],2)}</b></td><td class="num ${cls(t[4])}">${eur(t[4]/100*S.acc)}</td><td>${window.btBtn?btBtn(t):""}</td></tr>`).join("")||`<tr><td colspan="8"><div class="empty">Sem trades com estes filtros.</div></td></tr>`}
     </tbody></table></div>
     <div class="pager"><span>${L.length?F.page*per+1:0}–${Math.min(L.length,F.page*per+per)} de ${L.length}</span><button class="btn icon" ${F.page?"":"disabled"} onclick="S.tr.page--;render()">‹</button><span>página ${F.page+1} de ${pages}</span><button class="btn icon" ${F.page<pages-1?"":"disabled"} onclick="S.tr.page++;render()">›</button></div></div>`;
 }
@@ -642,7 +643,7 @@ function vDemo(){
       <text x="${L-6}" y="${y(y1)+4}" text-anchor="end" font-size="11" fill="var(--text-3)">${Math.round(y1)}</text><text x="${L-6}" y="${y(y0)+4}" text-anchor="end" font-size="11" fill="var(--text-3)">${Math.round(y0)}</text>
       <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${E.map((e,i)=>x(i).toFixed(1)+","+y(+e.equity).toFixed(1)).join(" ")}"/></svg>`;}
   const row=p=>{const cur=p.status==="open"?px[p.coin]:+p.exit_price; const sd=+(p.side||1); const pnl=p.status==="open"?(cur?sd*(+p.qty)*(cur-(+p.entry_price))-(+p.fee_eur):null):+p.pnl_eur;
-    return `<tr><td>${CN[p.coin]||p.coin}${X?`<div class="small"><span class="badge ${sd===1?"ok":"bad"}">${sd===1?"LONG":"SHORT"}</span></div>`:""}</td><td><code>${esc(p.strategy)}</code>${p.tp?`<div class="small muted">alvo ${nf(+p.tp,2)} $</div>`:""}</td><td>${new Date(p.entry_time).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}</td>
+    return `<tr class="click" title="Ver no gráfico" onclick="btOpenDemo(${p.id})"><td>${CN[p.coin]||p.coin}${X?`<div class="small"><span class="badge ${sd===1?"ok":"bad"}">${sd===1?"LONG":"SHORT"}</span></div>`:""}</td><td><code>${esc(p.strategy)}</code>${p.tp?`<div class="small muted">alvo ${nf(+p.tp,2)} $</div>`:""}</td><td>${new Date(p.entry_time).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}</td>
       <td class="num">${nf(+p.entry_price,2)} $</td><td class="num">${nf(+p.stop,2)} $</td><td class="num">${cur?nf(cur,2)+" $":"—"}</td>
       <td class="num ${cls(pnl)}"><b>${pnl==null?"—":(pnl>=0?"+":"−")+nf(Math.abs(pnl),2)+" $"}</b>${p.r!=null?`<div class="small muted">${rr(+p.r)}</div>`:""}</td>
       <td>${p.status==="open"?"aberta":esc(p.exit_reason||"")}</td></tr>`;};
@@ -655,7 +656,7 @@ function vDemo(){
     const fmt=d=>d.toLocaleString("pt-PT",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     const left=until?Math.max(0,(until-Date.now())/3600000):null;
     const prog=tp&&cur?Math.max(0,Math.min(100,(sd*(cur-st))/(sd*(tp-st))*100)):null;
-    return `<tr><td><b>${CN[p.coin]||p.coin}</b><div class="small"><span class="badge ${sd===1?"ok":"bad"}">${sd===1?"LONG":"SHORT"}</span></div></td>
+    return `<tr class="click" title="Ver no gráfico" onclick="btOpenDemo(${p.id})"><td><b>${CN[p.coin]||p.coin}</b><div class="small"><span class="badge ${sd===1?"ok":"bad"}">${sd===1?"LONG":"SHORT"}</span></div></td>
       <td><code>${esc(p.strategy)}</code>${sp.num?`<div class="small muted">${esc(sp.num)}</div>`:""}</td>
       <td class="num">${nf(e,2)} $<div class="small muted">${new Date(p.entry_time).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}</div></td>
       <td class="num neg">${nf(st,2)} $<div class="small">${cur?`a ${nf(Math.abs(dist(st)),1)}% · `:""}−1R ≈ ${nf(Math.abs(atStop),0)} $</div></td>
@@ -872,6 +873,7 @@ function render(){
   if(!["testes","diario","plano","demo","carteiras"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
   document.getElementById("acc").value=S.acc;
   hideTip();
+  if(window.btReset) btReset();
   try{ document.getElementById("view").innerHTML=VIEWS[S.route](); if(window.btMount) btMount(); }
   catch(e){ console.error(e); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">Erro a mostrar esta secção: ${esc(e.message)}</div></div>`; }
 }
