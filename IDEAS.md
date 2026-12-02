@@ -1347,3 +1347,7 @@ Fasquia: >= 100 trades no NQ, meanR > 0, t >= 3.0; mostrar Asia vs NY.
 - Journal de cada trade (nao muda o resultado): porque entrou (liquidez, premium %, tempo, condicao, displacement, bias de 1h),
   o que aconteceu (MFE/MAE em R, minutos, TP/SL/tempo) e a licao (causa por regra fixa: falsa partida, devolveu lucro, contra o
   bias de 1h, alvo longe, normal), com nota A/B/C pela contagem de pilares cumpridos.
+  Resultado #255 (NQ futuro real, dev): 170 trades (0.5/semana), +0.005R/trade, t +0.05, win 42%; NY 157 -0.01R, Asia 13 +0.22R;
+  sem condicao 15m+ (124) -0.08R vs com condicao 1h (26) +0.44R; bias de 1h a favor (60) +0.24R vs contra (110) -0.12R. REPROVADA.
+  Journal por nota (so pista, visto depois): A 10 trades +0.89R, B 32 +0.41R, C 128 -0.17R. Nem soltando a condicao se chega a 3/semana:
+  o que corta e o sweep de liquidez de sessao + premium/tempo + iFVG em 30 min + alvo 1R-3R, com 1 trade por dia.

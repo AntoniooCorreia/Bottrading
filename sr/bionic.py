@@ -9,11 +9,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .narrativa import _fvgs, _levels, _rs
+from .narrativa import _bias_1h, _fvgs, _levels, _rs
 
 NY = "America/New_York"
 NS_MIN = 60 * 10 ** 9
 DAY = 1440 * NS_MIN
+SESSION_POOLS = {"PDH", "PDL", "PWH", "PWL", "Asia high", "Asia low", "Londres high", "Londres low"}
 
 
 def _week_levels(m5: pd.DataFrame) -> list:
@@ -28,7 +29,8 @@ def _week_levels(m5: pd.DataFrame) -> list:
 
 
 def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max_risk: float = 50.0,
-                    min_risk_cost: float = 4.0, wait: int = 30, disp_mult: float = 1.5) -> pd.DataFrame:
+                    min_risk_cost: float = 4.0, wait: int = 30, disp_mult: float = 1.5, setup: str = "htf") -> pd.DataFrame:
+    """setup='htf': #253/#254 (condicao FVG 15m+ obrigatoria). setup='sessao': #255 (so liquidez de sessao/dia/semana, condicao opcional)."""
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
     n = len(m1)
@@ -41,6 +43,8 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
     # range das ultimas 24h (so velas fechadas antes desta)
     hi24 = m1["high"].rolling("24h").max().shift(1).to_numpy()
     lo24 = m1["low"].rolling("24h").min().shift(1).to_numpy()
+    b5 = _bias_1h(m5)
+    bias = pd.Series(b5, index=m5.index).reindex(m5.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
     body = np.abs(c - o)
     avgb = pd.Series(body).rolling(20).mean().shift(1).to_numpy()
     # liquidez
@@ -88,11 +92,17 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
 
         if pos is not None:
             side, ent, stop, tp, ti, risk, info = pos
+            fav = (h[i] - ent) if side == 1 else (ent - l[i])
+            adv = (ent - l[i]) if side == 1 else (h[i] - ent)
+            info["mfe"] = max(info["mfe"], fav / risk)
+            info["mae"] = max(info["mae"], adv / risk)
             hs = (l[i] <= stop) if side == 1 else (h[i] >= stop)
             ht = (h[i] >= tp) if side == 1 else (l[i] <= tp)
             ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
             if ex is not None:
-                trades.append({**info, "exit_time": m1.index[i], "saida": float(ex), "R": (side * (ex - ent) - cost_pts) / risk})
+                info["mfe"], info["mae"] = round(min(info["mfe"], 9.99), 2), round(min(info["mae"], 1.0), 2)
+                trades.append({**info, "exit_time": m1.index[i], "saida": float(ex), "R": (side * (ex - ent) - cost_pts) / risk,
+                               "motivo": "SL" if hs else "TP" if ht else "tempo", "minutos": i - ti})
                 pos = None
             continue
         if ses[i] == 0 or tday[i] in done_days:
@@ -103,6 +113,10 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
         for side, sw in ((-1, swh), (1, swl)):
             if not sw or (arm is not None and i - arm["i0"] <= wait):
                 continue
+            if setup == "sessao":
+                sw = [p for p in sw if p[1] in SESSION_POOLS]
+                if not sw:
+                    continue
             pool = max(sw, key=lambda p: p[2]) if side == -1 else min(sw, key=lambda p: p[2])
             ext = h[i] if side == -1 else l[i]
             if not np.isfinite(hi24[i]) or hi24[i] <= lo24[i]:
@@ -127,9 +141,10 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
                     continue   # um corpo ja fechou atraves: condicao invalida
                 cond = z
                 break
-            if cond is None:
+            if cond is None and setup != "sessao":
                 continue
-            arm = {"side": side, "i0": i, "ext": i, "pool": pool, "cond": cond, "start": max(0, i - 20)}
+            arm = {"side": side, "i0": i, "ext": i, "pool": pool, "cond": cond, "start": max(0, i - 20),
+                   "prem": (ext - lo24[i]) / (hi24[i] - lo24[i]), "depth": abs(ext - pool[2])}
             break
         if arm is None or arm["i0"] == i:
             continue
@@ -138,7 +153,7 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
             arm = None
             continue
         cz = arm["cond"]
-        if (side == -1 and c[i] > cz["hi"]) or (side == 1 and c[i] < cz["lo"]):   # corpo fechou atraves da condicao: invalida
+        if cz is not None and ((side == -1 and c[i] > cz["hi"]) or (side == 1 and c[i] < cz["lo"])):   # corpo fechou atraves da condicao: invalida
             arm = None
             continue
         if (side == -1 and h[i] >= h[arm["ext"]]) or (side == 1 and l[i] <= l[arm["ext"]]):
@@ -170,8 +185,10 @@ def backtest_bionic(m1: pd.DataFrame, cost_pts: float, tp_mode: str = "dol", max
             tgt = t12
             tp = t12[2] if t12 is not None else ent + side * risk
         lr = bool(tgt is not None and any(q is not tgt and abs(q[2] - tgt[2]) <= 5.0 for q in opp))
-        z = a["cond"]
-        info = {"entry_time": m1.index[i], "side": side, "sessao": "Asia 20:00" if ses[i] == 2 else "NY 9:30", "risk_pts": risk,
+        z = a["cond"] or {"tf": None, "lo": np.nan, "hi": np.nan, "t": a["pool"][0]}
+        info = {"mfe": 0.0, "mae": 0.0, "prem": round(float(a["prem"]), 2), "bias1h": int(bias[i]), "disp": round(float(body[i] / avgb[i]), 1),
+                "rr_alvo": round(abs(tp - ent) / risk, 2), "sweep_pts": round(float(h[a["ext"]] - a["pool"][2] if side == -1 else a["pool"][2] - l[a["ext"]]), 2),
+                "min_sessao": int(mins[i] - (570 if ses[i] == 1 else 1200)),"entry_time": m1.index[i], "side": side, "sessao": "Asia 20:00" if ses[i] == 2 else "NY 9:30", "risk_pts": risk,
                 "ent": float(ent), "sl": float(stop), "tp": float(tp), "alvo": tgt[1] if tgt is not None else "1R",
                 "lr": lr, "liq": a["pool"][1], "liq_px": float(a["pool"][2]), "liq_t": pd.Timestamp(a["pool"][0], tz="UTC"),
                 "sweep_t": m1.index[a["i0"]], "wick_t": m1.index[a["ext"]],

@@ -117,6 +117,7 @@ function btFilter(L) {
   if (S.bt.f === "p") L = L.filter(t => t.R <= 0);
   if (S.bt.f === "be") L = L.filter(btBE);
   if (S.bt.ses !== "all") L = L.filter(t => t.sessao === S.bt.ses);
+  if (S.bt.nota && S.bt.nota !== "all") L = L.filter(t => t.journal && t.journal.nota === S.bt.nota);
   return L;
 }
 function btNum() {
@@ -150,6 +151,18 @@ function btSection(r) {
       ${kpi("Stop / Alvo", nf(cur.sl, 2) + " / " + nf(cur.tp, 2), "RR 1:" + nf(rrr, 2) + (cur.be_nivel != null ? " · BE em " + nf(cur.be_nivel, 2) : ""))}
       ${kpi("Resultado", rr(cur.R, 2), (btBE(cur) ? "saiu em break-even · " : cur.be ? "stop passou para BE e depois " + (cur.R > 0 ? "bateu o TP · " : "saiu · ") : "") + "saída " + nf(cur.saida, 2) + " às " + btHora(cur.saida_t), cls(cur.R))}
     </div>` : "";
+  const J = cur && cur.journal;
+  const jcard = J ? `<div style="border:1px solid var(--border);border-left:4px solid ${cur.R > 0 ? "var(--pos)" : "var(--neg)"};border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--surface-2)">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>📓 Journal da trade</b><span class="badge ${J.nota === "A" ? "ok" : J.nota === "B" ? "mid" : "bad"}">Nota ${esc(J.nota)}</span><span class="small muted">${esc(J.pilares)}</span><span class="badge">${esc(J.causa)}</span></div>
+      <p style="margin:6px 0 2px"><b>Porque entrou:</b> ${esc(J.porque)}</p>
+      <p style="margin:2px 0"><b>O que aconteceu:</b> ${esc(J.aconteceu)}</p>
+      <p style="margin:2px 0"><b>Lição:</b> ${esc(J.licao)}</p></div>` : "";
+  const all = S.bt.trades.filter(t => t.num === num && t.journal);
+  const grp = k => { const g = {}; for (const t of all) { const x = g[t.journal[k]] || (g[t.journal[k]] = {n: 0, r: 0, w: 0}); x.n++; x.r += t.R; if (t.R > 0) x.w++; } return Object.entries(g).sort((a, b) => b[1].n - a[1].n); };
+  const tbl = (rows, lab) => `<table class="t"><thead><tr><th>${lab}</th><th class="num">Trades</th><th class="num">Ganhas</th><th class="num">R por trade</th></tr></thead><tbody>${rows.map(([k, x]) => `<tr><td>${esc(k)}</td><td class="num">${x.n}</td><td class="num">${nf(x.w / x.n * 100, 0)}%</td><td class="num ${cls(x.r)}">${rr(x.r / x.n, 2)}</td></tr>`).join("")}</tbody></table>`;
+  const licoes = all.length ? `<details style="margin-top:12px"><summary><b>Lições deste teste</b> (todas as ${all.length} trades por causa e por nota)</summary>
+      <div class="grid2" style="margin-top:8px"><div class="scroll">${tbl(grp("causa"), "Causa")}</div><div class="scroll">${tbl(grp("nota").sort((a, b) => a[0] < b[0] ? -1 : 1), "Nota")}</div></div>
+      <p class="hint">Nota A = 3 pilares (condição de 15m+, bias de 1h a favor, alvo sem iguais), B = 2, C = 1 ou 0. Comparar notas depois de ver os resultados não é prova: é pista para o próximo teste.</p></details>` : "";
   return `<div class="card" id="btcard"><div class="card-head"><div><h2>Trades no gráfico</h2>
     <p class="hint">Cada trade deste teste desenhada como no TradingView: velas reais do NQ (contrato da frente, como o NQ1!), hora de Lisboa.
     ${cur && cur.zones ? "Cinzento tracejado = liquidez varrida · laranja = FVG de 15m+ (condição) · roxo = iFVG de 1m (confirmação) · ↑↓ = sweep · ● = wick · caixa verde = até ao TP · caixa vermelha = até ao SL."
@@ -159,8 +172,9 @@ function btSection(r) {
       ${seg([["1", "1m"], ["5", "5m"], ["15", "15m"]], String(S.bt.tf), "(v=>{S.bt.tf=+v;render()})")}
       ${seg([["all", "Todas"], ["g", "Ganhas"], ["p", "Perdidas"], ["be", "BE"]], S.bt.f, "(v=>{S.bt.f=v;S.bt.page=0;render()})")}
       ${seg([["all", "Sessões"], ["Asia 20:00", "Ásia"], ["NY 9:30", "NY"]], S.bt.ses, "(v=>{S.bt.ses=v;S.bt.page=0;render()})")}
+      ${S.bt.trades.some(t => t.num === num && t.journal) ? seg([["all", "Notas"], ["A", "A"], ["B", "B"], ["C", "C"]], S.bt.nota || "all", "(v=>{S.bt.nota=v;S.bt.page=0;render()})") : ""}
     </div></div>
-    ${info}
+    ${info}${jcard}
     <div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap">
       <button class="btn" ${k > 0 ? "" : "disabled"} onclick="btGo(-1)">‹ Anterior</button>
       <span class="small muted">trade ${k + 1} de ${L.length}</span>
@@ -170,7 +184,7 @@ function btSection(r) {
     <div class="scroll" style="margin-top:12px"><table class="t"><thead><tr><th>Entrada (Lisboa)</th><th>Lado</th><th>Sessão</th><th class="num">Risco</th><th class="num">Resultado</th></tr></thead><tbody>
     ${vis.map(t => `<tr class="click ${t.id === S.bt.sel ? "sel" : ""}" onclick="S.bt.sel=${t.id};render()"><td>${btFmt(t.entrada_t)}</td><td>${t.lado === "long" ? "▲ Long" : "▼ Short"}</td><td>${esc(t.sessao)}</td><td class="num">${nf(t.risco, 2)} pts</td><td class="num ${cls(t.R)}">${rr(t.R, 2)}${btBE(t) ? " (BE)" : ""}</td></tr>`).join("")}
     </tbody></table></div>
-    <div class="pager"><button class="btn icon" ${S.bt.page ? "" : "disabled"} onclick="btPage(-1)">‹</button><span>página ${S.bt.page + 1} de ${pages}</span><button class="btn icon" ${S.bt.page < pages - 1 ? "" : "disabled"} onclick="btPage(1)">›</button></div></div>`;
+    <div class="pager"><button class="btn icon" ${S.bt.page ? "" : "disabled"} onclick="btPage(-1)">‹</button><span>página ${S.bt.page + 1} de ${pages}</span><button class="btn icon" ${S.bt.page < pages - 1 ? "" : "disabled"} onclick="btPage(1)">›</button></div>${licoes}</div>`;
 }
 function btGo(d) { const L = btList(); const k = L.findIndex(t => t.id === S.bt.sel); const n = L[k + d]; if (n) { S.bt.sel = n.id; render(); } }
 function btPage(d) { const L = btList(); const t = L[Math.max(0, S.bt.page + d) * BTPER]; if (t) { S.bt.sel = t.id; render(); } }
