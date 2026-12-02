@@ -805,8 +805,21 @@ async function livePx(){
 /* Vale a pena por em producao? (pedido do Antonio, 2026-12-02) - regras fixas, iguais para todos os testes:
    verde = passa o criterio oficial + 2017-18 >= 0 + holdout positivo + pior ano > -10% + >= 1 trade/semana;
    amarelo = passa o criterio oficial mas falta validar fora da amostra; laranja = positiva mas sem prova estatistica; vermelho = resto. */
+function prodVal(P){   // 2017-18 (pre) e holdout tirados dos testes com o mesmo numero (#2xx) da nota da carteira
+  const num=(String(P.nota||"").match(/#\d+/)||[])[0]; if(!num) return {};
+  const R=(S.data&&S.data.runs||[]).filter(r=>r.params&&r.params.num===num), g=k=>R.find(r=>r.period===k);
+  const pre=g("pre"), ho=g("holdout"), o={};
+  if(pre){const n=pre.pooled&&pre.pooled.n||0, m=pre.pooled?+pre.pooled.meanR:0; o.pre=n<20?null:m>=0; o.preTxt=n<20?"2017–18 quase sem trades ("+n+")":"2017–18 "+rr(m,3)+"/trade";}
+  if(ho){const m=ho.pooled?+ho.pooled.meanR:0; o.ho=m>0; o.hoTxt="holdout "+rr(m,3)+"/trade";}
+  return o;
+}
 function prodVerdict(P){
-  const tps=(P.trades_ano||0)/52, of=P.oficial_passa===true;
+  const tps=(P.trades_ano||0)/52, of=P.oficial_passa===true, V=prodVal(P);
+  P={...P,pre_ok:P.pre_ok!==undefined?P.pre_ok:V.pre===undefined||V.pre===null?undefined:V.pre,holdout_ok:P.holdout_ok!==undefined?P.holdout_ok:V.ho};
+  const extra=[V.preTxt,V.hoTxt].filter(Boolean).join(", ");
+  const r=prodVerdict0(P,tps,of); if(extra) r.why+=" ("+extra+")"; if(V.pre===null&&r.k==="cand") r.next="2017–18 não chega para julgar: pedir o OK do António para o holdout 2025–26"; return r;
+}
+function prodVerdict0(P,tps,of){
   if(of&&P.pre_ok===true&&P.holdout_ok===true&&P.pior_ano>-10&&tps>=1) return {k:"go",ic:"🟢",t:"Pôr em produção",why:"passou o critério oficial, 2017–18 e o holdout; pior ano "+pc(P.pior_ano)+", "+nf(tps,1)+" trades/semana",next:"pedir o OK do António para a conta demo"};
   if(of&&(P.pre_ok===false||P.holdout_ok===false)) return {k:"no",ic:"🔴",t:"Não vale a pena",why:"passou em 2019–24 mas falhou fora da amostra ("+(P.pre_ok===false?"2017–18":"holdout")+")",next:"arquivar"};
   if(of&&P.pior_ano<=-10) return {k:"no",ic:"🔴",t:"Não vale a pena",why:"passa o critério mas o pior ano foi "+pc(P.pior_ano)+" (limite −10%)",next:"arquivar"};
