@@ -2,10 +2,14 @@
 # Nenhuma ordem real. Precisa do segredo BT_WRITE_TOKEN (Settings > Secrets and variables > Actions).
 name: nq-paper
 on:
+  # So corre perto das sessoes (pedido do Antonio: ~1h antes da abertura ate ao fim; cabe nos 2000 min/mes gratis).
+  # Fora destas horas nao faz falta: cada corrida repete o backtest desde o inicio da demo, por isso apanha
+  # sozinha as saidas que aconteceram entretanto (ex.: as 03:00 NY), so aparecem no painel na corrida seguinte. Horas em UTC.
   schedule:
-    - cron: "*/10 13-17 * * 1-5"   # sessao de NY (9:30-12:00 NY, inverno e verao)
-    - cron: "*/10 0-7 * * 2-6"     # sessao da Asia (20:00-03:00 NY)
-    - cron: "12 * * * *"           # resto do dia: de hora a hora (C22 diaria e de 1h)
+    - cron: "*/10 12-16 * * 1-5"   # NY: 12:30-17:00 UTC = 1h antes das 9:30 NY ate ao fim (12:00 NY), inverno e verao
+    - cron: "0 17 * * 1-5"
+    - cron: "*/10 0-3 * * 2-6"     # Asia: 00:00-03:50 UTC = 20:00-22:00 NY (entradas do #258), inverno e verao
+    - cron: "10 21,23 * * 1-5"     # C22: entrada das 16:00 NY (#42) e abertura do dia novo
   workflow_dispatch:
 concurrency:
   group: nq-paper
