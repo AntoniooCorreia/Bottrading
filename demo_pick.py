@@ -145,7 +145,10 @@ def main():
            "venue": "perp", "fee": 0.0005, "slip": 0.0002, "funding_8h": 0.0001, "risco": 0.01,
            "escolhida": pd.Timestamp.now(tz="Europe/Lisbon").strftime("%Y-%m-%d %H:%M"),
            "aprovada": False, "candidatas": res, "regime_btc": reg}
-    if a.push:
+    cur = current() if a.push else None
+    if a.push and cur and cur.get("fixo"):   # 2026-12-02: o Antonio fixou a demo (#236 conta 6, #231 conta 7); nao se mexe sem ele
+        print("demo fixa pelo Antonio, nao gravei:", cur["fixo"])
+    elif a.push:
         print("gravado no painel:", supa.set_state("demo_exp", doc))
     with open("results/demo_exp.json", "w") as f:
         json.dump(doc, f)

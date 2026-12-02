@@ -5,6 +5,10 @@
   >= 100 no NQ, meanR > 0 em cada mercado, t >= 3.0). Resultados antigos marcados "dev" eram 2019-2024 (ficam no git com a data).
 - Consequencia honesta: sem periodo fechado, a unica prova fora da amostra passa a ser a DEMO ao vivo. Mais testes = mais desconfianca.
 - prodVerdict (painel) ainda pede holdout positivo: nao mudar sem o Antonio decidir a regra nova.
+- DEMO FIXA (pedido do Antonio, 2026-12-02 23:45): as contas 2 (Swing), 3 (Day trade) e 4 (Scalping) foram REMOVIDAS (copia em
+  arquivo.demo_removidas_20261202). A demo experimental e so: conta 6 = #236 (4h, 8 moedas, max 2, long/short pela estrutura do BTC)
+  e conta 7 = #231 (1h, 8 moedas, max 2). state.demo_exp tem "fixo": o demo_pick.py --push NAO grava (e ignora o resto deste ficheiro
+  que manda encher contas 2/3/4, rodar estilos ou aplicar mudancas a demo). Mudar a demo so com o OK do Antonio.
 
 # FOCO ATUAL (2026-11-18): SO CRIPTO (Kraken spot, long-only). ESTA SECCAO MANDA SOBRE O RESTO DO FICHEIRO.
 Decisao do Antonio: o laboratorio de indices foi arquivado (Supabase schema `arquivo`); agora so se testa cripto
