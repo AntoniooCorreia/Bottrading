@@ -44,6 +44,7 @@ def _bias_on(m1: pd.DataFrame) -> np.ndarray:
 def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: pd.DataFrame | None = None,
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
                   wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
+                  liq_sweep: bool = False, be_mode: str = "gap5",
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -130,6 +131,13 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         if esb is not None and esb[i] != side:
             arm = None
             continue
+        if liq_sweep:   # #262/#264: a manipulacao tem de varrer liquidez real (PDH/PDL, Asia/Londres, topo/fundo 1h) conhecida antes do toque
+            t0a, ex_px = t1[arm["i0"]], (l[arm["ext"]] if side == 1 else h[arm["ext"]])
+            ref = o[arm["i0"]]
+            swept = [p for p in pools if p[0] <= t0a and ((side == 1 and ex_px < p[2] < ref) or (side == -1 and ref < p[2] < ex_px))]
+            if not swept:
+                arm = None
+                continue
         ent = c[i]
         arm_i0 = arm["i0"]
         if stop_mode == "wick":   # #252: no fim da wick da manipulacao + 1 tick
@@ -149,7 +157,11 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 break
         tp = tgt if tgt is not None else ent + side * tp_default * risk
         be = None
-        if use_be:
+        if use_be and be_mode == "liq":   # #263/#264: BE quando o preco toca a 1.a liquidez real entre a entrada e o alvo
+            for (_, _, px) in pools:
+                if side * (px - ent) > 0 and side * (tp - px) > 0 and (be is None or side * (px - be) < 0):
+                    be = px
+        elif use_be:
             k5 = np.searchsorted(g5t, t, side="right")
             for g in g5[max(0, k5 - 60):k5]:
                 if g["side"] == -side and t - g["t"] < 2 * 86400 * 10 ** 9:

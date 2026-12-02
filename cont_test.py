@@ -12,7 +12,8 @@ which = (sys.argv[2] if len(sys.argv) > 2 else "249,250,251,252").split(",")
 nq = load_fut1m("nq", period, adjusted=True)
 es = load_fut1m("es", period, adjusted=True) if "251" in which else None
 weeks = (nq.index[-1] - nq.index[0]).days / 7
-VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(stop_mode="wick")}
+VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(stop_mode="wick"),
+       "262": dict(liq_sweep=True), "263": dict(use_be=True, be_mode="liq"), "264": dict(liq_sweep=True, use_be=True, be_mode="liq")}
 for num in which:
     t0 = time.time()
     tr = backtest_cont(nq, FUT_COST["nq"], **VAR[num])

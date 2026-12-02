@@ -1380,3 +1380,15 @@ nao foi a manipulacao certa.
   #261 (vs #258): 17 trades (antes 42), +0.316R (antes +0.527), win 53%, t 0.99. REPROVADA.
   Leitura: nas regras mecanicas, as confirmacoes que demoram 5-30 min depois do sweep sao das que mais ganham; cortar a janela
   tira as boas e deixa as rapidas, que nao sao melhores.
+
+## 2026-12-02 (Claude, chat com o Antonio): liquidez real em vez de gaps de 5m no modelo de continuacao
+Pedido do Antonio: "ele esta a usar gaps de 5m como liquidez e estamos a levar losses". No #249/#250 o gap de 5m faz duas coisas:
+e a zona onde o preco volta (manipulacao) e, no #250, o nivel que manda o stop para BE. Liquidez a serio para ele = topos/fundos
+onde ha stops (PDH/PDL, maximo/minimo da Asia e de Londres, topos/fundos de 1h). Parametros fixos, registado ANTES de correr:
+- **#262 nq-continuacao-sweep**: = #249 + so entra se a perna de manipulacao (do toque no gap ao extremo antes da entrada) varrer
+  um nivel de liquidez real conhecido antes do toque (long: fundo da wick abaixo do nivel e abertura do toque acima). Hipotese: o
+  recuo ao gap sem tirar stops e so ruido; com sweep de liquidez ha combustivel (stops apanhados) para a continuacao.
+- **#263 nq-continuacao-be-liq**: = #250 mas o BE so acontece quando o preco toca a 1.a liquidez real entre a entrada e o alvo
+  (em vez do 1.o gap de 5m contrario). Hipotese: gaps de 5m estao muito perto e mandam para BE trades que depois iam ao TP.
+- **#264 nq-continuacao-sweep-be-liq**: #262 + #263 juntos.
+Fasquia: >= 100 trades, meanR > 0, t >= 3.0 no dev 2019-2024 com custos de futuros MNQ. Holdout so com o OK do Antonio.
