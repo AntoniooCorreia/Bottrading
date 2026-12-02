@@ -1433,3 +1433,11 @@ Base #250 (1051 trades, -0.090R, t -3.60). Parametros fixos, registado ANTES de 
 - **#269 nq-continuacao-premium-discount**: long so em discount (preco abaixo de 50% do range das ultimas 24h), short so em
   premium (acima de 50%). Hipotese: comprar no topo do range deixa pouco espaco ate a liquidez (visto na ficha: muitas perdas em premium).
 Os tres mantem o resto do #250 (BE no gap, saida as 12:00/03:00 NY). Fasquia: >= 100 trades, meanR > 0, t >= 3.0.
+Resultados (dev 2019-2024, futuros MNQ; base #250: 1051 trades, -0.090R, t -3.60, win 28.7%, 516 BE):
+  #267 (BE so em gap sponsored): 1051 trades, -0.118R, t -4.51, win 30.4%, 438 BE. PIOR: o BE no gap normal cortava perdas que agora
+       vao ao stop. A nota do Antonio (2 trades) nao se confirma no conjunto. REPROVADA.
+  #268 (1h e diario a favor): 237 trades (0.76/semana), -0.049R, t -0.90, win 34.6%; NY -0.002R (83 trades, win 36%), Asia -0.075R.
+       O MELHOR dos tres e o mais perto de 0 de toda a familia (antes de custos ~+0.03R), mas continua negativo e com poucas trades. REPROVADA.
+  #269 (long em discount / short em premium): 325 trades, -0.106R, t -2.93, win 17.5%. PIOR. REPROVADA.
+  Leitura: a estrutura maior e o unico filtro que ajuda; premium/discount no range de 24h nao. Proximo passo com fundamento:
+  #268 so na sessao de NY (registar antes; e escolha feita depois de ver os numeros por sessao -> desconfiar).

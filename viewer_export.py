@@ -25,6 +25,9 @@ STRATS = {
     "#264": ("Continuacao + sweep + BE na liquidez real", dict(liq_sweep=True, use_be=True, be_mode="liq")),
     "#265": ("Continuacao + BE, sem saida por tempo (BE a hora de fecho)", dict(use_be=True, time_exit="be")),
     "#266": ("Continuacao + BE, sem saida por tempo (BE em consolidacao)", dict(use_be=True, time_exit="cons")),
+    "#267": ("Continuacao + BE so em gap de 5m sponsored", dict(use_be=True, be_mode="gap5s")),
+    "#268": ("Continuacao + BE, so com 1h e diario a favor", dict(use_be=True, filtro="estrutura")),
+    "#269": ("Continuacao + BE, long em discount / short em premium", dict(use_be=True, filtro="premium")),
 }
 
 
@@ -79,7 +82,9 @@ def main(out: str) -> None:
            "#252": " Stop no fim da wick.", "#262": " So se a manipulacao varrer liquidez real.", "#263": " BE na 1.a liquidez real.",
            "#264": " So com sweep de liquidez real; BE na 1.a liquidez real.",
            "#265": " Sem saida por tempo: so TP ou SL; a hora de fecho da janela, se estiver em lucro, stop para a entrada.",
-           "#266": " Sem saida por tempo: so TP ou SL; 30 min com range < 0.5R e em lucro -> stop para a entrada."}
+           "#266": " Sem saida por tempo: so TP ou SL; 30 min com range < 0.5R e em lucro -> stop para a entrada.",
+           "#267": " BE so no 1.o gap de 5m contrario SPONSORED.", "#268": " BE no 1.o gap de 5m contrario. So entra com 1h e diario a favor.",
+           "#269": " BE no 1.o gap de 5m contrario. Long so em discount, short so em premium (range de 24h)."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
