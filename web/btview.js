@@ -406,7 +406,7 @@ function vRevisao() {
   rvLoadNotes();
   if (!S.data) return `<div class="card"><div class="empty">A carregar…</div></div>`;
   const SRC = rvSources();
-  if (!S.rv.src || !SRC.find(s => s.id === S.rv.src)) S.rv.src = SRC.length ? SRC[0].id : null;
+  if (!S.rv.src || !SRC.find(s => s.id === S.rv.src)) S.rv.src = SRC.find(s => s.id === "nq:#250") ? "nq:#250" : SRC.length ? SRC[0].id : null;   // comeca pela continuacao do Antonio
   const src = SRC.find(s => s.id === S.rv.src);
   const sel = `<select id="rvSrc" onchange="S.rv.src=this.value;S.rv.sel=0;S.rv.key=null;render()" style="max-width:100%">${SRC.map(s => `<option value="${esc(s.id)}" ${s.id === S.rv.src ? "selected" : ""}>${esc(s.lab)}</option>`).join("")}</select>`;
   const L0 = src ? rvTrades(src) : [];
