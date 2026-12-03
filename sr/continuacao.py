@@ -187,6 +187,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             for (_, _, px) in pools:
                 if side * (px - ent) > 0 and side * (tp - px) > 0 and (be is None or side * (px - be) < 0):
                     be = px
+        elif use_be and be_mode == "1r":   # #271: BE so quando a trade anda +1R a favor (pedido do Antonio)
+            be = ent + side * risk if side * (tp - (ent + side * risk)) > 0 else None
         elif use_be and be_mode == "gap5s":   # #267: BE so num gap de 5m contrario que seja SPONSORED (nota do Antonio)
             k5 = np.searchsorted(sgt, t, side="right")
             for g in sg[max(0, k5 - 60):k5]:

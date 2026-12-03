@@ -1471,3 +1471,9 @@ referencia antiga). Ficam so testes 2019-2026. Testes novos (dev = 2019-2026):
   sma200-4h PASSAM (t 3.2). Passa a ser a carteira de referencia do painel.
 - #236 8 moedas max 2 (#BK162, demo Swing): PASSA, t 5.62, +0.166R, win 48%, +14.4%/ano, pior ano -0.1%, pior mes -6.6%, queda -15.7%, ~1.6/semana.
 - #231 8 moedas max 2 (#BK163, demo Day trade): PASSA, t 3.26, +0.085R, win 46%, +11.0%/ano, pior ano +1.4%, queda -12.7%, ~1.8/semana.
+
+## 2026-12-03 00:25 (Claude, chat com o Antonio): #271 = #250 com BE so a +1R
+- **#271 nq-continuacao-be1r**: = #250 (continuacao, 2019-2026, futuros MNQ) mas o stop so passa para a entrada quando a trade anda
+  +1R a favor, em vez do 1.o gap de 5m contrario. Se o alvo estiver a 1R (o defeito quando nao ha liquidez entre 1R e 2R), nao ha BE.
+  Hipotese: no #250 o BE arma muitas vezes 1-2 min depois da entrada (gap colado a entrada) e corta trades que iam ao alvo; com BE a
+  +1R so se protege quem ja andou. Fasquia normal: >= 100 trades, meanR > 0, t >= 3.0. Registado antes de correr.
