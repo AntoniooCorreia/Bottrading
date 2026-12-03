@@ -1562,3 +1562,10 @@ Regras fixas, registadas antes de correr:
 - **#281**: = #280 tambem com shorts quando o 1h e o diario estao em baixa (o filtro de estrutura ja escolhe o lado).
 Hipotese: o setup e o mesmo, so aparece em mais sitios; se a vantagem for do setup e nao das janelas, o R por trade mantem-se e as
 trades sobem para ~1-2 por semana. Fasquia normal (>= 100 trades, t >= 3).
+Resultados (2019-2026):
+  #280 (mais janelas, so longs): 469 trades (1.14/semana), -0.049R, t -0.81, win 28%, stop mediano 11 pts (custos 0.11R/trade).
+       Asia +0.028R (185), Londres -0.167R (155), NY -0.015R (129). REPROVADA.
+  #281 (+ shorts com estrutura em baixa): 735 trades (1.78/semana), +0.002R, t 0.04, win 28%. Shorts +0.091R (266), longs -0.049R.
+       2022-2025 positivos (+11.4, +3.9, +10.5, +14.4), 2019-2021 negativos (-13.3, -8.8, -16.1). REPROVADA.
+  Leitura: alargar as janelas traz trades com stops pequenos (11-13 pts) onde os custos (~0.1R) comem tudo, e Londres perde. A
+  vantagem do #276 estava nas janelas estreitas (ou era sorte de amostra pequena). Este modelo nao chega a 3 trades/semana com vantagem.
