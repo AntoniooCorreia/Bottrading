@@ -1514,3 +1514,9 @@ Resultados (2019-2026):
   #275 (= #250 + esse BE): 1284 trades, -0.091R (#250: -0.073R), t -3.33, win 39% (#250: 29%), 325 BE (#250: 631).
   Os dois PIORES que a base. Leitura: depois da entrada fecha muitas vezes um gap sponsored a favor (o proprio movimento), o SL vai
   para zeros e o recuo normal tira a trade antes do alvo; no #250 cortar BE sobe a win rate mas as que voltam vao ao stop inteiro.
+
+## 2026-12-03 10:50 (Claude, chat com o Antonio): SL na wick da estrutura, nao no gap inteiro
+Pedido do Antonio: "quero que o SL fique na wick da estrutura e nao no FVG inteiro" (ex.: vai ao gap de 1h, entra, SL so ate a wick).
+- **#276**: = #273 (gaps 15m/30m/1h, so longs, estrutura a favor, BE no 1.o gap contrario, alvo 2-4R) com o SL 1 tick abaixo do minimo
+  da wick da manipulacao (o ponto mais baixo desde o toque no gap ate a entrada), em vez de abaixo do gap inteiro. O alvo continua em R
+  (2-4R), por isso fica mais perto em pontos. Registado antes de correr. (O mesmo com gaps de 5m foi o #252: piorou.)
