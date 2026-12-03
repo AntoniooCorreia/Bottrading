@@ -18,7 +18,8 @@ VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(
        "267": dict(use_be=True, be_mode="gap5s"), "268": dict(use_be=True, filtro="estrutura"), "269": dict(use_be=True, filtro="premium"),
        "270": dict(use_be=True, filtro="estrutura", so_ny=True),
        "271": dict(use_be=True, be_mode="1r"),
-       "272": dict(use_be=True, gap_tfs=(15, 30, 60))}
+       "272": dict(use_be=True, gap_tfs=(15, 30, 60)),
+       "273": dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=2.0, alvo_max=4.0)}
 for num in which:
     t0 = time.time()
     tr = backtest_cont(nq, FUT_COST["nq"], **VAR[num])

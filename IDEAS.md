@@ -1489,3 +1489,10 @@ Resultado #271 (2019-2026): 1284 trades, -0.093R (#250: -0.073R), t -3.25, win 4
 Resultado #272 (2019-2026): 926 trades (2.2/semana), -0.039R (#250: -0.073R), t -1.39, win 33%, 377 BE, stop mediano 25 pts.
   Por sessao: NY +0.002R (375), Asia -0.068R (551). Long +0.037R (445), short -0.110R (481). Gaps usados: 15m 488, 30m 206, 1h 232.
   O MELHOR da familia em trades suficientes (metade da perda do #250; antes de custos ~+0.02R), mas continua negativo. REPROVADA.
+
+## 2026-12-03 10:15 (Claude, chat com o Antonio): #273 = juntar o que ajudou na continuacao
+- **#273 nq-continuacao-combinada**: gaps sponsored de 15m/30m/1h (#272), SO LONGS, so com estrutura de 1h E diario a favor (#268),
+  BE no 1.o gap contrario de 15m/30m/1h (stop para a entrada), alvo na 1.a liquidez entre 2R e 4R; sem liquidez nessa faixa, alvo 2R.
+  Hipotese: o NQ sobe (longs melhores em todos os modelos), contexto maior a favor e gaps de timeframe maior dao zonas mais fortes, e
+  alvos >= 2R fazem os custos (~1.1 pts) pesarem menos. AVISO: estas escolhas vieram de ver #268/#272 -> o dev esta inflacionado por
+  construcao; so conta depois de confirmado na demo. Depois disto, nada de mais variantes da continuacao sem notas do Antonio ou demo.

@@ -46,6 +46,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
+                  so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -128,6 +129,9 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 arm = None
             continue
         side = int(bias[i])
+        if so_long and side != 1:   # #273: so compras (o NQ sobe; os longs sao melhores em todos os modelos)
+            arm = None
+            continue
         if arm is not None and arm["side"] != side:
             arm = None
         if arm is None:
@@ -183,10 +187,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         tgt = None
         for (_, _, px) in sorted(pools, key=lambda p: side * (p[2] - ent)):
             rr = side * (px - ent) / risk
-            if 1.0 <= rr <= 2.0:
+            if alvo_min <= rr <= alvo_max:
                 tgt = px
                 break
-        tp = tgt if tgt is not None else ent + side * tp_default * risk
+        tp = tgt if tgt is not None else ent + side * (tp_default if alvo_min <= 1.0 else alvo_min) * risk
         be = None
         if use_be and be_mode == "liq":   # #263/#264: BE quando o preco toca a 1.a liquidez real entre a entrada e o alvo
             for (_, _, px) in pools:
