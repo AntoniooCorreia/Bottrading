@@ -1583,3 +1583,9 @@ Resultados (2019-2026):
   Leitura: a escala por ATR e mais honesta mas piora; os anos 2019-2021 continuam negativos -> e sobretudo REGIME de mercado (anos
   de pouca tendencia), nao so erro de escala. Parte dos bons anos recentes vinha do limite fixo de 50 pts escolher stops apertados em
   anos de muita volatilidade.
+
+## 2026-12-03 12:25 (Claude, chat com o Antonio): "quero o bot a pegar mais bangers" -> alvos maiores (o risco por trade fica em 1%)
+- **#284**: = #276 (SMC: gaps 15m/30m/1h, IFVG 1m, so longs, estrutura a favor, SL na wick, BE no 1.o gap contrario) com alvo na
+  1.a liquidez entre 3R e 8R; sem liquidez nessa faixa, alvo 3R.   - **#285**: = #281 (janelas largas, long e short) com o mesmo alvo.
+Hipotese: o MFE do #276 mostra 28% das trades a chegar a +2R; as que continuam (tendencia forte) podem dar 3-8R e pagar varias
+perdas. A saida por tempo (12:00 NY) continua. Registado antes de correr.
