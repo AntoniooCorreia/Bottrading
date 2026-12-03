@@ -43,11 +43,33 @@ def contratos() -> pd.Series:
     return pd.Series(df["contract"].to_numpy(), index=(df["timestamp"] // 1000).to_numpy()).sort_index()
 
 
+def ja_tenho() -> list[tuple[int, int]]:
+    """Intervalos ja cobertos pelas velas de 15s gravadas (para so pedir o que falta)."""
+    if not os.path.exists(os.path.join(OUT, "index.json")):
+        return []
+    cob = []
+    for m in json.load(open(os.path.join(OUT, "index.json")))["meses"]:
+        d = json.load(open(os.path.join(OUT, f"{m}.json")))
+        ts = sorted(d["t0"] + x[0] * 15 for x in d["b"])
+        if not ts:
+            continue
+        a = p = ts[0]
+        for x in ts[1:]:
+            if x - p > 3600:   # buraco > 1h = janela nova
+                cob.append((a, p)); a = x
+            p = x
+        cob.append((a, p))
+    return cob
+
+
 def pedidos() -> list[dict]:
     c = contratos()
     idx = c.index.to_numpy()
+    cob = ja_tenho()
     out = []
     for a, b in janelas():
+        if any(x <= a + 900 and y >= b - 2700 for x, y in cob):   # ja coberta (com folga de 15 min / 45 min)
+            continue
         k = min(max(idx.searchsorted(a), 0), len(idx) - 1)
         out.append({"start": pd.Timestamp(a, unit="s", tz="UTC").isoformat(), "end": pd.Timestamp(b, unit="s", tz="UTC").isoformat(),
                     "symbol": c.iloc[k], "a": a, "b": b})
@@ -94,7 +116,19 @@ def main():
 
     with ThreadPoolExecutor(3) as ex:
         parts = [x for x in ex.map(baixa, P) if x is not None]
+    if not parts:
+        print("nada de novo para baixar"); return
     s15 = pd.concat(parts).sort_index()
+    # juntar ao que ja estava gravado (modo incremental)
+    old = []
+    for f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
+        if f[:2] == "20" and f.endswith(".json"):
+            d = json.load(open(os.path.join(OUT, f)))
+            old.append(pd.DataFrame([[d["t0"] + x[0] * 15, x[1] / 4, x[2] / 4, x[3] / 4, x[4] / 4] for x in d["b"]],
+                                    columns=["ts", "open", "high", "low", "close"]))
+    if old:
+        o = pd.concat(old); o.index = pd.to_datetime(o.pop("ts"), unit="s", utc=True)
+        s15 = pd.concat([o, s15]).sort_index()
     s15 = s15[~s15.index.duplicated()]
     os.makedirs(OUT, exist_ok=True)
     meses = []
@@ -105,8 +139,10 @@ def main():
         with open(os.path.join(OUT, f"{m}.json"), "w") as f:
             json.dump({"t0": t0, "step": 15, "b": b}, f, separators=(",", ":"))
         meses.append(m)
+    prev = json.load(open(os.path.join(OUT, "index.json"))) if os.path.exists(os.path.join(OUT, "index.json")) else {}
     with open(os.path.join(OUT, "index.json"), "w") as f:
-        json.dump({"meses": meses, "janelas": len(P), "horas": round(horas), "custo_usd": round(total, 2)}, f)
+        json.dump({"meses": sorted(set(meses) | set(prev.get("meses", []))), "janelas": prev.get("janelas", 0) + len(P),
+                   "horas": prev.get("horas", 0) + round(horas), "custo_usd": round(prev.get("custo_usd", 0) + total, 2)}, f)
     print(f"{len(s15)} velas de 15s em {len(meses)} meses")
 
 

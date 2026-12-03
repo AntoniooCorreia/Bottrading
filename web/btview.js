@@ -4,7 +4,7 @@
    - Qualquer trade de cripto (Trades, Calendario, Conta demo): botao 📈 abre o grafico com velas da Binance.
    Dados das carteiras antigas: web/bt/k/K<n>.json (bt_details.py); carteiras novas trazem o desenho do crypto_lab.py.
    Usa as funcoes globais do index.html (S, render, kpi, seg, nf, rr, pc, cls, esc, curPf, tag, CN). */
-S.bt = {set: null, trades: null, months: {}, sel: null, tf: 1, f: "all", ses: "all", page: 0, el: null, chart: null, key: null, loading: false};
+S.bt = {set: null, trades: null, months: {}, sel: null, tf: "1m", f: "all", ses: "all", page: 0, el: null, chart: null, key: null, loading: false};
 S.btk = {};
 const BTLIB = "https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js";
 const BTPER = 15;
@@ -172,10 +172,11 @@ function btSection(r) {
   return `<div class="card" id="btcard"><div class="card-head"><div><h2>Trades no gráfico</h2>
     <p class="hint">Cada trade deste teste desenhada como no TradingView: velas reais do NQ (contrato da frente, como o NQ1!), hora de Lisboa.
     ${cur && cur.zones ? "Cinzento tracejado = liquidez varrida · laranja = FVG de 15m+ (condição) · roxo = iFVG de 1m (confirmação) · ↑↓ = sweep · ● = wick · caixa verde = até ao TP · caixa vermelha = até ao SL."
-      : "Laranja = gap de 5m do setup · ↑↓ laranja = toque no gap · ● roxo = wick (stop hunt) · caixa verde = até ao TP · caixa vermelha = até ao SL · tracejado azul = BE."}</p>
+      : "Laranja = gap do setup (5m, 15m, 30m ou 1h) · ↑↓ laranja = toque no gap · ● roxo = wick (stop hunt) · caixa verde = até ao TP · caixa vermelha = até ao SL · tracejado azul = BE."}</p>
     ${cur && cur.nota ? `<p class="small" style="margin:4px 0 0"><b>Setup:</b> ${esc(cur.nota)}</p>` : ""}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      ${seg([["1", "1m"], ["5", "5m"], ["15", "15m"]], String(S.bt.tf), "(v=>{S.bt.tf=+v;render()})")}
+      ${(() => { if (S.rv.s15 === undefined) { S.rv.s15 = null; rvJson("bt/nq/s15/index.json").then(x => { S.rv.s15 = !!x; if (x) render(); }); }
+        return seg(RV_TF.filter(([, s]) => s >= 60 || S.rv.s15).map(([k]) => [k, k]), String(S.bt.tf), "(v=>{S.bt.tf=v;render()})"); })()}
       ${seg([["all", "Todas"], ["g", "Ganhas"], ["p", "Perdidas"], ["be", "BE"]], S.bt.f, "(v=>{S.bt.f=v;S.bt.page=0;render()})")}
       ${seg([["all", "Sessões"], ["Asia 20:00", "Ásia"], ["NY 9:30", "NY"]], S.bt.ses, "(v=>{S.bt.ses=v;S.bt.page=0;render()})")}
       ${S.bt.trades.some(t => t.num === num && t.journal) ? seg([["all", "Notas"], ["A", "A"], ["B", "B"], ["C", "C"]], S.bt.nota || "all", "(v=>{S.bt.nota=v;S.bt.page=0;render()})") : ""}
@@ -202,43 +203,8 @@ function btMount() {
   if (!t) return;
   if (!S.bt.el) { S.bt.el = document.createElement("div"); S.bt.el.style.cssText = "width:100%;height:100%"; }
   slot.appendChild(S.bt.el);   // o mesmo grafico volta ao sitio depois de cada render (nao perde o zoom)
-  const key = t.id + "|" + S.bt.tf + "|" + btDark();
-  if (S.bt.key === key && S.bt.chart) return;
-  const mo = S.bt.months[t.mes];
-  if (!mo) {
-    S.bt.el.style.opacity = ".4";
-    fetch("bt/" + S.bt.set + "/c/" + t.mes + ".json").then(x => x.json()).then(d => { S.bt.months[t.mes] = d; btMount(); });
-    return;
-  }
-  btLib().then(() => {
-    S.bt.el.style.opacity = "1";
-    const w = mo[String(t.janela)];
-    if (!w) return;
-    const off = btOff(t.entrada_t), tf = S.bt.tf * 60, sh = x => Math.floor((x + off) / tf) * tf;
-    const bars = [];
-    for (const b of w.b) {
-      const tt = sh(w.t0 + b[0] * 60), o = b[1] / 4, h = b[2] / 4, l = b[3] / 4, c = b[4] / 4, z = bars[bars.length - 1];
-      if (z && z.time === tt) { z.high = Math.max(z.high, h); z.low = Math.min(z.low, l); z.close = c; }
-      else bars.push({time: tt, open: o, high: h, low: l, close: c});
-    }
-    const up = t.lado === "long", e1 = sh(t.entrada_t);
-    if (t.zones) {   // desenho generico guardado pelo teste (BionicNQ e seguintes)
-      const b0 = bars.length ? bars[0].time : 0, cl = x => Math.max(b0, sh(x)), COL = {o: "rgba(255,152,0,", p: "rgba(156,39,176,", b: "rgba(41,98,255,"};
-      S.bt.chart = btChart(S.bt.el, bars, {up, tf, e1, e2: Math.max(sh(t.saida_t), e1 + 15 * tf), x: sh(t.saida_t), entry: t.entrada, sl: t.sl, tp: t.tp,
-        be: t.be_nivel, exit: t.saida, R: t.R, Rtxt: rr(t.R, 2), minMove: .25, from: sh(t.from_t || t.entrada_t - 7200),
-        zones: t.zones.map(z => ({t1: cl(z[0]), t2: sh(z[1]), lo: z[2], hi: z[3], label: z[4], c: COL[z[5]] || COL.o})),
-        lines: (t.lines || []).map(q => ({t1: cl(q[0]), t2: sh(q[1]), p: q[2], label: q[3]})),
-        marks: (t.marks || []).map(m => ({time: sh(m[0]), text: m[1], color: m[2], shape: m[3], position: m[4]}))}, S.bt.chart);
-      S.bt.key = key;
-      return;
-    }
-    S.bt.chart = btChart(S.bt.el, bars, {up, tf, e1, e2: Math.max(sh(t.saida_t), e1 + 15 * tf), x: sh(t.saida_t), entry: t.entrada, sl: t.sl, tp: t.tp,
-      be: t.be_nivel, exit: t.saida, R: t.R, Rtxt: rr(t.R, 2), minMove: .25, from: sh(Math.min(t.gap_t - 1800, t.toque_t - 3600)),
-      zones: [{t1: sh(t.gap_t - 180 * (t.gap_tf || 5)), t2: e1, lo: t.gap_lo, hi: t.gap_hi, label: "gap " + (t.gap_tf || 5) + "m"}],
-      marks: [{time: sh(t.toque_t), position: up ? "belowBar" : "aboveBar", color: "#ff9800", shape: up ? "arrowUp" : "arrowDown", text: "toque no gap"},
-              {time: sh(t.wick_t), position: up ? "belowBar" : "aboveBar", color: "#9c27b0", shape: "circle", text: "wick"}]}, S.bt.chart);
-    S.bt.key = key;
-  }).catch(() => { S.bt.el.innerHTML = '<div class="empty">Não consegui carregar o gráfico.</div>'; });
+  if (typeof S.bt.tf !== "string") S.bt.tf = "1m";
+  rvPaint(S.bt, rvNorm(t, t.num), (RV_TF.find(x => x[0] === S.bt.tf) || [0, 60])[1]);   // 15s a 1d, com as mesmas velas da Revisao
 }
 
 /* ---------- 2) qualquer trade de cripto: botao 📈 -> janela com o grafico ---------- */
@@ -374,20 +340,27 @@ function rvTrades(src) {
   S.rv.list = null; S.rv.listKey = k;
   if (src.kind === "nq") {
     fetch("bt/" + src.set + "/trades.json").then(x => x.json()).then(all => {
-      S.rv.list = all.filter(t => t.num === src.num).map(t => {
+      S.rv.list = all.filter(t => t.num === src.num).map(t => rvNorm(t, src.num));
+      render();
+    }).catch(() => { S.rv.list = []; render(); });
+    return null;
+  }
+  return rvTradesBK(src);
+}
+/* trade NQ do ficheiro trades.json -> formato da Revisao */
+function rvNorm(t, num) {
+  {
         const z = t.zones ? t.zones.map(z => ({t1: z[0], t2: z[1], lo: z[2], hi: z[3], label: z[4], c: z[5]})) :
           [{t1: t.gap_t - 180 * (t.gap_tf || 5), t2: t.entrada_t, lo: t.gap_lo, hi: t.gap_hi, label: "gap " + (t.gap_tf || 5) + "m", c: "o"}];
         const mk = t.marks ? t.marks.map(m => ({t: m[0], text: m[1], color: m[2], shape: m[3], position: m[4]})) : t.toque_t ? [
           {t: t.toque_t, text: "toque no gap", color: "#ff9800", shape: t.lado === "long" ? "arrowUp" : "arrowDown", position: t.lado === "long" ? "belowBar" : "aboveBar"},
           {t: t.wick_t, text: "wick", color: "#9c27b0", shape: "circle", position: t.lado === "long" ? "belowBar" : "aboveBar"}] : [];
-        return {key: src.num + "|" + t.entrada_t, teste: src.num, mercado: "nq", up: t.lado === "long", t0: t.entrada_t, t1: t.saida_t,
+        return {key: num + "|" + t.entrada_t, teste: num, mercado: "nq", up: t.lado === "long", t0: t.entrada_t, t1: t.saida_t,
           entry: t.entrada, sl: t.sl, tp: t.tp, exit: t.saida, be: t.be_nivel, beT: t.be_t, R: t.R, sessao: t.sessao, setup: t.nota || "", journal: t.journal, ficha: t.ficha,
           zones: z, lines: (t.lines || []).map(q => ({t1: q[0], t2: q[1], p: q[2], label: q[3]})), marks: mk, tf0: "1m"};
-      });
-      render();
-    }).catch(() => { S.rv.list = []; render(); });
-    return null;
   }
+}
+function rvTradesBK(src) {
   const P = src.P;
   if (!P.trades) { ensureFull(P); return null; }
   const done = det => {
@@ -655,26 +628,30 @@ function rvMount() {
   if (!S.rv.el) { S.rv.el = document.createElement("div"); S.rv.el.style.cssText = "width:100%;height:100%"; }
   slot.appendChild(S.rv.el);
   if (!t) return;
-  const tf = (RV_TF.find(x => x[0] === S.rv.tf) || [0, 300])[1], key = t.key + "|" + tf + "|" + btDark();
-  if (S.rv.key === key && S.rv.chart) return;
-  S.rv.key = key; S.rv.el.style.opacity = ".4";
+  rvPaint(S.rv, t, (RV_TF.find(x => x[0] === S.rv.tf) || [0, 300])[1]);
+}
+/* desenha uma trade (formato da Revisao) em qualquer timeframe; st = {el, chart, key} (Revisao ou cartao dos Testes) */
+function rvPaint(st, t, tf) {
+  const key = t.key + "|" + tf + "|" + btDark();
+  if (st.key === key && st.chart) return;
+  st.key = key; st.el.style.opacity = ".4";
   const crypto = t.mercado !== "nq";
   const back = tf < 60 ? Math.max(1500, t.t0 - rvSpan(t)[0] + 900) : tf >= 86400 ? 200 * 86400 : 250 * tf, fwd = tf < 60 ? 900 : 80 * tf;
   const a = t.t0 - back, b = (t.t1 || t.t0) + fwd;
   (crypto ? rvCrypto(t.mercado, tf, a, b) : rvNQ(tf, a, b)).then(raw => Promise.all([btLib(), raw])).then(([, raw]) => {
-    if (S.rv.key !== key) return;
-    S.rv.el.style.opacity = "1";
-    if (!raw.length) { if (S.rv.chart) { S.rv.chart.remove(); S.rv.chart = null; } S.rv.el.innerHTML = '<div class="empty">Sem velas para este período/timeframe.</div>'; return; }
-    S.rv.el.innerHTML = "";
+    if (st.key !== key) return;
+    st.el.style.opacity = "1";
+    if (!raw.length) { if (st.chart) { st.chart.remove(); st.chart = null; } st.el.innerHTML = '<div class="empty">Sem velas para este período/timeframe' + (tf < 60 ? " (15s/30s só existem à volta das trades de 2019-2024)" : "") + '.</div>'; return; }
+    st.el.innerHTML = "";
     const off = tf < 86400 ? btOff(t.t0) : 0, sh = x => Math.floor((x + off) / tf) * tf, bars = [];
     for (const [ts, o, h, l, c] of raw) { const tt = sh(ts), z = bars[bars.length - 1];
       if (z && z.time === tt) { z.high = Math.max(z.high, h); z.low = Math.min(z.low, l); z.close = c; } else bars.push({time: tt, open: o, high: h, low: l, close: c}); }
     const e1 = sh(t.t0), x = sh(t.t1 || t.t0), b0 = bars[0].time, cl = v => Math.max(b0, sh(v));
     const COL = {o: "rgba(255,152,0,", p: "rgba(156,39,176,", b: "rgba(41,98,255,"};
-    S.rv.chart = btChart(S.rv.el, bars, {up: t.up, tf, e1, e2: Math.max(x, e1 + 15 * tf), x, center: rvSpan(t), entry: t.entry, sl: t.sl, tp: t.tp, be: t.be,
+    st.chart = btChart(st.el, bars, {up: t.up, tf, e1, e2: Math.max(x, e1 + 15 * tf), x, center: rvSpan(t), entry: t.entry, sl: t.sl, tp: t.tp, be: t.be,
       exit: t.exit != null ? t.exit : bars[bars.length - 1].close, R: t.R, Rtxt: rr(t.R, 2), minMove: crypto ? undefined : .25, from: e1 - 120 * tf,
       zones: t.zones.map(z => ({t1: cl(z.t1), t2: sh(z.t2), lo: z.lo, hi: z.hi, label: z.label, c: COL[z.c] || COL.o})),
       lines: t.lines.map(q => ({t1: cl(q.t1), t2: sh(q.t2), p: q.p, label: q.label})),
-      marks: t.marks.map(m => ({time: sh(m.t), text: m.text, color: m.color, shape: m.shape, position: m.position}))}, S.rv.chart);
-  }).catch(() => { S.rv.el.innerHTML = '<div class="empty">Não consegui carregar as velas.</div>'; });
+      marks: t.marks.map(m => ({time: sh(m.t), text: m.text, color: m.color, shape: m.shape, position: m.position}))}, st.chart);
+  }).catch(() => { st.el.innerHTML = '<div class="empty">Não consegui carregar as velas.</div>'; });
 }
