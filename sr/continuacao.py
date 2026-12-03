@@ -47,6 +47,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
+                  parcial: float | None = None,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -104,6 +105,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         if pos is not None:
             side, ent, stop, tp, ti, be_lvl, risk, s0, info = pos
             hs = (l[i] <= stop) if side == 1 else (h[i] >= stop)
+            if parcial and not info.get("p1") and not hs and side * ((h[i] if side == 1 else l[i]) - (ent + side * parcial * risk)) >= 0:
+                # #277: fecha METADE a +1R e o SL da outra metade vai para a entrada (a zeros); o resto segue para o alvo
+                info["p1"] = True; info["be_t"] = t1[i]
+                stop = ent; pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             ht = (h[i] >= tp) if side == 1 else (l[i] <= tp)
             if time_exit == "flat":
                 ex = stop if hs else tp if ht else (o[i] if flat[i] else None)
@@ -112,8 +117,9 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 gap_tp = (o[i] >= tp) if side == 1 else (o[i] <= tp)
                 ex = o[i] if (gap_sl or gap_tp) else stop if hs else tp if ht else None
             if ex is not None:
+                rr_ = (0.5 * parcial + 0.5 * side * (ex - ent) / risk) if info.get("p1") else side * (ex - ent) / risk
                 trades.append({"entry_time": m1.index[ti], "exit_time": m1.index[i], "side": side, "sessao": s0,
-                               "risk_pts": risk, "R": (side * (ex - ent) - cost_pts) / risk, "be": stop == ent, "saida": ex, **info})
+                               "risk_pts": risk, "R": rr_ - cost_pts / risk, "be": stop == ent, "saida": ex, **info})
                 pos = None
             elif be_lvl is not None and ((side == 1 and h[i] >= be_lvl) or (side == -1 and l[i] <= be_lvl)):
                 info["be_t"] = t1[i]   # 2026-12-03: hora em que o stop passou para a entrada

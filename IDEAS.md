@@ -1523,3 +1523,12 @@ Pedido do Antonio: "quero que o SL fique na wick da estrutura e nao no FVG intei
 Resultado #276 (2019-2026): 154 trades (0.37/semana), +0.084R (#273: +0.133R), t 0.77, win 32%, stop mediano 16.5 pts (#273: 23),
   custos 0.094R por trade (#273: 0.063R). Por ano mais estavel: 2019 -1.7, 2020 -1.5, 2021 +0.6, 2022 -1.6, 2023 +6.3, 2024 +3.9,
   2025 +3.7, 2026 +3.2. Total +12.9R (#273: +18.0R). Asia +0.137R, NY +0.027R. REPROVADA (t < 3, poucas trades).
+
+## 2026-12-03 11:45 (Claude, chat com o Antonio): porque e que a win rate do #276 e baixa e como subir
+Diagnostico do #276 (154 trades): 42 TP (+2.0R), 71 SL (-1.1R), 34 BE (-0.09R), 7 por tempo (+1.37R). O alvo e sempre >= 2R
+(mediana 2.0R) -> com alvo de 2R a win rate de equilibrio ja e ~35%. MFE: 62% das trades chegam a +0.5R, 48% a +1R, 37% a +1.5R,
+28% a +2R. Das 71 perdas, 32 nunca passaram de +0.3R (falsa partida) e 13 chegaram a +1R e voltaram ao stop. Dos 34 BE so 5 foram
+depois ao TP (o BE quase nunca corta ganhos aqui). Asia: win 35%, +0.14R; NY: win 28%, +0.03R.
+- **#277**: = #276 com saida PARCIAL: fecha metade a +1R e o SL da outra metade vai para a entrada (a zeros); a outra metade segue
+  para o alvo (2-4R). Hipotese: as 13 trades que chegam a +1R e voltam ao stop passam a ganhar meio R; a win rate sobe para perto
+  dos 48% que chegam a +1R. Registado antes de correr (escolha feita a olhar para o MFE do #276: inflacionado).
