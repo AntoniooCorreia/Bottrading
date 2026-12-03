@@ -1577,3 +1577,9 @@ registada antes de correr: stop maximo = 0.25 x ATR diario de 14 dias (dias ja f
 max(4 x custos, 0.04 x ATR). O resto igual (SMC: gaps 15m/30m/1h, IFVG de 1m, estrutura a favor, SL na wick, alvo 2-4R).
 - **#282**: = #276 com esta escala.   - **#283**: = #281 (janelas largas, long e short com estrutura) com esta escala.
 Hipotese: se os anos maus de 2019-2021 eram sobretudo erro de escala, ficam perto de 0; se continuarem maus, e regime de mercado.
+Resultados (2019-2026):
+  #282 (= #276 em ATR): 129 trades, +0.052R (#276: +0.084R), t 0.46, win 30%. Por ano: -0.4, -3.5, -3.0, +3.8, +3.8, -1.5, +4.0, +3.5.
+  #283 (= #281 em ATR): 558 trades, -0.065R (#281: +0.002R), t -1.25, win 25%. 2019-2021 continuam negativos (-12.0, -7.8, -5.3).
+  Leitura: a escala por ATR e mais honesta mas piora; os anos 2019-2021 continuam negativos -> e sobretudo REGIME de mercado (anos
+  de pouca tendencia), nao so erro de escala. Parte dos bons anos recentes vinha do limite fixo de 50 pts escolher stops apertados em
+  anos de muita volatilidade.

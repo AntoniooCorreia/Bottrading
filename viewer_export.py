@@ -48,6 +48,10 @@ STRATS = {
              dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=2.0, alvo_max=4.0, stop_mode="wick", sessoes="largas", max_dia=2)),
     "#281": ("#280 com shorts quando a estrutura esta em baixa",
              dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=2.0, alvo_max=4.0, stop_mode="wick", sessoes="largas", max_dia=2)),
+    "#282": ("#276 com stops relativos ao ATR", dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=2.0,
+                                                     alvo_max=4.0, stop_mode="wick", escala="atr")),
+    "#283": ("#281 com stops relativos ao ATR", dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=2.0, alvo_max=4.0,
+                                                     stop_mode="wick", sessoes="largas", max_dia=2, escala="atr")),
 }
 
 
@@ -116,7 +120,9 @@ def main(out: str) -> None:
            "#278": " Como o #276, e so entra se nao estiver choppy (CI < 50), com volume >= normal e sem 2+ niveis de liquidez colados ao SL.",
            "#279": " Como o #272, e so entra se nao estiver choppy (CI < 50), com volume >= normal e sem 2+ niveis de liquidez colados ao SL.",
            "#280": " Como o #276 com janelas NY 9:30-12:00, Asia 20:00-23:00 e Londres 2:00-5:00 (NY), ate 2 trades por dia.",
-           "#281": " Como o #280, e tambem shorts quando o 1h e o diario estao em baixa."}
+           "#281": " Como o #280, e tambem shorts quando o 1h e o diario estao em baixa.",
+           "#282": " Como o #276, com o stop maximo 0.25x ATR diario e minimo max(4x custos, 0.04x ATR) em vez de pontos fixos.",
+           "#283": " Como o #281, com o stop maximo 0.25x ATR diario e minimo max(4x custos, 0.04x ATR) em vez de pontos fixos."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -128,8 +134,8 @@ def main(out: str) -> None:
                   f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
-                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278", "#280", "#281") else "abaixo do gap/wick (1 pt).") +
-                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278", "#280", "#281") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
+                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278", "#280", "#281", "#282", "#283") else "abaixo do gap/wick (1 pt).") +
+                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278", "#280", "#281", "#282", "#283") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         if "chop" in r and pd.notna(r.get("chop")):   # discricao (2026-12-03): volume, choppiness, liquidez a volta do SL/alvo
             fic["estrutura"] += " " + Discricao.texto({k: r[k] for k in ("rvol", "chop", "resist", "iman_sl")})
