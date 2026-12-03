@@ -30,6 +30,7 @@ from sr.swing import FUT_COST, run_positions  # noqa: E402
 from sr.swing_ideas import IDEAS  # noqa: E402
 
 START = pd.Timestamp(os.environ.get("NQ_START", "2026-12-02T15:30:00Z"))   # a demo so conta trades depois disto
+START285 = pd.Timestamp("2026-12-03T12:40:00Z")   # #285 entrou na demo a 2026-12-03 (pedido do Antonio)
 CONTA, SALDO0, RISCO_USD, USD_PONTO = 5, 100_000.0, 1000.0, 20.0           # NQ: 20 USD por ponto (MNQ = 2)
 C22 = ["rsi2-dip-d", "ibs-cash-1h", "down3-d", "ibs-bear-d", "double7-d"]
 FONTE = "Yahoo NQ=F (~10 min de atraso)"
@@ -173,6 +174,51 @@ def cont_trades(m1: pd.DataFrame) -> list[dict]:
     return rows
 
 
+T285 = dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick", sessoes="largas", max_dia=2)
+
+
+def historico_1m(m1: pd.DataFrame, h1: pd.DataFrame) -> pd.DataFrame:
+    """O Yahoo so da 7 dias de 1m. A estrutura (1h + diario com media de 20 dias) precisa de semanas: antes do 1m usa as velas de 1h
+    como se fossem velas de 1m (so servem para a estrutura e niveis; as entradas so contam depois de START, ja dentro do 1m)."""
+    antes = h1[h1.index < m1.index[0]][["open", "high", "low", "close"]].iloc[-24 * 60:]
+    return pd.concat([antes, m1[["open", "high", "low", "close"]]]).sort_index()
+
+
+def t285_trades(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
+    """#285 SMC (pedido do Antonio, 2026-12-03, so para ver ao vivo): gaps sponsored de 15m/30m/1h, IFVG de 1m, long e short so com o
+    1h e o diario a favor, SL na wick, alvo na liquidez 3-8R, BE no 1.o gap contrario; NY 9:30-12:00, Asia 20:00-23:00, Londres 2:00-5:00."""
+    mm = historico_1m(m1, h1)
+    tr = backtest_cont(mm, FUT_COST["nq"], return_open=True, **T285)
+    rows = []
+    for _, r in tr.iterrows():
+        t0 = pd.Timestamp(r["entry_time"]).tz_convert("UTC")
+        if t0 < START285:
+            continue
+        t1 = pd.Timestamp(r["exit_time"]).tz_convert("UTC") if r["exit_time"] is not None and not pd.isna(r["exit_time"]) else None
+        lado = "Long" if r["side"] == 1 else "Short"
+        porque = (f"{lado} SMC ({r['sessao']}): 1h e diario a favor, o preco voltou ao gap de {int(r['gap_tf'])}m sponsored "
+                  f"({r['gap_lo']:.2f}-{r['gap_hi']:.2f}), fez a wick e voltou com displacement a inverter um FVG de 1m (IFVG). "
+                  f"SL na wick ({r['risk_pts']:.1f} pontos); alvo {r['tp']:.2f} ({abs(r['tp'] - r['ent']) / r['risk_pts']:.1f}R)"
+                  + (f"; BE (SL para a entrada) quando tocar {r['be_lvl']:.2f}." if r["be_lvl"] else "."))
+        modelo = ("SMC continuacao (#285): gap sponsored de 15m/30m/1h a favor da estrutura de 1h e do diario -> recuo ao gap -> IFVG de 1m "
+                  "com displacement -> entrada no fecho. SL na wick da manipulacao. Alvo: liquidez entre 3R e 8R (senao 3R). "
+                  "BE no 1.o gap contrario. Ate 2 trades por dia; fecha as 12:00 NY e antes da abertura de NY.")
+        fic = _ficha(mm, r, porque, modelo, t1 is None)
+        motivo = None
+        if t1 is not None:
+            motivo = "BE" if abs(r["saida"] - r["ent"]) < 1e-6 else "stop" if abs(r["saida"] - r["sl"]) < 1e-6 else \
+                "alvo" if abs(r["saida"] - r["tp"]) < 1e-6 else "tempo (fim da sessao)"
+        rows.append(_row(f"#285|{t0.isoformat()}", "#285 SMC 3-8R (ver ao vivo)", t0, t1, int(r["side"]), r["ent"], r["sl"], r["tp"],
+                         None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m",
+                         {"porque": porque + " ATENCAO: nao passa o criterio (2019-2026: +0.03R por trade, win 22%, 2019-2021 negativos); "
+                                     "esta na demo so para ver ao vivo.",
+                          "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R.",
+                          "estrutura": fic["estrutura"], "modelo": fic["modelo"], "obs": fic["obs"]},
+                         velas(m1, pd.Timestamp(r["toque"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
+                         zonas={"liq": None, "ifvg": None, "cond": [f"{int(r['gap_tf'])}m", float(r["gap_lo"]), float(r["gap_hi"])]}))
+    return rows
+
+
 def _ficha(m1: pd.DataFrame, r, porque: str, modelo: str, aberta: bool) -> dict:
     """Porque da entrada, estrutura do mercado, entry model e observacao do Claude (sr/ficha.py), como na Revisao de trades."""
     from sr.ficha import Contexto, ficha
@@ -212,7 +258,7 @@ def main():
     d1 = com_abertura(d1[d1.index.dayofweek < 5])
     h1 = com_abertura(yahoo("60m", "730d"))
     m1 = yahoo("1m", "7d").iloc[:-1]
-    rows = c22_trades(d1, h1)   # 2026-12-02 23:58: o Antonio deixou so a C22 (as SMC #258/#254/#250 sairam da demo)
+    rows = c22_trades(d1, h1) + t285_trades(m1, h1)   # C22 + #285 SMC (2026-12-03; #258/#254/#250 sairam da demo)
     fechadas = [r for r in rows if r["status"] == "closed"]
     saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
     print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")
@@ -221,10 +267,8 @@ def main():
     abertas = {r["strategy"]: r for r in rows if r["status"] == "open"}
     estado = [{"estrategia": f"C22 {i}", "agora": ("em trade desde " + abertas[f"C22 {i}"]["entry_time"][:16].replace("T", " ") + " UTC")
                if f"C22 {i}" in abertas else "sem sinal"} for i in C22]
-    estado.append({"estrategia": "#258 BionicNQ", "agora": "em trade" if "#258 BionicNQ" in abertas else
-                   "espera um sweep de liquidez nas sessoes NY 14:30-16:30 / Asia 01:00-03:00 (Lisboa)"})
-    estado.append({"estrategia": "#254 BionicNQ 1R-2R (ver ao vivo, perde no backtest)", "agora": "em trade" if any(k.startswith("#254") for k in abertas) else "espera setup nas sessoes"})
-    estado.append({"estrategia": "#250 Continuacao + BE (ver ao vivo, perde no backtest)", "agora": "em trade" if any(k.startswith("#250") for k in abertas) else "espera gap de 5m + iFVG 1m nas sessoes"})
+    estado.append({"estrategia": "#285 SMC 3-8R (ver ao vivo)", "agora": "em trade" if "#285 SMC 3-8R (ver ao vivo)" in abertas else
+                   "espera gap de 15m/30m/1h + IFVG de 1m a favor da estrutura: Londres 7:00-10:00, NY 14:30-17:00, Asia 01:00-04:00 (Lisboa)"})
     px = float(m1["close"].iloc[-1])
     supa.set_state("nq_live", {"px": round(px, 2), "at": m1.index[-1].isoformat(), "abertura_dia": round(float(d1["open"].iloc[-1]), 2),
                                "fecho_ontem": round(float(d1["close"].iloc[-2]), 2), "dia": str(hoje.date()), "fonte": FONTE,

@@ -6,7 +6,8 @@ on:
   # Fora destas horas nao faz falta: cada corrida repete o backtest desde o inicio da demo, por isso apanha
   # sozinha as saidas que aconteceram entretanto (ex.: as 03:00 NY), so aparecem no painel na corrida seguinte. Horas em UTC.
   schedule:
-    - cron: "5,35 13-20 * * 1-5"   # so C22 (2026-12-02): sessao de NY de 30 em 30 min (stops e saidas aparecem no painel)
+    - cron: "5,35 13-20 * * 1-5"   # sessao de NY de 30 em 30 min (stops e saidas aparecem no painel)
+    - cron: "5 0-10 * * 1-6"       # #285 (2026-12-03): Asia 20:00-23:00 e Londres 2:00-5:00 NY, de hora a hora (a demo repete o backtest)
     - cron: "10 21,23 * * 1-5"     # C22: entrada das 16:00 NY (#42) e abertura do dia novo
   workflow_dispatch:
 concurrency:
