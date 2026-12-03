@@ -1500,3 +1500,12 @@ Resultado #273 (2019-2026): 135 trades (0.33/semana), +0.133R, t 1.30, win 33%, 
   pior queda -13.6%. Por ano: 2019 -6.6, 2020 -3.0, 2021 -0.3, 2022 +5.9, 2023 +4.2, 2024 +12.0, 2025 +1.0, 2026 +4.6.
   NY +0.206R (54), Asia +0.084R (81). PRIMEIRA continuacao positiva, mas inflacionada por construcao, poucas trades e t < 3. REPROVADA
   pelo criterio. Fim das variantes da continuacao ate haver notas do Antonio ou dados da demo.
+
+## 2026-12-03 10:40 (Claude, chat com o Antonio): BE so com gap de 5m sponsored a favor
+Nota do Antonio: "estes BE nao sao bem colocados... a trade esta em negativo e nao e por ir a um gap de 5m contrario que se poe BE.
+So da BE no long se houver um gap de 5m bullish sponsored (no short, bearish sponsored)". Regra fixa, registada antes de correr:
+depois da entrada, quando FECHA um gap de 5m sponsored (vela do meio com corpo >= 1.5x a media) A FAVOR da trade e a trade esta a
+ganhar nesse momento, o SL passa para a entrada (a zeros). Sem esse gap, o SL fica onde estava.
+- **#274**: = #273 (gaps 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R) com este BE.
+- **#275**: = #250 (continuacao original, gaps de 5m) com este BE.
+Aviso: a regra vem da opiniao do Antonio vista nestas trades; o dev pode estar inflacionado.

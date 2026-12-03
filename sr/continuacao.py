@@ -71,6 +71,9 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         sg += [{**g, "vida": max(H3, 6 * tf * NS_MIN), "tf": tf} for g in sponsored_gaps(mt, minutes=tf)]
         g5 += _fvgs(mt, tf, f"{tf}m")
     sg.sort(key=lambda g: g["t"]); g5.sort(key=lambda g: g["t"])
+    # #274/#275 (pedido do Antonio): BE so quando aparece um gap de 5m SPONSORED a favor da trade (bullish no long, bearish no short)
+    sp5 = sponsored_gaps(m5, minutes=5)
+    sp5t = {sd: np.array([g["t"] for g in sp5 if g["side"] == sd], dtype=np.int64) for sd in (1, -1)}
     sgt = np.array([g["t"] for g in sg], dtype=np.int64)
     ctx = None
     if filtro:   # #268/#269: filtros da ficha (sr/ficha.py), so com informacao conhecida antes da entrada
@@ -114,6 +117,11 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 pos = None
             elif be_lvl is not None and ((side == 1 and h[i] >= be_lvl) or (side == -1 and l[i] <= be_lvl)):
                 info["be_t"] = t1[i]   # 2026-12-03: hora em que o stop passou para a entrada
+                pos = (side, ent, ent, tp, ti, None, risk, s0, info)
+            elif be_mode == "spons5" and stop != ent and side * (c[i] - ent) > 0 and \
+                    np.searchsorted(sp5t[side], t1[i] + NS_MIN, side="right") > np.searchsorted(sp5t[side], t1[ti] + NS_MIN, side="right"):
+                # depois da entrada fechou um gap de 5m sponsored a favor e a trade esta a ganhar -> SL para a entrada (a zeros)
+                info["be_t"] = t1[i]
                 pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             elif stop != ent and side * (c[i] - ent) > 0 and (
                     (time_exit == "be" and flat[i]) or
@@ -205,7 +213,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                     edge = g["lo"] if side == 1 else g["hi"]
                     if side * (edge - ent) > 0 and side * (tp - edge) > 0 and (be is None or side * (edge - be) < 0):
                         be = edge
-        elif use_be:
+        elif use_be and be_mode == "gap5":
             k5 = np.searchsorted(g5t, t, side="right")
             for g in g5[max(0, k5 - 60):k5]:
                 if g["side"] == -side and t - g["t"] < 2 * 86400 * 10 ** 9:
