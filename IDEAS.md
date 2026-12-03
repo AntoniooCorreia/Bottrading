@@ -1477,3 +1477,6 @@ referencia antiga). Ficam so testes 2019-2026. Testes novos (dev = 2019-2026):
   +1R a favor, em vez do 1.o gap de 5m contrario. Se o alvo estiver a 1R (o defeito quando nao ha liquidez entre 1R e 2R), nao ha BE.
   Hipotese: no #250 o BE arma muitas vezes 1-2 min depois da entrada (gap colado a entrada) e corta trades que iam ao alvo; com BE a
   +1R so se protege quem ja andou. Fasquia normal: >= 100 trades, meanR > 0, t >= 3.0. Registado antes de correr.
+Resultado #271 (2019-2026): 1284 trades, -0.093R (#250: -0.073R), t -3.25, win 44% (#250: 29%), so 171 BE (#250: 631). PIOR. REPROVADA.
+  Leitura: o BE no gap colado a entrada ganha mais a cortar perdas do que perde a cortar ganhos; tirar o BE cedo sobe a win rate mas
+  as trades que voltam vao ao stop inteiro. Confirma #263/#265/#267: a gestao (BE, tempo, alvo) nao salva este modelo; e a entrada.
