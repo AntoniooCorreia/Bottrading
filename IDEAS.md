@@ -1594,3 +1594,9 @@ Resultados (2019-2026):
   #285 (= #281 com alvo 3-8R): 728 trades (1.76/semana), +0.030R, t 0.50, win 22%, 82 trades >= 3R, maior +7.6R, total +21.6R,
        pior sequencia de perdas 17. Por ano: -7.9, -3.2, -17.7, +14.5, +4.8, +17.5, +0.5, +13.1. Shorts +0.134R (266), longs -0.030R.
        REPROVADA, mas e a primeira com ~1.8 trades/semana e total positivo.
+
+## 2026-12-03 12:40 (Claude, chat com o Antonio): "quero no minimo win rate acima de 50%"
+- **#286**: = #285 com saida parcial: metade a +1R e o SL da outra metade para a entrada; a outra metade segue para o alvo 3-8R.
+- **#287**: = #285 com alvo fixo a 1R e sem BE (a trade so acaba no SL, no TP de 1R ou por tempo).
+Hipotese: no #276 48% das trades chegavam a +1R; com saida a 1R (parcial ou total) a win rate sobe para perto de 50%. Pergunta: o
+que sobra do R por trade. Registado antes de correr.

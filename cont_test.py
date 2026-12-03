@@ -34,7 +34,11 @@ VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(
        "283": dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=2.0, alvo_max=4.0, stop_mode="wick",
                    sessoes="largas", max_dia=2, escala="atr"),
        "284": dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick"),
-       "285": dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick", sessoes="largas", max_dia=2)}
+       "285": dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick", sessoes="largas", max_dia=2),
+       "286": dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick", sessoes="largas", max_dia=2,
+                   parcial=1.0),
+       "287": dict(use_be=False, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=1.0, alvo_max=1.0, tp_default=1.0, stop_mode="wick",
+                   sessoes="largas", max_dia=2)}
 for num in which:
     t0 = time.time()
     tr = backtest_cont(nq, FUT_COST["nq"], **VAR[num])
