@@ -1701,3 +1701,13 @@ Revisao do long do Antonio as 9:50 NY (14:50 Lisboa): stophunt 14:45-14:49 (mini
 27383.00-27427.25; vela de 14:50 com displacement (27381 -> 27427); alvo os relative equal highs 27527-27530 (maximo 27527.00 as 14:57).
 O #285 nao entrou por 3 regras: (1) so usa gaps de 15m/30m/1h (pedido do Antonio no #272, os de 5m sairam), (2) filtro de estrutura
 pede 1h E diario a favor e o 1h estava neutro, (3) o stop na wick dava ~53 pts > maximo de 50 pts.
+
+## 2026-12-03 (Claude, chat com o Antonio): #304-#306 voltar aos gaps de 5m sponsored
+Antonio: "ok, entao vamos por a usar 5m sponsored" (depois da revisao do long de 9:50 NY). Regras fixas:
+- #304 = setup da trade de hoje: key level = gap sponsored de 5m/15m/30m/1h a favor do bias do #285 (ultimo FVG de 1h desrespeitado),
+  SEM filtro de estrutura; a manipulacao tem de varrer um fundo (long) / topo (short) de 5m (fractal 2+2) das 2h antes (stophunt);
+  entrada no IFVG de 1m com displacement; SL na wick (ate 80 pts, cabe em MNQ); DOL = o mais perto entre liquidez e relative equal
+  highs/lows (2 topos/fundos de 15m a <= 0.02%), a 1R-3R.
+- #305 = #304 sem exigir o stophunt (mede o efeito do stophunt).
+- #306 = #285 (o da demo) com os gaps de 5m sponsored de volta, tudo o resto igual.
+Lembrete: os gaps de 5m ja estiveram em #249-#271 (todos negativos, com outros alvos/filtros).
