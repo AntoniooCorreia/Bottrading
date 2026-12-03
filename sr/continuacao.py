@@ -53,6 +53,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
                   entrada: str = "1m", bias_tf: int | None = None, iguais: bool = False,
                   bias_fvg1h: bool = False, sweep5: bool = False, debug: tuple | None = None,
+                  tol_gap: str | None = None,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -172,6 +173,12 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     body = np.abs(c - o)
     avgb = pd.Series(body).rolling(20).mean().shift(1).to_numpy()
 
+    # #307+ (Antonio, 2026-12-03): o stophunt pode fechar um pouco para la do gap. Com tol_gap, o gap so morre no FECHO de uma vela de
+    # 5m para la dele por mais de: "gap" = 25% da altura do gap; "atr" = 2% do ATR diario de 14 dias.
+    fecho5 = ((mins + 1) % 5 == 0)
+    def morto(g, i):
+        tol = 0.25 * (g["hi"] - g["lo"]) if tol_gap == "gap" else 0.02 * (atr[i] if np.isfinite(atr[i]) else 0.0)
+        return (g["side"] == 1 and c[i] < g["lo"] - tol) or (g["side"] == -1 and c[i] > g["hi"] + tol)
     act, si, li, pools, small = [], 0, 0, [], []
     trades, done_days, n_dia = [], set(), {}
     arm, pos = None, None
@@ -224,7 +231,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             continue
         # gaps furados (fecho para la do outro lado) morrem
-        act = [g for g in act if not ((g["side"] == 1 and c[i] < g["lo"]) or (g["side"] == -1 and c[i] > g["hi"]))]
+        if tol_gap is None:
+            act = [g for g in act if not ((g["side"] == 1 and c[i] < g["lo"]) or (g["side"] == -1 and c[i] > g["hi"]))]
+        elif fecho5[i]:
+            act = [g for g in act if not morto(g, i)]
         if ses[i] == 0 or tday[i] in done_days or bias[i] == 0:
             if ses[i] == 0:
                 arm = None
@@ -252,7 +262,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             _dp = avgb[i] > 0 and body[i] >= disp_mult * avgb[i] and (c[i] > o[i] if side == 1 else c[i] < o[i])
             print(f"[dbg] {m1.index[i]:%H:%M} side {side} gap {gp.get('tf')}m {gp['lo']:.2f}-{gp['hi']:.2f} toque {m1.index[arm['i0']]:%H:%M} ext {l[arm['ext']] if side == 1 else h[arm['ext']]:.2f} disp {_dp} corpo {body[i]:.1f} media {avgb[i]:.1f} pos {pos is not None} dia_cheio {tday[i] in done_days}")
         gp = arm["gap"]
-        if (side == 1 and c[i] < gp["lo"]) or (side == -1 and c[i] > gp["hi"]) or i - arm["i0"] > wait:
+        furou = ((side == 1 and c[i] < gp["lo"]) or (side == -1 and c[i] > gp["hi"])) if tol_gap is None else (fecho5[i] and morto(gp, i))
+        if furou or i - arm["i0"] > wait:
             arm = None
             continue
         if (side == 1 and l[i] <= l[arm["ext"]]) or (side == -1 and h[i] >= h[arm["ext"]]):

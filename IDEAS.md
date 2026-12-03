@@ -1725,3 +1725,9 @@ para la dele por mais de uma tolerancia; os fechos de 1m deixam de contar.
 - #307 = #304 com tolerancia = 25% da altura do gap.
 - #308 = #304 com tolerancia = 2% do ATR diario de 14 dias (~10 pts com o NQ a 27 000).
 - #309 = #306 (#285 + 5m sponsored) com a tolerancia de 25% do gap.
+Resultados #307-#309 (2019-2026): TODAS REPROVADAS.
+- #307 (#304 + tolerancia 25% do gap): 1650 (4.0/sem), win 37.5%, -0.050R, t -1.46 (pior que o #304, -0.024R).
+- #308 (#304 + tolerancia 2% ATR): 1969 (4.8/sem), win 38%, -0.023R, t -0.73 (igual ao #304, com mais trades).
+- #309 (#306 + tolerancia): 1261 (3.1/sem), win 17%, -0.002R, t -0.05.
+O long de 9:50 NY continua de fora: com a tolerancia o gap sobrevive e a vela das 14:50 (Lisboa) da displacement + IFVG, mas o
+stophunt nao varreu nenhum fundo de 5m (fractal 2+2) - so fundos de 1m; sem exigir o stophunt, o dia ja tinha 2 trades (max_dia=2).
