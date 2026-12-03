@@ -49,7 +49,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
-                  escala: str = "pontos", modelo_dol: bool = False,
+                  escala: str = "pontos", modelo_dol: bool = False, dol_max: float | None = None,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -240,8 +240,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 if (side == 1 and h[kk:i + 1].max(initial=-1e18) < px) or (side == -1 and l[kk:i + 1].min(initial=1e18) > px):
                     dol = px
                     break
-            if dol is None:
-                continue
+            if dol is None or (dol_max is not None and side * (dol - ent) > dol_max * risk):
+                continue   # sem DOL, ou DOL longe demais para a win rate que o Antonio quer (#290)
             ref = ult_fundo[i] if side == 1 else ult_topo[i]   # inicio do range (ultimo fundo de 1h no long, topo no short)
             if not np.isfinite(ref):
                 continue

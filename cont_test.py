@@ -40,7 +40,8 @@ VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(
        "287": dict(use_be=False, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=1.0, alvo_max=1.0, tp_default=1.0, stop_mode="wick",
                    sessoes="largas", max_dia=2),
        "288": dict(modelo_dol=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
-       "289": dict(modelo_dol=True, use_be=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)}
+       "289": dict(modelo_dol=True, use_be=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
+       "290": dict(modelo_dol=True, gap_tfs=(15, 30, 60), stop_mode="gap", sessoes="largas", max_dia=2, dol_max=2.5)}
 for num in which:
     t0 = time.time()
     tr = backtest_cont(nq, FUT_COST["nq"], **VAR[num])

@@ -1618,3 +1618,8 @@ key level que tem de estar em discount ou premium; espera-se a manipulacao e ent
   SL 1 tick para la da wick. Janelas NY 9:30-12:00, Asia 20:00-23:00, Londres 2:00-5:00 (NY); ate 2 trades por dia.
 - **#288**: sem BE.   - **#289**: com BE no 1.o gap contrario de 15m/30m/1h (SL para a entrada).
 Fasquia oficial (>= 100 trades, t >= 3) e o objetivo do Antonio: win rate ~60% e ~14%/ano.
+Resultados #288/#289 (2019-2026): #288 569 trades (1.4/semana), win 21%, -0.033R; #289 609 trades, win 11%, -0.017R. Por ano muito
+  irregular (2023 +34%, 2024 +23%; 2021 -29%). O DOL fica em mediana a 5.8R (stop na wick de 1m e pequeno; a liquidez esta longe):
+  so 68 trades chegam ao DOL, 438 ao SL. REPROVADAS.
+- **#290** (registado depois de ver o #288, para a win rate): = #288 com o SL para la do key level inteiro (gap + wick, nao so a wick)
+  e so entra se o DOL estiver entre 1R e 2.5R. Hipotese: alvo perto em R = win rate alta, como o Antonio quer (~60%).
