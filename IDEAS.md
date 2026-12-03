@@ -1672,3 +1672,9 @@ Regras fixas (base #293: bias estrutura 1h, longs e shorts; key level = qualquer
 - #298: DOL o mais perto a 1R-3R (se o mais perto estiver a > 3R nao entra).
 - #299: #298 so contra a vela diaria de ontem (longs e shorts).
 - #300: #298 com DOL a 1R-2R (mais seguro, win rate maior).
+Resultados #298-#300 (2019-2026):
+- #298: 326 trades (0.79/sem), win 41%, -0.044R, t -0.65, stop mediano 25 pts (cabe em MNQ). REPROVADA.
+- #299: 108 (0.26/sem), win 44%, +0.017R, t 0.14. REPROVADA.
+- #300: 232 (0.56/sem), win 42%, -0.100R, t -1.38. REPROVADA.
+Leitura: a confirmacao no 5m sobe o win rate de ~30% para 41-44% e o stop duplica (custos de 0.10R para 0.05R), mas o ganho medio
+cai e continua sem vantagem; e corta as trades para < 1 por semana.

@@ -51,6 +51,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
                   escala: str = "pontos", modelo_dol: bool = False, dol_max: float | None = None,
                   dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
+                  entrada: str = "1m",
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -110,6 +111,17 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                "tf": tfmin[g["tf"]]} for g in g5]
     # #274/#275 (pedido do Antonio): BE so quando aparece um gap de 5m SPONSORED a favor da trade (bullish no long, bearish no short)
     sp5 = sponsored_gaps(m5, minutes=5)
+    # #298+ (Antonio, 2026-12-03: "SL protegido e DOL seguro"): entrada confirmada no 5m. Depois do toque no key level e da
+    # manipulacao, espera que uma vela de 5m FECHE para la do ultimo topo (long) / fundo (short) de 5m feito ANTES da wick (CHoCH)
+    # com corpo >= 1.5x a media de 20 corpos de 5m. O fundo/topo da manipulacao fica PROTEGIDO (partiu estrutura) -> SL la.
+    m5t = m5.index.as_unit("ns").asi8
+    h5, l5, c5, o5 = (m5[k].to_numpy() for k in ("high", "low", "close", "open"))
+    b5 = np.abs(c5 - o5); avg5 = pd.Series(b5).rolling(20).mean().shift(1).to_numpy()
+    fr_h = [(m5t[k + 2] + 5 * NS_MIN, h5[k], m5t[k]) for k in range(2, len(m5) - 2)
+            if h5[k] > max(h5[k - 1], h5[k - 2], h5[k + 1], h5[k + 2])]
+    fr_l = [(m5t[k + 2] + 5 * NS_MIN, l5[k], m5t[k]) for k in range(2, len(m5) - 2)
+            if l5[k] < min(l5[k - 1], l5[k - 2], l5[k + 1], l5[k + 2])]
+    frh_c = np.array([x[0] for x in fr_h], dtype=np.int64); frl_c = np.array([x[0] for x in fr_l], dtype=np.int64)
     disc = Discricao(m1)   # 2026-12-03: volume, choppiness e liquidez a volta do SL/alvo (ficha de cada trade; filtro se discricao=True)
     sp5t = {sd: np.array([g["t"] for g in sp5 if g["side"] == sd], dtype=np.int64) for sd in (1, -1)}
     sgt = np.array([g["t"] for g in sg], dtype=np.int64)
@@ -203,14 +215,31 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             continue
         if (side == 1 and l[i] <= l[arm["ext"]]) or (side == -1 and h[i] >= h[arm["ext"]]):
             arm["ext"] = i
-        disp = avgb[i] > 0 and body[i] >= disp_mult * avgb[i] and (c[i] > o[i] if side == 1 else c[i] < o[i])
-        if not disp:
-            continue
-        ifvg = any(g[3] == -side and arm["start"] <= g[0] < i and
+        if entrada == "m5":
+            j = np.searchsorted(m5t, t1[i] - 4 * NS_MIN)
+            if j >= len(m5t) or m5t[j] != t1[i] - 4 * NS_MIN:
+                continue   # so no fecho de uma vela de 5m
+            if not (avg5[j] > 0 and b5[j] >= disp_mult * avg5[j] and (c5[j] > o5[j] if side == 1 else c5[j] < o5[j])):
+                continue
+            t_ext = t1[arm["ext"]]
+            fr, frc = (fr_h, frh_c) if side == 1 else (fr_l, frl_c)
+            kf = np.searchsorted(frc, t1[i] + NS_MIN, side="right") - 1   # swings ja confirmados
+            while kf >= 0 and fr[kf][2] + 5 * NS_MIN > t_ext:   # o swing tem de ser ANTES da wick
+                kf -= 1
+            if kf < 0 or t_ext - fr[kf][2] > 6 * 3600 * 10 ** 9:
+                continue
+            lvl = fr[kf][1]
+            if not ((side == 1 and c5[j] > lvl and (j == 0 or c5[j - 1] <= lvl)) or (side == -1 and c5[j] < lvl and (j == 0 or c5[j - 1] >= lvl))):
+                continue
+        else:
+          disp = avgb[i] > 0 and body[i] >= disp_mult * avgb[i] and (c[i] > o[i] if side == 1 else c[i] < o[i])
+          if not disp:
+              continue
+          ifvg = any(g[3] == -side and arm["start"] <= g[0] < i and
                    ((side == 1 and c[i] > g[2] and c[i - 1] <= g[2]) or (side == -1 and c[i] < g[1] and c[i - 1] >= g[1]))
                    for g in small)
-        if not ifvg:
-            continue
+          if not ifvg:
+              continue
         if esb is not None and esb[i] != side:
             arm = None
             continue
