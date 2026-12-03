@@ -1486,3 +1486,6 @@ Resultado #271 (2019-2026): 1284 trades, -0.093R (#250: -0.073R), t -3.25, win 4
   mas os gaps sponsored (zona de entrada) e os gaps contrarios (BE) passam a ser de 15m, 30m e 1h; nada de 5m. Cada gap vive
   max(3h, 6 velas do seu timeframe). Pedido do Antonio: "nao usar gaps de 5m, apenas de 15m, 30m para cima". Hipotese: gaps de
   timeframe maior tem mais ordens por tras (zona mais forte) e o BE deixa de ficar colado a entrada. Parametros fixos; fasquia normal.
+Resultado #272 (2019-2026): 926 trades (2.2/semana), -0.039R (#250: -0.073R), t -1.39, win 33%, 377 BE, stop mediano 25 pts.
+  Por sessao: NY +0.002R (375), Asia -0.068R (551). Long +0.037R (445), short -0.110R (481). Gaps usados: 15m 488, 30m 206, 1h 232.
+  O MELHOR da familia em trades suficientes (metade da perda do #250; antes de custos ~+0.02R), mas continua negativo. REPROVADA.

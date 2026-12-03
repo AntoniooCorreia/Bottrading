@@ -67,7 +67,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     sg, g5 = [], []
     for tf in gap_tfs:
         mt = m5 if tf == 5 else _rs(m1, f"{tf}min")
-        sg += [{**g, "vida": max(H3, 6 * tf * NS_MIN)} for g in sponsored_gaps(mt, minutes=tf)]
+        sg += [{**g, "vida": max(H3, 6 * tf * NS_MIN), "tf": tf} for g in sponsored_gaps(mt, minutes=tf)]
         g5 += _fvgs(mt, tf, f"{tf}m")
     sg.sort(key=lambda g: g["t"]); g5.sort(key=lambda g: g["t"])
     sgt = np.array([g["t"] for g in sg], dtype=np.int64)
@@ -208,7 +208,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                     edge = g["lo"] if side == 1 else g["hi"]
                     if side * (edge - ent) > 0 and side * (tp - edge) > 0 and (be is None or side * (edge - be) < 0):
                         be = edge
-        info = {"ent": ent, "sl": stop, "tp": tp, "be_lvl": be, "gap_lo": gp["lo"], "gap_hi": gp["hi"], "gap_t": pd.Timestamp(gp["t"], tz="UTC"),
+        info = {"ent": ent, "sl": stop, "tp": tp, "be_lvl": be, "gap_lo": gp["lo"], "gap_hi": gp["hi"], "gap_t": pd.Timestamp(gp["t"], tz="UTC"), "gap_tf": gp.get("tf", 5),
                 "toque": m1.index[arm_i0], "wick": m1.index[ext_i], "es_bias": int(esb[i]) if esb is not None else None, "bias": side}
         pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30", info)
         done_days.add(tday[i])

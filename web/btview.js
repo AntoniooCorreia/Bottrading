@@ -91,7 +91,8 @@ function btChart(el, bars, sp, old) {
   if (sp.tp != null) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.tp, fill: "rgba(38,166,154,.22)", stroke: "rgba(38,166,154,.9)", label: "TP " + btPx(sp.tp) + " · RR 1:" + nf(rrr, 2), top: up});
   else if ((sp.exit - sp.entry) * (up ? 1 : -1) > 0) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.exit, fill: "rgba(38,166,154,.14)", stroke: "rgba(38,166,154,.6)", label: "sem alvo fixo (sai pelo sinal ou pelo tempo)", top: up});
   items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.sl, fill: "rgba(239,83,80,.22)", stroke: "rgba(239,83,80,.9)", label: "SL " + btPx(sp.sl), top: !up});
-  if (sp.be != null) items.push({line: true, t1: sp.e1, t2: sp.e2, p1: sp.be, p2: sp.be, stroke: "#2962ff", label: "BE " + btPx(sp.be), top: true});
+  // BE = o stop passa para a ENTRADA (a zeros), nunca para lucro. A linha marca o GATILHO: quando o preco la chega, o SL vai para a entrada.
+  if (sp.be != null && Math.abs(sp.be - sp.entry) > 1e-9) items.push({line: true, t1: sp.e1, t2: sp.e2, p1: sp.be, p2: sp.be, stroke: "#2962ff", label: "gatilho BE " + btPx(sp.be) + " (SL → entrada)", top: true});
   if (sp.x > sp.e1) items.push({line: true, t1: sp.e1, t2: sp.x, p1: sp.entry, p2: sp.exit, stroke: sp.R > 0 ? "rgba(38,166,154,.9)" : "rgba(239,83,80,.9)"});
   d.set(items);
   se.createPriceLine({price: sp.entry, color: "#2962ff", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: up ? "Long" : "Short"});
@@ -233,7 +234,7 @@ function btMount() {
     }
     S.bt.chart = btChart(S.bt.el, bars, {up, tf, e1, e2: Math.max(sh(t.saida_t), e1 + 15 * tf), x: sh(t.saida_t), entry: t.entrada, sl: t.sl, tp: t.tp,
       be: t.be_nivel, exit: t.saida, R: t.R, Rtxt: rr(t.R, 2), minMove: .25, from: sh(Math.min(t.gap_t - 1800, t.toque_t - 3600)),
-      zones: [{t1: sh(t.gap_t - 900), t2: e1, lo: t.gap_lo, hi: t.gap_hi, label: "gap 5m"}],
+      zones: [{t1: sh(t.gap_t - 180 * (t.gap_tf || 5)), t2: e1, lo: t.gap_lo, hi: t.gap_hi, label: "gap " + (t.gap_tf || 5) + "m"}],
       marks: [{time: sh(t.toque_t), position: up ? "belowBar" : "aboveBar", color: "#ff9800", shape: up ? "arrowUp" : "arrowDown", text: "toque no gap"},
               {time: sh(t.wick_t), position: up ? "belowBar" : "aboveBar", color: "#9c27b0", shape: "circle", text: "wick"}]}, S.bt.chart);
     S.bt.key = key;
@@ -375,7 +376,7 @@ function rvTrades(src) {
     fetch("bt/" + src.set + "/trades.json").then(x => x.json()).then(all => {
       S.rv.list = all.filter(t => t.num === src.num).map(t => {
         const z = t.zones ? t.zones.map(z => ({t1: z[0], t2: z[1], lo: z[2], hi: z[3], label: z[4], c: z[5]})) :
-          [{t1: t.gap_t - 900, t2: t.entrada_t, lo: t.gap_lo, hi: t.gap_hi, label: "gap 5m", c: "o"}];
+          [{t1: t.gap_t - 180 * (t.gap_tf || 5), t2: t.entrada_t, lo: t.gap_lo, hi: t.gap_hi, label: "gap " + (t.gap_tf || 5) + "m", c: "o"}];
         const mk = t.marks ? t.marks.map(m => ({t: m[0], text: m[1], color: m[2], shape: m[3], position: m[4]})) : t.toque_t ? [
           {t: t.toque_t, text: "toque no gap", color: "#ff9800", shape: t.lado === "long" ? "arrowUp" : "arrowDown", position: t.lado === "long" ? "belowBar" : "aboveBar"},
           {t: t.wick_t, text: "wick", color: "#9c27b0", shape: "circle", position: t.lado === "long" ? "belowBar" : "aboveBar"}] : [];
@@ -420,8 +421,8 @@ function rvHora(ts) { return ts == null ? "" : new Date(ts * 1000).toLocaleStrin
 function rvBE(t) {
   const o = rvOutcome(t), beT = t.beT != null ? t.beT : (S.rv.fc && S.rv.fc[t.key] && S.rv.fc[t.key].beT);
   if (beT == null && t.be == null) return {v: "sem BE", sub: "esta estratégia não usa BE"};
-  if (beT == null) return {v: "não armou", sub: `o preço não chegou ao nível de BE${t.be != null ? " (" + btPx(t.be) + ")" : ""}`};
-  const arm = `armou ${rvHora(beT)} (${Math.max(0, Math.round((beT - t.t0) / 60))} min depois da entrada)`;
+  if (beT == null) return {v: "não armou", sub: `o preço não chegou ao gatilho${t.be != null && Math.abs(t.be - t.entry) > 1e-9 ? " (" + btPx(t.be) + ")" : ""}; o SL ficou no sítio inicial`};
+  const arm = `SL passou para a entrada (${btPx(t.entry)}) ${rvHora(beT)}, ${Math.max(0, Math.round((beT - t.t0) / 60))} min depois da entrada`;
   return o.k === "BE" ? {v: "bateu no BE", sub: `${arm} · bateu ${rvHora(t.t1)}`} : {v: "armou, não bateu", sub: `${arm} · a trade acabou em ${o.k}`};
 }
 /* WIN / LOSS / BE e porque fechou (TP, SL, BE, tempo/sinal), a partir dos precos da trade */
@@ -431,7 +432,7 @@ function rvOutcome(t) {
   if (t.t1 == null || ex == null) return {k: "ABERTA", c: "neu", txt: "Trade ainda aberta."};
   const hNY = new Date(t.t1 * 1000).toLocaleTimeString("pt-PT", {timeZone: "America/New_York", hour: "2-digit", minute: "2-digit"});
   const fim = nq ? `fim da janela da estratégia: às ${hNY} de Nova Iorque fecha tudo o que estiver aberto (${hNY < "06:00" ? "sessão da Ásia acaba às 03:00 NY" : "sessão de NY acaba às 12:00 NY"}), sem ter tocado no TP nem no SL` : "sinal de saída ou tempo máximo da estratégia";
-  if (near(ex, t.entry) || (t.be != null && near(ex, t.be)))
+  if (near(ex, t.entry))
     return {k: "BE", c: "mid", txt: `Break-even: ${t.be != null ? `o preço chegou a ${btPx(t.be)} (o 1.º gap de 5m contrário no caminho), o stop passou para a entrada e ` : "o stop estava na entrada e "}o preço voltou à entrada antes do TP. Resultado ${rr(t.R, 2)} (só custos).`};
   if (near(ex, t.tp)) return {k: "WIN", c: "ok", txt: `Bateu o TP em ${btPx(t.tp)}${t.journal && /alvo: ([^.]+)/i.exec(t.journal.porque || "") ? " (" + /alvo: ([^.]+)/i.exec(t.journal.porque)[1] + ")" : ""}: o preço foi entregar à liquidez/alvo. ${rr(t.R, 2)}.`};
   if (near(ex, t.sl)) return {k: "LOSS", c: "bad", txt: `Bateu o SL em ${btPx(t.sl)} (stop inicial${nq ? ", fim da wick do sweep / manipulação" : ""}): o preço invalidou o setup antes de chegar ao alvo. ${rr(t.R, 2)}.`};

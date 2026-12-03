@@ -30,6 +30,7 @@ STRATS = {
     "#269": ("Continuacao + BE, long em discount / short em premium", dict(use_be=True, filtro="premium")),
     "#270": ("Continuacao + BE, estrutura a favor, so NY", dict(use_be=True, filtro="estrutura", so_ny=True)),
     "#271": ("Continuacao + BE so a +1R", dict(use_be=True, be_mode="1r")),
+    "#272": ("Continuacao com gaps de 15m/30m/1h (sem 5m)", dict(use_be=True, gap_tfs=(15, 30, 60))),
 }
 
 
@@ -88,13 +89,14 @@ def main(out: str) -> None:
            "#267": " BE so no 1.o gap de 5m contrario SPONSORED.", "#268": " BE no 1.o gap de 5m contrario. So entra com 1h e diario a favor.",
            "#269": " BE no 1.o gap de 5m contrario. Long so em discount, short so em premium (range de 24h).",
            "#270": " BE no 1.o gap de 5m contrario. So entra com 1h e diario a favor. So a sessao de NY 9:30.",
-           "#271": " BE so quando a trade anda +1R a favor (sem BE se o alvo for 1R)."}
+           "#271": " BE so quando a trade anda +1R a favor (sem BE se o alvo for 1R).",
+           "#272": " Gaps de 15m, 30m e 1h em vez de 5m (zona de entrada e BE no 1.o gap contrario destes timeframes)."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
         up = r["side"] == 1
         wk = nq.loc[r["wick"], "low" if up else "high"] - a
-        porque = (f"Bias de 1h {'de alta (long)' if up else 'de baixa (short)'}. As {_ny(r['gap_t'])} NY ficou feito um gap de 5m 'sponsored' "
+        porque = (f"Bias de 1h {'de alta (long)' if up else 'de baixa (short)'}. As {_ny(r['gap_t'])} NY ficou feito um gap de {int(r.get('gap_tf', 5))}m 'sponsored' "
                   f"a favor ({r['gap_lo'] - a:.2f}-{r['gap_hi'] - a:.2f}). As {_ny(r['toque'])} o preco voltou ao gap (manipulacao), fez a wick em "
                   f"{wk:.2f} as {_ny(r['wick'])} e voltou com uma vela de displacement que inverteu um FVG de 1m (IFVG). "
                   f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
@@ -109,6 +111,7 @@ def main(out: str) -> None:
             "entrada_t": int(r["entry_time"].timestamp()), "saida_t": int(r["exit_time"].timestamp()),
             "toque_t": int(r["toque"].timestamp()), "wick_t": int(r["wick"].timestamp()), "gap_t": int(r["gap_t"].timestamp()),
             "entrada": px(r["ent"], a), "sl": px(r["sl"], a), "tp": px(r["tp"], a), "saida": px(r["saida"], a),
+            "gap_tf": int(r.get("gap_tf", 5)),
             "be_t": None if pd.isna(r.get("be_t")) else int(r["be_t"] // 10 ** 9),
             "be_nivel": px(r["be_lvl"], a), "gap_lo": px(r["gap_lo"], a), "gap_hi": px(r["gap_hi"], a),
             "risco": round(float(r["risk_pts"]), 2), "janela": int(r["win"]), "mes": spans[r["win"]][0].strftime("%Y-%m"),
