@@ -1552,3 +1552,13 @@ Resultados (2019-2026):
   Leitura: volume, choppiness e liquidez colada ao SL, com limites simples, nao separam as boas das mas neste modelo (o que parecia
   nos tercos do #272 era ruido). Ficam na ficha de cada trade como informacao (Volume, Choppiness, Liquidez ate ao alvo / colada ao SL)
   para o Antonio julgar e marcar; so viram filtro se as notas dele mostrarem que as usa.
+
+## 2026-12-03 12:05 (Claude, chat com o Antonio): mais setups (o Antonio quer ~3 trades por semana; o #276 faz 0.37)
+O que corta trades no #276: janelas curtas (NY 9:30-11:00 e Asia 20:00-21:30), 1 trade por dia, so longs, estrutura a favor.
+Regras fixas, registadas antes de correr:
+- **#280**: = #276 (gaps 15m/30m/1h, so longs, 1h e diario a favor, SL na wick, alvo 2-4R, BE no 1.o gap contrario) com janelas
+  maiores: NY 9:30-12:00, Asia 20:00-23:00 e Londres 2:00-5:00 (hora de NY); ate 2 trades por dia (uma de cada vez). Fecha tudo as
+  12:00 NY e antes da abertura de NY (9:00).
+- **#281**: = #280 tambem com shorts quando o 1h e o diario estao em baixa (o filtro de estrutura ja escolhe o lado).
+Hipotese: o setup e o mesmo, so aparece em mais sitios; se a vantagem for do setup e nao das janelas, o R por trade mantem-se e as
+trades sobem para ~1-2 por semana. Fasquia normal (>= 100 trades, t >= 3).

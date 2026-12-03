@@ -48,7 +48,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
-                  parcial: float | None = None, discricao: bool = False,
+                  parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -60,6 +60,11 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         ses = np.where(ses == 1, 1, 0)
     tday = np.asarray((ny + pd.Timedelta(hours=6)).normalize().asi8)
     flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 180) & (mins < 570))
+    if sessoes == "largas":   # #280/#281 (pedido do Antonio: ~3 trades/semana): NY 9:30-12:00, Asia 20:00-23:00, Londres 2:00-5:00 (NY)
+        ses = np.where((mins >= 570) & (mins < 720), 1, np.where((mins >= 1200) & (mins < 1380), 2, np.where((mins >= 120) & (mins < 300), 3, 0)))
+        if so_ny:
+            ses = np.where(ses == 1, 1, 0)
+        flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 540) & (mins < 570))   # fecha as 12:00 e antes da abertura de NY (9:00-9:30)
     bias = _bias_on(m1)
     esb = None
     if es is not None:
@@ -88,7 +93,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     avgb = pd.Series(body).rolling(20).mean().shift(1).to_numpy()
 
     act, si, li, pools, small = [], 0, 0, [], []
-    trades, done_days = [], set()
+    trades, done_days, n_dia = [], set(), {}
     arm, pos = None, None
     for i in range(3, n):
         t = t1[i]
@@ -233,8 +238,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             continue
         info = {**dd, "ent": ent, "sl": stop, "tp": tp, "be_lvl": be, "gap_lo": gp["lo"], "gap_hi": gp["hi"], "gap_t": pd.Timestamp(gp["t"], tz="UTC"), "gap_tf": gp.get("tf", 5),
                 "toque": m1.index[arm_i0], "wick": m1.index[ext_i], "es_bias": int(esb[i]) if esb is not None else None, "bias": side}
-        pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30", info)
-        done_days.add(tday[i])
+        pos = (side, ent, stop, tp, i, be, risk, {1: "NY 9:30", 2: "Asia 20:00", 3: "Londres 2:00"}[int(ses[i])], info)
+        n_dia[tday[i]] = n_dia.get(tday[i], 0) + 1
+        if n_dia[tday[i]] >= max_dia:
+            done_days.add(tday[i])
     if return_open and pos is not None:   # demo ao vivo (live/nq_paper.py): a trade ainda aberta no fim dos dados
         side, ent, stop, tp, ti, be_lvl, risk, s0, info = pos
         trades.append({"entry_time": m1.index[ti], "exit_time": None, "side": side, "sessao": s0, "risk_pts": risk, "R": None,
