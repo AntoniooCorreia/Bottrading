@@ -1589,3 +1589,8 @@ Resultados (2019-2026):
   1.a liquidez entre 3R e 8R; sem liquidez nessa faixa, alvo 3R.   - **#285**: = #281 (janelas largas, long e short) com o mesmo alvo.
 Hipotese: o MFE do #276 mostra 28% das trades a chegar a +2R; as que continuam (tendencia forte) podem dar 3-8R e pagar varias
 perdas. A saida por tempo (12:00 NY) continua. Registado antes de correr.
+Resultados (2019-2026):
+  #284 (= #276 com alvo 3-8R): 154 trades, +0.074R (#276 +0.084R), win 27%, 17 trades >= 3R (antes 3), maior +4.5R. REPROVADA.
+  #285 (= #281 com alvo 3-8R): 728 trades (1.76/semana), +0.030R, t 0.50, win 22%, 82 trades >= 3R, maior +7.6R, total +21.6R,
+       pior sequencia de perdas 17. Por ano: -7.9, -3.2, -17.7, +14.5, +4.8, +17.5, +0.5, +13.1. Shorts +0.134R (266), longs -0.030R.
+       REPROVADA, mas e a primeira com ~1.8 trades/semana e total positivo.
