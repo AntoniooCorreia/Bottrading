@@ -1,8 +1,10 @@
 # Descarrega as velas recentes do Yahoo (NQ=F e ES=F: 1m dos ultimos 7 dias e 1h de 2 anos) como artefacto, para rever o dia
-# no chat (o ambiente do Claude nao chega ao Yahoo). So leitura; nao escreve nada.
+# no chat (o ambiente do Claude nao chega ao Yahoo). Grava-as no branch 'dados' (orfao, sobrescrito); nao toca no main.
 name: nq-dados
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -21,7 +23,7 @@ jobs:
           q.yahoo("60m", "730d").to_pickle("y1h.pkl")
           q.yahoo("1d", "2y").to_pickle("y1d.pkl")
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: yahoo
-          path: "*.pkl"
+      - run: |
+          git config user.name "nq-dados"; git config user.email "actions@github.com"
+          git checkout -q --orphan dados && git rm -rq --cached . && git add -f y1m.pkl y1h.pkl y1d.pkl
+          git commit -qm "velas Yahoo $(date -u +%FT%TZ)" && git push -qf origin dados
