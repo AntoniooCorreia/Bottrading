@@ -13,6 +13,7 @@ import pandas as pd
 from sr.continuacao import backtest_cont
 from sr.data import load_fut1m
 from sr.ficha import Contexto, ficha, _ny
+from sr.discricao import Discricao
 from sr.swing import FUT_COST
 
 STRATS = {
@@ -40,6 +41,9 @@ STRATS = {
                                                        alvo_min=2.0, alvo_max=4.0, stop_mode="wick")),
     "#277": ("#276 com parcial: metade a +1R, SL para a entrada", dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura",
                                                                      alvo_min=2.0, alvo_max=4.0, stop_mode="wick", parcial=1.0)),
+    "#278": ("#276 + discricao (nao choppy, volume >= normal, sem liquidez colada ao SL)",
+             dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=2.0, alvo_max=4.0, stop_mode="wick", discricao=True)),
+    "#279": ("#272 + discricao", dict(use_be=True, gap_tfs=(15, 30, 60), discricao=True)),
 }
 
 
@@ -104,7 +108,9 @@ def main(out: str) -> None:
            "#274": " Gaps de 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R. BE (SL para a entrada) so quando fecha um gap de 5m sponsored a favor com a trade a ganhar.",
            "#275": " BE (SL para a entrada) so quando fecha um gap de 5m sponsored a favor com a trade a ganhar.",
            "#276": " Gaps de 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R, SL na wick da estrutura.",
-           "#277": " Como o #276, mas fecha METADE a +1R e o SL da outra metade passa para a entrada (a zeros)."}
+           "#277": " Como o #276, mas fecha METADE a +1R e o SL da outra metade passa para a entrada (a zeros).",
+           "#278": " Como o #276, e so entra se nao estiver choppy (CI < 50), com volume >= normal e sem 2+ niveis de liquidez colados ao SL.",
+           "#279": " Como o #272, e so entra se nao estiver choppy (CI < 50), com volume >= normal e sem 2+ niveis de liquidez colados ao SL."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -116,9 +122,11 @@ def main(out: str) -> None:
                   f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
-                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277") else "abaixo do gap/wick (1 pt).") +
-                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
+                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278") else "abaixo do gap/wick (1 pt).") +
+                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
+        if "chop" in r and pd.notna(r.get("chop")):   # discricao (2026-12-03): volume, choppiness, liquidez a volta do SL/alvo
+            fic["estrutura"] += " " + Discricao.texto({k: r[k] for k in ("rvol", "chop", "resist", "iman_sl")})
         recs.append({
             "id": i, "num": r["num"], "nome": STRATS[r["num"]][0], "lado": "long" if r["side"] == 1 else "short",
             "sessao": r["sessao"], "R": round(float(r["R"]), 3), "be": bool(r["be"]),

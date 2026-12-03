@@ -1546,3 +1546,9 @@ nao choppy (CI < 50), volume >= 1.0x o normal, no maximo 1 nivel de liquidez col
 - **#279**: = #272 (gaps 15m/30m/1h, long e short, sem filtro de estrutura, alvo 1-2R) + discricao: mais trades, para ver se a
   discricao sozinha da vantagem onde ha volume de trades suficiente para o objetivo de 14%/ano.
 Aviso: os limites vieram de olhar para a analise do #272 -> resultado inflacionado.
+Resultados (2019-2026):
+  #278 (= #276 + discricao): 60 trades (0.15/semana), +0.045R (#276: +0.084R), t 0.25, win 28%. PIOR e ainda menos trades. REPROVADA.
+  #279 (= #272 + discricao): 382 trades (0.9/semana), -0.075R (#272: -0.039R), t -1.67, win 34%. PIOR. REPROVADA.
+  Leitura: volume, choppiness e liquidez colada ao SL, com limites simples, nao separam as boas das mas neste modelo (o que parecia
+  nos tercos do #272 era ruido). Ficam na ficha de cada trade como informacao (Volume, Choppiness, Liquidez ate ao alvo / colada ao SL)
+  para o Antonio julgar e marcar; so viram filtro se as notas dele mostrarem que as usa.
