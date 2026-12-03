@@ -11,6 +11,8 @@
   DEMO EXPERIMENTAL, DEMO POR ESTILO, REVISAO DA SEMANA cripto, DIARIO DO BOT, PRIORIDADE DA NOITE, MISSAO NOTURNA cripto, journal_lab,
   demo_pick, crypto_lab, best.py). As contas cripto experimentais foram removidas (copia em arquivo.demo_removidas_20261202);
   state.demo_exp tem "fixo" e o demo_pick nao grava. A #D1 (K1, cripto) fica a correr como esta (o Antonio quis assim); nao mexer.
+  2026-12-03: o painel ficou SO com testes NQ (carteiras cripto #BK162/#BK163, a referencia K1 e os testes cripto foram para
+  arquivo.limpeza_20261202). Nunca envies carteiras nem testes de cripto para o painel (nada de crypto_lab --push).
 - Demo do NQ = conta 5 (#D5), so a C22 (live/nq_paper.py no GitHub Actions, precos do Yahoo NQ=F). Mudar so com o OK do Antonio.
 - Dados: futuros reais Databento em data/fut1m (nq e es, 1m, 2019 -> 12-2026; load_fut1m). Ferramenta: `python nq_lab.py --ideas a,b
   --num "#2xx" --nota "..." [--carteira] --push` (ideias em sr/swing_ideas.py, timeframes 5m/15m/1h/4h/1d; ES = confirmacao).
