@@ -1605,3 +1605,16 @@ Resultados (2019-2026, 735 trades, 1.8/semana):
   #287 (alvo 1:1, sem BE): win 52.6%, -0.047R, t -1.27 (antes de custos +0.051R; custos ~0.097R por trade). Shorts +0.02R, longs -0.08R.
   Mesmo so com stops >= 20 pts a win rate fica em ~50% e o R negativo. REPROVADA.
   Leitura: a 1:1 o SMC acerta ~53%, mas com stops de ~13 pts os custos (~1.1 pts) levam ~0.1R por trade e um 1:1 precisa de >= ~56%.
+
+## 2026-12-03 12:55 (Claude, chat com o Antonio): modelo BIAS -> DOL -> KEY LEVEL em discount/premium -> manipulacao -> entrada
+Descricao do Antonio: "antes da trade ele ve o DOL que o mercado quer ir a partir do movimento que esta a fazer, define um DOL e um
+key level que tem de estar em discount ou premium; espera-se a manipulacao e entra-se". Regras fixas (registadas antes de correr):
+- BIAS: estrutura de 1h (ultimos 2 topos e 2 fundos confirmados, fractal 2+2): HH+HL = alta (so longs), LH+LL = baixa (so shorts).
+- DOL: a liquidez mais proxima ainda por tomar (PDH/PDL, maximo/minimo da Asia e de Londres, topos/fundos de 1h dos ultimos 3 dias)
+  a pelo menos 1R na direcao do bias. Sem DOL nao ha trade. O alvo (TP) e o DOL.
+- KEY LEVEL: gap sponsored de 15m/30m/1h a favor, dentro do range entre o ultimo fundo de 1h (long) / topo de 1h (short) e o DOL,
+  e em DISCOUNT (abaixo dos 50% do range) no long / PREMIUM (acima dos 50%) no short.
+- MANIPULACAO + ENTRADA: o preco volta ao key level, faz a wick e inverte um FVG de 1m com displacement (IFVG) -> entrada no fecho.
+  SL 1 tick para la da wick. Janelas NY 9:30-12:00, Asia 20:00-23:00, Londres 2:00-5:00 (NY); ate 2 trades por dia.
+- **#288**: sem BE.   - **#289**: com BE no 1.o gap contrario de 15m/30m/1h (SL para a entrada).
+Fasquia oficial (>= 100 trades, t >= 3) e o objetivo do Antonio: win rate ~60% e ~14%/ano.

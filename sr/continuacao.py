@@ -49,7 +49,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
-                  escala: str = "pontos",
+                  escala: str = "pontos", modelo_dol: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -74,6 +74,20 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             ses = np.where(ses == 1, 1, 0)
         flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 540) & (mins < 570))   # fecha as 12:00 e antes da abertura de NY (9:00-9:30)
     bias = _bias_on(m1)
+    ctx_dol = None
+    if modelo_dol:
+        # #288/#289 (modelo do Antonio, 2026-12-03): BIAS = estrutura de 1h (ultimos 2 topos e 2 fundos confirmados: HH+HL alta,
+        # LH+LL baixa); DOL = 1.a liquidez por tomar a >= 1R na direcao do bias (alvo); KEY LEVEL = gap sponsored 15m/30m/1h em
+        # DISCOUNT (long) ou PREMIUM (short) do range entre o ultimo fundo/topo de 1h e o DOL; espera a manipulacao (wick) e entra no IFVG.
+        from .ficha import Contexto
+        ctx_dol = Contexto(m1)
+        ts_ = t1 // 10 ** 9
+        k = np.searchsorted(ctx_dol.sh_t, ts_, side="right"); q = np.searchsorted(ctx_dol.sl_t, ts_, side="right")
+        shp = np.concatenate([[np.nan, np.nan], ctx_dol.sh_p]); slp = np.concatenate([[np.nan, np.nan], ctx_dol.sl_p])
+        h_up = shp[k + 1] > shp[k]; l_up = slp[q + 1] > slp[q]
+        h_dn = shp[k + 1] < shp[k]; l_dn = slp[q + 1] < slp[q]
+        bias = np.where(h_up & l_up, 1, np.where(h_dn & l_dn, -1, 0))
+        ult_fundo, ult_topo = slp[q + 1], shp[k + 1]
     esb = None
     if es is not None:
         eb = pd.Series(_bias_on(es), index=es.index)
@@ -216,13 +230,32 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 continue
         elif risk > max_risk or risk < min_risk_cost * cost_pts:
             continue
+        if modelo_dol:
+            # DOL: liquidez ja conhecida e ainda por tomar, a >= 1R na direcao do bias (a mais proxima)
+            dol = None
+            for (tl, _, px) in sorted(pools, key=lambda p: side * (p[2] - ent)):
+                if side * (px - ent) < risk:
+                    continue
+                kk = np.searchsorted(t1, tl)
+                if (side == 1 and h[kk:i + 1].max(initial=-1e18) < px) or (side == -1 and l[kk:i + 1].min(initial=1e18) > px):
+                    dol = px
+                    break
+            if dol is None:
+                continue
+            ref = ult_fundo[i] if side == 1 else ult_topo[i]   # inicio do range (ultimo fundo de 1h no long, topo no short)
+            if not np.isfinite(ref):
+                continue
+            meio = (ref + dol) / 2
+            if (side == 1 and not (ref < gp["hi"] <= meio)) or (side == -1 and not (meio <= gp["lo"] < ref)):
+                continue   # key level fora do discount (long) / premium (short)
+            pools_ = []
         tgt = None
-        for (_, _, px) in sorted(pools, key=lambda p: side * (p[2] - ent)):
+        for (_, _, px) in sorted(pools if not modelo_dol else [], key=lambda p: side * (p[2] - ent)):
             rr = side * (px - ent) / risk
             if alvo_min <= rr <= alvo_max:
                 tgt = px
                 break
-        tp = tgt if tgt is not None else ent + side * (tp_default if alvo_min <= 1.0 else alvo_min) * risk
+        tp = dol if modelo_dol else (tgt if tgt is not None else ent + side * (tp_default if alvo_min <= 1.0 else alvo_min) * risk)
         be = None
         if use_be and be_mode == "liq":   # #263/#264: BE quando o preco toca a 1.a liquidez real entre a entrada e o alvo
             for (_, _, px) in pools:
