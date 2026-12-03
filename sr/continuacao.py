@@ -107,11 +107,13 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                                "risk_pts": risk, "R": (side * (ex - ent) - cost_pts) / risk, "be": stop == ent, "saida": ex, **info})
                 pos = None
             elif be_lvl is not None and ((side == 1 and h[i] >= be_lvl) or (side == -1 and l[i] <= be_lvl)):
+                info["be_t"] = t1[i]   # 2026-12-03: hora em que o stop passou para a entrada
                 pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             elif stop != ent and side * (c[i] - ent) > 0 and (
                     (time_exit == "be" and flat[i]) or
                     (time_exit == "cons" and i - ti >= 30 and h[i - 29:i + 1].max() - l[i - 29:i + 1].min() < 0.5 * risk)):
                 # PA lenta: #265 = chegou a hora de fecho da janela; #266 = 30 min com range < 0.5R. Em lucro -> stop para a entrada
+                info["be_t"] = t1[i]
                 pos = (side, ent, ent, tp, ti, None, risk, s0, info)
             continue
         # gaps furados (fecho para la do outro lado) morrem

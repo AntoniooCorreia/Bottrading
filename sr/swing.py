@@ -115,7 +115,8 @@ def run_positions(b: pd.DataFrame, pos: pd.Series, stop_atr: float, cfd_cost: fl
                        "risk_pts": cur["risk"], "nights": nights, "play": "swing", "level": "",
                        # para desenhar a trade no painel: precos de entrada, stop inicial, alvo, saida e se o stop foi para BE
                        "entry_px": cur["entry"], "stop_px": cur["stop0"], "tp_px": cur["tp"] if tp_r > 0 else None,
-                       "exit_px": float(px), "be_px": cur["stop"] if cur["stop"] != cur["stop0"] else None})
+                       "exit_px": float(px), "be_px": cur["stop"] if cur["stop"] != cur["stop0"] else None,
+                       "be_t": cur.get("be_t")})
         cur = None
 
     for i in range(1, n):
@@ -134,6 +135,7 @@ def run_positions(b: pd.DataFrame, pos: pd.Series, stop_atr: float, cfd_cost: fl
                     if be or partial > 0:
                         bel = cur["entry"] * (1 + d * cost_pct)
                         cur["stop"] = bel
+                        cur["be_t"] = idx[i]   # vela em que o stop passou para a entrada (painel: "BE armado as ...")
                         if (d == 1 and l[i] <= bel) or (d == -1 and h[i] >= bel):   # conservador: tocou os dois na mesma vela
                             close_trade(i, bel)
                 else:

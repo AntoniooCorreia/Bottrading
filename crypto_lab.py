@@ -183,12 +183,16 @@ def draw_cols(tr: pd.DataFrame, tf: str) -> dict:
     n = len(tr)
     g = lambda k: tr[k].to_numpy() if k in tr else [None] * n
     return {"side": g("dir"), "px0": g("entry_px"), "sl": g("stop_px"), "tp": g("tp_px"), "px1": g("exit_px"), "be": g("be_px"),
-            "tf": [tf] * n, "ts0": pd.DatetimeIndex(tr["time"]).as_unit("s").asi8, "ts1": pd.DatetimeIndex(tr["exit"]).as_unit("s").asi8}
+            "tf": [tf] * n, "ts0": pd.DatetimeIndex(tr["time"]).as_unit("s").asi8, "ts1": pd.DatetimeIndex(tr["exit"]).as_unit("s").asi8,
+            # 2026-12-03: hora em que o stop passou para BE (10.o campo do desenho; None se nao houve BE)
+            "bet": [None if x is None or pd.isna(x) else int(pd.Timestamp(x).timestamp()) for x in tr["be_t"]] if "be_t" in tr else [None] * n}
 
 
 def draw_row(r) -> list:
     f = lambda v: None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), 6)
-    return [int(r.ts0), int(r.ts1), int(r.side) if r.side is not None else None, f(r.px0), f(r.sl), f(r.tp), f(r.px1), r.tf, f(r.be)]
+    bet = getattr(r, "bet", None)
+    return [int(r.ts0), int(r.ts1), int(r.side) if r.side is not None else None, f(r.px0), f(r.sl), f(r.tp), f(r.px1), r.tf, f(r.be),
+            None if bet is None or (isinstance(bet, float) and not np.isfinite(bet)) else int(bet)]
 
 
 def funding(tr: pd.DataFrame, b: pd.DataFrame, venue: str) -> pd.DataFrame:

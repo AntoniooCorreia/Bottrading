@@ -260,9 +260,9 @@ function btOpenT(n) {
   btModal(`<div class="empty">A carregar…</div>`);
   btDetail(P, t).then(d => {
     if (!d) { btModal(`<div class="card-head"><h2>Sem desenho</h2><button class="btn" onclick="btClose()">Fechar ✕</button></div><div class="empty">Esta trade não tem o desenho guardado (carteira de um teste antigo cuja estratégia já não existe).</div>`); return; }
-    const [ts0, ts1, side, entry, sl, tp, exit, tf, be] = d;
+    const [ts0, ts1, side, entry, sl, tp, exit, tf, be, beT] = d;
     btShow({coin: t[2], title: (P && P.label ? (typeof tag === "function" ? tag(P) : P.label) + " · " : "") + t[3], tf, ts0, ts1, up: side !== -1,
-      entry, sl, tp, be, exit, R: t[4], Rtxt: P && P.demo ? pc(t[4], 2) + " da conta" : rr(t[4], 2)});
+      entry, sl, tp, be, beT, exit, R: t[4], Rtxt: P && P.demo ? pc(t[4], 2) + " da conta" : rr(t[4], 2)});
   });
 }
 function btOpenDemo(id) {
@@ -308,6 +308,8 @@ function btShow(s) {
       ${kpi("Stop", btPx(s.sl), "risco " + nf(risk / s.entry * 100, 2) + "% do preço")}
       ${kpi("Alvo", s.tp != null ? btPx(s.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "sai pelo sinal ou pelo tempo máximo")}
       ${kpi("Resultado", s.Rtxt, s.open ? "trade ainda aberta" : "saída " + btPx(s.exit) + " · " + btFmt(s.ts1), cls(s.R))}
+      ${(tt => kpi("Tempo aberta", rvDur(tt), s.open ? "desde a entrada" : "da entrada à saída") + (b => kpi("Break-even", b.v, b.sub))(rvBE(tt)))(
+        {t0: s.ts0, t1: s.ts1, be: s.be, beT: s.beT, entry: s.entry, sl: s.sl, tp: s.tp, exit: s.exit, R: s.R, mercado: s.coin, key: "modal"})}
     </div>
     ${s.journal ? `<div style="border:1px solid var(--border);border-left:4px solid ${s.R > 0 ? "var(--pos)" : "var(--neg)"};border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface-2)">
       <b>📓 Journal</b>${s.journal.nota ? ` <span class="badge">Nota ${esc(s.journal.nota)}</span>` : ""}${s.journal.causa ? ` <span class="badge">${esc(s.journal.causa)}</span>` : ""}
@@ -378,7 +380,7 @@ function rvTrades(src) {
           {t: t.toque_t, text: "toque no gap", color: "#ff9800", shape: t.lado === "long" ? "arrowUp" : "arrowDown", position: t.lado === "long" ? "belowBar" : "aboveBar"},
           {t: t.wick_t, text: "wick", color: "#9c27b0", shape: "circle", position: t.lado === "long" ? "belowBar" : "aboveBar"}] : [];
         return {key: src.num + "|" + t.entrada_t, teste: src.num, mercado: "nq", up: t.lado === "long", t0: t.entrada_t, t1: t.saida_t,
-          entry: t.entrada, sl: t.sl, tp: t.tp, exit: t.saida, be: t.be_nivel, R: t.R, sessao: t.sessao, setup: t.nota || "", journal: t.journal, ficha: t.ficha,
+          entry: t.entrada, sl: t.sl, tp: t.tp, exit: t.saida, be: t.be_nivel, beT: t.be_t, R: t.R, sessao: t.sessao, setup: t.nota || "", journal: t.journal, ficha: t.ficha,
           zones: z, lines: (t.lines || []).map(q => ({t1: q[0], t2: q[1], p: q[2], label: q[3]})), marks: mk, tf0: "1m"};
       });
       render();
@@ -389,8 +391,8 @@ function rvTrades(src) {
   if (!P.trades) { ensureFull(P); return null; }
   const done = det => {
     S.rv.list = P.trades.map((t, i) => { const d = det(t, i); if (!d) return null;
-      const [ts0, ts1, side, entry, sl, tp, exit, tf, be] = d;
-      return {key: P.label + "|" + t[2] + "|" + ts0, teste: tag(P), mercado: t[2], up: side !== -1, t0: ts0, t1: ts1, entry, sl, tp, exit, be,
+      const [ts0, ts1, side, entry, sl, tp, exit, tf, be, beT] = d;
+      return {key: P.label + "|" + t[2] + "|" + ts0, teste: tag(P), mercado: t[2], up: side !== -1, t0: ts0, t1: ts1, entry, sl, tp, exit, be, beT,
         R: t[4], sessao: t[3], setup: t[3], zones: [], lines: [], marks: [], tf0: tf};
     }).filter(Boolean);
     render();
@@ -407,6 +409,20 @@ function rvFilter(L) {
   if (f === "sem") return L.filter(t => !(S.notes || {})[t.key]);
   if (f === "com") return L.filter(t => (S.notes || {})[t.key]);
   return L;
+}
+/* quanto tempo a trade esteve aberta e o que aconteceu ao BE (quando armou e quando bateu) */
+function rvDur(t) {
+  if (t.t1 == null) return "ainda aberta";
+  const s = Math.max(0, t.t1 - t.t0), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.round(s % 3600 / 60);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min`;
+}
+function rvHora(ts) { return ts == null ? "" : new Date(ts * 1000).toLocaleString("pt-PT", {weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); }
+function rvBE(t) {
+  const o = rvOutcome(t), beT = t.beT != null ? t.beT : (S.rv.fc && S.rv.fc[t.key] && S.rv.fc[t.key].beT);
+  if (beT == null && t.be == null) return {v: "sem BE", sub: "esta estratégia não usa BE"};
+  if (beT == null) return {v: "não armou", sub: `o preço não chegou ao nível de BE${t.be != null ? " (" + btPx(t.be) + ")" : ""}`};
+  const arm = `armou ${rvHora(beT)} (${Math.max(0, Math.round((beT - t.t0) / 60))} min depois da entrada)`;
+  return o.k === "BE" ? {v: "bateu no BE", sub: `${arm} · bateu ${rvHora(t.t1)}`} : {v: "armou, não bateu", sub: `${arm} · a trade acabou em ${o.k}`};
 }
 /* WIN / LOSS / BE e porque fechou (TP, SL, BE, tempo/sinal), a partir dos precos da trade */
 function rvOutcome(t) {
@@ -440,7 +456,8 @@ function vRevisao() {
   const rrr = t && t.tp != null ? Math.abs(t.tp - t.entry) / Math.abs(t.entry - t.sl) : null;
   const info = t ? `<div class="kpis sm">${kpi((t.up ? "Long ▲ " : "Short ▼ ") + (CN[t.mercado] || t.mercado.toUpperCase()), btFmt(t.t0), esc(t.sessao || ""))}
       ${kpi("Entrada", btPx(t.entry), "stop " + btPx(t.sl))}${kpi("Alvo", t.tp != null ? btPx(t.tp) : "sem alvo fixo", rrr ? "RR 1:" + nf(rrr, 2) : "")}
-      ${kpi("Resultado", rr(t.R, 2), t.t1 ? "saída " + (t.exit != null ? btPx(t.exit) : "") + " · " + btFmt(t.t1) : "", cls(t.R))}</div>` : "";
+      ${kpi("Resultado", rr(t.R, 2), t.t1 ? "saída " + (t.exit != null ? btPx(t.exit) : "") + " · " + btFmt(t.t1) : "", cls(t.R))}
+      ${kpi("Tempo aberta", rvDur(t), t.t1 ? "da entrada à saída" : "")}${(b => kpi("Break-even", b.v, b.sub))(rvBE(t))}</div>` : "";
   const J = t && t.journal;
   const F = t ? (t.ficha || rvFichaCrypto(t)) : null;
   const jtxt = t ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0">
@@ -616,7 +633,9 @@ function rvFichaCrypto(t) {
     if (con.length === 2) o.push("Contra o 1h e o diario: eu nao pegava nesta.");
     else if (fav.length === 2) o.push("Tudo alinhado (1h e diario a favor).");
     else if (con.length && !fav.length) o.push("Contra uma tendencia e nenhuma a favor: setup fraco.");
-    S.rv.fc[t.key] = {...I, estrutura: est, obs: (o.join(" ") || "Trade normal do setup.") + ` (MFE +${nf(mfe, 2)}R, MAE -${nf(mae, 2)}R, velas de 1h.)`};
+    let beT = null;   // carteiras antigas sem a hora do BE: 1.a vela de 1h em que o preco tocou o alvo (e ai que o motor passa o stop para BE)
+    if (t.be != null && t.beT == null && t.tp != null) { const b = inT.find(b => b[0] >= t.t0 - 3600 && (side === 1 ? b[2] >= t.tp : b[3] <= t.tp)); if (b) beT = Math.max(b[0], t.t0); }
+    S.rv.fc[t.key] = {...I, beT, estrutura: est, obs: (o.join(" ") || "Trade normal do setup.") + ` (MFE +${nf(mfe, 2)}R, MAE -${nf(mae, 2)}R, velas de 1h.)`};
     const cur = rvList()[S.rv.sel];
     if (cur && cur.key === t.key) render();
   });

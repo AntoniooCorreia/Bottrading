@@ -107,6 +107,7 @@ def main(out: str) -> None:
             "entrada_t": int(r["entry_time"].timestamp()), "saida_t": int(r["exit_time"].timestamp()),
             "toque_t": int(r["toque"].timestamp()), "wick_t": int(r["wick"].timestamp()), "gap_t": int(r["gap_t"].timestamp()),
             "entrada": px(r["ent"], a), "sl": px(r["sl"], a), "tp": px(r["tp"], a), "saida": px(r["saida"], a),
+            "be_t": None if pd.isna(r.get("be_t")) else int(r["be_t"] // 10 ** 9),
             "be_nivel": px(r["be_lvl"], a), "gap_lo": px(r["gap_lo"], a), "gap_hi": px(r["gap_hi"], a),
             "risco": round(float(r["risk_pts"]), 2), "janela": int(r["win"]), "mes": spans[r["win"]][0].strftime("%Y-%m"),
             "ficha": fic,
