@@ -1717,3 +1717,11 @@ Resultados #304-#306 (2019-2026): TODAS REPROVADAS.
 - #306 (#285 + 5m sponsored): 1085 (2.6/sem), win 18%, +0.004R, t 0.10 (o #285 da +0.03R).
 Nenhuma apanhou o long de 9:50 NY: a vela de 5m das 14:45 (Lisboa) fechou a 27381.50, 1.5 pts abaixo do gap (27383.00), e o bot
 mata um gap quando um fecho passa para o outro lado (e o fecho de 1m das 14:48 tambem).
+
+## 2026-12-03 (Claude, chat com o Antonio): #307-#309 tolerancia do gap (stophunt que fecha um pouco para la)
+Antonio: "sim isso, faz testes". Hipotese: no stophunt o preco pode fechar uns pontos para la do gap sem o invalidar (hoje 9:45 NY:
+fecho de 5m 1.5 pts abaixo do gap e depois +1.9R). Regra nova fixa: o gap (e o setup armado) so morre no FECHO de uma vela de 5m
+para la dele por mais de uma tolerancia; os fechos de 1m deixam de contar.
+- #307 = #304 com tolerancia = 25% da altura do gap.
+- #308 = #304 com tolerancia = 2% do ATR diario de 14 dias (~10 pts com o NQ a 27 000).
+- #309 = #306 (#285 + 5m sponsored) com a tolerancia de 25% do gap.
