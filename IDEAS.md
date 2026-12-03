@@ -1600,3 +1600,8 @@ Resultados (2019-2026):
 - **#287**: = #285 com alvo fixo a 1R e sem BE (a trade so acaba no SL, no TP de 1R ou por tempo).
 Hipotese: no #276 48% das trades chegavam a +1R; com saida a 1R (parcial ou total) a win rate sobe para perto de 50%. Pergunta: o
 que sobra do R por trade. Registado antes de correr.
+Resultados (2019-2026, 735 trades, 1.8/semana):
+  #286 (parcial a +1R): win 44.6%, -0.012R, t -0.32. REPROVADA.
+  #287 (alvo 1:1, sem BE): win 52.6%, -0.047R, t -1.27 (antes de custos +0.051R; custos ~0.097R por trade). Shorts +0.02R, longs -0.08R.
+  Mesmo so com stops >= 20 pts a win rate fica em ~50% e o R negativo. REPROVADA.
+  Leitura: a 1:1 o SMC acerta ~53%, mas com stops de ~13 pts os custos (~1.1 pts) levam ~0.1R por trade e um 1:1 precisa de >= ~56%.

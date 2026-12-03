@@ -55,6 +55,10 @@ STRATS = {
     "#284": ("#276 com alvos 3-8R", dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick")),
     "#285": ("#281 com alvos 3-8R", dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick",
                                         sessoes="largas", max_dia=2)),
+    "#286": ("#285 com parcial a +1R", dict(use_be=True, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=3.0, alvo_max=8.0, stop_mode="wick",
+                                           sessoes="largas", max_dia=2, parcial=1.0)),
+    "#287": ("#285 com alvo 1:1 e sem BE", dict(use_be=False, gap_tfs=(15, 30, 60), filtro="estrutura", alvo_min=1.0, alvo_max=1.0, tp_default=1.0,
+                                               stop_mode="wick", sessoes="largas", max_dia=2)),
 }
 
 
@@ -127,7 +131,9 @@ def main(out: str) -> None:
            "#282": " Como o #276, com o stop maximo 0.25x ATR diario e minimo max(4x custos, 0.04x ATR) em vez de pontos fixos.",
            "#283": " Como o #281, com o stop maximo 0.25x ATR diario e minimo max(4x custos, 0.04x ATR) em vez de pontos fixos.",
            "#284": " Como o #276, com alvo na liquidez entre 3R e 8R (senao 3R).",
-           "#285": " Como o #281 (janelas largas, long e short com estrutura), com alvo na liquidez entre 3R e 8R (senao 3R)."}
+           "#285": " Como o #281 (janelas largas, long e short com estrutura), com alvo na liquidez entre 3R e 8R (senao 3R).",
+           "#286": " Como o #285, mas fecha metade a +1R e o SL da outra metade passa para a entrada.",
+           "#287": " Como o #285, mas alvo fixo a 1R (1:1) e sem BE."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -139,8 +145,8 @@ def main(out: str) -> None:
                   f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
-                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285") else "abaixo do gap/wick (1 pt).") +
-                  (" Alvo: liquidez entre 3R e 8R, senao 3R." if r["num"] in ("#284", "#285") else " Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
+                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285", "#286", "#287") else "abaixo do gap/wick (1 pt).") +
+                  (" Alvo fixo a 1R (1:1)." if r["num"] == "#287" else " Alvo: liquidez entre 3R e 8R, senao 3R." if r["num"] in ("#284", "#285", "#286") else " Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285", "#286", "#287") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         if "chop" in r and pd.notna(r.get("chop")):   # discricao (2026-12-03): volume, choppiness, liquidez a volta do SL/alvo
             fic["estrutura"] += " " + Discricao.texto({k: r[k] for k in ("rvol", "chop", "resist", "iman_sl")})
