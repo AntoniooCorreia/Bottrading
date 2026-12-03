@@ -17,12 +17,12 @@ NS_MIN = 60 * 10 ** 9
 H3 = 180 * NS_MIN
 
 
-def sponsored_gaps(m5: pd.DataFrame, mult: float = 1.5, look: int = 12) -> list[dict]:
+def sponsored_gaps(m5: pd.DataFrame, mult: float = 1.5, look: int = 12, minutes: int = 5) -> list[dict]:
     """FVG de 5m cuja vela do meio tem corpo >= mult x a media dos `look` corpos anteriores. t = quando fica conhecido."""
     o, h, l, c = (m5[k].to_numpy() for k in ("open", "high", "low", "close"))
     body = np.abs(c - o)
     avg = pd.Series(body).rolling(look).mean().shift(1).to_numpy()   # media dos corpos antes da vela k
-    t = m5.index.as_unit("ns").asi8 + 5 * NS_MIN
+    t = m5.index.as_unit("ns").asi8 + minutes * NS_MIN
     out = []
     for k in range(2, len(m5)):
         m = k - 1
@@ -45,7 +45,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   max_risk: float = 50.0, min_risk_cost: float = 4.0, tp_default: float = 1.0,
                   wait: int = 45, disp_mult: float = 1.5, stop_mode: str = "gap",
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
-                  filtro: str | None = None, so_ny: bool = False,
+                  filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -63,13 +63,18 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         eb = pd.Series(_bias_on(es), index=es.index)
         esb = eb.reindex(eb.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
     m5 = _rs(m1, "5min")
-    sg = sponsored_gaps(m5)
+    # #272: gaps de 15m/30m/1h em vez de 5m (pedido do Antonio). Cada gap vive max(3h, 6 velas do seu timeframe).
+    sg, g5 = [], []
+    for tf in gap_tfs:
+        mt = m5 if tf == 5 else _rs(m1, f"{tf}min")
+        sg += [{**g, "vida": max(H3, 6 * tf * NS_MIN)} for g in sponsored_gaps(mt, minutes=tf)]
+        g5 += _fvgs(mt, tf, f"{tf}m")
+    sg.sort(key=lambda g: g["t"]); g5.sort(key=lambda g: g["t"])
     sgt = np.array([g["t"] for g in sg], dtype=np.int64)
     ctx = None
     if filtro:   # #268/#269: filtros da ficha (sr/ficha.py), so com informacao conhecida antes da entrada
         from sr.ficha import Contexto
         ctx = Contexto(m1)
-    g5 = _fvgs(m5, 5, "5m")
     g5t = np.array([g["t"] for g in g5], dtype=np.int64)
     lev = _levels(m5)
     body = np.abs(c - o)
@@ -85,7 +90,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         while li < len(lev) and lev[li][0] <= t:
             pools.append(lev[li]); li += 1
         if i % 30 == 0:
-            act = [g for g in act if t - g["t"] < H3]
+            act = [g for g in act if t - g["t"] < g["vida"]]
             pools = [p for p in pools if t - p[0] < 3 * 86400 * 10 ** 9][-300:]
         if l[i - 1] > h[i - 3]:
             small.append((i - 1, h[i - 3], l[i - 1], 1))
@@ -128,7 +133,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         if arm is None:
             hit = None
             for g in act:
-                if g["side"] == side and t - g["t"] < H3 and ((side == 1 and l[i] <= g["hi"]) or (side == -1 and h[i] >= g["lo"])):
+                if g["side"] == side and t - g["t"] < g["vida"] and ((side == 1 and l[i] <= g["hi"]) or (side == -1 and h[i] >= g["lo"])):
                     if hit is None or g["t"] > hit["t"]:
                         hit = g
             if hit is not None:

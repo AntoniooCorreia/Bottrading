@@ -1480,3 +1480,9 @@ referencia antiga). Ficam so testes 2019-2026. Testes novos (dev = 2019-2026):
 Resultado #271 (2019-2026): 1284 trades, -0.093R (#250: -0.073R), t -3.25, win 44% (#250: 29%), so 171 BE (#250: 631). PIOR. REPROVADA.
   Leitura: o BE no gap colado a entrada ganha mais a cortar perdas do que perde a cortar ganhos; tirar o BE cedo sobe a win rate mas
   as trades que voltam vao ao stop inteiro. Confirma #263/#265/#267: a gestao (BE, tempo, alvo) nao salva este modelo; e a entrada.
+
+## 2026-12-03 00:30 (Claude, chat com o Antonio): #272 = #250 com gaps de 15m/30m/1h em vez de 5m
+- **#272 nq-continuacao-htf-gaps**: = #250 (bias 1h, recuo ao gap sponsored, IFVG de 1m com displacement, BE no 1.o gap contrario)
+  mas os gaps sponsored (zona de entrada) e os gaps contrarios (BE) passam a ser de 15m, 30m e 1h; nada de 5m. Cada gap vive
+  max(3h, 6 velas do seu timeframe). Pedido do Antonio: "nao usar gaps de 5m, apenas de 15m, 30m para cima". Hipotese: gaps de
+  timeframe maior tem mais ordens por tras (zona mais forte) e o BE deixa de ficar colado a entrada. Parametros fixos; fasquia normal.
