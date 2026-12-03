@@ -62,6 +62,10 @@ STRATS = {
     "#288": ("Modelo bias -> DOL -> key level (discount/premium) -> manipulacao -> IFVG", dict(modelo_dol=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)),
     "#289": ("#288 com BE", dict(modelo_dol=True, use_be=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)),
     "#290": ("#288 com SL alem do key level e DOL ate 2.5R", dict(modelo_dol=True, gap_tfs=(15, 30, 60), stop_mode="gap", sessoes="largas", max_dia=2, dol_max=2.5)),
+    "#291": ("#288 + gaps de 15m+ tambem como DOL", dict(modelo_dol=True, dol_gaps=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)),
+    "#292": ("#291 sem filtro discount/premium", dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)),
+    "#293": ("#292 com qualquer gap de 15m+ como key level", dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)),
+    "#294": ("#293 com SL alem do key level", dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="gap", sessoes="largas", max_dia=2)),
 }
 
 
@@ -139,7 +143,11 @@ def main(out: str) -> None:
            "#287": " Como o #285, mas alvo fixo a 1R (1:1) e sem BE.",
            "#288": " Bias = estrutura de 1h; DOL = 1.a liquidez por tomar a >= 1R; key level = gap de 15m/30m/1h em discount (long) / premium (short) do range ate ao DOL; manipulacao + IFVG de 1m; alvo no DOL; SL na wick.",
            "#289": " Como o #288, com BE no 1.o gap contrario de 15m/30m/1h.",
-           "#290": " Como o #288, com o SL para la do key level inteiro e so com o DOL entre 1R e 2.5R."}
+           "#290": " Como o #288, com o SL para la do key level inteiro e so com o DOL entre 1R e 2.5R.",
+           "#291": " Como o #288, mas o DOL tambem pode ser um gap de 15m/30m/1h por tocar (alvo no 1.o toque), o mais perto a >= 1R.",
+           "#292": " Como o #291, sem exigir discount/premium: qualquer key level com entry model.",
+           "#293": " Como o #292, com qualquer gap de 15m+ como key level (nao so os sponsored).",
+           "#294": " Como o #293, com o SL para la do key level inteiro."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -151,8 +159,8 @@ def main(out: str) -> None:
                   f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
-                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285", "#286", "#287", "#288", "#289") else "abaixo do gap/wick (1 pt).") +
-                  (" Alvo: o DOL (1.a liquidez por tomar a >= 1R)." if r["num"] in ("#288", "#289", "#290") else " Alvo fixo a 1R (1:1)." if r["num"] == "#287" else " Alvo: liquidez entre 3R e 8R, senao 3R." if r["num"] in ("#284", "#285", "#286") else " Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285", "#286", "#287", "#288", "#289") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
+                  ("no fim da wick." if r["num"] in ("#252", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285", "#286", "#287", "#288", "#289", "#291", "#292", "#293") else "abaixo do gap/wick (1 pt).") +
+                  (" Alvo: o DOL (1.a liquidez por tomar a >= 1R)." if r["num"] in ("#288", "#289", "#290", "#291", "#292", "#293", "#294") else " Alvo fixo a 1R (1:1)." if r["num"] == "#287" else " Alvo: liquidez entre 3R e 8R, senao 3R." if r["num"] in ("#284", "#285", "#286") else " Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276", "#277", "#278", "#280", "#281", "#282", "#283", "#284", "#285", "#286", "#287", "#288", "#289", "#291", "#292", "#293") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         if "chop" in r and pd.notna(r.get("chop")):   # discricao (2026-12-03): volume, choppiness, liquidez a volta do SL/alvo
             fic["estrutura"] += " " + Discricao.texto({k: r[k] for k in ("rvol", "chop", "resist", "iman_sl")})

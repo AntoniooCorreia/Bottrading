@@ -50,6 +50,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
                   escala: str = "pontos", modelo_dol: bool = False, dol_max: float | None = None,
+                  dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -100,6 +101,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         sg += [{**g, "vida": max(H3, 6 * tf * NS_MIN), "tf": tf} for g in sponsored_gaps(mt, minutes=tf)]
         g5 += _fvgs(mt, tf, f"{tf}m")
     sg.sort(key=lambda g: g["t"]); g5.sort(key=lambda g: g["t"])
+    if key_todos:   # #293 (Antonio, 2026-12-03): qualquer gap de 15m+ pode ser key level (nao so os sponsored), desde que haja entry model
+        tfmin = {f"{tf}m": tf for tf in gap_tfs}
+        sg = [{"t": g["t"], "lo": g["lo"], "hi": g["hi"], "side": g["side"], "vida": max(H3, 6 * tfmin[g["tf"]] * NS_MIN),
+               "tf": tfmin[g["tf"]]} for g in g5]
     # #274/#275 (pedido do Antonio): BE so quando aparece um gap de 5m SPONSORED a favor da trade (bullish no long, bearish no short)
     sp5 = sponsored_gaps(m5, minutes=5)
     disc = Discricao(m1)   # 2026-12-03: volume, choppiness e liquidez a volta do SL/alvo (ficha de cada trade; filtro se discricao=True)
@@ -233,7 +238,13 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         if modelo_dol:
             # DOL: liquidez ja conhecida e ainda por tomar, a >= 1R na direcao do bias (a mais proxima)
             dol = None
-            for (tl, _, px) in sorted(pools, key=lambda p: side * (p[2] - ent)):
+            cands = list(pools)
+            if dol_gaps:   # #291+ (Antonio): qualquer gap de 15m+ ainda por tocar a frente tambem pode ser o DOL (alvo = 1.o toque no gap)
+                kg = np.searchsorted(g5t, t, side="right")
+                for g in g5[max(0, kg - 600):kg]:
+                    if t - g["t"] < 3 * 86400 * 10 ** 9:
+                        cands.append((g["t"], None, g["lo"] if side == 1 else g["hi"]))
+            for (tl, _, px) in sorted(cands, key=lambda p: side * (p[2] - ent)):
                 if side * (px - ent) < risk:
                     continue
                 kk = np.searchsorted(t1, tl)
@@ -246,7 +257,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             if not np.isfinite(ref):
                 continue
             meio = (ref + dol) / 2
-            if (side == 1 and not (ref < gp["hi"] <= meio)) or (side == -1 and not (meio <= gp["lo"] < ref)):
+            if pd_filtro and ((side == 1 and not (ref < gp["hi"] <= meio)) or (side == -1 and not (meio <= gp["lo"] < ref))):
                 continue   # key level fora do discount (long) / premium (short)
             pools_ = []
         tgt = None

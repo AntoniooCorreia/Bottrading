@@ -1636,3 +1636,10 @@ mais perto (no #288 a mediana era 5.8R) -> win rate maior; e mais key levels -> 
 - #293 = #292 com QUALQUER gap de 15m+ como key level (nao so os sponsored).
 - #294 = #293 com o SL para la do key level inteiro (stop maior, custos pesam menos).
 Aviso: ja sao 46 testes SMC no NQ; mais testes = mais desconfianca.
+Resultados #291-#294 (2019-2026, NQ, custos de futuros):
+- #291 (gaps tambem como DOL): 429 trades (1.0/sem), win 26%, -0.004R, t -0.03. DOL mediano 3.65R (antes 5.8R).
+- #292 (+ sem discount/premium): 1226 (3.0/sem), win 30%, -0.052R, t -0.98. 2024 +42%, 2025 +11%, 2026 +19%; 2019-2023 negativos.
+- #293 (+ qualquer gap 15m+ como key level): 1588 (3.9/sem), win 30%, -0.054R, t -1.14. 2024-26: +17/+31/+37%; 2019-23 todos negativos.
+- #294 (+ SL alem do key level): 1302 (3.2/sem), win 33%, -0.073R, t -1.63. 2025-26 +32/+39%; 2019-24 negativos.
+Leitura: o DOL ficou mais perto e os trades/semana chegaram a 3-4, mas o win rate nao passa dos 33%. As trades com alvo <= 2R
+ganham ~41% e mesmo assim dao -0.07 a -0.12R (custos ~0.1R/trade). Todas REPROVADAS. Padrao igual ao resto: positivo so 2024-26.
