@@ -1660,3 +1660,15 @@ Resultados #295-#297 (2019-2026):
 - #296 (#293 contra a vela de ontem): 538 (1.3/sem), win 31%, +0.048R, t 0.54. Asia +0.29R, NY -0.10R. REPROVADA (t < 3).
 - #297 (#291 contra a vela de ontem): 187 (0.45/sem), win 30%, +0.204R, t 1.14; 6 de 8 anos positivos. REPROVADA (< 100 trades, t < 3).
 Leitura: so shorts nao resolve. Contra a vela de ontem melhora (como o diagnostico dizia, mas o diagnostico usou as mesmas trades).
+
+## 2026-12-03 (Claude, chat com o Antonio): #298-#300 SL protegido + DOL seguro (longs e shorts)
+Antonio: "nao quero so shorts, quero que o bot seja agil e consiga perceber um stop loss protegido e um dol seguro para entry".
+Hipotese: ~70% das entradas no IFVG de 1m batem no SL porque a manipulacao ainda nao acabou. Se esperarmos que o 5m PARTA estrutura
+(CHoCH) depois da wick, o fundo/topo da manipulacao fica protegido; e com o DOL perto (seguro) o win rate sobe.
+Regras fixas (base #293: bias estrutura 1h, longs e shorts; key level = qualquer gap 15m/30m/1h; DOL = liquidez ou gap 15m+ por tocar):
+- Entrada: vela de 5m fecha para la do ultimo topo (long) / fundo (short) de 5m (fractal 2+2, ja confirmado) feito antes da wick,
+  com corpo >= 1.5x a media de 20 corpos de 5m; ate 120 min depois do toque. Entra no fecho dessa vela.
+- SL = wick da manipulacao (o fundo/topo protegido) + 1 tick; risco 4x custos a 80 pts (cabe em 1 MNQ).
+- #298: DOL o mais perto a 1R-3R (se o mais perto estiver a > 3R nao entra).
+- #299: #298 so contra a vela diaria de ontem (longs e shorts).
+- #300: #298 com DOL a 1R-2R (mais seguro, win rate maior).
