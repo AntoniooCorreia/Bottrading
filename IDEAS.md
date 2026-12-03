@@ -1626,3 +1626,13 @@ Resultados #288/#289 (2019-2026): #288 569 trades (1.4/semana), win 21%, -0.033R
 Resultado #290: 152 trades (0.37/semana), win 35%, -0.195R, t -2.02; todos os anos negativos ou ~0. REPROVADA.
   Leitura: mesmo com o DOL perto (1-2.5R) e o SL para la do key level, so 35% chegam ao DOL. O modelo bias/DOL/key level, mecanizado
   assim, nao tem vantagem no NQ 2019-2026.
+
+## 2026-12-03 (Claude, chat com o Antonio): #291-#294 gaps de 15m+ como DOL e como key level
+Pedido do Antonio: "pode nao focar no dol, se houver gaps de 15m ou de 30m no meio isso pode vir a ser um dol, qualquer gap de 15m
+para cima pode ser dol ou keylevel desde que tenha entry model". Hipotese: com gaps de 15m/30m/1h por tocar como alvo, o DOL fica
+mais perto (no #288 a mediana era 5.8R) -> win rate maior; e mais key levels -> mais trades. Parametros fixos (base = #288):
+- #291 = #288 + DOL pode ser tambem um gap de 15m/30m/1h ainda por tocar a frente (alvo = 1.o toque no gap), o mais perto a >= 1R.
+- #292 = #291 sem o filtro discount/premium (qualquer key level com entry model).
+- #293 = #292 com QUALQUER gap de 15m+ como key level (nao so os sponsored).
+- #294 = #293 com o SL para la do key level inteiro (stop maior, custos pesam menos).
+Aviso: ja sao 46 testes SMC no NQ; mais testes = mais desconfianca.
