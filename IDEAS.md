@@ -1509,3 +1509,8 @@ ganhar nesse momento, o SL passa para a entrada (a zeros). Sem esse gap, o SL fi
 - **#274**: = #273 (gaps 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R) com este BE.
 - **#275**: = #250 (continuacao original, gaps de 5m) com este BE.
 Aviso: a regra vem da opiniao do Antonio vista nestas trades; o dev pode estar inflacionado.
+Resultados (2019-2026):
+  #274 (= #273 + BE so com gap 5m sponsored a favor): 135 trades, +0.080R (#273: +0.133R), t 0.77, win 29% (#273: 33%), 71 BE (#273: 42).
+  #275 (= #250 + esse BE): 1284 trades, -0.091R (#250: -0.073R), t -3.33, win 39% (#250: 29%), 325 BE (#250: 631).
+  Os dois PIORES que a base. Leitura: depois da entrada fecha muitas vezes um gap sponsored a favor (o proprio movimento), o SL vai
+  para zeros e o recuo normal tira a trade antes do alvo; no #250 cortar BE sobe a win rate mas as que voltam vao ao stop inteiro.
