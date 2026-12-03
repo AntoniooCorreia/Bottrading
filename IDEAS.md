@@ -1711,3 +1711,9 @@ Antonio: "ok, entao vamos por a usar 5m sponsored" (depois da revisao do long de
 - #305 = #304 sem exigir o stophunt (mede o efeito do stophunt).
 - #306 = #285 (o da demo) com os gaps de 5m sponsored de volta, tudo o resto igual.
 Lembrete: os gaps de 5m ja estiveram em #249-#271 (todos negativos, com outros alvos/filtros).
+Resultados #304-#306 (2019-2026): TODAS REPROVADAS.
+- #304 (setup de hoje, com stophunt): 1289 trades (3.1/sem), win 38%, -0.024R, t -0.62; 2024-26 +20/+21/+23%; 2019-23 negativos.
+- #305 (sem stophunt): 2304 (5.6/sem), win 36%, -0.075R, t -2.60. O stophunt vale ~+0.05R por trade.
+- #306 (#285 + 5m sponsored): 1085 (2.6/sem), win 18%, +0.004R, t 0.10 (o #285 da +0.03R).
+Nenhuma apanhou o long de 9:50 NY: a vela de 5m das 14:45 (Lisboa) fechou a 27381.50, 1.5 pts abaixo do gap (27383.00), e o bot
+mata um gap quando um fecho passa para o outro lado (e o fecho de 1m das 14:48 tambem).

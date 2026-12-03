@@ -52,6 +52,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   escala: str = "pontos", modelo_dol: bool = False, dol_max: float | None = None,
                   dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
                   entrada: str = "1m", bias_tf: int | None = None, iguais: bool = False,
+                  bias_fvg1h: bool = False, sweep5: bool = False, debug: tuple | None = None,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -93,6 +94,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         h_dn = shp[k + 1] < shp[k]; l_dn = slp[q + 1] < slp[q]
         bias = np.where(h_up & l_up, 1, np.where(h_dn & l_dn, -1, 0))
         ult_fundo, ult_topo = slp[q + 1], shp[k + 1]
+    if bias_fvg1h:   # #304+: bias do #285 (ultimo FVG de 1h desrespeitado) mesmo com o modelo do DOL
+        bias = _bias_on(m1)
     if bias_tf:
         # #301+ (leitura do Antonio, 2026-12-03): bias = ultima INVERSAO de um gap de {bias_tf}m (fecho de uma vela de {bias_tf}m para la
         # de um FVG contrario: gap de baixa invertido = bias de alta). Fica ate haver uma inversao no sentido oposto.
@@ -245,6 +248,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 arm = {"side": side, "gap": hit, "i0": i, "start": max(0, i - 20), "ext": i}
             continue
         gp = arm["gap"]
+        if debug is not None and debug[0] <= t <= debug[1]:
+            _dp = avgb[i] > 0 and body[i] >= disp_mult * avgb[i] and (c[i] > o[i] if side == 1 else c[i] < o[i])
+            print(f"[dbg] {m1.index[i]:%H:%M} side {side} gap {gp.get('tf')}m {gp['lo']:.2f}-{gp['hi']:.2f} toque {m1.index[arm['i0']]:%H:%M} ext {l[arm['ext']] if side == 1 else h[arm['ext']]:.2f} disp {_dp} corpo {body[i]:.1f} media {avgb[i]:.1f} pos {pos is not None} dia_cheio {tday[i] in done_days}")
+        gp = arm["gap"]
         if (side == 1 and c[i] < gp["lo"]) or (side == -1 and c[i] > gp["hi"]) or i - arm["i0"] > wait:
             arm = None
             continue
@@ -275,6 +282,14 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                    for g in small)
           if not ifvg:
               continue
+        if sweep5:   # #304 (trade do Antonio 03-12 9:50 NY): a manipulacao tem de varrer um fundo (long) / topo (short) de 5m das 2h antes
+            t_ext = t1[arm["ext"]]; px_ext = l[arm["ext"]] if side == 1 else h[arm["ext"]]
+            fr, frc = (fr_l, frl_c) if side == 1 else (fr_h, frh_c)
+            kf = np.searchsorted(frc, t1[arm["i0"]], side="right")
+            if not any(t_ext - fr[z][2] <= 2 * 3600 * 10 ** 9 and ((side == 1 and px_ext < fr[z][1]) or (side == -1 and px_ext > fr[z][1]))
+                       for z in range(max(0, kf - 30), kf)):
+                arm = None
+                continue
         if esb is not None and esb[i] != side:
             arm = None
             continue
