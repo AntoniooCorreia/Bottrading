@@ -1520,3 +1520,6 @@ Pedido do Antonio: "quero que o SL fique na wick da estrutura e nao no FVG intei
 - **#276**: = #273 (gaps 15m/30m/1h, so longs, estrutura a favor, BE no 1.o gap contrario, alvo 2-4R) com o SL 1 tick abaixo do minimo
   da wick da manipulacao (o ponto mais baixo desde o toque no gap ate a entrada), em vez de abaixo do gap inteiro. O alvo continua em R
   (2-4R), por isso fica mais perto em pontos. Registado antes de correr. (O mesmo com gaps de 5m foi o #252: piorou.)
+Resultado #276 (2019-2026): 154 trades (0.37/semana), +0.084R (#273: +0.133R), t 0.77, win 32%, stop mediano 16.5 pts (#273: 23),
+  custos 0.094R por trade (#273: 0.063R). Por ano mais estavel: 2019 -1.7, 2020 -1.5, 2021 +0.6, 2022 -1.6, 2023 +6.3, 2024 +3.9,
+  2025 +3.7, 2026 +3.2. Total +12.9R (#273: +18.0R). Asia +0.137R, NY +0.027R. REPROVADA (t < 3, poucas trades).

@@ -36,6 +36,8 @@ STRATS = {
     "#274": ("#273 com BE so com gap de 5m sponsored a favor",
              dict(use_be=True, be_mode="spons5", gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=2.0, alvo_max=4.0)),
     "#275": ("#250 com BE so com gap de 5m sponsored a favor", dict(use_be=True, be_mode="spons5")),
+    "#276": ("#273 com SL na wick da estrutura", dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura",
+                                                       alvo_min=2.0, alvo_max=4.0, stop_mode="wick")),
 }
 
 
@@ -98,7 +100,8 @@ def main(out: str) -> None:
            "#272": " Gaps de 15m, 30m e 1h em vez de 5m (zona de entrada e BE no 1.o gap contrario destes timeframes).",
            "#273": " Gaps de 15m/30m/1h, so longs, so com 1h e diario a favor; alvo na liquidez entre 2R e 4R (senao 2R).",
            "#274": " Gaps de 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R. BE (SL para a entrada) so quando fecha um gap de 5m sponsored a favor com a trade a ganhar.",
-           "#275": " BE (SL para a entrada) so quando fecha um gap de 5m sponsored a favor com a trade a ganhar."}
+           "#275": " BE (SL para a entrada) so quando fecha um gap de 5m sponsored a favor com a trade a ganhar.",
+           "#276": " Gaps de 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R, SL na wick da estrutura."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -110,8 +113,8 @@ def main(out: str) -> None:
                   f"Entrada no fecho dessa vela a {r['ent'] - a:.2f}, sessao {r['sessao']}.")
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
-                  ("no fim da wick." if r["num"] == "#252" else "abaixo do gap/wick (1 pt).") +
-                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
+                  ("no fim da wick." if r["num"] in ("#252", "#276") else "abaixo do gap/wick (1 pt).") +
+                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] in ("#273", "#274", "#276") else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         recs.append({
             "id": i, "num": r["num"], "nome": STRATS[r["num"]][0], "lado": "long" if r["side"] == 1 else "short",
