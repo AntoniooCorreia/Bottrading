@@ -50,7 +50,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
                   escala: str = "pontos", modelo_dol: bool = False, dol_max: float | None = None,
-                  dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False,
+                  dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -68,6 +68,9 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     tr_ = np.maximum(dd_["h"] - dd_["l"], np.maximum((dd_["h"] - dd_["c"].shift()).abs(), (dd_["l"] - dd_["c"].shift()).abs()))
     atr_d = pd.Series(tr_.rolling(14).mean().shift(1).to_numpy(), index=dd_.index)
     atr = pd.Series(tday).map(atr_d).to_numpy()
+    # #296/#297: direcao da vela diaria de ONTEM (dia de 18:00 a 18:00 NY, ja fechado): +1 subiu, -1 desceu
+    dir_d = pd.DataFrame({"o": m1["open"].to_numpy(), "c": m1["close"].to_numpy(), "d": tday}).groupby("d").agg(o=("o", "first"), c=("c", "last"))
+    ontem = pd.Series(tday).map(pd.Series(np.sign(dir_d["c"] - dir_d["o"]).shift(1).to_numpy(), index=dir_d.index)).fillna(0).to_numpy()
     flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 180) & (mins < 570))
     if sessoes == "largas":   # #280/#281 (pedido do Antonio: ~3 trades/semana): NY 9:30-12:00, Asia 20:00-23:00, Londres 2:00-5:00 (NY)
         ses = np.where((mins >= 570) & (mins < 720), 1, np.where((mins >= 1200) & (mins < 1380), 2, np.where((mins >= 120) & (mins < 300), 3, 0)))
@@ -177,6 +180,9 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 arm = None
             continue
         side = int(bias[i])
+        if (so_short and side != -1) or (contra_ontem and ontem[i] == side):   # #295 so shorts; #296/#297 so contra a vela de ontem
+            arm = None
+            continue
         if so_long and side != 1:   # #273: so compras (o NQ sobe; os longs sao melhores em todos os modelos)
             arm = None
             continue

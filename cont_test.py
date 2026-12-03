@@ -45,7 +45,10 @@ VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(
        "291": dict(modelo_dol=True, dol_gaps=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
        "292": dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
        "293": dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
-       "294": dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="gap", sessoes="largas", max_dia=2)}
+       "294": dict(modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="gap", sessoes="largas", max_dia=2),
+       "295": dict(so_short=True, modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
+       "296": dict(contra_ontem=True, modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
+       "297": dict(contra_ontem=True, modelo_dol=True, dol_gaps=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2)}
 for num in which:
     t0 = time.time()
     tr = backtest_cont(nq, FUT_COST["nq"], **VAR[num])

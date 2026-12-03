@@ -1655,3 +1655,8 @@ de ontem e comprar/vender tarde. Parametros fixos:
 - #296 = #293 so trades CONTRA a vela diaria de ontem (dia 18:00-18:00 NY, ja fechado).
 - #297 = #291 so trades contra a vela de ontem.
 AVISO: #296/#297 vem de olhar para estas mesmas trades -> resultado inflacionado; so a demo prova.
+Resultados #295-#297 (2019-2026):
+- #295 (#293 so shorts): 784 trades (1.9/sem), win 29%, -0.034R, t -0.49. 2019-23 negativos, 2025-26 +21%. REPROVADA.
+- #296 (#293 contra a vela de ontem): 538 (1.3/sem), win 31%, +0.048R, t 0.54. Asia +0.29R, NY -0.10R. REPROVADA (t < 3).
+- #297 (#291 contra a vela de ontem): 187 (0.45/sem), win 30%, +0.204R, t 1.14; 6 de 8 anos positivos. REPROVADA (< 100 trades, t < 3).
+Leitura: so shorts nao resolve. Contra a vela de ontem melhora (como o diagnostico dizia, mas o diagnostico usou as mesmas trades).
