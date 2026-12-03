@@ -1678,3 +1678,16 @@ Resultados #298-#300 (2019-2026):
 - #300: 232 (0.56/sem), win 42%, -0.100R, t -1.38. REPROVADA.
 Leitura: a confirmacao no 5m sobe o win rate de ~30% para 41-44% e o stop duplica (custos de 0.10R para 0.05R), mas o ganho medio
 cai e continua sem vantagem; e corta as trades para < 1 por semana.
+
+## 2026-12-03 (Claude, chat com o Antonio): #301-#303 leitura do Antonio de hoje (inversao de gap de 30m + relative equal highs)
+Antonio (15:38): "o bias era bullish... temos relative equal highs em cima que tem interesse de ser capturado. cenario 1: gap de 30m e
+longs ate ao high de 1h; cenario 2: cont longs. Alem disso temos inversao de um gap de 30m que mostra bullish bias e estrutura".
+Hoje: topos de 15m a 27529.75 (02:00), 27530.00 (08:00) e 27527.00 (14:45) = relative equal highs; gap de 30m de baixa
+27444.75-27466.00 invertido as 14:45. O #285 ficou de fora porque o filtro de estrutura pedia 1h E diario a favor (1h neutro).
+Regras fixas (longs e shorts):
+- Bias = ultima inversao de um gap de 30m (fecho de 30m para la de um FVG contrario); fica ate inversao oposta. Sem filtro de estrutura.
+- Key level = qualquer gap de 30m/1h a favor do bias (cenario 1); entrada no IFVG de 1m com displacement; SL na wick.
+- DOL = o mais perto entre liquidez (PDH/PDL, topos/fundos de 1h, sessoes) e RELATIVE EQUAL HIGHS/LOWS (2 topos/fundos de 15m a
+  <= 0.02% um do outro), a 1R-3R; se o mais perto estiver a > 3R nao entra.
+- #301: isto. #302: com a entrada confirmada no 5m (SL protegido). #303: #301 + gaps de 15m+ por tocar tambem como DOL.
+Aviso: regra tirada de um dia que o Antonio viu; 58 variantes SMC ja testadas.
