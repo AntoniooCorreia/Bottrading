@@ -1643,3 +1643,15 @@ Resultados #291-#294 (2019-2026, NQ, custos de futuros):
 - #294 (+ SL alem do key level): 1302 (3.2/sem), win 33%, -0.073R, t -1.63. 2025-26 +32/+39%; 2019-24 negativos.
 Leitura: o DOL ficou mais perto e os trades/semana chegaram a 3-4, mas o win rate nao passa dos 33%. As trades com alvo <= 2R
 ganham ~41% e mesmo assim dao -0.07 a -0.12R (custos ~0.1R/trade). Todas REPROVADAS. Padrao igual ao resto: positivo so 2024-26.
+
+## 2026-12-03 (Claude, chat com o Antonio): #295-#297 bias
+Antonio: "estamos a definir mal o bias, se estamos bearish eu quero shorts porque e mais probabilidade".
+Diagnostico ANTES (nas trades ja corridas #288-#294, por isso enviesado): o bias de prazo maior (media de 20/50/200 dias, EMA50 de 4h)
+NAO separa ganhadoras de perdedoras. O que separa sempre e a vela diaria de ONTEM: trades no sentido de ontem -0.11 a -0.27R,
+trades CONTRA a vela de ontem +0.06 a +0.25R (#288 +0.252, #291 +0.194, #293 +0.061, #294 +0.069). Shorts so melhores no #291/#292.
+Hipotese: depois de um dia de expansao, o dia seguinte tende a retracar (premium/discount do dia anterior); entrar na continuacao
+de ontem e comprar/vender tarde. Parametros fixos:
+- #295 = #293 so shorts (pedido do Antonio).
+- #296 = #293 so trades CONTRA a vela diaria de ontem (dia 18:00-18:00 NY, ja fechado).
+- #297 = #291 so trades contra a vela de ontem.
+AVISO: #296/#297 vem de olhar para estas mesmas trades -> resultado inflacionado; so a demo prova.
