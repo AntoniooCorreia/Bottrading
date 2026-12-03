@@ -1,0 +1,27 @@
+# Descarrega as velas recentes do Yahoo (NQ=F e ES=F: 1m dos ultimos 7 dias e 1h de 2 anos) como artefacto, para rever o dia
+# no chat (o ambiente do Claude nao chega ao Yahoo). So leitura; nao escreve nada.
+name: nq-dados
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas numpy pyarrow
+      - run: |
+          python - <<'PY'
+          import sys; sys.path.insert(0, "live")
+          import nq_paper as q
+          q.yahoo("1m", "7d").to_pickle("y1m.pkl")
+          q.yahoo("60m", "730d").to_pickle("y1h.pkl")
+          q.yahoo("1d", "2y").to_pickle("y1d.pkl")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yahoo
+          path: "*.pkl"
