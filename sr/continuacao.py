@@ -49,6 +49,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
+                  escala: str = "pontos",
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -59,6 +60,13 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     if so_ny:   # #270: so a sessao de NY 9:30
         ses = np.where(ses == 1, 1, 0)
     tday = np.asarray((ny + pd.Timedelta(hours=6)).normalize().asi8)
+    # #282/#283 (2026-12-03): limites do stop relativos a volatilidade (ATR diario de 14 dias, so dias ja fechados), em vez de pontos
+    # fixos: o NQ foi de ~7 700 (2019) a ~28 700 (2026) e 50 pts nao querem dizer o mesmo nos dois.
+    dd_ = pd.DataFrame({"h": m1["high"].to_numpy(), "l": m1["low"].to_numpy(), "c": m1["close"].to_numpy(), "d": tday}).groupby("d").agg(
+        h=("h", "max"), l=("l", "min"), c=("c", "last"))
+    tr_ = np.maximum(dd_["h"] - dd_["l"], np.maximum((dd_["h"] - dd_["c"].shift()).abs(), (dd_["l"] - dd_["c"].shift()).abs()))
+    atr_d = pd.Series(tr_.rolling(14).mean().shift(1).to_numpy(), index=dd_.index)
+    atr = pd.Series(tday).map(atr_d).to_numpy()
     flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 180) & (mins < 570))
     if sessoes == "largas":   # #280/#281 (pedido do Antonio: ~3 trades/semana): NY 9:30-12:00, Asia 20:00-23:00, Londres 2:00-5:00 (NY)
         ses = np.where((mins >= 570) & (mins < 720), 1, np.where((mins >= 1200) & (mins < 1380), 2, np.where((mins >= 120) & (mins < 300), 3, 0)))
@@ -203,7 +211,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         ext_i = arm["ext"]
         risk = abs(ent - stop)
         arm = None
-        if risk > max_risk or risk < min_risk_cost * cost_pts:
+        if escala == "atr":   # stop maximo 0.25x ATR diario (= 50 pts com o NQ de 2023); minimo max(4x custos, 0.04x ATR)
+            if not np.isfinite(atr[i]) or risk > 0.25 * atr[i] or risk < max(min_risk_cost * cost_pts, 0.04 * atr[i]):
+                continue
+        elif risk > max_risk or risk < min_risk_cost * cost_pts:
             continue
         tgt = None
         for (_, _, px) in sorted(pools, key=lambda p: side * (p[2] - ent)):

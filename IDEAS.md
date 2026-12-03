@@ -1569,3 +1569,11 @@ Resultados (2019-2026):
        2022-2025 positivos (+11.4, +3.9, +10.5, +14.4), 2019-2021 negativos (-13.3, -8.8, -16.1). REPROVADA.
   Leitura: alargar as janelas traz trades com stops pequenos (11-13 pts) onde os custos (~0.1R) comem tudo, e Londres perde. A
   vantagem do #276 estava nas janelas estreitas (ou era sorte de amostra pequena). Este modelo nao chega a 3 trades/semana com vantagem.
+
+## 2026-12-03 12:15 (Claude, chat com o Antonio): corrigir as regras em pontos fixos (escala com a volatilidade)
+Diagnostico: o NQ passou de ~7 700 (2019, range diario ~83 pts) para ~28 700 (2026, ~445 pts). O stop maximo de 50 pts e o minimo de
+~4.4 pts eram fixos -> em 2019 os stops eram de ~8 pts e os custos (~1.1 pts) levavam ~15% do R; em 2026 ~5%. Correcao fixa,
+registada antes de correr: stop maximo = 0.25 x ATR diario de 14 dias (dias ja fechados; = 50 pts com o NQ de 2023), stop minimo =
+max(4 x custos, 0.04 x ATR). O resto igual (SMC: gaps 15m/30m/1h, IFVG de 1m, estrutura a favor, SL na wick, alvo 2-4R).
+- **#282**: = #276 com esta escala.   - **#283**: = #281 (janelas largas, long e short com estrutura) com esta escala.
+Hipotese: se os anos maus de 2019-2021 eram sobretudo erro de escala, ficam perto de 0; se continuarem maus, e regime de mercado.
