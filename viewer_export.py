@@ -31,6 +31,8 @@ STRATS = {
     "#270": ("Continuacao + BE, estrutura a favor, so NY", dict(use_be=True, filtro="estrutura", so_ny=True)),
     "#271": ("Continuacao + BE so a +1R", dict(use_be=True, be_mode="1r")),
     "#272": ("Continuacao com gaps de 15m/30m/1h (sem 5m)", dict(use_be=True, gap_tfs=(15, 30, 60))),
+    "#273": ("Continuacao combinada: gaps 15m/30m/1h, so longs, estrutura a favor, alvo 2-4R",
+             dict(use_be=True, gap_tfs=(15, 30, 60), so_long=True, filtro="estrutura", alvo_min=2.0, alvo_max=4.0)),
 }
 
 
@@ -90,7 +92,8 @@ def main(out: str) -> None:
            "#269": " BE no 1.o gap de 5m contrario. Long so em discount, short so em premium (range de 24h).",
            "#270": " BE no 1.o gap de 5m contrario. So entra com 1h e diario a favor. So a sessao de NY 9:30.",
            "#271": " BE so quando a trade anda +1R a favor (sem BE se o alvo for 1R).",
-           "#272": " Gaps de 15m, 30m e 1h em vez de 5m (zona de entrada e BE no 1.o gap contrario destes timeframes)."}
+           "#272": " Gaps de 15m, 30m e 1h em vez de 5m (zona de entrada e BE no 1.o gap contrario destes timeframes).",
+           "#273": " Gaps de 15m/30m/1h, so longs, so com 1h e diario a favor; alvo na liquidez entre 2R e 4R (senao 2R)."}
     recs = []
     for i, r in tr.iterrows():
         a = float(adj.get(r["entry_time"], 0.0))
@@ -103,7 +106,7 @@ def main(out: str) -> None:
         modelo = ("Continuacao: gap de 5m sponsored (corpo >= 1.5x a media) a favor do bias de 1h -> recuo ao gap ate 3h depois -> "
                   "IFVG de 1m com vela de displacement (>= 1.5x) -> entrada no fecho. Stop " +
                   ("no fim da wick." if r["num"] == "#252" else "abaixo do gap/wick (1 pt).") +
-                  " Alvo: liquidez entre 1R e 2R, senao 1R." + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
+                  (" Alvo: liquidez entre 2R e 4R, senao 2R." if r["num"] == "#273" else " Alvo: liquidez entre 1R e 2R, senao 1R.") + ("" if r["num"] in ("#265", "#266") else " Sai as 12:00 / 03:00 NY.") + MOD.get(r["num"], ""))
         fic = ficha(ctx, r, a, porque, modelo, FUT_COST["nq"])
         recs.append({
             "id": i, "num": r["num"], "nome": STRATS[r["num"]][0], "lado": "long" if r["side"] == 1 else "short",

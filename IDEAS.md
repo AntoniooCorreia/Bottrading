@@ -1496,3 +1496,7 @@ Resultado #272 (2019-2026): 926 trades (2.2/semana), -0.039R (#250: -0.073R), t 
   Hipotese: o NQ sobe (longs melhores em todos os modelos), contexto maior a favor e gaps de timeframe maior dao zonas mais fortes, e
   alvos >= 2R fazem os custos (~1.1 pts) pesarem menos. AVISO: estas escolhas vieram de ver #268/#272 -> o dev esta inflacionado por
   construcao; so conta depois de confirmado na demo. Depois disto, nada de mais variantes da continuacao sem notas do Antonio ou demo.
+Resultado #273 (2019-2026): 135 trades (0.33/semana), +0.133R, t 1.30, win 33%, stop mediano 23 pts (cabe em MNQ), ~+2.3%/ano,
+  pior queda -13.6%. Por ano: 2019 -6.6, 2020 -3.0, 2021 -0.3, 2022 +5.9, 2023 +4.2, 2024 +12.0, 2025 +1.0, 2026 +4.6.
+  NY +0.206R (54), Asia +0.084R (81). PRIMEIRA continuacao positiva, mas inflacionada por construcao, poucas trades e t < 3. REPROVADA
+  pelo criterio. Fim das variantes da continuacao ate haver notas do Antonio ou dados da demo.
