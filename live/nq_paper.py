@@ -8,9 +8,7 @@ das velas), so que com dados novos. O atraso do Yahoo so atrasa a hora a que a t
 
 Estrategias (cada uma com 1% de risco = 1000 USD numa conta de 100 000):
   * C22 (SUMMARY.md): rsi2-dip-d, #42 ibs-cash-1h, down3-d, ibs-bear-d, double7-d; 1 trade de cada vez; paragem do mes a -3%.
-  * #258 BionicNQ (sr/bionic.py): setup de sessao, so notas A/B, no maximo 1 loss por dia.
-  * "so para ver ao vivo" (PERDEM no backtest; pedido do Antonio para ter ~3 trades/semana, 2026-12-02):
-    #250 continuacao do Antonio com BE (sr/continuacao.py, -0.09R, ~3.4/semana) e #254 BionicNQ alvo 1R-2R (-0.075R, ~0.9/semana).
+  (2026-12-02 23:58, pedido do Antonio: SO a C22. As funcoes bionic_trades/cont_trades ficam no ficheiro mas nao correm.)
 Uso: BT_WRITE_TOKEN=... python live/nq_paper.py   (sem token so imprime o que faria)
 """
 from __future__ import annotations
@@ -214,7 +212,7 @@ def main():
     d1 = com_abertura(d1[d1.index.dayofweek < 5])
     h1 = com_abertura(yahoo("60m", "730d"))
     m1 = yahoo("1m", "7d").iloc[:-1]
-    rows = c22_trades(d1, h1) + bionic_trades(m1) + bionic_trades(m1, "#254") + cont_trades(m1)
+    rows = c22_trades(d1, h1)   # 2026-12-02 23:58: o Antonio deixou so a C22 (as SMC #258/#254/#250 sairam da demo)
     fechadas = [r for r in rows if r["status"] == "closed"]
     saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
     print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")

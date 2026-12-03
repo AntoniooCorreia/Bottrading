@@ -5,10 +5,28 @@
   >= 100 no NQ, meanR > 0 em cada mercado, t >= 3.0). Resultados antigos marcados "dev" eram 2019-2024 (ficam no git com a data).
 - Consequencia honesta: sem periodo fechado, a unica prova fora da amostra passa a ser a DEMO ao vivo. Mais testes = mais desconfianca.
 - prodVerdict (painel) ainda pede holdout positivo: nao mudar sem o Antonio decidir a regra nova.
-- DEMO FIXA (pedido do Antonio, 2026-12-02 23:45): as contas 2 (Swing), 3 (Day trade) e 4 (Scalping) foram REMOVIDAS (copia em
-  arquivo.demo_removidas_20261202). A demo experimental e so: conta 6 = #236 (4h, 8 moedas, max 2, long/short pela estrutura do BTC)
-  e conta 7 = #231 (1h, 8 moedas, max 2). state.demo_exp tem "fixo": o demo_pick.py --push NAO grava (e ignora o resto deste ficheiro
-  que manda encher contas 2/3/4, rodar estilos ou aplicar mudancas a demo). Mudar a demo so com o OK do Antonio.
+
+# FOCO ATUAL (2026-12-03, pedido do Antonio: "eu disse que nao queria crypto... quero operar no NQ"). MANDA SOBRE TUDO O QUE SE SEGUE.
+- SO NQ (futuro do Nasdaq; o Antonio opera MNQ). Nada de ideias novas de cripto: ignora as seccoes de cripto abaixo (FOCO cripto,
+  DEMO EXPERIMENTAL, DEMO POR ESTILO, REVISAO DA SEMANA cripto, DIARIO DO BOT, PRIORIDADE DA NOITE, MISSAO NOTURNA cripto, journal_lab,
+  demo_pick, crypto_lab, best.py). As contas cripto experimentais foram removidas (copia em arquivo.demo_removidas_20261202);
+  state.demo_exp tem "fixo" e o demo_pick nao grava. A #D1 (K1, cripto) fica a correr como esta (o Antonio quis assim); nao mexer.
+- Demo do NQ = conta 5 (#D5), so a C22 (live/nq_paper.py no GitHub Actions, precos do Yahoo NQ=F). Mudar so com o OK do Antonio.
+- Dados: futuros reais Databento em data/fut1m (nq e es, 1m, 2019 -> 12-2026; load_fut1m). Ferramenta: `python nq_lab.py --ideas a,b
+  --num "#2xx" --nota "..." [--carteira] --push` (ideias em sr/swing_ideas.py, timeframes 5m/15m/1h/4h/1d; ES = confirmacao).
+  Setups intraday do Antonio (SMC): sr/continuacao.py (cont_test.py) e sr/bionic.py (bionic_test.py); trades no painel com
+  viewer_export.py / bionic_export.py (ficha de cada trade obrigatoria).
+- Criterio oficial NQ (fixo): 2019-2026, >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Risco 1% por trade (1R = 1%); conta de
+  referencia 50 000 USD: diz SEMPRE o stop mediano em pontos e se cabe em 1 MNQ (stop <= 250 pts).
+- Ja testado no NQ (nao repetir igual): continuacao #249-#252, #262-#270 (tudo negativo; melhor #268 -0.011R); BionicNQ #253-#261
+  (so #258 positivo com 51 trades, regra tirada do diario); C22 (5 compras de queda): todas positivas mas t < 2 (carteira +0.069R,
+  t 1.32, win 56%, ~0.85/semana, stops diarios ~850-1200 pts que NAO cabem em 1 MNQ numa conta de 50k; ibs-cash-1h stop ~190 pts).
+- Objetivo do Antonio: 2-3 trades/semana, win rate alto, pior ano > -10%, o mais % ao ano possivel. Caminhos com fundamento: compras
+  de queda em 1h/4h com stops pequenos (a vantagem da C22 com stops que caibam em MNQ), filtros de regime (NQ acima da media de 200 dias),
+  sessoes (16:00 NY, abertura), e as notas do Antonio na Revisao de trades (notes_lab.py).
+- Protocolo continua: registar cada ideia no IDEAS.md ANTES de correr (hipotese, regras, parametros fixos), commit primeiro, nada de
+  grelhas, ate 4 ideias por sessao, `python sync.py --log teste` com NQ primeiro (R/trade, win rate, trades/semana, stop mediano) e
+  ES numa linha. Mais testes = mais desconfianca: sem periodo fechado, so a demo prova.
 
 # FOCO ATUAL (2026-11-18): SO CRIPTO (Kraken spot, long-only). ESTA SECCAO MANDA SOBRE O RESTO DO FICHEIRO.
 Decisao do Antonio: o laboratorio de indices foi arquivado (Supabase schema `arquivo`); agora so se testa cripto
