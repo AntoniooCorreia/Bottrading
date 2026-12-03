@@ -1623,3 +1623,6 @@ Resultados #288/#289 (2019-2026): #288 569 trades (1.4/semana), win 21%, -0.033R
   so 68 trades chegam ao DOL, 438 ao SL. REPROVADAS.
 - **#290** (registado depois de ver o #288, para a win rate): = #288 com o SL para la do key level inteiro (gap + wick, nao so a wick)
   e so entra se o DOL estiver entre 1R e 2.5R. Hipotese: alvo perto em R = win rate alta, como o Antonio quer (~60%).
+Resultado #290: 152 trades (0.37/semana), win 35%, -0.195R, t -2.02; todos os anos negativos ou ~0. REPROVADA.
+  Leitura: mesmo com o DOL perto (1-2.5R) e o SL para la do key level, so 35% chegam ao DOL. O modelo bias/DOL/key level, mecanizado
+  assim, nao tem vantagem no NQ 2019-2026.
