@@ -178,7 +178,7 @@ function btSection(r) {
       ${(() => { if (S.rv.s15 === undefined) { S.rv.s15 = null; rvJson("bt/nq/s15/index.json").then(x => { S.rv.s15 = !!x; if (x) render(); }); }
         return seg(RV_TF.filter(([, s]) => s >= 60 || S.rv.s15).map(([k]) => [k, k]), String(S.bt.tf), "(v=>{S.bt.tf=v;render()})"); })()}
       ${seg([["all", "Todas"], ["g", "Ganhas"], ["p", "Perdidas"], ["be", "BE"]], S.bt.f, "(v=>{S.bt.f=v;S.bt.page=0;render()})")}
-      ${seg([["all", "Sessões"], ["Asia 20:00", "Ásia"], ["NY 9:30", "NY"]], S.bt.ses, "(v=>{S.bt.ses=v;S.bt.page=0;render()})")}
+      ${seg([["all", "Sessões"], ["Asia 20:00", "Ásia"], ["Londres 2:00", "Londres"], ["NY 9:30", "NY"]], S.bt.ses, "(v=>{S.bt.ses=v;S.bt.page=0;render()})")}
       ${S.bt.trades.some(t => t.num === num && t.journal) ? seg([["all", "Notas"], ["A", "A"], ["B", "B"], ["C", "C"]], S.bt.nota || "all", "(v=>{S.bt.nota=v;S.bt.page=0;render()})") : ""}
     </div></div>
     ${info}${jcard}
