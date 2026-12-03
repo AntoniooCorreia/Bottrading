@@ -51,7 +51,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   parcial: float | None = None, discricao: bool = False, sessoes: str = "base", max_dia: int = 1,
                   escala: str = "pontos", modelo_dol: bool = False, dol_max: float | None = None,
                   dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
-                  entrada: str = "1m",
+                  entrada: str = "1m", bias_tf: int | None = None, iguais: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -93,6 +93,41 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         h_dn = shp[k + 1] < shp[k]; l_dn = slp[q + 1] < slp[q]
         bias = np.where(h_up & l_up, 1, np.where(h_dn & l_dn, -1, 0))
         ult_fundo, ult_topo = slp[q + 1], shp[k + 1]
+    if bias_tf:
+        # #301+ (leitura do Antonio, 2026-12-03): bias = ultima INVERSAO de um gap de {bias_tf}m (fecho de uma vela de {bias_tf}m para la
+        # de um FVG contrario: gap de baixa invertido = bias de alta). Fica ate haver uma inversao no sentido oposto.
+        bt = _rs(m1, f"{bias_tf}min")
+        cb = bt["close"].to_numpy(); tcb = bt.index.as_unit("ns").asi8 + bias_tf * NS_MIN
+        gb = _fvgs(bt, bias_tf, "b"); act_b, gi, cur, vals = [], 0, 0, []
+        for k in range(len(bt)):
+            keep = []
+            for g in act_b:
+                if g["side"] == -1 and cb[k] > g["hi"]:
+                    cur = 1
+                elif g["side"] == 1 and cb[k] < g["lo"]:
+                    cur = -1
+                else:
+                    keep.append(g)
+            act_b = keep[-40:]
+            while gi < len(gb) and gb[gi]["t"] <= tcb[k]:
+                act_b.append(gb[gi]); gi += 1
+            vals.append(cur)
+        sb = pd.Series(vals, index=pd.to_datetime(tcb, utc=True))
+        bias = sb.reindex(sb.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
+    eqh = []
+    if iguais:
+        # #301+: RELATIVE EQUAL HIGHS/LOWS = 2 topos (fundos) de 15m (fractal 2+2) a <= 0.02% um do outro; conhecidos quando o 2.o
+        # fica confirmado. Entram como DOL (liquidez por cima dos topos / por baixo dos fundos).
+        b15 = _rs(m1, "15min"); hh, ll = b15["high"].to_numpy(), b15["low"].to_numpy(); tb = b15.index.as_unit("ns").asi8
+        tops = [(tb[k + 2] + 15 * NS_MIN, hh[k]) for k in range(2, len(b15) - 2) if hh[k] > max(hh[k - 1], hh[k - 2], hh[k + 1], hh[k + 2])]
+        bots = [(tb[k + 2] + 15 * NS_MIN, ll[k]) for k in range(2, len(b15) - 2) if ll[k] < min(ll[k - 1], ll[k - 2], ll[k + 1], ll[k + 2])]
+        for lst, f in ((tops, max), (bots, min)):
+            for a in range(1, len(lst)):
+                for z in range(max(0, a - 12), a):
+                    if lst[a][0] - lst[z][0] < 3 * 86400 * 10 ** 9 and abs(lst[a][1] - lst[z][1]) <= 0.0002 * lst[a][1]:
+                        eqh.append((lst[a][0], None, f(lst[a][1], lst[z][1])))
+        eqh.sort(key=lambda x: x[0])
+    eqt = np.array([x[0] for x in eqh], dtype=np.int64)
     esb = None
     if es is not None:
         eb = pd.Series(_bias_on(es), index=es.index)
@@ -274,6 +309,9 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             # DOL: liquidez ja conhecida e ainda por tomar, a >= 1R na direcao do bias (a mais proxima)
             dol = None
             cands = list(pools)
+            if iguais:
+                ke = np.searchsorted(eqt, t, side="right")
+                cands += [x for x in eqh[max(0, ke - 200):ke] if t - x[0] < 3 * 86400 * 10 ** 9]
             if dol_gaps:   # #291+ (Antonio): qualquer gap de 15m+ ainda por tocar a frente tambem pode ser o DOL (alvo = 1.o toque no gap)
                 kg = np.searchsorted(g5t, t, side="right")
                 for g in g5[max(0, kg - 600):kg]:

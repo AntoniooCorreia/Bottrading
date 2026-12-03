@@ -1691,3 +1691,13 @@ Regras fixas (longs e shorts):
   <= 0.02% um do outro), a 1R-3R; se o mais perto estiver a > 3R nao entra.
 - #301: isto. #302: com a entrada confirmada no 5m (SL protegido). #303: #301 + gaps de 15m+ por tocar tambem como DOL.
 Aviso: regra tirada de um dia que o Antonio viu; 58 variantes SMC ja testadas.
+Resultados #301-#303 (2019-2026): TODAS REPROVADAS, e significativamente negativas.
+- #301: 1142 trades (2.8/sem), win 35%, -0.111R, t -2.76. So 2024-26 positivos.
+- #302 (entrada 5m): 394 (0.95/sem), win 38%, -0.127R, t -2.15.
+- #303 (+ gaps como DOL): 1404 (3.4/sem), win 36%, -0.106R, t -2.96.
+Leitura: o bias pela inversao de gap de 30m e PIOR que a estrutura de 1h (t -2.8 a -3.0: perde mais do que o acaso). Nao inverter
+o sinal para "fazer passar" (seria procurar sorte).
+Revisao do long do Antonio as 9:50 NY (14:50 Lisboa): stophunt 14:45-14:49 (minimo 27374.50) dentro do gap de 5m sponsored de alta
+27383.00-27427.25; vela de 14:50 com displacement (27381 -> 27427); alvo os relative equal highs 27527-27530 (maximo 27527.00 as 14:57).
+O #285 nao entrou por 3 regras: (1) so usa gaps de 15m/30m/1h (pedido do Antonio no #272, os de 5m sairam), (2) filtro de estrutura
+pede 1h E diario a favor e o 1h estava neutro, (3) o stop na wick dava ~53 pts > maximo de 50 pts.
