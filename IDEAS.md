@@ -1532,3 +1532,5 @@ depois ao TP (o BE quase nunca corta ganhos aqui). Asia: win 35%, +0.14R; NY: wi
 - **#277**: = #276 com saida PARCIAL: fecha metade a +1R e o SL da outra metade vai para a entrada (a zeros); a outra metade segue
   para o alvo (2-4R). Hipotese: as 13 trades que chegam a +1R e voltam ao stop passam a ganhar meio R; a win rate sobe para perto
   dos 48% que chegam a +1R. Registado antes de correr (escolha feita a olhar para o MFE do #276: inflacionado).
+Resultado #277: 154 trades, win 47.4% (#276: 31.8%), +0.044R (#276: +0.084R), t 0.53, total +6.8R (#276: +12.9R), pior ano -4.6%.
+  Asia: win 57%, +0.145R; NY: win 37%, -0.062R. A parcial sobe a win rate mas corta metade do lucro. REPROVADA.
