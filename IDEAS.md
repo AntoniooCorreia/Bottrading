@@ -1534,3 +1534,15 @@ depois ao TP (o BE quase nunca corta ganhos aqui). Asia: win 35%, +0.14R; NY: wi
   dos 48% que chegam a +1R. Registado antes de correr (escolha feita a olhar para o MFE do #276: inflacionado).
 Resultado #277: 154 trades, win 47.4% (#276: 31.8%), +0.044R (#276: +0.084R), t 0.53, total +6.8R (#276: +12.9R), pior ano -4.6%.
   Asia: win 57%, +0.145R; NY: win 37%, -0.062R. A parcial sobe a win rate mas corta metade do lucro. REPROVADA.
+
+## 2026-12-03 12:00 (Claude, chat com o Antonio): "discricao" do bot - volume, choppiness, liquidez a volta do SL
+Pedido do Antonio: "quero que o bot comece a ter discretion: perceber se existe volume, se esta choppy, se temos low resistance no
+nosso stop loss". Novo sr/discricao.py (so passado): volume relativo (30 min vs mesmos 30 min dos 20 dias anteriores), Choppiness
+Index 14 em 5m, niveis de liquidez por tomar ate 0.5R para la do SL (iman de stop hunt) e entre a entrada e o alvo. Analise
+exploratoria em #272 (926 trades): volume alto e mercado menos choppy foram os tercos melhores; 2+ niveis colados ao SL foi o pior
+(n=22). Em #276 (154 trades) os sinais sao instaveis (amostra pequena). Limites FIXOS e redondos, registados antes de correr:
+nao choppy (CI < 50), volume >= 1.0x o normal, no maximo 1 nivel de liquidez colado ao SL. Se falhar, nao entra (o dia fica livre).
+- **#278**: = #276 (gaps 15m/30m/1h, so longs, estrutura a favor, SL na wick, alvo 2-4R) + discricao.
+- **#279**: = #272 (gaps 15m/30m/1h, long e short, sem filtro de estrutura, alvo 1-2R) + discricao: mais trades, para ver se a
+  discricao sozinha da vantagem onde ha volume de trades suficiente para o objetivo de 14%/ano.
+Aviso: os limites vieram de olhar para a analise do #272 -> resultado inflacionado.

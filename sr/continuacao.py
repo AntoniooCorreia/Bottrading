@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from .discricao import Discricao
 from .narrativa import _bias_1h, _fvgs, _levels, _rs
 
 NY = "America/New_York"
@@ -47,7 +48,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   liq_sweep: bool = False, be_mode: str = "gap5", time_exit: str = "flat",
                   filtro: str | None = None, so_ny: bool = False, gap_tfs: tuple = (5,),
                   so_long: bool = False, alvo_min: float = 1.0, alvo_max: float = 2.0,
-                  parcial: float | None = None,
+                  parcial: float | None = None, discricao: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -74,6 +75,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
     sg.sort(key=lambda g: g["t"]); g5.sort(key=lambda g: g["t"])
     # #274/#275 (pedido do Antonio): BE so quando aparece um gap de 5m SPONSORED a favor da trade (bullish no long, bearish no short)
     sp5 = sponsored_gaps(m5, minutes=5)
+    disc = Discricao(m1)   # 2026-12-03: volume, choppiness e liquidez a volta do SL/alvo (ficha de cada trade; filtro se discricao=True)
     sp5t = {sd: np.array([g["t"] for g in sp5 if g["side"] == sd], dtype=np.int64) for sd in (1, -1)}
     sgt = np.array([g["t"] for g in sg], dtype=np.int64)
     ctx = None
@@ -226,7 +228,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                     edge = g["lo"] if side == 1 else g["hi"]
                     if side * (edge - ent) > 0 and side * (tp - edge) > 0 and (be is None or side * (edge - be) < 0):
                         be = edge
-        info = {"ent": ent, "sl": stop, "tp": tp, "be_lvl": be, "gap_lo": gp["lo"], "gap_hi": gp["hi"], "gap_t": pd.Timestamp(gp["t"], tz="UTC"), "gap_tf": gp.get("tf", 5),
+        dd = disc.tudo(i, side, ent, stop, tp)
+        if discricao and not Discricao.passa(dd):   # #278/#279: choppy, volume fraco ou liquidez colada ao SL -> nao entra
+            continue
+        info = {**dd, "ent": ent, "sl": stop, "tp": tp, "be_lvl": be, "gap_lo": gp["lo"], "gap_hi": gp["hi"], "gap_t": pd.Timestamp(gp["t"], tz="UTC"), "gap_tf": gp.get("tf", 5),
                 "toque": m1.index[arm_i0], "wick": m1.index[ext_i], "es_bias": int(esb[i]) if esb is not None else None, "bias": side}
         pos = (side, ent, stop, tp, i, be, risk, "Asia 20:00" if ses[i] == 2 else "NY 9:30", info)
         done_days.add(tday[i])
