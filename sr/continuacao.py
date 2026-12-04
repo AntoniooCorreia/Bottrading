@@ -53,7 +53,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
                   entrada: str = "1m", bias_tf: int | None = None, iguais: bool = False,
                   bias_fvg1h: bool = False, sweep5: bool = False, debug: tuple | None = None,
-                  tol_gap: str | None = None,
+                  tol_gap: str | None = None, sem_ny: bool = False, so_asia: bool = False, regime200: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -79,6 +79,10 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         ses = np.where((mins >= 570) & (mins < 720), 1, np.where((mins >= 1200) & (mins < 1380), 2, np.where((mins >= 120) & (mins < 300), 3, 0)))
         if so_ny:
             ses = np.where(ses == 1, 1, 0)
+        if sem_ny:   # #414: so Asia e Londres
+            ses = np.where(ses == 1, 0, ses)
+        if so_asia:   # #418
+            ses = np.where(ses == 2, 2, 0)
         flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 540) & (mins < 570))   # fecha as 12:00 e antes da abertura de NY (9:00-9:30)
     bias = _bias_on(m1)
     ctx_dol = None
@@ -118,6 +122,13 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
             vals.append(cur)
         sb = pd.Series(vals, index=pd.to_datetime(tcb, utc=True))
         bias = sb.reindex(sb.index.union(m1.index)).ffill().reindex(m1.index).fillna(0).to_numpy()
+    reg = None
+    if regime200:   # #423: fecho das 16:00 de ONTEM acima (+1) / abaixo (-1) da media dos ultimos 200 fechos das 16:00
+        k16 = np.nonzero(mins == 959)[0]
+        dny = np.asarray(ny.normalize().tz_localize(None).asi8)
+        c16 = pd.Series(c[k16], index=dny[k16])
+        up = np.sign(c16 - c16.rolling(200).mean()).shift(1)
+        reg = pd.Series(dny).map(up).fillna(0).to_numpy()
     eqh = []
     if iguais:
         # #301+: RELATIVE EQUAL HIGHS/LOWS = 2 topos (fundos) de 15m (fractal 2+2) a <= 0.02% um do outro; conhecidos quando o 2.o
@@ -240,7 +251,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                 arm = None
             continue
         side = int(bias[i])
-        if (so_short and side != -1) or (contra_ontem and ontem[i] == side):   # #295 so shorts; #296/#297 so contra a vela de ontem
+        if (so_short and side != -1) or (contra_ontem and ontem[i] == side) or (reg is not None and reg[i] != side):   # #295 so shorts; #296/#297 so contra a vela de ontem
             arm = None
             continue
         if so_long and side != 1:   # #273: so compras (o NQ sobe; os longs sao melhores em todos os modelos)

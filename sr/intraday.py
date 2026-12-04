@@ -1,0 +1,80 @@
+"""Motor intraday com stops e alvos ao PRECO (2026-12-04, noite de testes NQ).
+
+O motor de swing (sr/swing.py) so faz stops em multiplos de ATR. Os modelos intraday (ORB, ICT, sweeps de sessao) precisam de
+stops no grafico (fim da vela, fim da wick, outro lado do range). Aqui cada ideia e uma funcao m1 -> lista de sinais:
+    (i, lado, entrada, stop, alvo, i_fim)
+i = vela de 1m onde entra (mercado: entrada = abertura dessa vela; limite: o preco do limite, ja confirmado que tocou nessa vela),
+lado +1/-1, alvo = nan para sem alvo, i_fim = vela em cuja ABERTURA sai se nada bateu antes.
+Simulacao: 1 trade de cada vez; em cada vela verifica primeiro o stop e depois o alvo (conservador); se a vela abre para la do
+stop/alvo, sai na abertura. R = lado*(saida-entrada)/risco - custo/risco. Nada usa velas futuras: so o sinal decide quando entra.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+NY = "America/New_York"
+
+
+def tempo(m1: pd.DataFrame) -> dict:
+    """Arrays de apoio em horas de Nova Iorque: minuto do dia, dia (data NY), dia de negociacao (comeca as 18:00)."""
+    ny = m1.index.tz_convert(NY)
+    mins = np.asarray(ny.hour * 60 + ny.minute)
+    dia = np.asarray(ny.normalize().tz_localize(None).asi8)
+    tday = np.asarray((ny + pd.Timedelta(hours=6)).normalize().tz_localize(None).asi8)
+    return {"mins": mins, "dia": dia, "tday": tday, "dow": np.asarray(ny.dayofweek)}
+
+
+def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float = 4.0) -> pd.DataFrame:
+    o, h, l = (m1[k].to_numpy() for k in ("open", "high", "low"))
+    n = len(m1)
+    out, livre = [], 0
+    for (i, lado, ent, stop, alvo, i_fim) in sorted(sinais, key=lambda s: s[0]):
+        if i < livre or i >= n:
+            continue
+        risco = abs(ent - stop)
+        if not np.isfinite(risco) or risco <= 0 or risco < min_risk_cost * custo or (lado * (ent - stop)) <= 0:
+            continue
+        i_fim = min(int(i_fim), n - 1)
+        saida, j_out, motivo = None, i_fim, "tempo"
+        for j in range(i, i_fim):
+            if j > i:   # abertura para la do stop/alvo
+                if (lado == 1 and o[j] <= stop) or (lado == -1 and o[j] >= stop):
+                    saida, j_out, motivo = o[j], j, "stop"; break
+                if np.isfinite(alvo) and ((lado == 1 and o[j] >= alvo) or (lado == -1 and o[j] <= alvo)):
+                    saida, j_out, motivo = o[j], j, "alvo"; break
+            if (lado == 1 and l[j] <= stop) or (lado == -1 and h[j] >= stop):
+                saida, j_out, motivo = stop, j, "stop"; break
+            if np.isfinite(alvo) and ((lado == 1 and h[j] >= alvo) or (lado == -1 and l[j] <= alvo)):
+                saida, j_out, motivo = alvo, j, "alvo"; break
+        if saida is None:
+            saida = o[i_fim]
+        R = lado * (saida - ent) / risco - custo / risco
+        out.append({"t0": m1.index[i], "t1": m1.index[j_out], "lado": lado, "ent": ent, "stop": stop, "alvo": alvo,
+                    "saida": saida, "R": R, "risco": risco, "motivo": motivo})
+        livre = j_out + 1
+    return pd.DataFrame(out)
+
+
+def mapa_fim(T: dict, ate_min: int) -> np.ndarray:
+    """Para cada vela, o indice da 1.a vela do MESMO dia NY com minuto >= ate_min (sai na abertura dessa vela)."""
+    mins, dia = T["mins"], T["dia"]
+    n = len(mins)
+    res = np.full(n, n - 1)
+    nxt = n - 1
+    for k in range(n - 1, -1, -1):
+        if k == n - 1 or dia[k] != dia[k + 1]:
+            nxt = k + 1 if k + 1 < n else n - 1   # sem vela >= ate_min nesse dia: sai na 1.a vela do dia seguinte
+        if mins[k] >= ate_min:
+            nxt = k
+        res[k] = nxt
+    return res
+
+
+def rng_sessao(m1: pd.DataFrame, T: dict, ini: int, fim: int, chave: str = "dia") -> pd.DataFrame:
+    """Maximo/minimo de cada dia entre os minutos NY [ini, fim) e o indice da ultima vela dessa janela."""
+    mins = T["mins"]
+    sel = (mins >= ini) & (mins < fim)
+    df = pd.DataFrame({"h": m1["high"].to_numpy()[sel], "l": m1["low"].to_numpy()[sel], "k": T[chave][sel],
+                       "i": np.nonzero(sel)[0]})
+    return df.groupby("k").agg(h=("h", "max"), l=("l", "min"), i0=("i", "min"), i1=("i", "max"))

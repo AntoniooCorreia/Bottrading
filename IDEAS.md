@@ -1837,3 +1837,118 @@ Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Numeros #326-#329.
   com stop de 1h para caber em MNQ. Entrada: fecho das 16:00 e o maximo dos ultimos 20 fechos das 16:00 e acima da media dos ultimos
   200 fechos das 16:00 -> long. Saida: fecho das 16:00 abaixo do minimo dos 10 fechos das 16:00 anteriores, ou 115 velas; stop 3 ATR
   de 1h; sem alvo. Esperado: win rate baixa (familia diferente; serve para diversificar a carteira de quedas).
+Resultados (2019-2026, futuros MNQ): #326 +0.034R/272, t 0.76, ES -0.016R; #327 +0.140R/366 (0.9/semana), t 2.16, win 51%, pior ano
+-3.7%, ES +0.152R; #328 -0.093R/176, t -1.37; #329 +0.198R/241, t 1.91, win 42%, pior ano -9.9%, ES +0.034R. Todas REPROVADAS (t < 3).
+Stops medianos 138-210 pts (cabem em MNQ). Demo #D5: 0 trades desde 03-12 (normal para ~0.85/semana).
+
+## 2026-12-04 noite (Claude, pedido do Antonio as 23:01: "testes exaustivos ate as 5 da manha, bots em simultaneo") - #400+
+Numeracao #400+ para nao chocar com os agentes agendados (que seguem #326+). Motor novo sr/intraday.py (stops e alvos ao PRECO,
+1 trade de cada vez, stop verificado antes do alvo, custos MNQ 1.1 pts; ES como confirmacao) + sr/intra_ideas.py + nq_intra.py.
+Criterio fixo: 2019-2026, >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Horas de Nova Iorque.
+Lote 1 (abertura e sessoes):
+- **#400 orb5** (Zarattini, Barbon e Aziz 2023, ORB de 5 min no QQQ): 1.a vela de 5m (9:30-9:35); se fechou acima da abertura ->
+  long na abertura das 9:35, stop no minimo dessa vela; abaixo -> short, stop no maximo. Sem alvo; sai as 16:00. 1 por dia.
+- **#401 orb30** (Crabel, opening range): range 9:30-10:00; 1.o fecho de 1m fora do range entre 10:00 e 12:00 -> entra a favor na
+  abertura seguinte; stop no meio do range; sai as 16:00. 1 por dia.
+- **#402 vwap2** (reversao intraday a VWAP, quem da liquidez nos excessos): VWAP e desvio padrao ponderado pelo volume desde as 9:30;
+  entre 10:00 e 15:00, fecho de 1m abaixo de VWAP - 2 desvios -> long (acima de +2 -> short) na abertura seguinte; alvo = VWAP nesse
+  minuto; stop a 1.5x a distancia a VWAP (win rate alto, alvo ~0.67R); sai as 15:55. 1 por lado por dia.
+- **#403 noite** (Lou, Polk e Skouras 2019; Cliff, Cooper e Gulen 2008: o retorno dos indices concentra-se na noite): long na
+  abertura da vela das 16:00, sai na abertura das 9:30 do dia seguinte; stop 0.5 ATR diario de 14 dias; seg a qui (sem fim de semana).
+- **#404 silver-am** (ICT Silver Bullet 10-11h): depois de o preco varrer o minimo (maximo) do range 9:30-10:00, o 1.o FVG de 1m de
+  alta (baixa) entre 10:00 e 11:00 com a vela do meio forte (corpo >= 1.5x a media de 20) arma um limite no topo (fundo) do FVG;
+  entra se tocar nos 20 min seguintes; stop no fim da 1.a vela do FVG; alvo 2R; sai as 12:00. 1 por dia.
+- **#405 silver-3**: igual em 3 janelas: Londres 3:00-4:00 (range 00:00-03:00, sai as 5:00), AM 10:00-11:00, PM 14:00-15:00 (range
+  12:00-13:30, sai as 16:00).
+- **#406 judas-londres** (ICT Judas swing / varrimento da Asia): range da Asia 20:00-24:00; entre 2:00 e 5:00, se o preco passa o
+  maximo (minimo) da Asia e uma vela de 5m fecha de volta dentro -> short (long) na abertura seguinte; stop no extremo do varrimento
+  + 1 tick; alvo = o outro lado da Asia (so entra se >= 1R); sai as 9:30. 1 por dia.
+- **#407 ny-varre-londres**: igual com o range de Londres 2:00-5:00, janela 9:30-11:00, sai as 12:00.
+Resultados lote 1 (#400-#407, 2019-2026, NQ; ES em confirmacao). Todas REPROVADAS:
+- #400 orb5: 2007 trades (4.9/sem), +0.083R, t 1.42, win 24%, stop 36 pts; ES -0.055R. Bom 2021/2024/2025, 2026 -22%.
+- #401 orb30: 1926, +0.013R, t 0.35, win 34%; ES +0.002R.
+- #402 vwap2: 2476 (6/sem), -0.010R, t -0.67, win 58%; ES -0.071R (t -4.7).
+- #403 noite: 1568 (3.8/sem), +0.035R, t 1.81, win 53%, stop 141 pts, pior ano -16.6% (2022); ES +0.003R.
+- #404 silver-am: 1074, -0.081R, t -1.85, win 34%; #405 silver-3: 2421, -0.088R, t -3.02; ES tambem negativo.
+- #406 judas-londres: 1217, -0.043R, t -0.71; ES -0.182R (t -3.4).
+- #407 ny-varre-londres: 1027, -0.158R, t -3.21; ES -0.060R.
+Leitura: no NQ os varrimentos de ranges de sessao (Asia, Londres, 9:30-10:00) NAO revertem: os modelos de reversao ICT perdem com
+significancia (t ~ -3). O ORB de 5 min (a favor do movimento) e a deriva da noite sao positivos mas fracos.
+
+Lote 2 (registado antes de correr; #408-#411 intraday, #412-#414 SMC no cont_test):
+- **#408 ny-rompe-londres**: o espelho do #407 (AVISO: hipotese tirada do resultado do #407 -> inflacionada; so conta se o ES
+  confirmar). Entre 9:30 e 11:00, o 1.o fecho de 5m acima do maximo (abaixo do minimo) do range de Londres 2:00-5:00 -> long (short)
+  na abertura seguinte; stop no meio do range de Londres; sem alvo; sai as 16:00. 1 por dia.
+- **#409 orb5-rvol** (Zarattini 2023 usam so "stocks in play"): #400 so nos dias em que o volume da 1.a vela de 5m e >= 1.5x a media
+  das 1.as velas de 5m dos 14 dias anteriores.
+- **#410 tom** (turn of the month; Lakonishok e Smidt 1988, McConnell e Xu 2008): long na abertura da vela das 16:00 do ultimo dia
+  de negociacao do mes; sai na abertura das 16:00 do 3.o dia de negociacao do mes seguinte; stop 1 ATR diario. (~95 trades: abaixo
+  dos 100 do criterio; serve para carteira.)
+- **#411 noite-reg**: #403 so quando o fecho das 16:00 esta acima da media dos ultimos 200 fechos das 16:00 (regime de alta).
+- **#412** = #308 (SMC 5m sponsored + stophunt + tolerancia ATR + DOL 1-3R) so contra a vela diaria de ontem.
+- **#413** = #304 so contra a vela diaria de ontem.
+- **#414** = #304 sem a sessao de NY (so Asia 20:00-23:00 e Londres 2:00-5:00): NY foi negativa em quase todas as variantes SMC.
+Resultados lote 2 (#408-#414): todas REPROVADAS.
+- #408 ny-rompe-londres: 1961, +0.029R, t 0.74; ES -0.007R. (O espelho do #407 nao e o simetrico: os dois perdem/empatam.)
+- #409 orb5-rvol: 82 trades, -0.141R (filtro de volume corta quase tudo).
+- #410 tom: 94 trades (0.23/sem), +0.170R, t 1.34, win 47%, pior ano -3.7%; ES +0.175R (confirma). Pequena amostra.
+- #411 noite-reg: 1125 (2.75/sem), +0.060R, t 2.65, win 55%, stop 136 pts (cabe em MNQ), pior ano -4.0%, ~+8.5%/ano; ES +0.019R.
+  A MELHOR da noite ate agora (perto do t 3, ES positivo, win rate e frequencia no objetivo do Antonio).
+- #412 (#308 contra ontem): -0.097R, t -2.27. #413 (#304 contra ontem): -0.069R. #414 (#304 sem NY): -0.025R, t -0.54
+  (Asia +0.062R/414 trades; Londres -0.093R).
+
+Lote 3 (registado antes de correr):
+- **#415 noite-reg-1.5atr**: #411 com o stop a 1.5 ATR diario em vez de 0.5 (hipotese: o stop apertado corta a deriva da noite em
+  223 de 1125 trades; o risco por trade cai em R mas o stop ainda cabe em MNQ? -> medir o stop mediano).
+- **#416 orb5-tend**: #400 so a favor do regime (long so com o fecho das 16:00 de ontem acima da media de 200 fechos das 16:00,
+  short so abaixo). Hipotese: o ORB apanha dias de tendencia; a favor do regime de prazo maior perde menos nas falsas ruturas.
+- **#417 ultima-meia-hora** (Gao, Han, Li e Zhou 2018, "Market intraday momentum"): sinal = retorno do fecho das 16:00 de ontem
+  ate as 15:30 de hoje; entra a favor na abertura das 15:30, sai na abertura das 16:00; stop 0.1 ATR diario. 1 por dia.
+- **#418** = #304 so na sessao da Asia (20:00-23:00). AVISO: a Asia foi escolhida por ser a sessao positiva nos resultados das
+  variantes SMC -> resultado inflacionado.
+- **#419 carteira noite**: #411 noite-reg + #410 tom + #321 (agente: IBS cash < 0.2 sem regime, stop 3 ATR de 1h), cada uma 1 trade
+  de cada vez e 1% de risco, podem estar abertas ao mesmo tempo (max 3). Hipotese: 3 vantagens de "o NQ sobe" em momentos diferentes
+  -> mais trades com vantagem positiva -> t maior. (Aviso: escolhidas por serem as melhores -> vies de selecao.)
+Resultados lote 3 (#415-#419):
+- #415 noite-reg-1.5atr: +0.022R/1125, t 2.67, win 57%, pior ano -1.3% mas stop mediano 408 pts (NAO cabe em MNQ). REPROVADA.
+- #416 orb5-tend: +0.089R/992, t 1.15, win 25%; ES -0.023R. REPROVADA.
+- #417 ultima-meia-hora: -0.057R/1960, t -2.13; ES -0.138R (t -4.5). O momentum intraday de Gao et al. nao existe no NQ 2019-26.
+- #418 (#304 so Asia): +0.062R/414, t 0.84. REPROVADA.
+- #419 carteira noite-reg + tom + IBS sem regime: **PASSA**: 1715 trades (4.2/sem), +0.084R, t 3.68, win 53%, +17.9%/ano em media,
+  pior ano -3.8% (2026), pior mes -7.7%, pior queda -15%; ES +0.054R (t 2.4). Verificacoes (feitas depois, sem mudar nada):
+  t com P&L semanal 3.29 (as trades da mesma noite nao sao independentes); SEM 2020 o t cai para 2.17; 1.a metade (2019-06/2023)
+  +0.133R t 4.0, 2.a metade (06/2023-2026) +0.034R t 1.1 -> a vantagem esta a enfraquecer. A perna tom tem stop mediano 276 pts
+  (nao cabe em 1 MNQ numa conta de 50 000). Vies de selecao: as 3 pernas foram escolhidas entre ~100 ideias NQ.
+
+Lote 4 (registado antes de correr):
+- **#420 carteira noite-reg + IBS sem regime** (sem a tom, para caber em MNQ). Mesmas regras de carteira (max 3 abertas).
+- **#421 pre-feriado** (Ariel 1990; Kim e Park 1994: os dias antes de feriados sobem): dia pre-feriado = dia de negociacao cujo dia
+  util seguinte nao tem sessao cash; long na abertura da vela das 16:00 do dia anterior ao pre-feriado, sai na abertura das 12:55 do
+  pre-feriado (antes do fecho mais cedo); stop 1 ATR diario.
+- **#422 carteira noite-reg + IBS sem regime + orb5-tend** (junta uma vantagem intraday da manha, horas diferentes das outras duas).
+- **#423** = #304 (SMC 5m sponsored + stophunt) so a favor do regime de prazo maior: long so com o fecho das 16:00 de ontem acima da
+  media de 200 fechos das 16:00; short so abaixo. Hipotese: o NQ tem deriva de alta; SMC contra o regime e o que perde.
+Resultados lote 4 (#420-#423):
+- #420 carteira noite-reg + IBS sem regime: **PASSA**: 1621 trades (3.9/sem), +0.079R, t 3.43, win 54%, +15.9%/ano, pior ano -5.5%
+  (2026), pior mes -7.6%, pior queda -18.6%; ES +0.047R (t 2.1). Stops medianos 136 e 199 pts (cabem em 1 MNQ).
+- #421 pre-feriado: so 22 trades (os futuros negoceiam em muitos feriados; a deteccao apanha poucos). REPROVADA.
+- #422 carteira + orb5-tend: +0.083R/2613, t 2.53, win 43%; ES +0.022R. REPROVADA (o ORB baixa o t e a win rate).
+- #423 (#304 SMC a favor do regime de 200 fechos das 16:00): 562 trades (1.4/sem), +0.087R, t 1.47, win 43%, 6 de 8 anos positivos
+  (2022 -13.5%); longs +0.122R/464, shorts -0.083R/98. REPROVADA mas e o melhor SMC por R/trade com mais de 500 trades.
+
+Lote 5 (registado antes de correr): o filtro de regime em TODAS as familias SMC (pergunta: ajuda sempre ou foi sorte no #304?).
+Regime = fecho das 16:00 de ontem acima/abaixo da media dos ultimos 200 fechos das 16:00; long so acima, short so abaixo.
+- **#424** = #308 (5m sponsored + stophunt + tolerancia ATR) + regime.
+- **#425** = #285 (o da demo: gaps 15m+, estrutura, alvo 3-8R, BE) + regime.
+- **#426** = #293 (bias 1h, qualquer gap 15m+, DOL liquidez/gaps, IFVG 1m) + regime.
+- **#427** = #298 (SL protegido: CHoCH de 5m, DOL 1-3R) + regime.
+Verificacao #420 (sem mudar regras): custos x2 -> +0.070R t 3.07 (+14.3%/ano); custos x3 -> t 2.72. t semanal 3.28; sem 2020 t 2.18; 1.a metade +0.126R (t 3.9), 2.a metade +0.031R (t 0.9).
+Resultados lote 5 (#424-#427, SMC + regime): #424 +0.030R/899 t 0.66 (era -0.023R sem regime); #425 -0.017R/429 (o #285 dava
++0.030R: piorou); #426 -0.035R/700 (era -0.054R); #427 +0.060R/138 t 0.56 (era -0.044R). Todas REPROVADAS. O regime ajuda em 3 de 4
+mas pouco: nao e a peca que falta no SMC.
+
+Lote 6 (registado antes de correr):
+- **#428 carteira #420 + #423** (noite-reg + IBS sem regime + SMC #304 a favor do regime): o SMC e intraday (Asia/Londres/NY) e as
+  outras duas sao de fecho das 16:00 -> horas diferentes. Max 3 abertas.
+- **#429** = #423 so longs (o NQ tem deriva de alta e os shorts do #423 foram negativos -> AVISO: escolhido depois de ver o #423).
+- **#430 carteira #420 + #424** (SMC #308 a favor do regime, mais trades: 2.2/sem).
