@@ -348,7 +348,30 @@ def ultima_meia_hora(m1):
     return out
 
 
+def pre_feriado(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    p930, p16, p1255 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960), _primeiro(mins, dia, 775)
+    chaves = sorted(p930)
+    x = chaves[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    datas = pd.to_datetime(chaves, unit=unid)
+    tem = set(datas.normalize())
+    out = []
+    for k in range(1, len(chaves) - 1):
+        prox_util = datas[k] + pd.offsets.BDay(1)
+        if prox_util.normalize() in tem or prox_util > datas[-1]:
+            continue
+        i = p16.get(chaves[k - 1]); j = p1255.get(chaves[k])
+        if i is None or j is None or j <= i or not np.isfinite(a[i]):
+            continue
+        out.append((i, 1, o[i], o[i] - a[i], NAN, j))
+    return out
+
+
 IDEIAS = {
+    "pre-feriado": pre_feriado,
     "noite-reg-1.5atr": noite_reg15, "orb5-tend": orb5_tend, "ultima-meia-hora": ultima_meia_hora,
     "ny-rompe-londres": ny_rompe_londres, "orb5-rvol": orb5_rvol, "noite-reg": noite_reg, "tom": tom,
     "orb5": orb5, "orb30": orb30, "vwap2": vwap2, "noite": noite,

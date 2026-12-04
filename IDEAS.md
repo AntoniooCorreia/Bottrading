@@ -1885,3 +1885,22 @@ Lote 3 (registado antes de correr):
 - **#419 carteira noite**: #411 noite-reg + #410 tom + #321 (agente: IBS cash < 0.2 sem regime, stop 3 ATR de 1h), cada uma 1 trade
   de cada vez e 1% de risco, podem estar abertas ao mesmo tempo (max 3). Hipotese: 3 vantagens de "o NQ sobe" em momentos diferentes
   -> mais trades com vantagem positiva -> t maior. (Aviso: escolhidas por serem as melhores -> vies de selecao.)
+Resultados lote 3 (#415-#419):
+- #415 noite-reg-1.5atr: +0.022R/1125, t 2.67, win 57%, pior ano -1.3% mas stop mediano 408 pts (NAO cabe em MNQ). REPROVADA.
+- #416 orb5-tend: +0.089R/992, t 1.15, win 25%; ES -0.023R. REPROVADA.
+- #417 ultima-meia-hora: -0.057R/1960, t -2.13; ES -0.138R (t -4.5). O momentum intraday de Gao et al. nao existe no NQ 2019-26.
+- #418 (#304 so Asia): +0.062R/414, t 0.84. REPROVADA.
+- #419 carteira noite-reg + tom + IBS sem regime: **PASSA**: 1715 trades (4.2/sem), +0.084R, t 3.68, win 53%, +17.9%/ano em media,
+  pior ano -3.8% (2026), pior mes -7.7%, pior queda -15%; ES +0.054R (t 2.4). Verificacoes (feitas depois, sem mudar nada):
+  t com P&L semanal 3.29 (as trades da mesma noite nao sao independentes); SEM 2020 o t cai para 2.17; 1.a metade (2019-06/2023)
+  +0.133R t 4.0, 2.a metade (06/2023-2026) +0.034R t 1.1 -> a vantagem esta a enfraquecer. A perna tom tem stop mediano 276 pts
+  (nao cabe em 1 MNQ numa conta de 50 000). Vies de selecao: as 3 pernas foram escolhidas entre ~100 ideias NQ.
+
+Lote 4 (registado antes de correr):
+- **#420 carteira noite-reg + IBS sem regime** (sem a tom, para caber em MNQ). Mesmas regras de carteira (max 3 abertas).
+- **#421 pre-feriado** (Ariel 1990; Kim e Park 1994: os dias antes de feriados sobem): dia pre-feriado = dia de negociacao cujo dia
+  util seguinte nao tem sessao cash; long na abertura da vela das 16:00 do dia anterior ao pre-feriado, sai na abertura das 12:55 do
+  pre-feriado (antes do fecho mais cedo); stop 1 ATR diario.
+- **#422 carteira noite-reg + IBS sem regime + orb5-tend** (junta uma vantagem intraday da manha, horas diferentes das outras duas).
+- **#423** = #304 (SMC 5m sponsored + stophunt) so a favor do regime de prazo maior: long so com o fecho das 16:00 de ontem acima da
+  media de 200 fechos das 16:00; short so abaixo. Hipotese: o NQ tem deriva de alta; SMC contra o regime e o que perde.
