@@ -1792,3 +1792,6 @@ meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Numeros #318-#321.
   em tendencia de baixa as subidas de um dia falham (reversao de curto prazo + tendencia); da trades em anos como 2022 (pior ano).
 - **#321 nq-ibs-cash-allreg-1h**: ibs-cash-1h SEM o filtro da media de 200 (long sempre que IBS cash < 0.2). Hipotese: a reversao
   de curto prazo dos indices tambem existe em baixa (Connors mostra dips positivos nos dois regimes); mais trades. Risco: 2022.
+Resultados (2019-2026, futuros MNQ): #318 carteira +0.099R/317, t 1.44, win 50%, pior ano -6.6% (juntar baixa o t: sinais nos mesmos
+dias); #319 +0.109R/310, t 1.70, win 56%, pior ano -2.7%, ES +0.077R; #320 short +0.147R/125, t 1.22, 2023 -10.5%; #321 sem regime
++0.122R/496 (1.2/semana), t 2.23, win 51%, ES +0.114R, pior ano -6.9%. Todas REPROVADAS (t < 3). Stops medianos 193-221 pts (cabem em MNQ).

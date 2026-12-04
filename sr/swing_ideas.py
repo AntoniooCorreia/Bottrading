@@ -841,6 +841,70 @@ def bb_cash_1h(b: pd.DataFrame) -> pd.Series:
     return _cash16_signals(b, _on16(b, last, ent), _on16(b, last, ext))
 
 
+# ---------------- NQ 2026-12-04 sessao 3 (agente, registadas em IDEAS.md antes de correr): #319-#321 ----------------
+
+def _ibs_cash(b: pd.DataFrame):
+    """IBS da sessao cash (velas 1h das 09:00 as 15:00 NY) acumulado ate cada vela, e mascara da vela das 16:00."""
+    ny, h, m, day, last = _ny_parts(b)
+    cash = (h >= 9) & (h <= 15)
+    hi = b["high"].where(cash).groupby(day).cummax()
+    lo = b["low"].where(cash).groupby(day).cummin()
+    return ((b["close"] - lo) / (hi - lo).replace(0, np.nan)).to_numpy(), last
+
+
+def ibs_fpc_cash_1h(b: pd.DataFrame) -> pd.Series:
+    """#319, 1h NY. Entrada da ibs-cash-1h (IBS cash < 0.2 no fecho das 16:00 e regime16); sai no 1.o fecho das 16:00 acima
+    do preco de entrada (fecho da vela de sinal), ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    ibs, last = _ibs_cash(b)
+    reg = _regime16(b, last)
+    c = b["close"].to_numpy()
+    pos, cur, held, px = np.zeros(len(b), dtype=int), 0, 0, np.nan
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if (last[i] and c[i] > px) or held >= 115:
+                cur = 0
+        elif last[i] and ibs[i] < 0.2 and reg[i]:
+            cur, held, px = 1, 0, c[i]
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def ibs_pop_short_cash_1h(b: pd.DataFrame) -> pd.Series:
+    """#320, 1h NY. Short no fecho das 16:00 com IBS cash > 0.8 e regime16 DESLIGADO (fecho das 16:00 abaixo da media de 200
+    fechos das 16:00); sai no fecho das 16:00 com IBS < 0.3, ou 115 velas. Stop 3 ATR de 1h (motor). Short-only."""
+    ibs, last = _ibs_cash(b)
+    reg = _regime16(b, last)
+    c16 = b["close"][last]
+    ready = _on16(b, last, c16.rolling(200).count().eq(200))
+    pos, cur, held = np.zeros(len(b), dtype=int), 0, 0
+    for i in range(len(b)):
+        if cur == -1:
+            held += 1
+            if (last[i] and ibs[i] < 0.3) or held >= 115:
+                cur = 0
+        elif last[i] and ready[i] and not reg[i] and ibs[i] > 0.8:
+            cur, held = -1, 0
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def ibs_cash_allreg_1h(b: pd.DataFrame) -> pd.Series:
+    """#321, 1h NY. ibs-cash-1h sem filtro de regime: long no fecho das 16:00 com IBS cash < 0.2; sai no fecho das 16:00 com
+    IBS > 0.7, ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    ibs, last = _ibs_cash(b)
+    pos, cur, held = np.zeros(len(b), dtype=int), 0, 0
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if (last[i] and ibs[i] > 0.7) or held >= 115:
+                cur = 0
+        elif last[i] and ibs[i] < 0.2:
+            cur, held = 1, 0
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
 IDEAS = {
     "trend-sma100-d": (trend_sma100, "1d", 3.0, 0.0, 0),
     "rsi2-dip-d": (rsi2_dip, "1d", 3.0, 0.0, 10),
@@ -873,6 +937,9 @@ IDEAS = {
     "nq-down3-cash-1h": (down3_cash_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-down-cash-1h": (ibs_down_cash_1h, "1h", 3.0, 0.0, 0),
     "nq-bb-cash-1h": (bb_cash_1h, "1h", 3.0, 0.0, 0),
+    "nq-ibs-fpc-cash-1h": (ibs_fpc_cash_1h, "1h", 3.0, 0.0, 0),
+    "nq-ibs-pop-short-cash-1h": (ibs_pop_short_cash_1h, "1h", 3.0, 0.0, 0),
+    "nq-ibs-cash-allreg-1h": (ibs_cash_allreg_1h, "1h", 3.0, 0.0, 0),
     # crypto (2026-11-18, registadas antes de correr): tendencia so long, para spot na Kraken
     "k-donchian20-d": (donchian_long(20, 10), "1d", 3.0, 0.0, 0),
     "k-sma100-d": (sma_long(100), "1d", 3.0, 0.0, 0),
