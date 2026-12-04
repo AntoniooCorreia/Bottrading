@@ -1,3 +1,11 @@
+# NQ (foco atual desde 2026-12-03; futuros reais Databento, 2019-2026, custos MNQ, 1% de risco por trade)
+Leitura honesta (2026-12-04): ~70 ideias NQ testadas no periodo 2019-2026 (#247-#313 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
+- SMC/continuacao/Bionic (#247-#309): negativas ou poucas trades. Melhor isolado #258 (51 trades, nao confirmou em 2025-26).
+- Comprar quedas (C22, #310): a unica familia positiva de forma consistente no NQ E no ES, mas pequena: C22 +0.069R t 1.3;
+  #310 noite depois de dia cash fraco +0.035R, 635 trades (1.5/semana), win 57%, t 1.5, pior ano -0.4%, stop 194 pts (cabe em MNQ).
+- 2026-12-04: #311 RSI(2) 1h, #312 gap fill 15m, #313 sweep do PDL 15m: ~0R (t -0.4 a -0.2). Intraday puro continua sem vantagem.
+- Mais testes = mais desconfianca: com ~70 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
+
 # CRIPTO (foco atual desde 2026-11-18; Kraken spot, so long, custos 0.57% ida e volta, 1% de risco por trade)
 
 | # | data | variante | t dev | win rate | R/trade | carteira dev (%/ano, pior ano) | veredicto |

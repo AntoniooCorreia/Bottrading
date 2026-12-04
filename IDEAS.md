@@ -1752,3 +1752,5 @@ t >= 3.0, ES >= 0. Ideias NQ testadas antes: #247-#309 (SMC/continuacao/Bionic) 
   o varrimento do minimo da sessao cash anterior (PDL) seguido de fecho de volta acima dele apanha stops e reverte. Entrada: entre
   as velas das 09:45 e 11:30 NY (fecho), se algum minimo de hoje desde as 09:30 ficou abaixo do PDL e a vela fecha acima do PDL,
   regime ligado, 1.o sinal do dia -> long. Saida: alvo 1R, stop 3 ATR de 15m, ou fecho da vela das 15:45; 1 trade por dia.
+Resultados (2019-2026, futuros MNQ): #310 +0.035R/635, t 1.50, win 57%, ES +0.036R (positiva mas pequena); #311 -0.010R/594, t -0.44;
+#312 -0.008R/436, t -0.17, ES -0.085R; #313 -0.011R/591, t -0.35. Todas REPROVADAS. Stops medianos 94-194 pts (todos cabem em 1 MNQ).
