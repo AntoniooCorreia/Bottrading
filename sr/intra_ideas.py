@@ -1,0 +1,242 @@
+"""Ideias intraday do NQ com stops ao preco (noite de testes 2026-12-04, #400+). Cada funcao: m1 -> lista de sinais
+(i, lado, entrada, stop, alvo, i_fim) para sr/intraday.simular. Horas de Nova Iorque. Parametros fixos (registados no IDEAS.md
+antes de correr). So usam velas ja fechadas antes da entrada."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .intraday import mapa_fim, tempo
+
+NAN = float("nan")
+
+
+def _base(m1):
+    T = tempo(m1)
+    o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
+    return T, o, h, l, c
+
+
+def _atr_d(m1, T):
+    """ATR de 14 dias (dia de negociacao 18:00-18:00 NY), so dias ja fechados, por vela."""
+    df = pd.DataFrame({"h": m1["high"].to_numpy(), "l": m1["low"].to_numpy(), "c": m1["close"].to_numpy(), "d": T["tday"]})
+    g = df.groupby("d").agg(h=("h", "max"), l=("l", "min"), c=("c", "last"))
+    tr = np.maximum(g["h"] - g["l"], np.maximum((g["h"] - g["c"].shift()).abs(), (g["l"] - g["c"].shift()).abs()))
+    a = pd.Series(tr.rolling(14).mean().shift(1).to_numpy(), index=g.index)
+    return pd.Series(T["tday"]).map(a).to_numpy()
+
+
+def _primeiro(mins, dia, alvo_min):
+    """dict dia -> indice da vela com minuto == alvo_min (a 1.a desse dia)."""
+    k = np.nonzero(mins == alvo_min)[0]
+    return dict(zip(dia[k], k))
+
+
+# ---------------------------------------------------------------- #400 ORB de 5 minutos (Zarattini, Barbon e Aziz 2023)
+def orb5(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    fim = mapa_fim(T, 960)
+    p930, p935 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 575)
+    out = []
+    for d, i0 in p930.items():
+        i5 = p935.get(d)
+        if i5 is None or i5 - i0 != 5:
+            continue
+        op, cl = o[i0], c[i5 - 1]
+        hi, lo = h[i0:i5].max(), l[i0:i5].min()
+        if cl > op:
+            out.append((i5, 1, o[i5], lo, NAN, fim[i5]))
+        elif cl < op:
+            out.append((i5, -1, o[i5], hi, NAN, fim[i5]))
+    return out
+
+
+# ---------------------------------------------------------------- #401 rutura do range dos primeiros 30 minutos (Crabel)
+def orb30(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    fim = mapa_fim(T, 960)
+    p930, p1000 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 600)
+    out = []
+    for d, i0 in p930.items():
+        i1 = p1000.get(d)
+        if i1 is None or i1 - i0 != 30:
+            continue
+        hi, lo = h[i0:i1].max(), l[i0:i1].min()
+        meio = (hi + lo) / 2
+        j = i1
+        while j + 1 < len(c) and dia[j] == d and mins[j] < 720:
+            if c[j] > hi:
+                out.append((j + 1, 1, o[j + 1], meio, NAN, fim[j + 1])); break
+            if c[j] < lo:
+                out.append((j + 1, -1, o[j + 1], meio, NAN, fim[j + 1])); break
+            j += 1
+    return out
+
+
+# ---------------------------------------------------------------- #402 VWAP: desvio de 2 sigmas -> volta a VWAP
+def vwap2(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    v = m1["volume"].to_numpy().astype(float)
+    tp = (h + l + c) / 3
+    cash = (mins >= 570) & (mins < 960)
+    key = np.where(cash, dia, -1)
+    df = pd.DataFrame({"k": key, "pv": np.where(cash, tp * v, 0.0), "v": np.where(cash, v, 0.0), "p2v": np.where(cash, tp * tp * v, 0.0)})
+    g = df.groupby("k")
+    cpv, cv, cp2 = g["pv"].cumsum().to_numpy(), g["v"].cumsum().to_numpy(), g["p2v"].cumsum().to_numpy()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        vw = cpv / cv
+        sd = np.sqrt(np.maximum(cp2 / cv - vw * vw, 0))
+    fim = mapa_fim(T, 955)
+    out, feito = [], set()
+    n = len(c)
+    for j in np.nonzero(cash & (mins >= 600) & (mins < 900))[0]:
+        if j + 1 >= n or not np.isfinite(sd[j]) or sd[j] <= 0:
+            continue
+        for lado in (1, -1):
+            if (dia[j], lado) in feito:
+                continue
+            if (lado == 1 and c[j] < vw[j] - 2 * sd[j]) or (lado == -1 and c[j] > vw[j] + 2 * sd[j]):
+                ent = o[j + 1]
+                dist = lado * (vw[j] - ent)
+                if dist <= 0:
+                    continue
+                out.append((j + 1, lado, ent, ent - lado * 1.5 * dist, vw[j], fim[j + 1]))
+                feito.add((dia[j], lado))
+    return out
+
+
+# ---------------------------------------------------------------- #403 deriva da noite (Lou, Polk e Skouras 2019)
+def noite(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    p1600 = _primeiro(mins, dia, 960)
+    p930 = _primeiro(mins, dia, 570)
+    dias = sorted(p930)
+    prox = {dias[k]: dias[k + 1] for k in range(len(dias) - 1)}
+    out = []
+    for d, i in p1600.items():
+        if dow[i] == 4 or d not in prox or not np.isfinite(a[i]):
+            continue   # sexta: nao segura o fim de semana
+        j = p930.get(prox[d])
+        if j is None or j <= i or (j - i) > 24 * 60:
+            continue
+        out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, j))
+    return out
+
+
+# ---------------------------------------------------------------- ICT: FVG de 1m numa janela depois de varrer um range
+def _corpo_medio(o, c):
+    b = np.abs(c - o)
+    return b, pd.Series(b).rolling(20).mean().shift(1).to_numpy()
+
+
+def silver(m1, janelas=((600, 660, 570, 600, 720),), alvo_r=2.0):
+    """janelas: (ini, fim, ref_ini, ref_fim, sair) em minutos NY. Dentro de [ini, fim): depois de o preco varrer o minimo (maximo) do
+    range [ref_ini, ref_fim) desse dia, o 1.o FVG de 1m de alta (baixa) com a vela do meio forte (corpo >= 1.5x a media de 20)
+    arma um limite no topo (fundo) do FVG; entra se tocar nos 20 min seguintes (antes do fim da janela). Stop no fim da 1.a vela
+    do FVG; alvo 2R; sai na abertura da vela das `sair` (minutos NY) se nada bateu."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    b, mb = _corpo_medio(o, c)
+    n = len(c)
+    out = []
+    for (ini, fim_, ri, rf, sair) in janelas:
+        fim = mapa_fim(T, sair)
+        ref = {}
+        sel = np.nonzero((mins >= ri) & (mins < rf))[0]
+        for k in sel:
+            r = ref.setdefault(dia[k], [-1e18, 1e18])
+            r[0] = max(r[0], h[k]); r[1] = min(r[1], l[k])
+        usado = set()
+        varreu = {}
+        for k in np.nonzero((mins >= ini) & (mins < fim_))[0]:
+            d = dia[k]
+            if d not in ref or d in usado or k < 2:
+                continue
+            rh, rl = ref[d]
+            s = varreu.setdefault(d, [False, False])
+            if l[k - 2] < rl or l[k - 1] < rl:
+                s[0] = True
+            if h[k - 2] > rh or h[k - 1] > rh:
+                s[1] = True
+            forte = np.isfinite(mb[k - 1]) and b[k - 1] >= 1.5 * mb[k - 1]
+            if not forte:
+                continue
+            lado = 0
+            if s[0] and l[k] > h[k - 2] and c[k - 1] > o[k - 1]:
+                lado, lim, stop = 1, h[k - 2], l[k - 2] - 0.25
+            elif s[1] and h[k] < l[k - 2] and c[k - 1] < o[k - 1]:
+                lado, lim, stop = -1, l[k - 2], h[k - 2] + 0.25
+            if not lado:
+                continue
+            usado.add(d)
+            for j in range(k + 1, min(k + 21, n)):
+                if dia[j] != d or mins[j] >= fim_:
+                    break
+                if (lado == 1 and l[j] <= lim) or (lado == -1 and h[j] >= lim):
+                    ent = min(lim, o[j]) if lado == 1 else max(lim, o[j])
+                    out.append((j, lado, ent, stop, ent + lado * alvo_r * abs(ent - stop), fim[j]))
+                    break
+    return out
+
+
+def silver_am(m1):
+    return silver(m1, ((600, 660, 570, 600, 720),))
+
+
+def silver_3(m1):
+    # Londres 3:00-4:00 (range 00:00-03:00, sai as 5:00), NY AM 10:00-11:00 (range 9:30-10:00, sai as 12:00),
+    # NY PM 14:00-15:00 (range 12:00-13:30, sai as 16:00)
+    return silver(m1, ((180, 240, 0, 180, 300), (600, 660, 570, 600, 720), (840, 900, 720, 810, 960)))
+
+
+# ---------------------------------------------------------------- varrimento do range de uma sessao e volta para dentro
+def sweep_range(m1, ref=(1200, 1440), janela=(120, 300), sair=570, min_r=1.0):
+    """Range de referencia [ref) (pode atravessar a meia-noite: 20:00-24:00 = Asia) do dia de negociacao. Na janela: se o preco
+    passa o maximo (minimo) do range e uma vela de 5m FECHA de volta dentro -> short (long) na abertura seguinte; stop no extremo
+    do varrimento + 1 tick; alvo = o outro lado do range (so entra se o alvo estiver a >= 1R). 1 por dia. Sai as `sair`."""
+    T, o, h, l, c = _base(m1)
+    mins, tday = T["mins"], T["tday"]
+    n = len(c)
+    r_ini, r_fim = ref
+    sel = (mins >= r_ini) & (mins < r_fim)
+    df = pd.DataFrame({"h": h[sel], "l": l[sel], "k": tday[sel]})
+    R = df.groupby("k").agg(h=("h", "max"), l=("l", "min"))
+    rh = pd.Series(tday).map(R["h"]).to_numpy(); rl = pd.Series(tday).map(R["l"]).to_numpy()
+    fim = mapa_fim(T, sair)
+    out, feito, ext = [], set(), {}
+    for k in np.nonzero((mins >= janela[0]) & (mins < janela[1]))[0]:
+        d = tday[k]
+        if d in feito or not np.isfinite(rh[k]):
+            continue
+        e = ext.setdefault(d, [-1e18, 1e18])
+        e[0] = max(e[0], h[k]); e[1] = min(e[1], l[k])
+        if (mins[k] + 1) % 5 or k + 1 >= n:
+            continue   # so no fecho de uma vela de 5m
+        if e[0] > rh[k] and c[k] < rh[k]:
+            ent, stop, alvo = o[k + 1], e[0] + 0.25, rl[k]
+            if (ent - alvo) >= min_r * (stop - ent) > 0:
+                out.append((k + 1, -1, ent, stop, alvo, fim[k + 1])); feito.add(d); continue
+        if e[1] < rl[k] and c[k] > rl[k]:
+            ent, stop, alvo = o[k + 1], e[1] - 0.25, rh[k]
+            if (alvo - ent) >= min_r * (ent - stop) > 0:
+                out.append((k + 1, 1, ent, stop, alvo, fim[k + 1])); feito.add(d)
+    return out
+
+
+def judas_londres(m1):
+    return sweep_range(m1, ref=(1200, 1440), janela=(120, 300), sair=570)
+
+
+def ny_varre_londres(m1):
+    return sweep_range(m1, ref=(120, 300), janela=(570, 660), sair=720)
+
+
+IDEIAS = {
+    "orb5": orb5, "orb30": orb30, "vwap2": vwap2, "noite": noite,
+    "silver-am": silver_am, "silver-3": silver_3, "judas-londres": judas_londres, "ny-varre-londres": ny_varre_londres,
+}

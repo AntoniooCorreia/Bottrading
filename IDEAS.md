@@ -1816,3 +1816,27 @@ variantes dela herdam esse vies de selecao.
 Resultados (2019-2026, futuros MNQ): #322 +0.114R/481, t 2.11, win 53%, 1.16/semana, pior ano -5.0%, ES +0.119R; #323 +0.052R/231, t 0.66,
 ES -0.027R, stop 257 pts (volatilidade alta PIORA); #324 +0.056R/403, t 1.89, win 58%, pior ano -3.0%, ES +0.021R; #325 +0.057R/863
 (o motor volta a entrar com o sinal ligado depois do alvo), t 1.90, win 58%, 2.09/semana. Todas REPROVADAS (t < 3). A #321 continua a melhor.
+
+## 2026-12-04 noite (Claude, pedido do Antonio as 23:01: "testes exaustivos ate as 5 da manha, bots em simultaneo") - #400+
+Numeracao #400+ para nao chocar com os agentes agendados (que seguem #326+). Motor novo sr/intraday.py (stops e alvos ao PRECO,
+1 trade de cada vez, stop verificado antes do alvo, custos MNQ 1.1 pts; ES como confirmacao) + sr/intra_ideas.py + nq_intra.py.
+Criterio fixo: 2019-2026, >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Horas de Nova Iorque.
+Lote 1 (abertura e sessoes):
+- **#400 orb5** (Zarattini, Barbon e Aziz 2023, ORB de 5 min no QQQ): 1.a vela de 5m (9:30-9:35); se fechou acima da abertura ->
+  long na abertura das 9:35, stop no minimo dessa vela; abaixo -> short, stop no maximo. Sem alvo; sai as 16:00. 1 por dia.
+- **#401 orb30** (Crabel, opening range): range 9:30-10:00; 1.o fecho de 1m fora do range entre 10:00 e 12:00 -> entra a favor na
+  abertura seguinte; stop no meio do range; sai as 16:00. 1 por dia.
+- **#402 vwap2** (reversao intraday a VWAP, quem da liquidez nos excessos): VWAP e desvio padrao ponderado pelo volume desde as 9:30;
+  entre 10:00 e 15:00, fecho de 1m abaixo de VWAP - 2 desvios -> long (acima de +2 -> short) na abertura seguinte; alvo = VWAP nesse
+  minuto; stop a 1.5x a distancia a VWAP (win rate alto, alvo ~0.67R); sai as 15:55. 1 por lado por dia.
+- **#403 noite** (Lou, Polk e Skouras 2019; Cliff, Cooper e Gulen 2008: o retorno dos indices concentra-se na noite): long na
+  abertura da vela das 16:00, sai na abertura das 9:30 do dia seguinte; stop 0.5 ATR diario de 14 dias; seg a qui (sem fim de semana).
+- **#404 silver-am** (ICT Silver Bullet 10-11h): depois de o preco varrer o minimo (maximo) do range 9:30-10:00, o 1.o FVG de 1m de
+  alta (baixa) entre 10:00 e 11:00 com a vela do meio forte (corpo >= 1.5x a media de 20) arma um limite no topo (fundo) do FVG;
+  entra se tocar nos 20 min seguintes; stop no fim da 1.a vela do FVG; alvo 2R; sai as 12:00. 1 por dia.
+- **#405 silver-3**: igual em 3 janelas: Londres 3:00-4:00 (range 00:00-03:00, sai as 5:00), AM 10:00-11:00, PM 14:00-15:00 (range
+  12:00-13:30, sai as 16:00).
+- **#406 judas-londres** (ICT Judas swing / varrimento da Asia): range da Asia 20:00-24:00; entre 2:00 e 5:00, se o preco passa o
+  maximo (minimo) da Asia e uma vela de 5m fecha de volta dentro -> short (long) na abertura seguinte; stop no extremo do varrimento
+  + 1 tick; alvo = o outro lado da Asia (so entra se >= 1R); sai as 9:30. 1 por dia.
+- **#407 ny-varre-londres**: igual com o range de Londres 2:00-5:00, janela 9:30-11:00, sai as 12:00.
