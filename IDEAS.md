@@ -1754,3 +1754,21 @@ t >= 3.0, ES >= 0. Ideias NQ testadas antes: #247-#309 (SMC/continuacao/Bionic) 
   regime ligado, 1.o sinal do dia -> long. Saida: alvo 1R, stop 3 ATR de 15m, ou fecho da vela das 15:45; 1 trade por dia.
 Resultados (2019-2026, futuros MNQ): #310 +0.035R/635, t 1.50, win 57%, ES +0.036R (positiva mas pequena); #311 -0.010R/594, t -0.44;
 #312 -0.008R/436, t -0.17, ES -0.085R; #313 -0.011R/591, t -0.35. Todas REPROVADAS. Stops medianos 94-194 pts (todos cabem em 1 MNQ).
+
+## 2026-12-04 agente NQ - sessao agendada 2 (4 ideias; registadas ANTES de correr; futuros reais 2019-2026, custos MNQ)
+Contexto: a melhor perna da C22 e a ibs-cash-1h (sinal no fecho das 16:00, stop de 1h que cabe em MNQ: 250 trades +0.131R t 1.79 no
+dev antigo). As outras pernas da C22 (double7-d, down3-d) usam stops diarios que NAO cabem em 1 MNQ. Hipotese geral: a vantagem de
+comprar quedas em tendencia (Connors; reversao de curto prazo documentada em indices) mede-se nos FECHOS das 16:00 e nao precisa de
+um stop diario; com stop de 3 ATR de 1h o risco cabe em 1 MNQ. Todas so long, regime16 = fecho das 16:00 acima da media dos ultimos
+200 fechos das 16:00 (so passado), entrada no fecho da vela que acaba as 16:00 NY, maximo 115 velas de 1h (~5 dias), sem alvo,
+stop 3 ATR de 1h (motor). Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas.
+- **#314 nq-double7-cash-1h**: "double 7s" de Connors nos fechos das 16:00. Entrada: fecho das 16:00 e o mais baixo dos ultimos 7
+  fechos das 16:00 e regime16. Saida: fecho das 16:00 e o mais alto dos ultimos 7 fechos das 16:00, ou 115 velas.
+- **#315 nq-down3-cash-1h**: 3 fechos das 16:00 seguidos a descer (cada um abaixo do anterior) e regime16. Saida: primeiro fecho
+  das 16:00 acima do fecho das 16:00 anterior, ou 115 velas. Hipotese: sequencias de descidas em tendencia de alta revertem rapido.
+- **#316 nq-ibs-down-cash-1h**: a ibs-cash-1h com UMA mudanca: alem de IBS da sessao cash < 0.2, o fecho das 16:00 tem de estar
+  abaixo do fecho das 16:00 anterior (dia realmente a descer; um IBS baixo num dia que subiu e ruido). Saida igual a ibs-cash-1h
+  (fecho das 16:00 com IBS > 0.7, ou 115 velas). Hipotese: menos trades mas mais vantagem por trade (sobe o t).
+- **#317 nq-bb-cash-1h**: banda de Bollinger nos fechos das 16:00: fecho das 16:00 abaixo da media dos ultimos 20 fechos das 16:00
+  menos 2 desvios padrao e regime16. Saida: fecho das 16:00 acima da media dos ultimos 5 fechos das 16:00, ou 115 velas.
+  Hipotese: queda de 2 desvios dentro de tendencia de alta = excesso de curto prazo que reverte em dias.
