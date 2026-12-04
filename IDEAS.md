@@ -1928,3 +1928,15 @@ Lote 6 (registado antes de correr):
   outras duas sao de fecho das 16:00 -> horas diferentes. Max 3 abertas.
 - **#429** = #423 so longs (o NQ tem deriva de alta e os shorts do #423 foram negativos -> AVISO: escolhido depois de ver o #423).
 - **#430 carteira #420 + #424** (SMC #308 a favor do regime, mais trades: 2.2/sem).
+Resultados lote 6 (#428-#430):
+- #428 carteira noite-reg + IBS sem regime + SMC #423: **PASSA**: 2183 trades (5.3/sem), +0.081R, t 3.55, win 51%, +22.0%/ano,
+  pior ano -8.2% (2022), pior mes -10.5%, pior queda -23.3%; ES +0.007R (t 0.3: confirma por pouco). Verificacoes: t semanal 3.33,
+  sem 2020 t 2.56, 1.a metade +0.098R (t 2.9), 2.a metade +0.064R (t 1.8: mais equilibrada que a #420), custos x2 -> +0.053R t 2.31
+  (o SMC tem stops de ~15 pts e sofre mais com custos), ate 3 trades abertas ao mesmo tempo (3% de risco).
+- #429 (#423 so longs): +0.122R/464, t 1.89, win 45%, so 2022 negativo (-6.2%). REPROVADA (t < 3). AVISO: escolhida depois do #423.
+- #430 carteira #420 + SMC #424: +0.061R/2520, t 2.79, pior ano -15.8%; ES -0.013R. REPROVADA.
+
+Lote 7 (registado antes de correr):
+- **#431** = #428 com o SMC so longs (#429) em vez do #423. AVISO: duas escolhas feitas depois de ver resultados.
+- **#432 terca-da-viragem** (Connors, "Turnaround Tuesday"): se o fecho das 16:00 de segunda ficou abaixo do fecho das 16:00 do dia
+  de negociacao anterior -> long na abertura da vela das 16:00 de segunda; sai na abertura das 16:00 de terca; stop 0.5 ATR diario.
