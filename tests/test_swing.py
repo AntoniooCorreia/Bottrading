@@ -20,7 +20,10 @@ CAL = {"l-dc96-15m-bear-vol15-s3-tp2-mh32": ("2000-01-03", 30000), "fomc-holiday
        "nq-double7-cash-1h": ("2000-01-03", 60000), "nq-down3-cash-1h": ("2000-01-03", 60000),
        "nq-ibs-down-cash-1h": ("2000-01-03", 60000), "nq-bb-cash-1h": ("2000-01-03", 60000),
        "nq-ibs-fpc-cash-1h": ("2000-01-03", 60000), "nq-ibs-pop-short-cash-1h": ("2000-01-03", 60000),
-       "nq-ibs-cash-allreg-1h": ("2000-01-03", 30000)}
+       "nq-ibs-cash-allreg-1h": ("2000-01-03", 30000),
+       # NQ #322-#325 (sinais nos fechos das 16:00; #323 com janela de 100 fechos)
+       "nq-ibs-fpc-allreg-1h": ("2000-01-03", 30000), "nq-ibs-hivol-1h": ("2000-01-03", 60000),
+       "nq-ibs-overnight-1h": ("2000-01-03", 30000), "nq-ibs-tp1-allreg-1h": ("2000-01-03", 30000)}
 
 
 def synth_d(n=3000, seed=0, tf="1d", start="2000-01-03"):
