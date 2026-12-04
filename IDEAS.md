@@ -1775,3 +1775,20 @@ stop 3 ATR de 1h (motor). Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES 
 Resultados (2019-2026, futuros MNQ): #314 +0.158R/195, t 1.46, win 42%, ES +0.082R; #315 +0.213R/89 (< 100), t 1.96, win 64%, ES +0.174R,
 nenhum ano negativo; #316 +0.092R/296, t 1.35, win 51%, ES +0.088R, pior ano -9.2%; #317 +0.248R/54, t 1.33, ES +0.103R, stop 258 pts.
 Todas REPROVADAS (t < 3). As 4 positivas no NQ e no ES: confirma a familia de comprar quedas nos fechos das 16:00, mas pequena.
+
+## 2026-12-04 agente NQ - sessao agendada 3 (4 ideias; registadas ANTES de correr; futuros reais 2019-2026, custos MNQ)
+Contexto: a familia "comprar quedas nos fechos das 16:00 com stop de 1h" e positiva no NQ e no ES em todas as variantes (#314-#317,
+ibs-cash-1h), mas nenhuma chega a t 3 sozinha (poucas trades ou vantagem pequena). Esta sessao: juntar, sair mais cedo, mais trades.
+Stop 3 ATR de 1h (motor), entrada no fecho da vela que acaba as 16:00 NY, maximo 115 velas, sem alvo. Criterio fixo: >= 100 trades,
+meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Numeros #318-#321.
+- **#318 carteira dip16** (nq_lab --carteira): ibs-cash-1h + nq-down3-cash-1h + nq-double7-cash-1h + nq-bb-cash-1h, por esta ordem
+  de prioridade, 1 trade de cada vez, paragem do mes a -3% (regra do nq_lab). Hipotese: sinais diferentes da mesma vantagem em dias
+  diferentes -> mais trades com a mesma vantagem por trade -> t maior. Nada novo nas regras (o proximo passo da sessao 2).
+- **#319 nq-ibs-fpc-cash-1h**: ibs-cash-1h com UMA mudanca na saida: sai no 1.o fecho das 16:00 ACIMA do preco de entrada ("first
+  profitable close" de Connors) ou 115 velas (em vez de IBS > 0.7). Hipotese: a reversao de curto prazo da o grosso no 1.o-2.o dia;
+  sair no primeiro fecho com lucro sobe a win rate (objetivo do Antonio) e encurta o tempo em mercado.
+- **#320 nq-ibs-pop-short-cash-1h**: espelho em short para o regime de baixa: fecho das 16:00 ABAIXO da media dos ultimos 200 fechos
+  das 16:00 (regime16 desligado), IBS da sessao cash > 0.8 -> short; sai no fecho das 16:00 com IBS < 0.3, ou 115 velas. Hipotese:
+  em tendencia de baixa as subidas de um dia falham (reversao de curto prazo + tendencia); da trades em anos como 2022 (pior ano).
+- **#321 nq-ibs-cash-allreg-1h**: ibs-cash-1h SEM o filtro da media de 200 (long sempre que IBS cash < 0.2). Hipotese: a reversao
+  de curto prazo dos indices tambem existe em baixa (Connors mostra dips positivos nos dois regimes); mais trades. Risco: 2022.
