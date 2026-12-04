@@ -1795,3 +1795,21 @@ meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Numeros #318-#321.
 Resultados (2019-2026, futuros MNQ): #318 carteira +0.099R/317, t 1.44, win 50%, pior ano -6.6% (juntar baixa o t: sinais nos mesmos
 dias); #319 +0.109R/310, t 1.70, win 56%, pior ano -2.7%, ES +0.077R; #320 short +0.147R/125, t 1.22, 2023 -10.5%; #321 sem regime
 +0.122R/496 (1.2/semana), t 2.23, win 51%, ES +0.114R, pior ano -6.9%. Todas REPROVADAS (t < 3). Stops medianos 193-221 pts (cabem em MNQ).
+
+## 2026-12-04 agente NQ - sessao agendada 4 (4 ideias; registadas ANTES de correr; futuros reais 2019-2026, custos MNQ)
+Contexto: a melhor da familia "comprar quedas nos fechos das 16:00" e a #321 (IBS cash < 0.2 sem filtro de regime: +0.122R/496,
+1.2/semana, t 2.23, ES +0.114R). Esta sessao: 4 mudancas UNICAS a #321, cada uma com fundamento proprio. Entrada no fecho da vela que
+acaba as 16:00 NY, stop 3 ATR de 1h (motor), maximo 115 velas, sem alvo salvo indicado. Criterio fixo: >= 100 trades, meanR > 0,
+t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Numeros #322-#325. Aviso: a #321 ja foi escolhida por ser a melhor de ~78 ideias;
+variantes dela herdam esse vies de selecao.
+- **#322 nq-ibs-fpc-allreg-1h**: entrada da #321 (sem regime) + saida da #319 (1.o fecho das 16:00 acima do preco de entrada, ou 115
+  velas). Hipotese: as duas mudancas sao independentes (mais trades sem regime; saida mais cedo sobe a win rate e encurta o tempo em
+  mercado, objetivo do Antonio).
+- **#323 nq-ibs-hivol-1h**: #321 so quando a volatilidade recente esta alta: desvio padrao dos ultimos 10 retornos fecho-a-fecho das
+  16:00 > desvio padrao dos ultimos 100. Hipotese (Nagel 2012, "Evaporating liquidity"): o retorno da reversao de curto prazo e a paga
+  de quem da liquidez e e maior quando a volatilidade sobe; em mercado calmo um IBS baixo e ruido.
+- **#324 nq-ibs-overnight-1h**: entrada da #321; sai no fecho da vela das 08:00 NY do dia seguinte (09:00, antes da abertura cash).
+  Hipotese: o ganho do NQ concentra-se na noite (Lou/Polk/Skouras 2019) e o ressalto depois de um fecho fraco acontece sobretudo
+  overnight; segurar so a noite tira o ruido do dia seguinte (mais trades/semana com a mesma exposicao curta).
+- **#325 nq-ibs-tp1-allreg-1h**: #321 com alvo fixo de 1R (o resto igual). Hipotese: o ressalto de curto prazo raramente vai longe;
+  fechar a +1R sobe a win rate (objetivo do Antonio) sem perder muito R por trade.
