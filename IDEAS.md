@@ -1731,3 +1731,24 @@ Resultados #307-#309 (2019-2026): TODAS REPROVADAS.
 - #309 (#306 + tolerancia): 1261 (3.1/sem), win 17%, -0.002R, t -0.05.
 O long de 9:50 NY continua de fora: com a tolerancia o gap sobrevive e a vela das 14:50 (Lisboa) da displacement + IFVG, mas o
 stophunt nao varreu nenhum fundo de 5m (fractal 2+2) - so fundos de 1m; sem exigir o stophunt, o dia ja tinha 2 trades (max_dia=2).
+
+## 2026-12-04 agente NQ - sessao agendada (4 ideias; registadas ANTES de correr; futuros reais 2019-2026, custos MNQ)
+Contexto: a C22 mostrou que comprar quedas no NQ tem vantagem pequena (t < 2) e stops diarios grandes demais para 1 MNQ.
+Objetivo: 2-3 trades/semana, win rate alto, stops <= 250 pts. Todas so long, regime fixo = fecho das 16:00 NY acima da
+media dos ultimos 200 fechos das 16:00 (o mesmo filtro da ibs-cash-1h; so passado). Criterio fixo: >= 100 trades, meanR > 0,
+t >= 3.0, ES >= 0. Ideias NQ testadas antes: #247-#309 (SMC/continuacao/Bionic) + C22; estas sao #310-#313.
+- **#310 nq-overnight-dip-1h** (1h): hipotese = o retorno do NQ concentra-se na noite (fecho -> abertura; Cliff/Cooper/Gulen 2008,
+  Lou/Polk/Skouras 2019) e mais ainda depois de um dia cash fraco (procura de quem compra a queda). Entrada: no fecho da vela das
+  15:00 NY (=16:00), se o IBS da sessao cash (09:00-16:00) < 0.5 e regime ligado -> long na abertura das 16:00. Saida: fecho da vela
+  das 08:00 NY (09:00, antes da abertura cash); stop 3 ATR de 1h; sem alvo. Esperado ~1.5 trades/semana.
+- **#311 nq-rsi2-1h-cash** (1h): hipotese = reversao a media de Connors em tendencia, agora em 1h (mais trades, stop pequeno).
+  Entrada: no fecho de uma vela 1h da sessao cash (velas das 10:00 as 14:00 NY), RSI(2) de 1h < 10 e regime ligado -> long.
+  Saida: fecho de 1h acima da media dos ultimos 5 fechos de 1h, ou 12 velas; stop 3 ATR de 1h; sem alvo.
+- **#312 nq-gapfill-15m** (15m): hipotese = gaps de abertura pequenos para baixo em tendencia de alta tendem a fechar (vendas
+  overnight sem noticia sao absorvidas na abertura). Entrada: no fecho da 1.a vela de 15m do cash (09:30-09:45 NY), se a abertura
+  das 09:30 ficou entre 0.15% e 0.75% abaixo do fecho das 16:00 anterior, o fecho da vela continua abaixo desse fecho, e regime
+  ligado -> long. Saida: fecho de 15m >= fecho das 16:00 anterior (gap fechado) ou fecho da vela das 15:45 (16:00); stop 3 ATR de 15m.
+- **#313 nq-pdl-reclaim-15m** (15m; "turtle soup" intraday / sweep da liquidez do dia anterior, linguagem do Antonio): hipotese =
+  o varrimento do minimo da sessao cash anterior (PDL) seguido de fecho de volta acima dele apanha stops e reverte. Entrada: entre
+  as velas das 09:45 e 11:30 NY (fecho), se algum minimo de hoje desde as 09:30 ficou abaixo do PDL e a vela fecha acima do PDL,
+  regime ligado, 1.o sinal do dia -> long. Saida: alvo 1R, stop 3 ATR de 15m, ou fecho da vela das 15:45; 1 trade por dia.
