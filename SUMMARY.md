@@ -1,10 +1,13 @@
 # NQ (foco atual desde 2026-12-03; futuros reais Databento, 2019-2026, custos MNQ, 1% de risco por trade)
-Leitura honesta (2026-12-04): ~70 ideias NQ testadas no periodo 2019-2026 (#247-#313 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
+Leitura honesta (2026-12-04): ~74 ideias NQ testadas no periodo 2019-2026 (#247-#317 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
 - SMC/continuacao/Bionic (#247-#309): negativas ou poucas trades. Melhor isolado #258 (51 trades, nao confirmou em 2025-26).
 - Comprar quedas (C22, #310): a unica familia positiva de forma consistente no NQ E no ES, mas pequena: C22 +0.069R t 1.3;
   #310 noite depois de dia cash fraco +0.035R, 635 trades (1.5/semana), win 57%, t 1.5, pior ano -0.4%, stop 194 pts (cabe em MNQ).
 - 2026-12-04: #311 RSI(2) 1h, #312 gap fill 15m, #313 sweep do PDL 15m: ~0R (t -0.4 a -0.2). Intraday puro continua sem vantagem.
-- Mais testes = mais desconfianca: com ~70 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
+- 2026-12-04 (2.a sessao): pernas da C22 com stop de 1h nos fechos das 16:00 (cabem em MNQ, stops 199-258 pts): #314 double7
+  +0.158R/195 t 1.46; #315 down3 +0.213R/89 win 64% sem ano negativo (rara demais); #316 IBS+dia a descer +0.092R/296 t 1.35;
+  #317 Bollinger +0.248R/54. Todas positivas no NQ e no ES, nenhuma com t >= 3. Juntas numa carteira podem chegar perto (proximo passo).
+- Mais testes = mais desconfianca: com ~74 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
 
 # CRIPTO (foco atual desde 2026-11-18; Kraken spot, so long, custos 0.57% ida e volta, 1% de risco por trade)
 

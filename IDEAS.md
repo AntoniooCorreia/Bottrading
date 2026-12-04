@@ -1772,3 +1772,6 @@ stop 3 ATR de 1h (motor). Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES 
 - **#317 nq-bb-cash-1h**: banda de Bollinger nos fechos das 16:00: fecho das 16:00 abaixo da media dos ultimos 20 fechos das 16:00
   menos 2 desvios padrao e regime16. Saida: fecho das 16:00 acima da media dos ultimos 5 fechos das 16:00, ou 115 velas.
   Hipotese: queda de 2 desvios dentro de tendencia de alta = excesso de curto prazo que reverte em dias.
+Resultados (2019-2026, futuros MNQ): #314 +0.158R/195, t 1.46, win 42%, ES +0.082R; #315 +0.213R/89 (< 100), t 1.96, win 64%, ES +0.174R,
+nenhum ano negativo; #316 +0.092R/296, t 1.35, win 51%, ES +0.088R, pior ano -9.2%; #317 +0.248R/54, t 1.33, ES +0.103R, stop 258 pts.
+Todas REPROVADAS (t < 3). As 4 positivas no NQ e no ES: confirma a familia de comprar quedas nos fechos das 16:00, mas pequena.
