@@ -1918,3 +1918,13 @@ Regime = fecho das 16:00 de ontem acima/abaixo da media dos ultimos 200 fechos d
 - **#425** = #285 (o da demo: gaps 15m+, estrutura, alvo 3-8R, BE) + regime.
 - **#426** = #293 (bias 1h, qualquer gap 15m+, DOL liquidez/gaps, IFVG 1m) + regime.
 - **#427** = #298 (SL protegido: CHoCH de 5m, DOL 1-3R) + regime.
+Verificacao #420 (sem mudar regras): custos x2 -> +0.070R t 3.07 (+14.3%/ano); custos x3 -> t 2.72. t semanal 3.28; sem 2020 t 2.18; 1.a metade +0.126R (t 3.9), 2.a metade +0.031R (t 0.9).
+Resultados lote 5 (#424-#427, SMC + regime): #424 +0.030R/899 t 0.66 (era -0.023R sem regime); #425 -0.017R/429 (o #285 dava
++0.030R: piorou); #426 -0.035R/700 (era -0.054R); #427 +0.060R/138 t 0.56 (era -0.044R). Todas REPROVADAS. O regime ajuda em 3 de 4
+mas pouco: nao e a peca que falta no SMC.
+
+Lote 6 (registado antes de correr):
+- **#428 carteira #420 + #423** (noite-reg + IBS sem regime + SMC #304 a favor do regime): o SMC e intraday (Asia/Londres/NY) e as
+  outras duas sao de fecho das 16:00 -> horas diferentes. Max 3 abertas.
+- **#429** = #423 so longs (o NQ tem deriva de alta e os shorts do #423 foram negativos -> AVISO: escolhido depois de ver o #423).
+- **#430 carteira #420 + #424** (SMC #308 a favor do regime, mais trades: 2.2/sem).

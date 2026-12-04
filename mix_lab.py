@@ -20,7 +20,13 @@ from sr.swing import FUT_COST
 
 def trades(fonte: str, key: str, m1, B) -> pd.DataFrame:
     tipo, nome = fonte.split(":")
-    if tipo == "intra":
+    if tipo == "cont":   # SMC do cont_test (sr/continuacao.py): mesmas regras no NQ e no ES
+        from sr.continuacao import backtest_cont
+        import cont_test_vars as V
+        tr = backtest_cont(m1, FUT_COST[key], **V.VAR[nome])
+        t = pd.DataFrame({"t0": pd.to_datetime(tr["entry_time"], utc=True), "t1": pd.to_datetime(tr["exit_time"], utc=True),
+                          "R": tr["R"].astype(float), "risco": tr["risk_pts"].astype(float)})
+    elif tipo == "intra":
         t = simular(m1, IDEIAS[nome](m1), FUT_COST[key])[["t0", "t1", "R", "risco"]]
     else:
         t = nq_lab.run_idea(nome, B, key)[["t0", "t1", "R", "risco"]]
