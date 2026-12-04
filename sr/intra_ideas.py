@@ -370,7 +370,28 @@ def pre_feriado(m1):
     return out
 
 
+def terca(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    p16 = _primeiro(mins, dia, 960)
+    k16 = np.nonzero(mins == 959)[0]
+    c16 = dict(zip(dia[k16], c[k16]))
+    ch = sorted(p16)
+    out = []
+    for z in range(1, len(ch) - 1):
+        i = p16[ch[z]]
+        if dow[i] != 0 or ch[z] not in c16 or ch[z - 1] not in c16 or not np.isfinite(a[i]):
+            continue
+        if c16[ch[z]] < c16[ch[z - 1]]:
+            j = p16[ch[z + 1]]
+            if dow[j] == 1:
+                out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, j))
+    return out
+
+
 IDEIAS = {
+    "terca": terca,
     "pre-feriado": pre_feriado,
     "noite-reg-1.5atr": noite_reg15, "orb5-tend": orb5_tend, "ultima-meia-hora": ultima_meia_hora,
     "ny-rompe-londres": ny_rompe_londres, "orb5-rvol": orb5_rvol, "noite-reg": noite_reg, "tom": tom,

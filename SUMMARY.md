@@ -210,3 +210,11 @@ Leitura honesta (10 linhas):
 8. #43 rsi2-cash-1h: o mesmo para o RSI(2): NQ +0.3R/trade nos dois periodos (stop cabe em 1 MNQ com ~36 mil USD), mas S&P e Dow ~0 em 2019-24 -> reprovada; o NQ sozinho nao prova nada.
 9. Padrao: comprar quedas mede-se melhor nos fechos das 16:00 no NQ; nos outros indices a vantagem e fraca ou instavel. Pode ser sorte do NQ (subida forte desde 2012).
 10. Proximo: decisao do Antonio entre C20 (estavel), C21 e C22 (mais %/ano, menos estaveis). Limite da noite atingido (8 de 8 ideias).
+
+## Noite 04-12-2026 (chat): #400-#432, motor intraday + carteiras
+- Motor novo: sr/intraday.py (stops ao preco), nq_intra.py, mix_lab.py (carteira de motores diferentes, 1% cada, ate 3 abertas).
+- Sozinhas nada passa. Melhores pernas: #411 noite-reg (+0.060R, t 2.65, win 55%), #321 IBS sem regime (agente, t 2.23), #410 tom.
+- Carteiras que PASSAM: #420 noite-reg + IBS (t 3.43, 3.9 trades/sem, win 54%, +15.9%/ano, pior ano -5.5%, stops 136/199 pts: cabem
+  em 1 MNQ; custos x2 ainda t 3.07); #428 (+SMC #423: t 3.55, +22%/ano); #431 (+SMC so longs: t 3.86, +23%/ano, inflacionada).
+- Avisos: sem 2020 o t cai para 2.2-2.9; a 2.a metade (2023-26) e mais fraca; vies de selecao (~140 ideias NQ testadas).
+- ICT de reversao (Silver Bullet, Judas, varrimentos de Asia/Londres) perde no NQ com t ~ -3.

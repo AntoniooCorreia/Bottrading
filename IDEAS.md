@@ -1952,3 +1952,29 @@ Lote 6 (registado antes de correr):
   outras duas sao de fecho das 16:00 -> horas diferentes. Max 3 abertas.
 - **#429** = #423 so longs (o NQ tem deriva de alta e os shorts do #423 foram negativos -> AVISO: escolhido depois de ver o #423).
 - **#430 carteira #420 + #424** (SMC #308 a favor do regime, mais trades: 2.2/sem).
+Resultados lote 6 (#428-#430):
+- #428 carteira noite-reg + IBS sem regime + SMC #423: **PASSA**: 2183 trades (5.3/sem), +0.081R, t 3.55, win 51%, +22.0%/ano,
+  pior ano -8.2% (2022), pior mes -10.5%, pior queda -23.3%; ES +0.007R (t 0.3: confirma por pouco). Verificacoes: t semanal 3.33,
+  sem 2020 t 2.56, 1.a metade +0.098R (t 2.9), 2.a metade +0.064R (t 1.8: mais equilibrada que a #420), custos x2 -> +0.053R t 2.31
+  (o SMC tem stops de ~15 pts e sofre mais com custos), ate 3 trades abertas ao mesmo tempo (3% de risco).
+- #429 (#423 so longs): +0.122R/464, t 1.89, win 45%, so 2022 negativo (-6.2%). REPROVADA (t < 3). AVISO: escolhida depois do #423.
+- #430 carteira #420 + SMC #424: +0.061R/2520, t 2.79, pior ano -15.8%; ES -0.013R. REPROVADA.
+
+Lote 7 (registado antes de correr):
+- **#431** = #428 com o SMC so longs (#429) em vez do #423. AVISO: duas escolhas feitas depois de ver resultados.
+- **#432 terca-da-viragem** (Connors, "Turnaround Tuesday"): se o fecho das 16:00 de segunda ficou abaixo do fecho das 16:00 do dia
+  de negociacao anterior -> long na abertura da vela das 16:00 de segunda; sai na abertura das 16:00 de terca; stop 0.5 ATR diario.
+Resultados lote 7 (#431-#432):
+- #431 carteira noite-reg + IBS sem regime + SMC so longs a favor do regime (#429): **PASSA**: 2085 trades (5.1/sem), +0.088R,
+  t 3.86, win 52%, +23.0%/ano, pior ano -0.8% (2022), pior mes -9.8%, pior queda -19.4%, 66% dos meses positivos; ES +0.011R.
+  Verificacoes: t semanal 3.65, sem 2020 t 2.88, 1.a metade +0.109R (t 3.3), 2.a metade +0.068R (t 1.9), custos x2 -> +0.062R
+  t 2.71 (+16%/ano). AVISO FORTE: a perna SMC (so longs, a favor do regime) foi escolhida depois de ver #304/#423 -> o resultado
+  esta inflacionado; a #420 (sem SMC) e a versao mais limpa.
+- #432 terca-da-viragem: +0.051R/137, t 0.50; ES +0.145R. REPROVADA.
+
+Resumo da noite (chat, #400-#432, 33 testes): sozinhas, nenhuma ideia nova passa. As vantagens reais do NQ 2019-2026 sao todas de
+"o NQ sobe": deriva da noite (com regime), comprar quedas nos fechos das 16:00 (agente #321), turn of the month. Juntas em carteira
+(horas diferentes, 1% cada, ate 3 abertas) passam o criterio: #420 (limpa: t 3.43, +16%/ano), #428 (+SMC: t 3.55, +22%/ano),
+#431 (+SMC so longs: t 3.86, +23%/ano, inflacionada). Os modelos de reversao ICT (Silver Bullet, Judas, varrimentos de sessao)
+perdem no NQ com significancia. A vantagem enfraquece desde meados de 2023 (2.a metade t 0.9-1.9). Ja ha ~140 ideias NQ testadas:
+mais testes = mais desconfianca; so a demo ao vivo prova. Proximo passo: #420 (ou #428) em demo ao lado da C22/#285, com o OK do Antonio.
