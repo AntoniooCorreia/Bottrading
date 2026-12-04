@@ -1816,3 +1816,24 @@ variantes dela herdam esse vies de selecao.
 Resultados (2019-2026, futuros MNQ): #322 +0.114R/481, t 2.11, win 53%, 1.16/semana, pior ano -5.0%, ES +0.119R; #323 +0.052R/231, t 0.66,
 ES -0.027R, stop 257 pts (volatilidade alta PIORA); #324 +0.056R/403, t 1.89, win 58%, pior ano -3.0%, ES +0.021R; #325 +0.057R/863
 (o motor volta a entrar com o sinal ligado depois do alvo), t 1.90, win 58%, 2.09/semana. Todas REPROVADAS (t < 3). A #321 continua a melhor.
+
+## 2026-12-04 agente NQ - sessao agendada 5 (23h; 4 ideias; registadas ANTES de correr; futuros reais 2019-2026, custos MNQ)
+Contexto: ~82 ideias NQ, nenhuma passa. A familia "IBS baixo no fecho das 16:00" esta esgotada em variantes de saida/filtro (#318-#325;
+a melhor continua a #321, t 2.23). Esta sessao muda de angulo: 2 ideias intraday de reversao em 15m (o dia em vez da noite), 1 dip mais
+fundo em 2 dias, e 1 de momento (familia diferente, para diversificar). Sem filtro de regime salvo indicado. Parametros fixos, sem grelhas.
+Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Numeros #326-#329.
+- **#326 nq-midday-ibs-15m** (15m): hipotese = quem da liquidez numa manha de vendas e pago na tarde (reversao intradiaria de curto
+  prazo; Heston/Korajczyk/Sadka 2010, procura de liquidez concentrada na abertura). Entrada: no fecho da vela de 15m que acaba as
+  12:00 NY, IBS da sessao cash desde as 09:30 < 0.15 e preco abaixo do fecho das 16:00 anterior -> long. Saida: fecho da vela que
+  acaba as 16:00; stop 3 ATR de 15m (motor); sem alvo.
+- **#327 nq-ibs2d-1h** (1h): hipotese = um fecho no fundo do intervalo de DOIS dias cash e uma sobrevenda mais funda que a de 1 dia
+  (mais paga de liquidez por trade, t maior com menos trades). Entrada: no fecho das 16:00, (fecho - minimo cash dos 2 dias) /
+  (maximo - minimo cash dos 2 dias) < 0.15 -> long. Saida: fecho das 16:00 com IBS de 1 dia > 0.7, ou 115 velas; stop 3 ATR de 1h.
+- **#328 nq-gapdown-big-15m** (15m): hipotese = gaps de abertura GRANDES para baixo (> 0.75%, o complemento da #312) sao vendas
+  forcadas overnight; quando a 1.a vela de 15m fecha acima da sua abertura (compradores a chegar) o gap tende a fechar em parte.
+  Entrada: no fecho da vela das 09:30-09:45, abertura das 09:30 > 0.75% abaixo do fecho das 16:00 anterior e fecho da vela > abertura
+  da vela -> long. Saida: fecho de 15m >= fecho das 16:00 anterior (gap fechado) ou fecho da vela que acaba as 16:00; stop 3 ATR de 15m.
+- **#329 nq-hi20-16-1h** (1h): hipotese = momento de serie temporal (Moskowitz/Ooi/Pedersen 2012) no indice que mais tende (NQ),
+  com stop de 1h para caber em MNQ. Entrada: fecho das 16:00 e o maximo dos ultimos 20 fechos das 16:00 e acima da media dos ultimos
+  200 fechos das 16:00 -> long. Saida: fecho das 16:00 abaixo do minimo dos 10 fechos das 16:00 anteriores, ou 115 velas; stop 3 ATR
+  de 1h; sem alvo. Esperado: win rate baixa (familia diferente; serve para diversificar a carteira de quedas).
