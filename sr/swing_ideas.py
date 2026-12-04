@@ -958,6 +958,95 @@ def ibs_overnight_1h(b: pd.DataFrame) -> pd.Series:
     return pd.Series(pos, index=b.index)
 
 
+# ---------------- NQ 2026-12-04 sessao 5 (agente, registadas em IDEAS.md antes de correr): #326-#329 ----------------
+
+def _prev_close16(b: pd.DataFrame, last: np.ndarray) -> np.ndarray:
+    """Ultimo fecho das 16:00 conhecido ANTES de cada vela."""
+    pc = pd.Series(np.nan, index=b.index)
+    pc[last] = b["close"][last].to_numpy()
+    return pc.shift(1).ffill().to_numpy()
+
+
+def midday_ibs_15m(b: pd.DataFrame) -> pd.Series:
+    """#326, 15m NY. No fecho da vela que acaba as 12:00 (11:45): IBS da sessao cash desde as 09:30 < 0.15 e fecho abaixo do
+    fecho das 16:00 anterior -> long; sai no fecho da vela que acaba as 16:00. Stop 3 ATR de 15m (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    mins = h * 60 + m
+    cash = (mins >= 570) & (mins < 960)
+    hi = b["high"].where(cash).groupby(day).cummax()
+    lo = b["low"].where(cash).groupby(day).cummin()
+    ibs = ((b["close"] - lo) / (hi - lo).replace(0, np.nan)).to_numpy()
+    pc = _prev_close16(b, last)
+    cv = b["close"].to_numpy()
+    sig = (mins == 705)
+    pos, cur = np.zeros(len(b), dtype=int), 0
+    for i in range(len(b)):
+        if cur == 1:
+            if last[i]:
+                cur = 0
+        elif sig[i] and ibs[i] < 0.15 and pc[i] == pc[i] and cv[i] < pc[i]:
+            cur = 1
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def ibs2d_1h(b: pd.DataFrame) -> pd.Series:
+    """#327, 1h NY. No fecho das 16:00: (fecho - minimo cash dos 2 ultimos dias) / (maximo - minimo cash dos 2 dias) < 0.15 ->
+    long; sai no fecho das 16:00 com IBS de 1 dia > 0.7, ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    cash = (h >= 9) & (h <= 15)
+    hi = b["high"].where(cash).groupby(day).cummax()
+    lo = b["low"].where(cash).groupby(day).cummin()
+    ibs1 = ((b["close"] - lo) / (hi - lo).replace(0, np.nan)).to_numpy()
+    hi16, lo16 = hi[last], lo[last]                       # maximo/minimo cash do dia, nas velas das 16:00
+    hi2 = np.maximum(hi16.to_numpy(), hi16.shift(1).to_numpy())
+    lo2 = np.minimum(lo16.to_numpy(), lo16.shift(1).to_numpy())
+    c16 = b["close"][last].to_numpy()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ibs2 = (c16 - lo2) / (hi2 - lo2)
+    ent = np.zeros(len(b), dtype=bool)
+    ent[np.flatnonzero(last)] = np.nan_to_num(ibs2, nan=1.0) < 0.15
+    pos, cur, held = np.zeros(len(b), dtype=int), 0, 0
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if (last[i] and ibs1[i] > 0.7) or held >= 115:
+                cur = 0
+        elif ent[i]:
+            cur, held = 1, 0
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def gapdown_big_15m(b: pd.DataFrame) -> pd.Series:
+    """#328, 15m NY. Fecho da vela das 09:30: abertura das 09:30 > 0.75% abaixo do fecho das 16:00 anterior e fecho da vela
+    acima da abertura da vela -> long; sai quando um fecho de 15m >= fecho das 16:00 anterior ou no fecho da vela que acaba
+    as 16:00. Stop 3 ATR de 15m (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    pc = _prev_close16(b, last)
+    o, cv = b["open"].to_numpy(), b["close"].to_numpy()
+    first = (h == 9) & (m == 30)
+    pos, cur, ref = np.zeros(len(b), dtype=int), 0, np.nan
+    for i in range(len(b)):
+        if cur == 1:
+            if cv[i] >= ref or last[i]:
+                cur = 0
+        elif first[i] and pc[i] == pc[i] and (pc[i] - o[i]) / pc[i] > 0.0075 and cv[i] > o[i]:
+            cur, ref = 1, pc[i]
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def hi20_16_1h(b: pd.DataFrame) -> pd.Series:
+    """#329, 1h NY. Fecho das 16:00 = maximo dos ultimos 20 fechos das 16:00 e regime16 -> long; sai no fecho das 16:00
+    abaixo do minimo dos 10 fechos das 16:00 anteriores, ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    last = _ny_parts(b)[4]
+    c16, _ = _c16_series(b, last)
+    ent = (c16 >= c16.rolling(20).max()) & c16.rolling(20).count().eq(20)
+    ext = c16 < c16.shift(1).rolling(10).min()
+    return _cash16_signals(b, _on16(b, last, ent), _on16(b, last, ext))
+
+
 IDEAS = {
     "trend-sma100-d": (trend_sma100, "1d", 3.0, 0.0, 0),
     "rsi2-dip-d": (rsi2_dip, "1d", 3.0, 0.0, 10),
@@ -997,6 +1086,10 @@ IDEAS = {
     "nq-ibs-hivol-1h": (ibs_hivol_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-overnight-1h": (ibs_overnight_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-tp1-allreg-1h": (ibs_cash_allreg_1h, "1h", 3.0, 1.0, 0),
+    "nq-midday-ibs-15m": (midday_ibs_15m, "15m", 3.0, 0.0, 0),
+    "nq-ibs2d-1h": (ibs2d_1h, "1h", 3.0, 0.0, 0),
+    "nq-gapdown-big-15m": (gapdown_big_15m, "15m", 3.0, 0.0, 0),
+    "nq-hi20-16-1h": (hi20_16_1h, "1h", 3.0, 0.0, 0),
     # crypto (2026-11-18, registadas antes de correr): tendencia so long, para spot na Kraken
     "k-donchian20-d": (donchian_long(20, 10), "1d", 3.0, 0.0, 0),
     "k-sma100-d": (sma_long(100), "1d", 3.0, 0.0, 0),
