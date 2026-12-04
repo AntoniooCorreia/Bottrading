@@ -1904,3 +1904,17 @@ Lote 4 (registado antes de correr):
 - **#422 carteira noite-reg + IBS sem regime + orb5-tend** (junta uma vantagem intraday da manha, horas diferentes das outras duas).
 - **#423** = #304 (SMC 5m sponsored + stophunt) so a favor do regime de prazo maior: long so com o fecho das 16:00 de ontem acima da
   media de 200 fechos das 16:00; short so abaixo. Hipotese: o NQ tem deriva de alta; SMC contra o regime e o que perde.
+Resultados lote 4 (#420-#423):
+- #420 carteira noite-reg + IBS sem regime: **PASSA**: 1621 trades (3.9/sem), +0.079R, t 3.43, win 54%, +15.9%/ano, pior ano -5.5%
+  (2026), pior mes -7.6%, pior queda -18.6%; ES +0.047R (t 2.1). Stops medianos 136 e 199 pts (cabem em 1 MNQ).
+- #421 pre-feriado: so 22 trades (os futuros negoceiam em muitos feriados; a deteccao apanha poucos). REPROVADA.
+- #422 carteira + orb5-tend: +0.083R/2613, t 2.53, win 43%; ES +0.022R. REPROVADA (o ORB baixa o t e a win rate).
+- #423 (#304 SMC a favor do regime de 200 fechos das 16:00): 562 trades (1.4/sem), +0.087R, t 1.47, win 43%, 6 de 8 anos positivos
+  (2022 -13.5%); longs +0.122R/464, shorts -0.083R/98. REPROVADA mas e o melhor SMC por R/trade com mais de 500 trades.
+
+Lote 5 (registado antes de correr): o filtro de regime em TODAS as familias SMC (pergunta: ajuda sempre ou foi sorte no #304?).
+Regime = fecho das 16:00 de ontem acima/abaixo da media dos ultimos 200 fechos das 16:00; long so acima, short so abaixo.
+- **#424** = #308 (5m sponsored + stophunt + tolerancia ATR) + regime.
+- **#425** = #285 (o da demo: gaps 15m+, estrutura, alvo 3-8R, BE) + regime.
+- **#426** = #293 (bias 1h, qualquer gap 15m+, DOL liquidez/gaps, IFVG 1m) + regime.
+- **#427** = #298 (SL protegido: CHoCH de 5m, DOL 1-3R) + regime.
