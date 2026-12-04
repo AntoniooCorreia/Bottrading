@@ -292,18 +292,64 @@ def tom(m1):
     mins, dia = T["mins"], T["dia"]
     a = _atr_d(m1, T)
     p16 = _primeiro(mins, dia, 960)
-    dias = pd.DatetimeIndex(sorted(p16))
-    mes = dias.to_period("M")
+    chaves = sorted(p16)
+    x = chaves[-1]   # o .asi8 pode vir em s/ms/us/ns conforme a resolucao do indice
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    mes = pd.to_datetime(chaves, unit=unid).to_period("M")
     out = []
-    for k in range(len(dias) - 4):
+    for k in range(len(chaves) - 4):
         if mes[k] != mes[k + 1]:          # dias[k] = ultimo dia do mes; dias[k+3] = 3.o dia do mes seguinte
-            i, j = p16[dias[k].value], p16[dias[k + 3].value]
+            i, j = p16[chaves[k]], p16[chaves[k + 3]]
             if np.isfinite(a[i]):
                 out.append((i, 1, o[i], o[i] - a[i], NAN, j))
     return out
 
 
+def noite_reg15(m1):
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    return [(i, 1, e, e - 1.5 * a[i], al, j) for (i, _, e, _, al, j) in noite_reg(m1)]
+
+
+def orb5_tend(m1):
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    up = (c16 > c16.rolling(200).mean()).shift(1)   # regime de ontem (fecho das 16:00 de ontem)
+    reg = dict(zip(c16.index, up.to_numpy()))
+    out = []
+    for s in orb5(m1):
+        r = reg.get(T["dia"][s[0]])
+        if r is None or r != r:
+            continue
+        if (s[1] == 1 and r) or (s[1] == -1 and not r):
+            out.append(s)
+    return out
+
+
+def ultima_meia_hora(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    p1530, p1600 = _primeiro(mins, dia, 930), _primeiro(mins, dia, 960)
+    k16 = np.nonzero(mins == 959)[0]
+    c16 = dict(zip(dia[k16], c[k16]))
+    dias = sorted(p1530)
+    out = []
+    for z in range(1, len(dias)):
+        d = dias[z]; i = p1530[d]; j = p1600.get(d)
+        ant = c16.get(dias[z - 1])
+        if j is None or ant is None or not np.isfinite(a[i]) or j - i != 30:
+            continue
+        r = c[i - 1] - ant
+        if r == 0:
+            continue
+        lado = 1 if r > 0 else -1
+        out.append((i, lado, o[i], o[i] - lado * 0.1 * a[i], NAN, j))
+    return out
+
+
 IDEIAS = {
+    "noite-reg-1.5atr": noite_reg15, "orb5-tend": orb5_tend, "ultima-meia-hora": ultima_meia_hora,
     "ny-rompe-londres": ny_rompe_londres, "orb5-rvol": orb5_rvol, "noite-reg": noite_reg, "tom": tom,
     "orb5": orb5, "orb30": orb30, "vwap2": vwap2, "noite": noite,
     "silver-am": silver_am, "silver-3": silver_3, "judas-londres": judas_londres, "ny-varre-londres": ny_varre_londres,

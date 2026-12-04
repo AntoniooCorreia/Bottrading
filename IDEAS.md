@@ -1864,3 +1864,24 @@ Lote 2 (registado antes de correr; #408-#411 intraday, #412-#414 SMC no cont_tes
 - **#412** = #308 (SMC 5m sponsored + stophunt + tolerancia ATR + DOL 1-3R) so contra a vela diaria de ontem.
 - **#413** = #304 so contra a vela diaria de ontem.
 - **#414** = #304 sem a sessao de NY (so Asia 20:00-23:00 e Londres 2:00-5:00): NY foi negativa em quase todas as variantes SMC.
+Resultados lote 2 (#408-#414): todas REPROVADAS.
+- #408 ny-rompe-londres: 1961, +0.029R, t 0.74; ES -0.007R. (O espelho do #407 nao e o simetrico: os dois perdem/empatam.)
+- #409 orb5-rvol: 82 trades, -0.141R (filtro de volume corta quase tudo).
+- #410 tom: 94 trades (0.23/sem), +0.170R, t 1.34, win 47%, pior ano -3.7%; ES +0.175R (confirma). Pequena amostra.
+- #411 noite-reg: 1125 (2.75/sem), +0.060R, t 2.65, win 55%, stop 136 pts (cabe em MNQ), pior ano -4.0%, ~+8.5%/ano; ES +0.019R.
+  A MELHOR da noite ate agora (perto do t 3, ES positivo, win rate e frequencia no objetivo do Antonio).
+- #412 (#308 contra ontem): -0.097R, t -2.27. #413 (#304 contra ontem): -0.069R. #414 (#304 sem NY): -0.025R, t -0.54
+  (Asia +0.062R/414 trades; Londres -0.093R).
+
+Lote 3 (registado antes de correr):
+- **#415 noite-reg-1.5atr**: #411 com o stop a 1.5 ATR diario em vez de 0.5 (hipotese: o stop apertado corta a deriva da noite em
+  223 de 1125 trades; o risco por trade cai em R mas o stop ainda cabe em MNQ? -> medir o stop mediano).
+- **#416 orb5-tend**: #400 so a favor do regime (long so com o fecho das 16:00 de ontem acima da media de 200 fechos das 16:00,
+  short so abaixo). Hipotese: o ORB apanha dias de tendencia; a favor do regime de prazo maior perde menos nas falsas ruturas.
+- **#417 ultima-meia-hora** (Gao, Han, Li e Zhou 2018, "Market intraday momentum"): sinal = retorno do fecho das 16:00 de ontem
+  ate as 15:30 de hoje; entra a favor na abertura das 15:30, sai na abertura das 16:00; stop 0.1 ATR diario. 1 por dia.
+- **#418** = #304 so na sessao da Asia (20:00-23:00). AVISO: a Asia foi escolhida por ser a sessao positiva nos resultados das
+  variantes SMC -> resultado inflacionado.
+- **#419 carteira noite**: #411 noite-reg + #410 tom + #321 (agente: IBS cash < 0.2 sem regime, stop 3 ATR de 1h), cada uma 1 trade
+  de cada vez e 1% de risco, podem estar abertas ao mesmo tempo (max 3). Hipotese: 3 vantagens de "o NQ sobe" em momentos diferentes
+  -> mais trades com vantagem positiva -> t maior. (Aviso: escolhidas por serem as melhores -> vies de selecao.)
