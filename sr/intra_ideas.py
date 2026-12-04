@@ -236,7 +236,75 @@ def ny_varre_londres(m1):
     return sweep_range(m1, ref=(120, 300), janela=(570, 660), sair=720)
 
 
+def rompe_range(m1, ref=(120, 300), janela=(570, 660), sair=960):
+    """#408: 1.o fecho de 5m fora do range de referencia (do mesmo dia de negociacao) dentro da janela -> a favor; stop no meio
+    do range; sem alvo; sai as `sair`. 1 por dia."""
+    T, o, h, l, c = _base(m1)
+    mins, tday = T["mins"], T["tday"]
+    n = len(c)
+    sel = (mins >= ref[0]) & (mins < ref[1])
+    R = pd.DataFrame({"h": h[sel], "l": l[sel], "k": tday[sel]}).groupby("k").agg(h=("h", "max"), l=("l", "min"))
+    rh = pd.Series(tday).map(R["h"]).to_numpy(); rl = pd.Series(tday).map(R["l"]).to_numpy()
+    fim = mapa_fim(T, sair)
+    out, feito = [], set()
+    for k in np.nonzero((mins >= janela[0]) & (mins < janela[1]) & ((mins + 1) % 5 == 0))[0]:
+        d = tday[k]
+        if d in feito or not np.isfinite(rh[k]) or k + 1 >= n:
+            continue
+        meio = (rh[k] + rl[k]) / 2
+        if c[k] > rh[k]:
+            out.append((k + 1, 1, o[k + 1], meio, NAN, fim[k + 1])); feito.add(d)
+        elif c[k] < rl[k]:
+            out.append((k + 1, -1, o[k + 1], meio, NAN, fim[k + 1])); feito.add(d)
+    return out
+
+
+def ny_rompe_londres(m1):
+    return rompe_range(m1)
+
+
+def orb5_rvol(m1):
+    T = tempo(m1)
+    mins, dia = T["mins"], T["dia"]
+    v = m1["volume"].to_numpy().astype(float)
+    sel = (mins >= 570) & (mins < 575)
+    vd = pd.DataFrame({"v": v[sel], "d": dia[sel]}).groupby("d")["v"].sum()
+    rel = vd / vd.rolling(14).mean().shift(1)
+    ok = set(rel[rel >= 1.5].index)
+    return [s for s in orb5(m1) if dia[s[0]] in ok]
+
+
+def _c16(m1, T):
+    c = m1["close"].to_numpy()
+    k = np.nonzero(T["mins"] == 959)[0]   # fecho da vela das 15:59 = fecho das 16:00
+    return pd.Series(c[k], index=T["dia"][k])
+
+
+def noite_reg(m1):
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    ok = set(c16.index[(c16 > c16.rolling(200).mean()).to_numpy()])
+    return [s for s in noite(m1) if T["dia"][s[0]] in ok]
+
+
+def tom(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    p16 = _primeiro(mins, dia, 960)
+    dias = pd.DatetimeIndex(sorted(p16))
+    mes = dias.to_period("M")
+    out = []
+    for k in range(len(dias) - 4):
+        if mes[k] != mes[k + 1]:          # dias[k] = ultimo dia do mes; dias[k+3] = 3.o dia do mes seguinte
+            i, j = p16[dias[k].value], p16[dias[k + 3].value]
+            if np.isfinite(a[i]):
+                out.append((i, 1, o[i], o[i] - a[i], NAN, j))
+    return out
+
+
 IDEIAS = {
+    "ny-rompe-londres": ny_rompe_londres, "orb5-rvol": orb5_rvol, "noite-reg": noite_reg, "tom": tom,
     "orb5": orb5, "orb30": orb30, "vwap2": vwap2, "noite": noite,
     "silver-am": silver_am, "silver-3": silver_3, "judas-londres": judas_londres, "ny-varre-londres": ny_varre_londres,
 }

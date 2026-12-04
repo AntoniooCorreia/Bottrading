@@ -1840,3 +1840,27 @@ Lote 1 (abertura e sessoes):
   maximo (minimo) da Asia e uma vela de 5m fecha de volta dentro -> short (long) na abertura seguinte; stop no extremo do varrimento
   + 1 tick; alvo = o outro lado da Asia (so entra se >= 1R); sai as 9:30. 1 por dia.
 - **#407 ny-varre-londres**: igual com o range de Londres 2:00-5:00, janela 9:30-11:00, sai as 12:00.
+Resultados lote 1 (#400-#407, 2019-2026, NQ; ES em confirmacao). Todas REPROVADAS:
+- #400 orb5: 2007 trades (4.9/sem), +0.083R, t 1.42, win 24%, stop 36 pts; ES -0.055R. Bom 2021/2024/2025, 2026 -22%.
+- #401 orb30: 1926, +0.013R, t 0.35, win 34%; ES +0.002R.
+- #402 vwap2: 2476 (6/sem), -0.010R, t -0.67, win 58%; ES -0.071R (t -4.7).
+- #403 noite: 1568 (3.8/sem), +0.035R, t 1.81, win 53%, stop 141 pts, pior ano -16.6% (2022); ES +0.003R.
+- #404 silver-am: 1074, -0.081R, t -1.85, win 34%; #405 silver-3: 2421, -0.088R, t -3.02; ES tambem negativo.
+- #406 judas-londres: 1217, -0.043R, t -0.71; ES -0.182R (t -3.4).
+- #407 ny-varre-londres: 1027, -0.158R, t -3.21; ES -0.060R.
+Leitura: no NQ os varrimentos de ranges de sessao (Asia, Londres, 9:30-10:00) NAO revertem: os modelos de reversao ICT perdem com
+significancia (t ~ -3). O ORB de 5 min (a favor do movimento) e a deriva da noite sao positivos mas fracos.
+
+Lote 2 (registado antes de correr; #408-#411 intraday, #412-#414 SMC no cont_test):
+- **#408 ny-rompe-londres**: o espelho do #407 (AVISO: hipotese tirada do resultado do #407 -> inflacionada; so conta se o ES
+  confirmar). Entre 9:30 e 11:00, o 1.o fecho de 5m acima do maximo (abaixo do minimo) do range de Londres 2:00-5:00 -> long (short)
+  na abertura seguinte; stop no meio do range de Londres; sem alvo; sai as 16:00. 1 por dia.
+- **#409 orb5-rvol** (Zarattini 2023 usam so "stocks in play"): #400 so nos dias em que o volume da 1.a vela de 5m e >= 1.5x a media
+  das 1.as velas de 5m dos 14 dias anteriores.
+- **#410 tom** (turn of the month; Lakonishok e Smidt 1988, McConnell e Xu 2008): long na abertura da vela das 16:00 do ultimo dia
+  de negociacao do mes; sai na abertura das 16:00 do 3.o dia de negociacao do mes seguinte; stop 1 ATR diario. (~95 trades: abaixo
+  dos 100 do criterio; serve para carteira.)
+- **#411 noite-reg**: #403 so quando o fecho das 16:00 esta acima da media dos ultimos 200 fechos das 16:00 (regime de alta).
+- **#412** = #308 (SMC 5m sponsored + stophunt + tolerancia ATR + DOL 1-3R) so contra a vela diaria de ontem.
+- **#413** = #304 so contra a vela diaria de ontem.
+- **#414** = #304 sem a sessao de NY (so Asia 20:00-23:00 e Londres 2:00-5:00): NY foi negativa em quase todas as variantes SMC.

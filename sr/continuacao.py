@@ -53,7 +53,7 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
                   dol_gaps: bool = False, pd_filtro: bool = True, key_todos: bool = False, so_short: bool = False, contra_ontem: bool = False,
                   entrada: str = "1m", bias_tf: int | None = None, iguais: bool = False,
                   bias_fvg1h: bool = False, sweep5: bool = False, debug: tuple | None = None,
-                  tol_gap: str | None = None,
+                  tol_gap: str | None = None, sem_ny: bool = False,
                   return_open: bool = False) -> pd.DataFrame:
     o, h, l, c = (m1[k].to_numpy() for k in ("open", "high", "low", "close"))
     t1 = m1.index.as_unit("ns").asi8
@@ -79,6 +79,8 @@ def backtest_cont(m1: pd.DataFrame, cost_pts: float, use_be: bool = False, es: p
         ses = np.where((mins >= 570) & (mins < 720), 1, np.where((mins >= 1200) & (mins < 1380), 2, np.where((mins >= 120) & (mins < 300), 3, 0)))
         if so_ny:
             ses = np.where(ses == 1, 1, 0)
+        if sem_ny:   # #414: so Asia e Londres
+            ses = np.where(ses == 1, 0, ses)
         flat = ((mins >= 720) & (mins < 1200)) | ((mins >= 540) & (mins < 570))   # fecha as 12:00 e antes da abertura de NY (9:00-9:30)
     bias = _bias_on(m1)
     ctx_dol = None
