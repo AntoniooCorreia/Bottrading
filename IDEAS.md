@@ -1813,3 +1813,6 @@ variantes dela herdam esse vies de selecao.
   overnight; segurar so a noite tira o ruido do dia seguinte (mais trades/semana com a mesma exposicao curta).
 - **#325 nq-ibs-tp1-allreg-1h**: #321 com alvo fixo de 1R (o resto igual). Hipotese: o ressalto de curto prazo raramente vai longe;
   fechar a +1R sobe a win rate (objetivo do Antonio) sem perder muito R por trade.
+Resultados (2019-2026, futuros MNQ): #322 +0.114R/481, t 2.11, win 53%, 1.16/semana, pior ano -5.0%, ES +0.119R; #323 +0.052R/231, t 0.66,
+ES -0.027R, stop 257 pts (volatilidade alta PIORA); #324 +0.056R/403, t 1.89, win 58%, pior ano -3.0%, ES +0.021R; #325 +0.057R/863
+(o motor volta a entrar com o sinal ligado depois do alvo), t 1.90, win 58%, 2.09/semana. Todas REPROVADAS (t < 3). A #321 continua a melhor.

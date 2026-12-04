@@ -1,5 +1,5 @@
 # NQ (foco atual desde 2026-12-03; futuros reais Databento, 2019-2026, custos MNQ, 1% de risco por trade)
-Leitura honesta (2026-12-04): ~78 ideias NQ testadas no periodo 2019-2026 (#247-#321 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
+Leitura honesta (2026-12-04): ~82 ideias NQ testadas no periodo 2019-2026 (#247-#325 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
 - SMC/continuacao/Bionic (#247-#309): negativas ou poucas trades. Melhor isolado #258 (51 trades, nao confirmou em 2025-26).
 - Comprar quedas (C22, #310): a unica familia positiva de forma consistente no NQ E no ES, mas pequena: C22 +0.069R t 1.3;
   #310 noite depois de dia cash fraco +0.035R, 635 trades (1.5/semana), win 57%, t 1.5, pior ano -0.4%, stop 194 pts (cabe em MNQ).
@@ -10,7 +10,10 @@ Leitura honesta (2026-12-04): ~78 ideias NQ testadas no periodo 2019-2026 (#247-
 - 2026-12-04 (3.a sessao): #318 carteira das 4 pernas +0.099R/317 t 1.44 (juntar NAO ajuda: sinais nos mesmos dias); #319 IBS com
   saida no 1.o fecho com lucro win 56%, pior ano -2.7%, t 1.70; #320 short IBS em baixa t 1.22 (2023 -10.5%); #321 IBS 16:00 SEM filtro
   de regime +0.122R/496 (1.2/semana) t 2.23, ES +0.114R, 2022 +9.4%: o melhor t da familia, ainda < 3. Stops ~200 pts (cabem em MNQ).
-- Mais testes = mais desconfianca: com ~74 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
+- 2026-12-04 (4.a sessao): variantes da #321: #322 + saida no 1.o fecho com lucro t 2.11 (win 53%); #323 so com volatilidade alta
+  t 0.66 e ES negativo (o filtro de Nagel piora); #324 so a noite t 1.89, win 58%, pior ano -3%; #325 alvo 1R t 1.90, win 58%, 2.1/semana.
+  Nenhuma melhora a #321 (t 2.23). A familia parece ter um teto perto de t 2: mexer nas saidas so troca R por win rate.
+- Mais testes = mais desconfianca: com ~82 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
 
 # CRIPTO (foco atual desde 2026-11-18; Kraken spot, so long, custos 0.57% ida e volta, 1% de risco por trade)
 
