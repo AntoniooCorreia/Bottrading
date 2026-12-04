@@ -1,5 +1,5 @@
 # NQ (foco atual desde 2026-12-03; futuros reais Databento, 2019-2026, custos MNQ, 1% de risco por trade)
-Leitura honesta (2026-12-04): ~82 ideias NQ testadas no periodo 2019-2026 (#247-#325 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
+Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-#329 + C22); NENHUMA passa o criterio (>= 100 trades, t >= 3, ES >= 0).
 - SMC/continuacao/Bionic (#247-#309): negativas ou poucas trades. Melhor isolado #258 (51 trades, nao confirmou em 2025-26).
 - Comprar quedas (C22, #310): a unica familia positiva de forma consistente no NQ E no ES, mas pequena: C22 +0.069R t 1.3;
   #310 noite depois de dia cash fraco +0.035R, 635 trades (1.5/semana), win 57%, t 1.5, pior ano -0.4%, stop 194 pts (cabe em MNQ).
@@ -13,7 +13,11 @@ Leitura honesta (2026-12-04): ~82 ideias NQ testadas no periodo 2019-2026 (#247-
 - 2026-12-04 (4.a sessao): variantes da #321: #322 + saida no 1.o fecho com lucro t 2.11 (win 53%); #323 so com volatilidade alta
   t 0.66 e ES negativo (o filtro de Nagel piora); #324 so a noite t 1.89, win 58%, pior ano -3%; #325 alvo 1R t 1.90, win 58%, 2.1/semana.
   Nenhuma melhora a #321 (t 2.23). A familia parece ter um teto perto de t 2: mexer nas saidas so troca R por win rate.
-- Mais testes = mais desconfianca: com ~82 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
+- 2026-12-04 (5.a sessao, 23h): angulos novos: #326 reversao do meio-dia 15m t 0.76 (ES negativo: a tarde nao reverte); #327 IBS
+  de 2 dias +0.140R/366 t 2.16, ES +0.152R (mesmo teto da familia); #328 gap grande para baixo -0.093R (gaps grandes NAO fecham);
+  #329 momento maximo de 20 dias +0.198R/241 t 1.91, win 42%, 2024 -9.9%, ES +0.034R: familia diferente, candidata a 2.a perna.
+- Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
+- Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
 
 # CRIPTO (foco atual desde 2026-11-18; Kraken spot, so long, custos 0.57% ida e volta, 1% de risco por trade)
 
