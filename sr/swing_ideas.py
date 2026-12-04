@@ -769,6 +769,78 @@ def pdl_reclaim_15m(b: pd.DataFrame) -> pd.Series:
         pos[i] = cur
     return pd.Series(pos, index=b.index)
 
+
+def _c16_series(b: pd.DataFrame, last: np.ndarray):
+    """Fechos das 16:00 (serie curta) e posicoes no indice de b."""
+    return b["close"][last], np.flatnonzero(last)
+
+
+def _cash16_signals(b: pd.DataFrame, entry16: np.ndarray, exit16: np.ndarray, maxh: int = 115) -> pd.Series:
+    """Liga na vela das 16:00 com entry16 (e regime16), desliga na vela das 16:00 com exit16 ou ao fim de maxh velas."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    pos, cur, held = np.zeros(len(b), dtype=int), 0, 0
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if (last[i] and exit16[i]) or held >= maxh:
+                cur = 0
+        elif last[i] and entry16[i] and reg[i]:
+            cur, held = 1, 0
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def _on16(b: pd.DataFrame, last: np.ndarray, vals) -> np.ndarray:
+    out = np.zeros(len(b), dtype=bool)
+    out[np.flatnonzero(last)] = np.asarray(vals, dtype=bool)
+    return out
+
+
+def double7_cash_1h(b: pd.DataFrame) -> pd.Series:
+    """#314, 1h NY. Fecho das 16:00 = minimo dos ultimos 7 fechos das 16:00 e regime16 -> long; sai no fecho das 16:00 que
+    e o maximo dos ultimos 7, ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    last = _ny_parts(b)[4]
+    c16, _ = _c16_series(b, last)
+    ent = (c16 <= c16.rolling(7).min()) & c16.rolling(7).count().eq(7)
+    ext = c16 >= c16.rolling(7).max()
+    return _cash16_signals(b, _on16(b, last, ent), _on16(b, last, ext))
+
+
+def down3_cash_1h(b: pd.DataFrame) -> pd.Series:
+    """#315, 1h NY. 3 fechos das 16:00 seguidos a descer e regime16 -> long; sai no 1.o fecho das 16:00 acima do anterior,
+    ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    last = _ny_parts(b)[4]
+    c16, _ = _c16_series(b, last)
+    d = c16.diff()
+    ent = (d < 0) & (d.shift(1) < 0) & (d.shift(2) < 0)
+    ext = d > 0
+    return _cash16_signals(b, _on16(b, last, ent), _on16(b, last, ext))
+
+
+def ibs_down_cash_1h(b: pd.DataFrame) -> pd.Series:
+    """#316, 1h NY. ibs-cash-1h com o fecho das 16:00 abaixo do fecho das 16:00 anterior: IBS cash < 0.2 e dia a descer e
+    regime16 -> long; sai no fecho das 16:00 com IBS > 0.7, ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    cash = (h >= 9) & (h <= 15)
+    hi = b["high"].where(cash).groupby(day).cummax()
+    lo = b["low"].where(cash).groupby(day).cummin()
+    ibs = ((b["close"] - lo) / (hi - lo).replace(0, np.nan)).to_numpy()
+    c16, _ = _c16_series(b, last)
+    down = _on16(b, last, c16.diff() < 0)
+    return _cash16_signals(b, last & (ibs < 0.2) & down, last & (ibs > 0.7))
+
+
+def bb_cash_1h(b: pd.DataFrame) -> pd.Series:
+    """#317, 1h NY. Fecho das 16:00 abaixo da media de 20 fechos das 16:00 menos 2 desvios e regime16 -> long; sai no fecho
+    das 16:00 acima da media dos ultimos 5 fechos das 16:00, ou 115 velas. Stop 3 ATR de 1h (motor)."""
+    last = _ny_parts(b)[4]
+    c16, _ = _c16_series(b, last)
+    ent = c16 < c16.rolling(20).mean() - 2 * c16.rolling(20).std()
+    ext = c16 > c16.rolling(5).mean()
+    return _cash16_signals(b, _on16(b, last, ent), _on16(b, last, ext))
+
+
 IDEAS = {
     "trend-sma100-d": (trend_sma100, "1d", 3.0, 0.0, 0),
     "rsi2-dip-d": (rsi2_dip, "1d", 3.0, 0.0, 10),
@@ -797,6 +869,10 @@ IDEAS = {
     "nq-rsi2-1h-cash": (rsi2_1h_cash, "1h", 3.0, 0.0, 0),
     "nq-gapfill-15m": (gapfill_15m, "15m", 3.0, 0.0, 0),
     "nq-pdl-reclaim-15m": (pdl_reclaim_15m, "15m", 3.0, 1.0, 0),
+    "nq-double7-cash-1h": (double7_cash_1h, "1h", 3.0, 0.0, 0),
+    "nq-down3-cash-1h": (down3_cash_1h, "1h", 3.0, 0.0, 0),
+    "nq-ibs-down-cash-1h": (ibs_down_cash_1h, "1h", 3.0, 0.0, 0),
+    "nq-bb-cash-1h": (bb_cash_1h, "1h", 3.0, 0.0, 0),
     # crypto (2026-11-18, registadas antes de correr): tendencia so long, para spot na Kraken
     "k-donchian20-d": (donchian_long(20, 10), "1d", 3.0, 0.0, 0),
     "k-sma100-d": (sma_long(100), "1d", 3.0, 0.0, 0),
