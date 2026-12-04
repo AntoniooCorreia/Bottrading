@@ -12,7 +12,10 @@ CAL = {"l-dc96-15m-bear-vol15-s3-tp2-mh32": ("2000-01-03", 30000), "fomc-holiday
        "l-rsi2-4h-bear-ema200-s2-tp1-mh6": ("2000-01-03", 12000),
        "l-pb15m-ctx197-rsi2-s3-tp2-mh32": ("2000-01-03", 60000), "l-pb15m-ctx202-rsi2-s3-tp2-mh32": ("2000-01-03", 30000),
        "l-pb1h-ctx197-rsi2-s3-tp2-mh24": ("2000-01-03", 20000), "l-vbo05-15m-bear-s3-tp2-mh32": ("2000-01-03", 60000),
-       "l-dc96-15m-ctx197-vol15-s3-tp2-mh32": ("2000-01-03", 60000), "l-dc24-1h-ctx197-vol15-s3-tp2-mh24": ("2000-01-03", 40000)}
+       "l-dc96-15m-ctx197-vol15-s3-tp2-mh32": ("2000-01-03", 60000), "l-dc24-1h-ctx197-vol15-s3-tp2-mh24": ("2000-01-03", 40000),
+       # NQ #310-#313 (regime = media de 200 fechos das 16:00: precisa de > 200 dias de velas)
+       "nq-overnight-dip-1h": ("2000-01-03", 30000), "nq-rsi2-1h-cash": ("2000-01-03", 30000),
+       "nq-gapfill-15m": ("2000-01-03", 150000), "nq-pdl-reclaim-15m": ("2000-01-03", 60000)}
 
 
 def synth_d(n=3000, seed=0, tf="1d", start="2000-01-03"):

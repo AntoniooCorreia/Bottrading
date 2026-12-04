@@ -658,6 +658,117 @@ def rsi2_cash_1h(b: pd.DataFrame) -> pd.Series:
     return pd.Series(pos, index=b.index)
 
 
+
+# ---------------- NQ 2026-12-04 (agente, registadas em IDEAS.md antes de correr): #310-#313 ----------------
+
+def _ny_parts(b: pd.DataFrame):
+    """Hora/minuto NY do INICIO de cada vela, dia NY, e mascara da ultima vela do cash (a que acaba as 16:00 NY)."""
+    ny = b.index.tz_convert("America/New_York") if b.index.tz is not None else b.index
+    step = pd.Timedelta(b.index.to_series().diff().median())
+    end = ny + step
+    last = np.asarray((end.hour == 16) & (end.minute == 0))
+    return ny, np.asarray(ny.hour), np.asarray(ny.minute), np.asarray(ny.normalize().asi8), last
+
+
+def _regime16(b: pd.DataFrame, last: np.ndarray) -> np.ndarray:
+    """True quando o ultimo fecho das 16:00 ja conhecido esta acima da media dos ultimos 200 fechos das 16:00 (so passado)."""
+    c16 = b["close"][last]
+    ok = pd.Series(np.nan, index=b.index)
+    ok[last] = (c16 > c16.rolling(200).mean()).astype(float).to_numpy()
+    return ok.ffill().fillna(0).to_numpy() > 0
+
+
+def overnight_dip_1h(b: pd.DataFrame) -> pd.Series:
+    """#310, 1h NY. No fecho da vela das 15:00 (16:00): IBS da sessao cash (velas 09:00-15:00) < 0.5 e regime16 -> long
+    na abertura das 16:00; sai no fecho da vela das 08:00 NY (09:00, antes da abertura cash). Stop 3 ATR de 1h (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    cash = (h >= 9) & (h <= 15)
+    hi = b["high"].where(cash).groupby(day).cummax()
+    lo = b["low"].where(cash).groupby(day).cummin()
+    ibs = ((b["close"] - lo) / (hi - lo).replace(0, np.nan)).to_numpy()
+    reg = _regime16(b, last)
+    pos, cur = np.zeros(len(b), dtype=int), 0
+    for i in range(len(b)):
+        if cur == 1 and h[i] == 8:
+            cur = 0
+        elif cur == 0 and last[i] and ibs[i] < 0.5 and reg[i]:
+            cur = 1
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def rsi2_1h_cash(b: pd.DataFrame) -> pd.Series:
+    """#311, 1h NY. No fecho das velas das 10:00 as 14:00 NY: RSI(2) de 1h < 10 e regime16 -> long; sai no fecho de 1h
+    acima da media dos ultimos 5 fechos de 1h ou ao fim de 12 velas. Stop 3 ATR de 1h (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    c = b["close"]
+    r = _rsi(c, 2).to_numpy()
+    s5 = c.rolling(5).mean().to_numpy()
+    reg = _regime16(b, last)
+    cv = c.to_numpy()
+    pos, cur, held = np.zeros(len(b), dtype=int), 0, 0
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if cv[i] > s5[i] or held >= 12:
+                cur = 0
+        elif 10 <= h[i] <= 14 and r[i] < 10 and reg[i]:
+            cur, held = 1, 0
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def gapfill_15m(b: pd.DataFrame) -> pd.Series:
+    """#312, 15m NY. Fecho da vela das 09:30: abertura das 09:30 entre 0.15% e 0.75% abaixo do fecho das 16:00 anterior,
+    fecho da vela ainda abaixo dele e regime16 -> long. Sai quando um fecho de 15m >= fecho das 16:00 anterior ou no fecho
+    da vela das 15:45. Stop 3 ATR de 15m (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    pc = pd.Series(np.nan, index=b.index)
+    pc[last] = b["close"][last].to_numpy()
+    pc = pc.shift(1).ffill().to_numpy()      # ultimo fecho das 16:00 ANTES desta vela
+    o, cv = b["open"].to_numpy(), b["close"].to_numpy()
+    first = (h == 9) & (m == 30)
+    pos, cur, ref = np.zeros(len(b), dtype=int), 0, np.nan
+    for i in range(len(b)):
+        if cur == 1:
+            if cv[i] >= ref or last[i]:
+                cur = 0
+        elif first[i] and reg[i] and pc[i] == pc[i]:
+            gap = (pc[i] - o[i]) / pc[i]
+            if 0.0015 <= gap <= 0.0075 and cv[i] < pc[i]:
+                cur, ref = 1, pc[i]
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def pdl_reclaim_15m(b: pd.DataFrame) -> pd.Series:
+    """#313, 15m NY. PDL = minimo da sessao cash anterior (velas 09:30-15:45). Entre as velas das 09:45 e 11:30 (fecho):
+    se algum minimo de hoje desde as 09:30 ficou abaixo do PDL e a vela fecha acima dele, regime16, 1.o sinal do dia -> long.
+    Fica ate ao fecho da vela das 15:45 (alvo 1R e stop 3 ATR de 15m no motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    mins = h * 60 + m
+    cash = (mins >= 570) & (mins < 960)
+    lo, cv = b["low"].to_numpy(), b["close"].to_numpy()
+    pos, cur = np.zeros(len(b), dtype=int), 0
+    pdl, today_lo, cur_day, used, prev_cash_lo = np.nan, np.inf, None, False, np.inf
+    for i in range(len(b)):
+        if day[i] != cur_day:
+            if cur_day is not None and prev_cash_lo < np.inf:
+                pdl = prev_cash_lo
+            cur_day, today_lo, used, prev_cash_lo = day[i], np.inf, False, np.inf
+        if cash[i]:
+            today_lo = min(today_lo, lo[i])
+            prev_cash_lo = min(prev_cash_lo, lo[i])
+        if cur == 1:
+            if last[i]:
+                cur = 0
+        elif not used and 585 <= mins[i] <= 690 and reg[i] and pdl == pdl and today_lo < pdl and cv[i] > pdl:
+            cur, used = 1, True
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
 IDEAS = {
     "trend-sma100-d": (trend_sma100, "1d", 3.0, 0.0, 0),
     "rsi2-dip-d": (rsi2_dip, "1d", 3.0, 0.0, 10),
@@ -681,6 +792,11 @@ IDEAS = {
     "flush-1h": (flush_1h, "1h", 3.0, 0.0, 0),
     "ibs-cash-1h": (ibs_cash_1h, "1h", 3.0, 0.0, 0),
     "rsi2-cash-1h": (rsi2_cash_1h, "1h", 3.0, 0.0, 0),
+    # NQ 2026-12-04 (agente, registadas em IDEAS.md antes de correr)
+    "nq-overnight-dip-1h": (overnight_dip_1h, "1h", 3.0, 0.0, 0),
+    "nq-rsi2-1h-cash": (rsi2_1h_cash, "1h", 3.0, 0.0, 0),
+    "nq-gapfill-15m": (gapfill_15m, "15m", 3.0, 0.0, 0),
+    "nq-pdl-reclaim-15m": (pdl_reclaim_15m, "15m", 3.0, 1.0, 0),
     # crypto (2026-11-18, registadas antes de correr): tendencia so long, para spot na Kraken
     "k-donchian20-d": (donchian_long(20, 10), "1d", 3.0, 0.0, 0),
     "k-sma100-d": (sma_long(100), "1d", 3.0, 0.0, 0),
