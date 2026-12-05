@@ -2091,3 +2091,21 @@ existiam), mas a vantagem de 2023-2026 e quase nula. So a demo ao vivo diz se ai
 2026-12-05 00:45: a #438 entrou na demo #D5 (pedido do Antonio). Partilha as pernas noite e IBS com a #431 (nomes "#431/#438 ..."); so
 acrescenta "#438 virada do mes". AVISO: em nov-dez 2026 o ATR diario do NQ esta em ~966 pts (dias de 1000-1600 pts): os stops de
 0.5 ATR (noite, virada do mes) dao ~480-500 pts e NAO cabem em 1 MNQ numa conta de 50 000 a 1% (precisam de stop <= 250 pts).
+
+## 2026-12-05 01:05 agente NQ - sessao agendada (01h; faixa #326-#399; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: 2 pernas NOVAS para a carteira #420 (noite-reg 16:00->9:30 + IBS nas 16:00) em horas DIFERENTES (sessao cash) e com
+fundamento de calendario/fluxo, nao de "o NQ sobe". Motor sr/intraday.py (stops ao preco). ATR = ATR diario de 14 dias ja fechados.
+Parametros fixos (stop 0.5 ATR = o mesmo das outras pernas do chat), sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#334 fomc-manha** (Lucca e Moench 2015, "The Pre-FOMC Announcement Drift": as acoes sobem nas horas antes do comunicado
+  programado do FOMC, sobretudo na manha do proprio dia): em qualquer regime, no dia do comunicado programado (lista FOMC_DATES de
+  sr/swing_ideas.py, publicada com meses de antecedencia) long na abertura das 9:30, sai na abertura das 13:59 (antes das 14:00);
+  stop 0.5 ATR. ~8 por ano (~63 trades): sozinha nao chega aos 100 trades; vale como perna. O #40 (2026-11-18, CFD, 14:00 da vespera
+  -> 14:00) fica diferente: aqui so a sessao cash do dia, para nao sobrepor a noite.
+- **#335 segunda-short** (French 1980; Abraham e Ikenberry 1994, "The individual investor and the weekend effect": as segundas sao
+  negativas sobretudo depois de uma sexta negativa, por vendas de investidores individuais na segunda): em qualquer regime, se o fecho
+  das 16:00 da sexta ficou abaixo do fecho das 16:00 de quinta -> short na abertura das 9:30 de segunda, sai na abertura das 16:00;
+  stop 0.5 ATR. Hora diferente da noite e sinal contrario (short): pouco correlacionada com a #420.
+- **#336 carteira #420 + #334 + #335** (mix_lab, 1% cada, max 3 abertas; fontes intra:noite-reg, swing:nq-ibs-cash-allreg-1h,
+  intra:fomc-manha, intra:segunda-short). Fixada antes de ver as pernas.
+- **#337 carteira #438 + #334 + #335** (#438 = #420 + tom-curto; a carteira da demo). Fixada antes de ver as pernas.
+Se uma carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2).
