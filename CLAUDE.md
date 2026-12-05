@@ -6,6 +6,21 @@
 - Consequencia honesta: sem periodo fechado, a unica prova fora da amostra passa a ser a DEMO ao vivo. Mais testes = mais desconfianca.
 - prodVerdict (painel) ainda pede holdout positivo: nao mudar sem o Antonio decidir a regra nova.
 
+# NOITE DE TESTES SEMANAL (pedido do Antonio, 2026-12-05: "todas as sextas das 19 ate as 5 da manha testes a todo o gas")
+- Todas as sextas 19:03 -> sabado 04:40 (Lisboa) ha sessoes de agente as :03, :18 e :33 de cada hora (agendadas). Cada sessao: ate
+  4 ideias com fundamento, registadas no IDEAS.md e com commit+push ANTES de correr, ate 4 testes em paralelo (& e wait), nada de grelhas.
+- Numeros: depois do git pull, o proximo livre = maior #numero do IDEAS.md + 1; regista e faz push logo (se o push chocar com outra
+  sessao que usou o mesmo numero, renumera antes de correr). echo "IDEAS.md merge=union" >> .git/info/attributes.
+- OBJETIVO ATUAL (Antonio, 2026-12-05): win rate de 70% com ganhos parecidos aos da #474 (t 5.19, +49%/ano, todos os anos >= +11%).
+  Leitura do Claude (dita ao Antonio): 70% com +49%/ano provavelmente nao existe; alvo realista = win rate >= 60% E lucro (R/ano) >=
+  70% do da #474, pior ano > 0, tudo a caber em 1 MNQ. Caminhos: saidas parciais (metade a +1R e stop do resto na entrada) e BE no
+  #473/#474 (reportar SEMPRE win rate e R/trade); pernas de reversao intraday com win rate alto; filtros com fundamento que cortem
+  falsas ruturas; pernas intraday que fechem antes das 16:00 (conta Lucid). Cada carteira que passe: robustez completa (t semanal,
+  sem 2020, 1.a vs 2.a metade, custos x2, regime de alta vs baixa, stops em MNQ) e trades no painel (bt_trades_export.py --push).
+- A sessao de sabado das 04:33 faz o resumo da noite: python sync.py --log fim "Noite de testes <data>: N testes, X passaram" com um
+  -b por teste que passou, -b "Melhor win rate com lucro" e -b "Proximo passo" (vai para o Telegram).
+- Nunca mexer nas contas demo (paper_*, live/nq_paper.py, nq-paper.yml) nem no state demo_exp: so o Antonio decide o que entra na demo.
+
 # FOCO ATUAL (2026-12-03, pedido do Antonio: "eu disse que nao queria crypto... quero operar no NQ"). MANDA SOBRE TUDO O QUE SE SEGUE.
 - SO NQ (futuro do Nasdaq; o Antonio opera MNQ). Nada de ideias novas de cripto: ignora as seccoes de cripto abaixo (FOCO cripto,
   DEMO EXPERIMENTAL, DEMO POR ESTILO, REVISAO DA SEMANA cripto, DIARIO DO BOT, PRIORIDADE DA NOITE, MISSAO NOTURNA cripto, journal_lab,
