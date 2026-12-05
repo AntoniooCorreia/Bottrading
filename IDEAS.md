@@ -2461,3 +2461,12 @@ testadas; resultados inflacionados, so a demo prova. Parametros fixos, sem grelh
 - **#515 carteira #474 + #513 + #514** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
   intra:tom-curto^teto, intra:rompe-globex-2l, intra:rompe-tarde-2l, intra:rompe-semana-2l). Fixada antes de ver as pernas.
 Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
+Resultados #512-#515 (2019-2026, futuros MNQ; ES confirmacao):
+- #512 rg2l-rvol: REPROVADA +0.221R/105 (0.26/sem), t 1.40, win 45%, stop 77 pts; ES +0.219R (t 1.3). O filtro corta 90% do #473;
+  longs +0.56R/37, shorts +0.04R/68. Poucas trades, sem prova.
+- #513 rompe-tarde-2l: REPROVADA -0.003R/625 (1.5/sem), t -0.04, win 40%, stop 35 pts, pior ano -28.4% (2025); ES -0.084R. A ultima
+  hora nao segue a rutura do range do dia (so 2022 +57%).
+- #514 rompe-semana-2l: REPROVADA +0.093R/872 (2.1/sem), t 0.97, win 23%, stop 31 pts, pior ano -19.8%; ES +0.101R. O nivel semanal
+  fica rompido dias seguidos -> muitas entradas com stop apertado. Range da noite > ontem (#479) > semana (#514).
+- #515 carteira #474 + #513 + #514: PASSA mas PIOR: 4367 trades (10.6/sem), +0.109R, t 3.90, +59%/ano, pior ano -12.8% (2025), pior
+  mes -15.5%, queda -42%; ES t 2.1. Sem robustez (nao bate a #474: t 5.19, pior ano +11.1%). A #474 continua a melhor.

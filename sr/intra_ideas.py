@@ -1263,3 +1263,60 @@ def rg2l_limpo(m1):
 
 
 IDEIAS.update({"rg2l-vol-alto": rg2l_vol_alto, "rg2l-limpo": rg2l_limpo})
+
+
+def rg2l_rvol(m1):
+    """#512: #473 so se o volume da vela de 5m do sinal >= 1.5x a media da mesma vela de 5m nos 20 dias anteriores."""
+    T = tempo(m1)
+    mins, dia = T["mins"], T["dia"]
+    v = m1["volume"].to_numpy().astype(float)
+    v5 = pd.Series(v).rolling(5).sum().to_numpy()
+    sel = np.nonzero((mins >= 570) & (mins < 660) & ((mins + 1) % 5 == 0))[0]
+    P = pd.DataFrame({"d": dia[sel], "m": mins[sel], "v": v5[sel]}).pivot_table(index="d", columns="m", values="v", aggfunc="last")
+    med = P.rolling(20, min_periods=20).mean().shift(1)
+    out = []
+    for s in rompe_globex_2l(m1):
+        k = s[0] - 1
+        d, m = dia[k], mins[k]
+        if d not in med.index or m not in med.columns:
+            continue
+        ref = med.at[d, m]
+        if np.isfinite(ref) and ref > 0 and v5[k] >= 1.5 * ref:
+            out.append(s)
+    return out
+
+
+def _min_janela(m1, T, ini, fim, desde):
+    """Por vela: minimo do dia entre os minutos [ini, fim) se a vela ja esta em >= desde (senao NaN). So velas ja fechadas."""
+    mins, dia = T["mins"], T["dia"]
+    lw = m1["low"].to_numpy()
+    j = (mins >= ini) & (mins < fim)
+    M = pd.DataFrame({"l": lw[j], "d": dia[j]}).groupby("d")["l"].min()
+    v = pd.Series(dia).map(M).to_numpy()
+    return np.where(mins >= desde, v, np.nan)
+
+
+def rompe_tarde_2l(m1):
+    """#513: 1.o fecho de 5m 14:30-15:30 fora do range do dia 9:30-14:30 -> segue; stop no extremo desde as 14:30; sai 15:55."""
+    T = tempo(m1)
+    mh = _max_janela(m1, T, 570, 870, 870)
+    ml = _min_janela(m1, T, 570, 870, 870)
+    return _rompe(m1, mh, ml, lambda d: {1, -1}, ini_janela=870, fim_janela=930)
+
+
+def rompe_semana_2l(m1):
+    """#514: mecanica do #473 com o maximo/minimo da sessao cash da semana anterior (seg-sex)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    un = m1.index.unit
+    dall = pd.Series(pd.to_datetime(dia, unit=un))
+    wall = (dall - pd.to_timedelta(dall.dt.weekday, unit="D")).to_numpy()
+    cash = (mins >= 570) & (mins < 960)
+    W = pd.DataFrame({"h": h[cash], "l": l[cash], "w": wall[cash]}).groupby("w").agg(h=("h", "max"), l=("l", "min")).shift(1)
+    ws = pd.Series(wall)
+    wh = ws.map(W["h"]).to_numpy(dtype=float)
+    wl = ws.map(W["l"]).to_numpy(dtype=float)
+    return _rompe(m1, wh, wl, lambda d: {1, -1})
+
+
+IDEIAS.update({"rg2l-rvol": rg2l_rvol, "rompe-tarde-2l": rompe_tarde_2l, "rompe-semana-2l": rompe_semana_2l})
