@@ -766,7 +766,7 @@ def ultima_hora_reg(m1):
     return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
 
 
-def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4):
+def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4, ini_janela=570):
     """1.o fecho de 5m (9:30-11:00) acima de nivel_hi (long) ou abaixo de nivel_lo (short); stop no extremo desde as 9:30 +-1 tick;
     salta se o risco > 0.4 ATR; sai as 15:55. lados_reg(d) -> conjunto de lados permitidos nesse dia."""
     T, o, h, l, c = _base(m1)
@@ -775,7 +775,7 @@ def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4
     f = mapa_fim(T, sair)
     out, feito, lo, hi = [], set(), {}, {}
     n = len(c)
-    for k in np.nonzero((mins >= 570) & (mins < fim_janela))[0]:
+    for k in np.nonzero((mins >= ini_janela) & (mins < fim_janela))[0]:
         d = dia[k]
         lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
         if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
@@ -846,7 +846,23 @@ def rg_semteto(m1):
     return _rg(m1, teto=99.0)
 
 
+def rompe_asia_londres(m1):
+    T = tempo(m1)
+    mins, tday = T["mins"], T["tday"]
+    g = (mins >= 1080) | (mins < 120)
+    A = pd.DataFrame({"h": m1["high"].to_numpy()[g], "k": tday[g]}).groupby("k")["h"].max()
+    ah = pd.Series(tday).map(A).to_numpy()
+    return _rompe(m1, ah, np.full(len(ah), np.nan), lambda d: {1}, ini_janela=120, fim_janela=240, sair=565)
+
+
+def rompe_globex_baixo(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {-1})
+
+
 IDEIAS = {
+    "rompe-asia-londres": rompe_asia_londres, "rompe-globex-baixo": rompe_globex_baixo,
     "rg-1030": rg_1030, "rg-1200": rg_1200, "rg-sai12": rg_sai12, "rg-semteto": rg_semteto,
     "rompe-globex-2lados": rompe_globex_2lados, "rompe-globex-sem-regime": rompe_globex_sem_regime, "rompe-pdh-reg": rompe_pdh_reg,
     "abertura-queda-reg": abertura_queda_reg, "rompe-globex-reg": rompe_globex_reg, "ultima-hora-reg": ultima_hora_reg,

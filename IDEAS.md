@@ -2223,3 +2223,19 @@ Lote 14 (registado antes; ROBUSTEZ do #461 - NAO serve para escolher parametros)
 - **#465** #461 com a janela de entrada so ate as 10:30 (em vez de 11:00). **#466** janela ate as 12:00.
 - **#467** #461 a sair as 12:00 (em vez de 15:55). **#468** #461 sem o teto de 0.4 ATR no stop.
 - **#469 carteira #600 + #461**: a #600 (noite, IBS, virada do mes, com teto) cobre 16:00->9:30 e dias; o #461 cobre 9:30-15:55.
+Resultados lote 14: robustez do #461 - #465 (janela ate 10:30) PASSA +0.236R t 3.33; #466 (ate 12:00) PASSA +0.216R t 3.36; #467 (sai as
+12:00) +0.124R t 2.49 (segurar ate ao fecho conta); #468 (sem teto) PASSA +0.170R t 3.14. O #461 NAO depende da janela nem do teto.
+**#469 carteira #600 + #461: PASSA** 2416 trades (5.85/sem), +0.135R, t 5.09, win 48.8%, +40.8%/ano em media, TODOS os anos >= +17.8%
+(2019 +17.8, 2020 +87, 2021 +60, 2022 +29, 2023 +62, 2024 +22, 2025 +24, 2026 +23.5), ES +0.080R (t 3.14). Verificacoes: t semanal
+4.36; sem 2020 t 3.42; sem 2021 t 3.73; custos x2 +0.122R t 4.6; 1.a metade +0.188R (t 4.7), 2.a metade +0.082R (t 1.75);
+67% dos meses positivos, pior mes -11.8%, pior queda -23.2% (ate 3 trades abertas = 3% de risco); stops medianos 58/136/138/204 pts
+(todos cabem em 1 MNQ). AVISOS: o #461 foi escolhido depois do #455 e a #600 depois da #438 (vies de selecao); ~200 ideias NQ ja
+testadas; so a demo prova.
+
+Lote 15 (registado antes de correr):
+- **#470 rompe-asia-londres**: o mesmo mecanismo do #461 na sessao de Londres: 1.o fecho de 5m entre 2:00 e 4:00 NY acima do maximo
+  da Asia (18:00-2:00) -> long; stop no minimo desde as 2:00 - 1 tick (salta se > 0.4 ATR); sai as 9:25. Hipotese: o inventario da
+  sessao anterior e quebrado por procura real na sessao seguinte (Londres em vez de NY).
+- **#471 rompe-globex-baixo**: espelho do #461 em short (sem regime): fecho de 5m (9:30-11:00) abaixo do minimo Globex -> short, stop no
+  maximo desde as 9:30 + 1 tick, sai as 15:55. Mede se o #461 e so "o NQ sobe".
+- **#472 carteira #469 + #470**.
