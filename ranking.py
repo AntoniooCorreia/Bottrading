@@ -43,7 +43,7 @@ def metricas(run: dict, tr: list) -> dict:
         "num": run["params"]["num"], "nota": run["params"].get("nota", ""), "variant": run["variant"],
         "passa": str(run.get("verdict", "")).startswith("PASSA"), "n": n, "t": round(t, 2),
         "r_trade": round(float(r.mean()), 3), "win": round(float((r > 0).mean() * 100), 1),
-        "por_semana": round(n / semanas, 2), "pct_ano": round(float(anos.mean()), 1), "pior_ano": round(float(anos.min()), 1),
+        "por_semana": round(n / semanas, 2), "pct_ano": round(float(anos.mean()), 1), "total": round(float(r.sum()), 1), "por_ano": {str(k): round(float(v), 1) for k, v in anos.items()}, "pior_ano": round(float(anos.min()), 1),
         "meses": len(meses), "meses_neg": round(float((meses < 0).mean() * 100), 1),
         "meses_neg_3": round(float((meses < MES_NEG_MAX).mean() * 100), 1),
         "meses_pos_3": round(float((meses >= MES_POS_MIN).mean() * 100), 1),
