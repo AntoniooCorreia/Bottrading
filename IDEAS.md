@@ -2115,3 +2115,24 @@ Resultados #334-#337 (2019-2026, futuros MNQ; ES confirmacao). Todas REPROVADAS:
   depois de sexta negativa). Virar o sinal agora seria escolher depois de ver: se alguem o testar, tem de levar esse aviso.
 - #336 carteira #420 + #334 + #335: +0.050R/1843, t 2.36, pior ano -3.5%; #337 carteira #438 + #334 + #335: +0.063R/1937, t 2.79,
   pior ano -0.2%. As pernas sem vantagem so diluem a #420/#438.
+
+## 2026-12-05 01:30 agente EXTRA NQ (faixa #600-#699; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: afinar a #438 (intra:noite-reg + swing:nq-ibs-cash-allreg-1h + intra:tom-curto) para os stops CABEREM em 1 MNQ (fraqueza b)
+e dar-lhe uma perna para o regime de baixa (fraqueza c). Medido antes de correr (so stops, sem resultados): % de trades com stop > 250
+pts: noite-reg 9%, tom-curto 7%, IBS 31%; stop mediano em 2026: noite 248, tom 242, IBS 342 pts (o IBS ja nao cabe em 2025-26).
+TETO = o maior stop que cabe em 1 micro a 1% de 50 000 USD: NQ 250 pts (MNQ 2 USD/pt), ES 100 pts (MES 5 USD/pt). Nao e um
+parametro escolhido: e a regra da conta. Mecanica nova no mix_lab: sufixo "^teto" = stop = min(stop normal, TETO) (o risco de 1R passa
+a ser o stop com teto; nas pernas intraday o stop fica ao preco, no IBS via run_positions(max_risk)); sufixo "^salta" = a trade com
+stop normal > TETO nao e feita (o risco e conhecido na entrada: sem lookahead).
+- **#600 carteira #438 com teto** (todas as pernas ^teto, max 3). Hipotese: a deriva da noite / IBS / virada do mes sao premios
+  pequenos e frequentes; com volatilidade alta o stop apertado vai ser tocado mais vezes (pior win rate), mas como so 7-31% das trades
+  sao afetadas a vantagem deve sobreviver. Mede quanto custa caber em MNQ.
+- **#601 carteira #438 a saltar** (todas as pernas ^salta, max 3). Hipotese alternativa: em volatilidade muito alta (stop > 250) nao se
+  opera (Moreira e Muir 2017: menos exposicao quando a volatilidade e alta melhora o retorno por unidade de risco). Perde trades.
+- **#602 noite-bear-tend20** (perna para o regime de BAIXA; Moskowitz, Ooi e Pedersen 2012: momento de serie temporal tambem a 1 mes):
+  regime de baixa (fecho das 16:00 abaixo da media dos 200 fechos das 16:00) MAS fecho das 16:00 acima da media dos ultimos 20 fechos
+  das 16:00 (recuperacao de curto prazo) -> long na abertura das 16:00 (seg-qui), sai na abertura das 9:30; stop 0.5 ATR diario com
+  teto (250 NQ / 100 ES). Complementa a noite-reg (que so opera acima da media de 200). Nota: #445 (baixa + dia que desceu) deu
+  -0.032R: aqui a condicao e o contrario (tendencia curta a subir), escolhida pelo fundamento de momento, nao pelo #445.
+- **#603 carteira #600 + #602** (fixada antes de ver as pernas).
+Se uma carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2, stop mediano por perna).
