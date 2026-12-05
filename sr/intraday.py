@@ -25,7 +25,7 @@ def tempo(m1: pd.DataFrame) -> dict:
     return {"mins": mins, "dia": dia, "tday": tday, "dow": np.asarray(ny.dayofweek)}
 
 
-def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float = 4.0) -> pd.DataFrame:
+def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float = 4.0, return_open: bool = False) -> pd.DataFrame:
     o, h, l = (m1[k].to_numpy() for k in ("open", "high", "low"))
     n = len(m1)
     out, livre = [], 0
@@ -35,7 +35,8 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
         risco = abs(ent - stop)
         if not np.isfinite(risco) or risco <= 0 or risco < min_risk_cost * custo or (lado * (ent - stop)) <= 0:
             continue
-        i_fim = min(int(i_fim), n - 1)
+        aberta = int(i_fim) >= n   # demo: a saida ainda nao chegou
+        i_fim = n if aberta else min(int(i_fim), n - 1)
         saida, j_out, motivo = None, i_fim, "tempo"
         for j in range(i, i_fim):
             if j > i:   # abertura para la do stop/alvo
@@ -47,6 +48,12 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
                 saida, j_out, motivo = stop, j, "stop"; break
             if np.isfinite(alvo) and ((lado == 1 and h[j] >= alvo) or (lado == -1 and l[j] <= alvo)):
                 saida, j_out, motivo = alvo, j, "alvo"; break
+        if saida is None and aberta:
+            if return_open:
+                out.append({"t0": m1.index[i], "t1": None, "lado": lado, "ent": ent, "stop": stop, "alvo": alvo,
+                            "saida": None, "R": None, "risco": risco, "motivo": None})
+            livre = n
+            continue
         if saida is None:
             saida = o[i_fim]
         R = lado * (saida - ent) / risco - custo / risco

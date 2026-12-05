@@ -219,6 +219,86 @@ def t285_trades(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
     return rows
 
 
+# ---------------------------------------------------------------- #431 carteira (pedido do Antonio, 2026-12-05 00:26)
+START431 = pd.Timestamp("2026-12-05T00:30:00Z")
+T429 = dict(regime200=True, so_long=True, sweep5=True, modelo_dol=True, bias_fvg1h=True, iguais=True, pd_filtro=False,
+            gap_tfs=(5, 15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2, dol_max=3.0, max_risk=80.0)
+
+
+def historico_59(m1: pd.DataFrame, h1: pd.DataFrame) -> pd.DataFrame:
+    """Como historico_1m, mas com ~300 dias de 1h (o regime precisa de 200 fechos das 16:00) e cada vela de 1h marcada no seu
+    ultimo minuto (HH:59): assim o fecho da vela das 15:00 conta como o fecho das 16:00 (vela das 15:59), como no backtest de 1m."""
+    antes = h1[h1.index < m1.index[0]][["open", "high", "low", "close"]].iloc[-24 * 300:].copy()
+    antes.index = antes.index + pd.Timedelta(minutes=59)
+    antes = antes[antes.index < m1.index[0]]
+    return pd.concat([antes, m1[["open", "high", "low", "close"]]]).sort_index()
+
+
+def t431_trades(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
+    """#431 (passa o criterio 2019-2026: t 3.86, +0.088R, 5 trades/semana, win 52%, +23%/ano; inflacionada pela escolha da perna SMC).
+    3 pernas, cada uma 1 trade de cada vez e 1% de risco: noite com regime, IBS sem regime (#321), SMC so longs a favor do regime (#429)."""
+    from sr.intra_ideas import noite_reg
+    from sr.intraday import simular
+    mm = historico_59(m1, h1)
+    rows = []
+    # perna 1: noite (16:00 -> 9:30) com regime
+    tr = simular(mm, noite_reg(mm), FUT_COST["nq"], return_open=True)
+    for _, r in tr.iterrows():
+        t0 = pd.Timestamp(r["t0"]).tz_convert("UTC")
+        if t0 < START431:
+            continue
+        t1 = None if r["t1"] is None or pd.isna(r["t1"]) else pd.Timestamp(r["t1"]).tz_convert("UTC")
+        motivo = None if t1 is None else ("stop" if r["motivo"] == "stop" else "abertura das 9:30 (fim da noite)")
+        porque = (f"#431 noite: long no fecho das 16:00 NY com o NQ acima da media dos ultimos 200 fechos das 16:00 (regime de alta); "
+                  f"sai na abertura das 9:30. Stop 0.5 ATR diario ({r['risco']:.1f} pontos), risco 1%.")
+        rows.append(_row(f"#431n|{t0.isoformat()}", "#431 noite (16:00-9:30)", t0, t1, 1, r["ent"], r["stop"], None, r["saida"],
+                         None if t1 is None else float(r["R"]), motivo, r["risco"], "1m",
+                         {"porque": porque, "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R.",
+                          "estrutura": "Deriva da noite: o retorno do NQ concentra-se fora da sessao cash (Lou, Polk e Skouras 2019).",
+                          "modelo": "Entrada no fecho das 16:00 NY, saida na abertura das 9:30; so seg-qui, so em regime de alta.",
+                          "obs": "Perna mais frequente da #431 (2019-2026: +0.060R por trade, win 55%, 2.75 por semana)."},
+                         velas(m1, t0 - pd.Timedelta(hours=6), (t1 or m1.index[-1]) + pd.Timedelta(hours=1))))
+    # perna 2: IBS da sessao cash < 0.2 as 16:00, sem regime (#321)
+    fn, tf, st, tp, mh = IDEAS["nq-ibs-cash-allreg-1h"]
+    tr, cur = run_positions(h1, fn(h1), st, SPEC["nq"]["cost_pts"], FUT_COST["nq"], tp, mh, return_open=True)
+    utc = lambda t: pd.Timestamp(t).tz_localize("UTC") if pd.Timestamp(t).tzinfo is None else pd.Timestamp(t).tz_convert("UTC")
+    lst = [(utc(t.time), utc(t.exit), int(t.dir), t.entry_px, t.stop_px, t.exit_px, float(t.R_fut), t.risk_pts) for t in tr.itertuples()]
+    if cur is not None:
+        lst.append((utc(cur["t"]), None, int(cur["d"]), cur["entry"], cur["stop0"], None, None, cur["risk"]))
+    for (t0, t1, d, ent, sl, sai, R, risco) in lst:
+        if t0 < START431:
+            continue
+        motivo = None if t1 is None else ("stop" if abs(sai - sl) < 1e-6 else "IBS > 0.7 as 16:00 ou 115 velas")
+        rows.append(_row(f"#431i|{t0.isoformat()}", "#431 IBS 16:00", t0, t1, d, ent, sl, None, sai, R, motivo, risco, "1h",
+                         {"porque": f"#431 IBS: a sessao cash fechou no fundo do seu range (IBS < 0.2) as 16:00 NY: compra a queda. "
+                                    f"Stop 3 ATR de 1h ({risco:.1f} pontos), risco 1%.",
+                          "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {R:+.2f}R."},
+                         velas(h1, t0 - pd.Timedelta(hours=60), (t1 or utc(h1.index[-1])) + pd.Timedelta(hours=15))))
+    # perna 3: SMC so longs a favor do regime (#429)
+    tr = backtest_cont(mm, FUT_COST["nq"], return_open=True, **T429)
+    for _, r in tr.iterrows():
+        t0 = pd.Timestamp(r["entry_time"]).tz_convert("UTC")
+        if t0 < START431:
+            continue
+        t1 = pd.Timestamp(r["exit_time"]).tz_convert("UTC") if r["exit_time"] is not None and not pd.isna(r["exit_time"]) else None
+        motivo = None
+        if t1 is not None:
+            motivo = "stop" if abs(r["saida"] - r["sl"]) < 1e-6 else "alvo (DOL)" if abs(r["saida"] - r["tp"]) < 1e-6 else "tempo (fim da sessao)"
+        porque = (f"#431 SMC long ({r['sessao']}): regime de alta, stophunt de um fundo de 5m dentro do gap sponsored de {int(r['gap_tf'])}m "
+                  f"({r['gap_lo']:.2f}-{r['gap_hi']:.2f}), displacement + IFVG de 1m. SL na wick ({r['risk_pts']:.1f} pontos); "
+                  f"alvo no DOL {r['tp']:.2f} ({abs(r['tp'] - r['ent']) / r['risk_pts']:.1f}R).")
+        modelo = ("SMC #429: bias do FVG de 1h, so longs com o NQ acima da media de 200 fechos das 16:00; key level = gap sponsored de "
+                  "5m/15m/30m/1h; stophunt de um fundo de 5m; IFVG de 1m com displacement; DOL = liquidez ou relative equal highs a 1R-3R.")
+        fic = _ficha(mm, r, porque, modelo, t1 is None)
+        rows.append(_row(f"#431s|{t0.isoformat()}", "#431 SMC long", t0, t1, 1, r["ent"], r["sl"], r["tp"],
+                         None if t1 is None else r["saida"], None if t1 is None else float(r["R"]), motivo, r["risk_pts"], "1m",
+                         {"porque": porque, "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R.",
+                          "estrutura": fic["estrutura"], "modelo": fic["modelo"], "obs": fic["obs"]},
+                         velas(m1, pd.Timestamp(r["toque"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
+                         zonas={"liq": None, "ifvg": None, "cond": [f"{int(r['gap_tf'])}m", float(r["gap_lo"]), float(r["gap_hi"])]}))
+    return rows
+
+
 def _ficha(m1: pd.DataFrame, r, porque: str, modelo: str, aberta: bool) -> dict:
     """Porque da entrada, estrutura do mercado, entry model e observacao do Claude (sr/ficha.py), como na Revisao de trades."""
     from sr.ficha import Contexto, ficha
@@ -258,7 +338,7 @@ def main():
     d1 = com_abertura(d1[d1.index.dayofweek < 5])
     h1 = com_abertura(yahoo("60m", "730d"))
     m1 = yahoo("1m", "7d").iloc[:-1]
-    rows = c22_trades(d1, h1) + t285_trades(m1, h1)   # C22 + #285 SMC (2026-12-03; #258/#254/#250 sairam da demo)
+    rows = c22_trades(d1, h1) + t285_trades(m1, h1) + t431_trades(m1, h1)   # C22 + #285 SMC + carteira #431 (2026-12-05)
     fechadas = [r for r in rows if r["status"] == "closed"]
     saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
     print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")
@@ -269,6 +349,10 @@ def main():
                if f"C22 {i}" in abertas else "sem sinal"} for i in C22]
     estado.append({"estrategia": "#285 SMC 3-8R (ver ao vivo)", "agora": "em trade" if "#285 SMC 3-8R (ver ao vivo)" in abertas else
                    "espera gap de 15m/30m/1h + IFVG de 1m a favor da estrutura: Londres 7:00-10:00, NY 14:30-17:00, Asia 01:00-04:00 (Lisboa)"})
+    for nome, espera in (("#431 noite (16:00-9:30)", "entra as 16:00 NY (21:00 Lisboa) seg-qui se o NQ estiver acima da media de 200 fechos"),
+                         ("#431 IBS 16:00", "entra as 16:00 NY se a sessao cash fechar no fundo do range (IBS < 0.2)"),
+                         ("#431 SMC long", "espera stophunt + gap sponsored + IFVG de 1m, so longs em regime de alta")):
+        estado.append({"estrategia": nome, "agora": "em trade" if nome in abertas else espera})
     px = float(m1["close"].iloc[-1])
     supa.set_state("nq_live", {"px": round(px, 2), "at": m1.index[-1].isoformat(), "abertura_dia": round(float(d1["open"].iloc[-1]), 2),
                                "fecho_ontem": round(float(d1["close"].iloc[-2]), 2), "dia": str(hoje.date()), "fonte": FONTE,

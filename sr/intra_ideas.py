@@ -119,8 +119,12 @@ def noite(m1):
     prox = {dias[k]: dias[k + 1] for k in range(len(dias) - 1)}
     out = []
     for d, i in p1600.items():
-        if dow[i] == 4 or d not in prox or not np.isfinite(a[i]):
+        if dow[i] == 4 or not np.isfinite(a[i]):
             continue   # sexta: nao segura o fim de semana
+        if d not in prox:
+            if i > p930.get(dias[-1], -1) if dias else True:   # demo: 16:00 de hoje sem 9:30 de amanha nos dados -> fica aberta
+                out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, len(o)))
+            continue
         j = p930.get(prox[d])
         if j is None or j <= i or (j - i) > 24 * 60:
             continue

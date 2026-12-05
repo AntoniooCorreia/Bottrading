@@ -2016,3 +2016,10 @@ os das :03 #326-#399). Registado antes de correr. Regime = fecho das 16:00 acima
 - **#437 gap-baixo-reg**: abertura das 9:30 pelo menos 0.25 ATR diario abaixo do fecho das 16:00 de ontem, com regime -> long na
   abertura das 9:30, sai as 16:00, stop 0.5 ATR. Hipotese: sobre-reacao da noite revertida na sessao cash em tendencia de alta.
 - **#438 carteira #420 + tom-curto**; **#439 carteira #420 + noite-sexta-reg**.
+Resultados lote 8 (#433-#439): #433 noite-sexta-reg +0.031R/276 t 0.67; #434 noite-18h-reg +0.031R/1117 t 1.48 (ES 0.000: a hora
+16:00-18:00 tem metade da deriva); #435 dia-reg (controlo) +0.034R/1404 t 1.35, ES -0.003; #436 tom-curto +0.312R/94 t 1.53
+(stop 138 pts: cabe em MNQ); #437 gap-baixo-reg +0.066R/281 t 1.10, ES -0.043. Todas REPROVADAS sozinhas.
+Carteiras: #438 (#420 + tom-curto) **PASSA**: 1715 trades, +0.091R, t 3.75, win 53%, +19.6%/ano, pior ano -0.6%, ES +0.054R (t 2.2),
+todos os stops cabem em MNQ. #439 (#420 + fim de semana) PASSA: +0.072R t 3.46, mas pior ano -12.1% (pior que a #420).
+2026-12-05 00:30: a #431 entrou na demo #D5 (pedido do Antonio). Nesse momento o NQ estava ~2.5% abaixo da media dos 200 fechos das
+16:00: as pernas noite e SMC (precisam de regime de alta) ficam paradas; so a perna IBS pode entrar.
