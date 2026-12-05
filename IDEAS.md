@@ -2024,6 +2024,23 @@ todos os stops cabem em MNQ. #439 (#420 + fim de semana) PASSA: +0.072R t 3.46, 
 2026-12-05 00:30: a #431 entrou na demo #D5 (pedido do Antonio). Nesse momento o NQ estava ~2.5% abaixo da media dos 200 fechos das
 16:00: as pernas noite e SMC (precisam de regime de alta) ficam paradas; so a perna IBS pode entrar.
 
+## 2026-12-05 00:40 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: pernas NOVAS para a carteira #420 (noite-reg 16:00->9:30 + IBS nas 16:00) em horas DIFERENTES (sessao cash 9:30-16:00) e,
+duas delas, no regime de BAIXA (quando a #420/#431 fica parada, como agora: NQ abaixo da media dos 200 fechos das 16:00).
+Motor sr/intraday.py (stops ao preco). Regime = fecho das 16:00 de ONTEM acima/abaixo da media dos ultimos 200 fechos das 16:00.
+ATR = ATR diario de 14 dias ja fechados. Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#500 manha-queda-reg** (procura de liquidez na abertura, Heston/Korajczyk/Sadka 2010; comprar quedas em tendencia de alta):
+  regime de alta; se o fecho da vela das 9:59 ficar pelo menos 0.25 ATR abaixo da abertura das 9:30 -> long na abertura das 10:00;
+  stop = minimo 9:30-10:00 - 0.05 ATR; sem alvo; sai na abertura das 16:00. 1 por dia.
+- **#501 dia-baixa-short** (Kelly e Clark 2011 / Cliff, Cooper e Gulen 2008: o retorno da sessao do dia e ~0 ou negativo; com a
+  tendencia de prazo maior para baixo - momento de serie temporal - deve ser negativo): regime de BAIXA -> short na abertura das 9:30,
+  sai na abertura das 16:00; stop 0.5 ATR. Espelho do controlo #435 (dia-reg, +0.034R em alta) para o regime em que a #420 nao opera.
+- **#502 gap-cima-short** (Branch e Ma 2012: correlacao negativa entre o retorno da noite e o do dia seguinte; o gap de alta e
+  corrigido na sessao cash): qualquer regime; abertura das 9:30 pelo menos 0.25 ATR ACIMA do fecho das 16:00 de ontem -> short na
+  abertura das 9:30, sai na abertura das 16:00; stop 0.5 ATR. (Complemento do #437 gap-baixo-reg, que era long.)
+- **#503 carteira #420 + #500 + #501 + #502** (mix_lab, 1% cada, max 3 abertas; fontes intra:noite-reg, swing:nq-ibs-cash-allreg-1h,
+  intra:manha-queda-reg, intra:dia-baixa-short, intra:gap-cima-short). Fixada antes de ver as pernas. Se passar: robustez (t semanal,
+  sem 2020, metades, custos x2).
 ## 2026-12-05 00:40 (chat) lote 9 - #440-#444 (o NQ esta agora ABAIXO da media de 200 fechos das 16:00: faltam pernas para esse regime).
 Registado antes de correr. Regime de baixa = fecho das 16:00 de ontem abaixo da media dos ultimos 200 fechos das 16:00.
 - **#440 dia-bear-short**: short na abertura das 9:30 em regime de baixa, sai na abertura das 16:00, stop 0.5 ATR diario. Hipotese:
@@ -2034,6 +2051,12 @@ Registado antes de correr. Regime de baixa = fecho das 16:00 de ontem abaixo da 
 - **#443 carteira #438 + SMC #429** (= #431 + tom-curto).
 - **#444 carteira #438 + dia-bear-short** (uma perna para o regime de baixa; so entra se #440 for positivo no NQ e no ES - se nao,
   corre na mesma e fica registado).
+Resultados #500-#503 (2019-2026, futuros MNQ; ES confirmacao). Todas REPROVADAS:
+- #500 manha-queda-reg: -0.383R/189, t -2.88, win 15%, stop 31 pts; ES -0.010R. 160 de 189 batem no stop: a queda da abertura continua.
+- #501 dia-baixa-short: -0.003R/370 (0.9/sem), t -0.07, win 45%, stop 200 pts; ES -0.006R. A sessao cash e ~0 tambem em baixa.
+- #502 gap-cima-short: +0.037R/546 (1.3/sem), t 0.81, win 43%, stop 137 pts; ES -0.016R.
+- #503 carteira #420 + #500/#501/#502: +0.027R/2726, t 1.34, pior ano -33.9% (2024). Pernas sem vantagem estragam a #420.
+Leitura: a sessao cash do NQ (9:30-16:00) continua sem vantagem mecanica simples, em alta e em baixa; a deriva e da noite.
 Resultados lote 9: #440 dia-bear-short -0.003R/370 t -0.07 (REPROVADA); #441 noite-bear-short +0.082R/132 t 1.29, win 56%, ES +0.049R
 (REPROVADA, pequena); #442 (#429 + tolerancia) +0.070R/738 t 1.38 (REPROVADA; o #429 dava +0.122R/464); #443 carteira #438 + SMC
 #429: **PASSA** 2174 trades (5.3/sem), +0.099R, t 4.20, win 51%, +26.9%/ano, TODOS os anos positivos (pior +2.4%), ES +0.021R

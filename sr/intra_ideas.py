@@ -495,6 +495,58 @@ def noite_bear_short(m1):
     return out
 
 
+# ---------------------------------------------------------------- #500-#502 (agente extra 2026-12-05): pernas na sessao cash
+def _reg_ontem(m1, T):
+    """dict dia -> True (alta) / False (baixa) com o fecho das 16:00 de ONTEM vs a media dos ultimos 200 fechos das 16:00."""
+    c16 = _c16(m1, T)
+    ma = c16.rolling(200).mean()
+    up = (c16 > ma).astype(float).where(ma.notna()).shift(1)
+    return {d: bool(v) for d, v in zip(c16.index, up.to_numpy()) if v == v}
+
+
+def manha_queda_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    reg = _reg_ontem(m1, T)
+    p930, p10, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 600), _primeiro(mins, dia, 960)
+    out = []
+    for d, i0 in p930.items():
+        i1 = p10.get(d)
+        if i1 is None or i1 - i0 != 30 or d not in p16 or not reg.get(d, False) or not np.isfinite(a[i1]):
+            continue
+        if c[i1 - 1] <= o[i0] - 0.25 * a[i1]:
+            out.append((i1, 1, o[i1], l[i0:i1].min() - 0.05 * a[i1], NAN, p16[d]))
+    return out
+
+
+def dia_baixa_short(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    reg = _reg_ontem(m1, T)
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    return [(i, -1, o[i], o[i] + 0.5 * a[i], NAN, p16[d]) for d, i in p930.items()
+            if reg.get(d) is False and d in p16 and np.isfinite(a[i])]
+
+
+def gap_cima_short(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    ant = c16.shift(1).to_dict()
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    out = []
+    for d, i in p930.items():
+        x = ant.get(d, np.nan)
+        if d not in p16 or not np.isfinite(a[i]) or not np.isfinite(x):
+            continue
+        if o[i] >= x + 0.25 * a[i]:
+            out.append((i, -1, o[i], o[i] + 0.5 * a[i], NAN, p16[d]))
+    return out
+
+
 def noite_bear_dip(m1):
     T, o, h, l, c = _base(m1)
     mins, dia, dow = T["mins"], T["dia"], T["dow"]
@@ -535,6 +587,7 @@ def noite_reg50(m1):
 
 
 IDEIAS = {
+    "manha-queda-reg": manha_queda_reg, "dia-baixa-short": dia_baixa_short, "gap-cima-short": gap_cima_short,
     "noite-reg100": noite_reg100, "noite-reg50": noite_reg50,
     "noite-bear-dip": noite_bear_dip, "orb5-long-reg": orb5_long_reg,
     "dia-bear-short": dia_bear_short, "noite-bear-short": noite_bear_short,
