@@ -906,7 +906,9 @@ def _rg2l_range(m1, estreito):
     G = pd.DataFrame({"h": m1["high"].to_numpy()[g], "l": m1["low"].to_numpy()[g], "k": tday[g]}).groupby("k").agg(h=("h", "max"), l=("l", "min"))
     rg = G["h"] - G["l"]
     med = rg.rolling(20).median().shift(1)
-    sel = set(rg.index[((rg < med) if estreito else (rg > med)).to_numpy()])
+    sel_t = set(rg.index[((rg < med) if estreito else (rg > med)).to_numpy()])
+    cash = (mins >= 570) & (mins < 960)   # so velas da sessao cash: ai o dia de negociacao e o dia de calendario coincidem
+    sel = set(T["dia"][cash & np.isin(tday, list(sel_t))])   # tday e dia podem vir em unidades diferentes (ms/us)
     gh, gl = _globex(m1, T)
     return _rompe(m1, gh, gl, lambda d: {1, -1} if d in sel else set())
 
