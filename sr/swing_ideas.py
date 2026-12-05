@@ -1047,6 +1047,107 @@ def hi20_16_1h(b: pd.DataFrame) -> pd.Series:
     return _cash16_signals(b, _on16(b, last, ent), _on16(b, last, ext))
 
 
+# ---------------- NQ 2026-12-05 (agente, registadas em IDEAS.md antes de correr): #330-#333 ----------------
+
+def noite_lowvol_1h(b: pd.DataFrame) -> pd.Series:
+    """#330, 1h NY. No fecho da vela que acaba as 16:00 (seg a qui): regime16 e desvio padrao dos ultimos 20 retornos dos
+    fechos das 16:00 < mediana desse desvio nos ultimos 250 fechos das 16:00 -> long; sai no fecho da vela das 08:00 NY.
+    Stop 3 ATR de 1h (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    c16 = b["close"][last]
+    v20 = c16.pct_change().rolling(20).std()
+    low = (v20 < v20.rolling(250).median()).to_numpy()
+    lowv = _on16(b, last, low)
+    dow = np.asarray(ny.dayofweek)
+    pos, cur = np.zeros(len(b), dtype=int), 0
+    for i in range(len(b)):
+        if cur == 1 and h[i] == 8:
+            cur = 0
+        elif cur == 0 and last[i] and dow[i] <= 3 and reg[i] and lowv[i]:
+            cur = 1
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def fimdesemana_1h(b: pd.DataFrame) -> pd.Series:
+    """#331, 1h NY. No fecho da vela que acaba as 16:00 do ultimo dia de cash da semana (o dia de cash seguinte e de outra
+    semana) e regime16 -> long; sai no fecho da vela das 08:00 NY do dia de negociacao seguinte. Stop 3 ATR de 1h (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    li = np.flatnonzero(last)
+    wk = np.asarray((ny.normalize() - pd.to_timedelta(ny.dayofweek, unit="D")).asi8)
+    endwk = np.zeros(len(b), dtype=bool)
+    for a, c in zip(li[:-1], li[1:]):
+        endwk[a] = wk[c] != wk[a]
+    pos, cur = np.zeros(len(b), dtype=int), 0
+    for i in range(len(b)):
+        if cur == 1 and h[i] == 8:
+            cur = 0
+        elif cur == 0 and last[i] and endwk[i] and reg[i]:
+            cur = 1
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def _cash_hl_days(b: pd.DataFrame, cash: np.ndarray, day: np.ndarray):
+    """Maximo e minimo cash do dia de cash ANTERIOR e do anterior a esse, conhecidos em cada vela (so passado)."""
+    hi = b["high"].where(cash).groupby(day).transform("max")
+    lo = b["low"].where(cash).groupby(day).transform("min")
+    dd = pd.DataFrame({"d": day, "hi": hi.to_numpy(), "lo": lo.to_numpy()}).dropna().groupby("d").first()
+    p1 = dd.shift(1)
+    p2 = dd.shift(2)
+    m1h = pd.Series(day).map(p1["hi"]).to_numpy()
+    m1l = pd.Series(day).map(p1["lo"]).to_numpy()
+    m2h = pd.Series(day).map(p2["hi"]).to_numpy()
+    m2l = pd.Series(day).map(p2["lo"]).to_numpy()
+    return m1h, m1l, m2h, m2l
+
+
+def inside_break_15m(b: pd.DataFrame) -> pd.Series:
+    """#332, 15m NY. Ontem (sessao cash 09:30-16:00) foi dia interior face a anteontem. Hoje, no fecho de uma vela que comeca
+    entre as 09:45 e as 15:30, fecho > maximo cash de ontem e regime16 -> long (1 por dia); sai no fecho da vela que acaba as
+    16:00. Stop 3 ATR de 15m (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    mins = h * 60 + m
+    cash = (mins >= 570) & (mins < 960)
+    m1h, m1l, m2h, m2l = _cash_hl_days(b, cash, day)
+    with np.errstate(invalid="ignore"):
+        inside = (m1h < m2h) & (m1l > m2l)
+    cv = b["close"].to_numpy()
+    pos, cur, used, cur_day = np.zeros(len(b), dtype=int), 0, False, None
+    for i in range(len(b)):
+        if day[i] != cur_day:
+            cur_day, used = day[i], False
+        if cur == 1:
+            if last[i]:
+                cur = 0
+        elif not used and 585 <= mins[i] <= 930 and reg[i] and inside[i] and cv[i] > m1h[i]:
+            cur, used = 1, True
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+def gapup_go_15m(b: pd.DataFrame) -> pd.Series:
+    """#333, 15m NY. Fecho da vela das 09:30: abertura das 09:30 >= 0.3% acima do fecho das 16:00 anterior, fecho da vela >
+    abertura da vela e regime16 -> long; sai no fecho da vela que acaba as 16:00. Stop 3 ATR de 15m (motor)."""
+    ny, h, m, day, last = _ny_parts(b)
+    reg = _regime16(b, last)
+    pc = _prev_close16(b, last)
+    o, cv = b["open"].to_numpy(), b["close"].to_numpy()
+    first = (h == 9) & (m == 30)
+    pos, cur = np.zeros(len(b), dtype=int), 0
+    for i in range(len(b)):
+        if cur == 1:
+            if last[i]:
+                cur = 0
+        elif first[i] and reg[i] and pc[i] == pc[i] and (o[i] - pc[i]) / pc[i] >= 0.003 and cv[i] > o[i]:
+            cur = 1
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
 IDEAS = {
     "trend-sma100-d": (trend_sma100, "1d", 3.0, 0.0, 0),
     "rsi2-dip-d": (rsi2_dip, "1d", 3.0, 0.0, 10),
@@ -1090,6 +1191,10 @@ IDEAS = {
     "nq-ibs2d-1h": (ibs2d_1h, "1h", 3.0, 0.0, 0),
     "nq-gapdown-big-15m": (gapdown_big_15m, "15m", 3.0, 0.0, 0),
     "nq-hi20-16-1h": (hi20_16_1h, "1h", 3.0, 0.0, 0),
+    "nq-noite-lowvol-1h": (noite_lowvol_1h, "1h", 3.0, 0.0, 0),
+    "nq-fimdesemana-1h": (fimdesemana_1h, "1h", 3.0, 0.0, 0),
+    "nq-inside-break-15m": (inside_break_15m, "15m", 3.0, 0.0, 0),
+    "nq-gapup-go-15m": (gapup_go_15m, "15m", 3.0, 0.0, 0),
     # crypto (2026-11-18, registadas antes de correr): tendencia so long, para spot na Kraken
     "k-donchian20-d": (donchian_long(20, 10), "1d", 3.0, 0.0, 0),
     "k-sma100-d": (sma_long(100), "1d", 3.0, 0.0, 0),
