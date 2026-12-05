@@ -2560,3 +2560,13 @@ mix_lab.juntar(mes_stop=) (por defeito nao mudam nada; pytest passa).
   Hipotese: corta a cauda dos meses maus (o objetivo e nenhum mes abaixo de -3%); custa os meses que recuperavam.
 - **#702 #511 + as duas**.
 Reportar win rate, R/trade, %/ano, pior mes, % meses < -3%, % meses >= +3%, mes mediano. AVISO: ~230 ideias NQ ja testadas.
+Resultados #700-#702 (2019-2026, futuros MNQ; base #511: win 46.3%, +0.124R, t 5.19, +52.8%/ano, pior mes -8.8%, meses < -3% 16.7%,
+meses >= +3% 51%, mes mediano +3.1%):
+- #700 parcial 1R: PASSA 3404 trades, win 53.1% (+7 pts), +0.081R, t 4.49, +34.4%/ano (-35%), pior ano +11.2%, pior mes -8.5%,
+  meses < -3% 11.5%, meses >= +3% 41.7%, mes mediano +2.2%; ES +0.035R. Mais win rate e menos meses maus, mas perde um terco do lucro.
+  Na pratica precisa de 2 MNQ a 0.5%: so 57% das trades tem stop <= 125 pts.
+- #701 paragem mensal -3%: PASSA mas PIOR: 2267 trades (corta 1/3), +34.1%/ano, meses < -3% sobe para 42.7% (a carteira toca -3%
+  em quase metade dos meses e depois recupera; parar congela esses meses entre -3% e -5%). Rejeitada.
+- #702 as duas: REPROVADA t 2.63, +16.2%/ano, pior ano -2.1%.
+Leitura: a paragem mensal nao serve com 8 trades/semana (o caminho normal do mes passa por -3%). A parcial troca lucro por win rate
+quase 1 para 1; e uma escolha de conforto, nao uma melhoria. Proximo: filtros de entrada que cortem as falsas ruturas.
