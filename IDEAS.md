@@ -2201,3 +2201,13 @@ hora NAO sobe. Carteiras intraday: #457 +0.030R t 1.09, #458 (sem SMC) +0.015R, 
 negativas #454/#456 matam a carteira; foram fixadas antes, por isso fica registado assim).
 Nota: corrigido um choque de nomes em sr/intra_ideas.py (_reg_ontem do agente vs o meu -> o meu passou a _reg_ontem_set); os
 resultados acima usaram a versao certa.
+
+## 2026-12-05 02:05 (chat) lote 13 - #460-#464: em torno do #455 (rompe o maximo da noite) para a carteira intraday da Lucid.
+Registado antes de correr. AVISO: a familia foi escolhida depois de ver o #455 -> resultados inflacionados.
+- **#460 rompe-globex-2lados**: #455 + o espelho: em regime de BAIXA, 1.o fecho de 5m (9:30-11:00) abaixo do minimo Globex -> short,
+  stop no maximo desde as 9:30 + 1 tick (salta se > 0.4 ATR), sai as 15:55. Hipotese: o inventario da noite funciona nos dois sentidos.
+- **#461 rompe-globex-sem-regime**: #455 sem o filtro de regime (long sempre). Mede quanto vale o regime.
+- **#462 rompe-pdh-reg**: regime de alta; 1.o fecho de 5m (9:30-11:00) acima do maximo da sessao cash de ontem (PDH) -> long, stop no
+  minimo desde as 9:30 - 1 tick (salta se > 0.4 ATR), sai as 15:55. Hipotese: rutura do maximo de ontem em tendencia = continuacao.
+- **#463 carteira intraday v2**: SMC #429 + orb5-long-reg + #455 + #462 (so pernas com hipotese de continuacao; max 3).
+- **#464** = #463 sem o SMC.

@@ -766,7 +766,66 @@ def ultima_hora_reg(m1):
     return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
 
 
+def _rompe(m1, nivel_hi, nivel_lo, lados_reg):
+    """1.o fecho de 5m (9:30-11:00) acima de nivel_hi (long) ou abaixo de nivel_lo (short); stop no extremo desde as 9:30 +-1 tick;
+    salta se o risco > 0.4 ATR; sai as 15:55. lados_reg(d) -> conjunto de lados permitidos nesse dia."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    out, feito, lo, hi = [], set(), {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
+            continue
+        ok = lados_reg(d)
+        if 1 in ok and np.isfinite(nivel_hi[k]) and c[k] > nivel_hi[k]:
+            feito.add(d); stop = lo[d] - 0.25
+            if o[k + 1] - stop <= 0.4 * a[k]:
+                out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+        elif -1 in ok and np.isfinite(nivel_lo[k]) and c[k] < nivel_lo[k]:
+            feito.add(d); stop = hi[d] + 0.25
+            if stop - o[k + 1] <= 0.4 * a[k]:
+                out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
+    return out
+
+
+def _globex(m1, T):
+    mins, tday = T["mins"], T["tday"]
+    g = (mins >= 1080) | (mins < 570)
+    G = pd.DataFrame({"h": m1["high"].to_numpy()[g], "l": m1["low"].to_numpy()[g], "k": tday[g]}).groupby("k").agg(h=("h", "max"), l=("l", "min"))
+    return pd.Series(tday).map(G["h"]).to_numpy(), pd.Series(tday).map(G["l"]).to_numpy()
+
+
+def rompe_globex_2lados(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    up = _reg_ontem_set(m1, T)
+    c16 = _c16(m1, T); dn = (c16 < c16.rolling(200).mean()).shift(1)
+    down = set(dn.index[dn.fillna(False).astype(bool).to_numpy()])
+    return _rompe(m1, gh, gl, lambda d: {1} if d in up else ({-1} if d in down else set()))
+
+
+def rompe_globex_sem_regime(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1})
+
+
+def rompe_pdh_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    P = pd.DataFrame({"h": h[cash], "d": dia[cash]}).groupby("d")["h"].max()
+    pdh = pd.Series(dia).map(P.shift(1)).to_numpy()
+    up = _reg_ontem_set(m1, T)
+    return _rompe(m1, pdh, np.full(len(c), np.nan), lambda d: {1} if d in up else set())
+
+
 IDEIAS = {
+    "rompe-globex-2lados": rompe_globex_2lados, "rompe-globex-sem-regime": rompe_globex_sem_regime, "rompe-pdh-reg": rompe_pdh_reg,
     "abertura-queda-reg": abertura_queda_reg, "rompe-globex-reg": rompe_globex_reg, "ultima-hora-reg": ultima_hora_reg,
     "opex-dia": opex_dia, "dia-dip-reg": dia_dip_reg, "nfp-dia": nfp_dia,
     "noite-bear-tend20": noite_bear_tend20,
