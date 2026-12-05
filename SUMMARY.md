@@ -35,7 +35,10 @@ Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-
   "look above and fail") -0.007R/1011, ES t -2.7: REPROVADA; #343 entrada no reteste do nivel +0.113R t 1.80 (pior que entrar a
   mercado); #344 sair ao voltar ao range +0.132R t 3.04, win 21% (pior que o #473: +0.185R t 3.55); #345 #474 + #342 t 3.80, pior ano
   -19.5% (PIOR que a #474: t 5.19, pior ano +11%). O #473 simples ja e o melhor da familia; fica a #474.
-  Total: ~240 ideias NQ (agente #247-#345 + chat #400-#480 + extra #500-#511, #600-#607).
+- 2026-12-05 (04h, agente #346-#349, ultima da noite): #346 #473 com fecho de 15m +0.126R t 2.54 (pior que o fecho de 5m); #347 rutura
+  de ontem so em dias NR4 (Crabel) -0.065R; #348 dia de tendencia as 13h +0.045R t 1.0: REPROVADAS. #349 #474 + as duas t 4.31, pior
+  ano +2.5% (PIOR que a #474). A tarde do NQ (12:00-15:55) continua sem vantagem mecanica. Fica a #474; o proximo passo e a demo.
+  Total: ~255 ideias NQ (agente #247-#349 + chat #400-#480 + extra #500-#515, #600-#611).
   (antes:~150 ideias NQ (agente #247-#333 + chat #400-#432).) So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
 - Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
 - Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.

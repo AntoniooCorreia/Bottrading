@@ -766,7 +766,7 @@ def ultima_hora_reg(m1):
     return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
 
 
-def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4, ini_janela=570, alvo_r=None):
+def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4, ini_janela=570, alvo_r=None, bar=5):
     """1.o fecho de 5m (9:30-11:00) acima de nivel_hi (long) ou abaixo de nivel_lo (short); stop no extremo desde as 9:30 +-1 tick;
     salta se o risco > 0.4 ATR; sai as 15:55. lados_reg(d) -> conjunto de lados permitidos nesse dia."""
     T, o, h, l, c = _base(m1)
@@ -778,7 +778,7 @@ def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4
     for k in np.nonzero((mins >= ini_janela) & (mins < fim_janela))[0]:
         d = dia[k]
         lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
-        if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
+        if d in feito or (mins[k] + 1) % bar or k + 1 >= n or not np.isfinite(a[k]):
             continue
         ok = lados_reg(d)
         if 1 in ok and np.isfinite(nivel_hi[k]) and c[k] > nivel_hi[k]:
@@ -1320,3 +1320,51 @@ def rompe_semana_2l(m1):
 
 
 IDEIAS.update({"rg2l-rvol": rg2l_rvol, "rompe-tarde-2l": rompe_tarde_2l, "rompe-semana-2l": rompe_semana_2l})
+
+
+# ---------------------------------------------------------------- #346-#348 (agente 04h 2026-12-05)
+def rg2l_15m(m1):
+    """#346: #473 com confirmacao por fecho de 15m (9:44, 9:59, ...) em vez de 5m."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1}, bar=15)
+
+
+def nr4_pdhl_2l(m1):
+    """#347: so dias em que a sessao cash de ontem foi NR4 (range mais pequeno de 4); rutura do PDH/PDL com a mecanica do #473."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    P = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    rg = P["h"] - P["l"]
+    nr4 = (rg <= rg.rolling(4).min()).shift(1).fillna(False).astype(bool)
+    ok = set(nr4.index[nr4.to_numpy()])
+    pdh = pd.Series(dia).map(P["h"].shift(1)).to_numpy(); pdl = pd.Series(dia).map(P["l"].shift(1)).to_numpy()
+    return _rompe(m1, pdh, pdl, lambda d: {1, -1} if d in ok else set())
+
+
+def dia_tendencia_13h(m1):
+    """#348: as 13:00, range 9:30-12:59 >= 0.6 ATR e fecho das 12:59 no quinto de cima (long) / de baixo (short); stop 0.25 ATR; sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    j = (mins >= 570) & (mins < 780)
+    M = pd.DataFrame({"h": h[j], "l": l[j], "d": dia[j]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    p13, f = _primeiro(mins, dia, 780), mapa_fim(T, 955)
+    out = []
+    for d, i in p13.items():
+        if d not in M.index or i < 1 or mins[i - 1] != 779 or not np.isfinite(a[i]):
+            continue
+        hi, lo = M.at[d, "h"], M.at[d, "l"]
+        r = hi - lo
+        if r < 0.6 * a[i] or r <= 0:
+            continue
+        pos = (c[i - 1] - lo) / r
+        if pos >= 0.8:
+            out.append((i, 1, o[i], o[i] - 0.25 * a[i], NAN, f[i]))
+        elif pos <= 0.2:
+            out.append((i, -1, o[i], o[i] + 0.25 * a[i], NAN, f[i]))
+    return out
+
+
+IDEIAS.update({"rg2l-15m": rg2l_15m, "nr4-pdhl-2l": nr4_pdhl_2l, "dia-tendencia-13h": dia_tendencia_13h})

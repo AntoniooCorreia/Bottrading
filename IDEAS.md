@@ -2491,3 +2491,13 @@ meanR > 0, t >= 3.0, ES >= 0. ATR = ATR diario de 14 dias fechados.
 - **#349 carteira #474 + #347 + #348** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
   intra:tom-curto^teto, intra:rompe-globex-2l, intra:nr4-pdhl-2l, intra:dia-tendencia-13h). Fixada antes de ver as pernas.
 Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, stop mediano e se cabe em 1 MNQ).
+Resultados #346-#349 (2019-2026, futuros MNQ; ES confirmacao):
+- #346 rg2l-15m: REPROVADA +0.126R/933 (2.3/sem), t 2.54, win 41%, stop 71 pts, pior ano -16.7% (2019); ES +0.085R (t 1.6). O fecho
+  de 15m entra mais tarde e com stop maior: o fecho de 5m do #473 esta certo.
+- #347 nr4-pdhl-2l: REPROVADA -0.065R/372 (0.9/sem), t -0.57, win 25%, stop 41 pts, pior ano -27.3% (2025); ES -0.006R. NR4 nao ajuda.
+- #348 dia-tendencia-13h: REPROVADA +0.045R/535 (1.3/sem), t 1.00, win 51%, stop 68 pts, pior ano -7.3% (2026); ES +0.048R (t 0.9).
+- #349 carteira #474 + #347 + #348: PASSA mas PIOR: 3779 trades (9.2/sem), +0.102R, t 4.31, +48.4%/ano, pior ano +2.5% (2025), pior
+  mes -19.2%, queda -32.3%; ES +0.062R (t 2.5). Robustez: t semanal 3.99 (#474 5.05), sem 2020 t 3.63, 1.a metade +0.132R t 3.76,
+  2.a +0.073R t 2.28 (custos x2 nao calculado: o pickle do mix_lab nao guarda o custo por trade). Fica a #474.
+Leitura: a tarde do NQ (12:00-15:55) continua sem vantagem mecanica (#339, #508, #513, #348) e os filtros de compressao (NR4, #477)
+nao acrescentam. A #474 continua a melhor; o passo seguinte e a demo, nao mais testes.
