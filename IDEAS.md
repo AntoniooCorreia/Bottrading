@@ -2377,3 +2377,25 @@ Resultados #508-#511 (2019-2026, futuros MNQ; ES confirmacao):
   (+0.107R t 2.88), custos x2 t 4.57 (4.65), regime de alta t 4.59 (4.78), baixa +0.154R t 2.47 (t 2.17); stops medianos 62-204 pts
   (cabem em 1 MNQ; maximo 441 pts nas pernas sem teto). NAO bate claramente a #474: o ganho na 2.a metade vem so do #510 (t 1.5, ES 0),
   e #508/#509 sao negativas. Fica a #474.
+
+## 2026-12-05 03:10 agente NQ - sessao agendada (03h; faixa #326-#399; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Base: #473 rompe-globex-2l (1.o fecho de 5m 9:30-11:00 fora do range Globex 18:00-9:30, stop no extremo desde as 9:30 +-1 tick, salta
+se risco > 0.4 ATR, sai 15:55). Diferente do que ja foi feito (#476-#480 alvo/range/PDH, #604-#607 vira/FOMC/ES, #508-#511 manha/
+eventos/retoma). AVISO: a familia de ruturas foi escolhida depois de ver o #455/#461/#473 -> resultados inflacionados; so a demo prova.
+Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#342 globex-falha** (perna NOVA, contraria; Dalton "look above and fail": um leilao que sai do range aceite e e rejeitado volta a
+  atravessar o range ate ao outro lado): nos dias em que houve o sinal do #473 (1.o fecho de 5m 9:30-11:00 fora do range Globex), o
+  1.o fecho de 5m seguinte (ate as 12:00) de volta DENTRO do range (abaixo do maximo Globex depois de rutura por cima, ou acima do
+  minimo depois de rutura por baixo) -> entra CONTRA a rutura na abertura seguinte; stop no extremo do dia desde as 9:30 +-1 tick
+  (salta se risco > 0.4 ATR); sem alvo; sai 15:55. 1 por dia. Hipotese de descorrelacao: ganha nos dias em que o #473 perde.
+- **#343 rg2l-reteste** (UMA mudanca ao #473: modelo de entrada; rutura-reteste, antiga resistencia vira suporte): depois do sinal do
+  #473, em vez de entrar a mercado, ordem limite NO nivel Globex rompido, valida ate as 12:00 (preco = min(abertura, nivel) num long,
+  max(abertura, nivel) num short); stop igual ao do #473 (extremo do dia desde as 9:30 +-1 tick no momento do sinal); salta se o risco
+  na entrada > 0.4 ATR; sai 15:55. Se o preco nao voltar ao nivel, nao ha trade. Vela da entrada conta o stop (conservador).
+  Hipotese: entrada melhor e stop mais curto -> mais R por trade (as ruturas reais sao retestadas muitas vezes).
+- **#344 rg2l-sai-dentro** (UMA mudanca ao #473: saida; a rutura falhada invalida a hipotese): igual ao #473 mas sai na abertura
+  seguinte ao 1.o fecho de 5m (depois da entrada, ate as 15:55) de volta DENTRO do range Globex. Hipotese: corta perdas antes do stop
+  no extremo do dia; o lucro dos dias de tendencia fica (nunca voltam ao range). Implementado com i_fim por sinal (motor intacto).
+- **#345 carteira #474 + #342** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto,
+  intra:rompe-globex-2l, intra:globex-falha). Fixada antes de ver a perna. Se passar: robustez (t semanal, sem 2020, 1.a vs 2.a
+  metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
