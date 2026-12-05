@@ -29,7 +29,7 @@ from sr.ficha import Contexto
 OUT = "web/bt/nq-mix"
 
 
-def trades_fonte(f: str, m1, B) -> pd.DataFrame:
+def trades_fonte(f: str, m1, B, parcial: float = 0.0) -> pd.DataFrame:
     """Trades completas (lado, entrada, stop, alvo, saida) de uma fonte do mix_lab, no NQ."""
     tipo, nome = f.split(":")
     nome, _, modo = nome.partition("^")   # ^teto / ^salta (#600, mix_lab.TETO)
@@ -38,7 +38,7 @@ def trades_fonte(f: str, m1, B) -> pd.DataFrame:
         sin = IDEIAS[nome](m1)
         if modo == "teto":
             sin = com_teto(sin, TETO["nq"])
-        t = simular(m1, sin, FUT_COST["nq"])
+        t = simular(m1, sin, FUT_COST["nq"], parcial=parcial)
         d = pd.DataFrame({"t0": utc(t["t0"]), "t1": utc(t["t1"]), "lado": t["lado"], "ent": t["ent"], "stop": t["stop"],
                           "alvo": t["alvo"], "saida": t["saida"], "R": t["R"], "risco": t["risco"]})
     elif tipo == "cont":
@@ -100,12 +100,13 @@ def main():
     recs, nid = [], 0
     for p, r, fontes, cart in runs:
         num, nota = r["params"]["num"], r["params"].get("nota", "")
+        pr = r["params"]; parc = float(pr.get("parcial") or 0)
         ts = []
         for f in fontes:
-            if f not in cache:
-                cache[f] = trades_fonte(f, m1, B)
-            ts.append(cache[f])
-        tr = juntar(ts, 3) if cart else ts[0]
+            if (f, parc) not in cache:
+                cache[(f, parc)] = trades_fonte(f, m1, B, parc)
+            ts.append(cache[(f, parc)])
+        tr = juntar(ts, int(pr.get("max") or 3), float(pr.get("mes_stop") or 0)) if cart else ts[0]
         tr = tr.sort_values("t0")
         for x in tr.itertuples():
             t0, t1 = pd.Timestamp(x.t0), pd.Timestamp(x.t1)

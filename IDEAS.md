@@ -2547,3 +2547,16 @@ Resultados #516-#517 (2019-2026, futuros MNQ; ES confirmacao):
   Longs +0.057R/42, shorts -0.098R/39. Poucos dias e sem vantagem: a rutura do range da noite so funciona na abertura.
 - #517 carteira #474 + #516: PASSA mas nao melhora: 2972 trades (7.2/sem), +0.131R, t 5.15, +48.8%/ano, pior ano +12.1% (2019),
   pior mes -10.0%, queda -23.6%; ES +0.071R (t 2.7). Igual a #474 (t 5.19) menos ~0; sem robustez (nao bate). Fica a #474.
+
+## Win rate e meses: saida parcial e paragem mensal no #511 (Claude, chat com o Antonio, 2026-12-05 15:20)
+Pedido do Antonio: o Top 1 do Ranking (#511) tem win rate 46% e 1 em cada 6 meses abaixo de -3%; quer win rate alto e nenhum mes
+abaixo de -3%. Base: #511 (fontes intra:noite-reg^teto,swing:nq-ibs-cash-allreg-1h^teto,intra:tom-curto^teto,intra:rompe-globex-2l,intra:rompe-manha-2l,intra:eventos-reacao,intra:rg2l-retoma, max 3). Parametros fixos, sem grelha. Mudancas ao motor: sr/intraday.simular(parcial=) e
+mix_lab.juntar(mes_stop=) (por defeito nao mudam nada; pytest passa).
+- **#700 #511 + saida parcial 1R**: quando o preco chega a +1R fecha METADE e o stop do resto passa para a entrada (so nas pernas
+  intra; a perna IBS 1h fica igual). Hipotese: muitas ruturas andam +1R e voltam ao stop; fechar metade transforma parte dessas perdas
+  em ganhos pequenos -> win rate sobe (esperado ~55-60%) a custo de algum R por trade. Conservador: se a vela que toca +1R volta a
+  entrada, o resto sai a 0. NOTA: metade exige 2 MNQ a 0.5% cada -> so cabe com stop <= 125 pts.
+- **#701 #511 + paragem mensal a -3%**: se as trades fechadas no mes (NY) somam <= -3R, nao abre mais trades nesse mes.
+  Hipotese: corta a cauda dos meses maus (o objetivo e nenhum mes abaixo de -3%); custa os meses que recuperavam.
+- **#702 #511 + as duas**.
+Reportar win rate, R/trade, %/ano, pior mes, % meses < -3%, % meses >= +3%, mes mediano. AVISO: ~230 ideias NQ ja testadas.
