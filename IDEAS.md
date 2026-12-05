@@ -2058,3 +2058,10 @@ Lote 11 - ROBUSTEZ da #438 (registado antes; NAO serve para escolher parametros:
 - **#450 noite-reg100**: #411 com a media de 100 fechos das 16:00 em vez de 200.
 - **#451 noite-reg50**: idem com 50.
 - **#452 carteira #438 com noite-reg100**; **#453 carteira #438 com noite-reg50**.
+Resultados lote 11 (robustez): #450 noite-reg100 +0.061R/1100 t 2.72; #451 noite-reg50 +0.050R/1035 t 2.19; #452 (#438 com media 100)
+PASSA t 3.79, +19.6%/ano, pior ano -0.3%; #453 (#438 com media 50) PASSA t 3.47, pior ano -5.3%. A #438 NAO depende da escolha da
+media (50/100/200 dao t 3.5-3.8). Verificacoes da #438: t semanal 3.29; custos x2 -> +0.083R t 3.41 (todas as pernas tem stops de
+~140-200 pts: os custos pesam pouco); sem 2020 t 2.13; 1.a metade +0.154R (t 4.0), 2.a metade (2023-2026) +0.029R (t 0.7);
+65% dos meses positivos, pior mes -8.6%; por ano 2019 +17, 2020 +67, 2021 +17, 2022 +9, 2023 +35, 2024 +0.5, 2025 +12, 2026 -0.6.
+Leitura honesta: a #438 e a carteira mais limpa da noite (nenhuma escolha depois de ver resultados alem de juntar as pernas que ja
+existiam), mas a vantagem de 2023-2026 e quase nula. So a demo ao vivo diz se ainda existe.
