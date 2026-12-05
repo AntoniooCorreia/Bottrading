@@ -251,7 +251,7 @@ def t431_trades(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
         motivo = None if t1 is None else ("stop" if r["motivo"] == "stop" else "abertura das 9:30 (fim da noite)")
         porque = (f"#431 noite: long no fecho das 16:00 NY com o NQ acima da media dos ultimos 200 fechos das 16:00 (regime de alta); "
                   f"sai na abertura das 9:30. Stop 0.5 ATR diario ({r['risco']:.1f} pontos), risco 1%.")
-        rows.append(_row(f"#431n|{t0.isoformat()}", "#431 noite (16:00-9:30)", t0, t1, 1, r["ent"], r["stop"], None, r["saida"],
+        rows.append(_row(f"#431n|{t0.isoformat()}", "#431/#438 noite (16:00-9:30)", t0, t1, 1, r["ent"], r["stop"], None, r["saida"],
                          None if t1 is None else float(r["R"]), motivo, r["risco"], "1m",
                          {"porque": porque, "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R.",
                           "estrutura": "Deriva da noite: o retorno do NQ concentra-se fora da sessao cash (Lou, Polk e Skouras 2019).",
@@ -269,7 +269,7 @@ def t431_trades(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
         if t0 < START431:
             continue
         motivo = None if t1 is None else ("stop" if abs(sai - sl) < 1e-6 else "IBS > 0.7 as 16:00 ou 115 velas")
-        rows.append(_row(f"#431i|{t0.isoformat()}", "#431 IBS 16:00", t0, t1, d, ent, sl, None, sai, R, motivo, risco, "1h",
+        rows.append(_row(f"#431i|{t0.isoformat()}", "#431/#438 IBS 16:00", t0, t1, d, ent, sl, None, sai, R, motivo, risco, "1h",
                          {"porque": f"#431 IBS: a sessao cash fechou no fundo do seu range (IBS < 0.2) as 16:00 NY: compra a queda. "
                                     f"Stop 3 ATR de 1h ({risco:.1f} pontos), risco 1%.",
                           "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {R:+.2f}R."},
@@ -296,6 +296,50 @@ def t431_trades(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
                           "estrutura": fic["estrutura"], "modelo": fic["modelo"], "obs": fic["obs"]},
                          velas(m1, pd.Timestamp(r["toque"]) - pd.Timedelta(minutes=90), (t1 or m1.index[-1]) + pd.Timedelta(minutes=30)),
                          zonas={"liq": None, "ifvg": None, "cond": [f"{int(r['gap_tf'])}m", float(r["gap_lo"]), float(r["gap_hi"])]}))
+    return rows
+
+
+START438 = pd.Timestamp("2026-12-05T00:45:00Z")
+
+
+def t438_tom(m1: pd.DataFrame, h1: pd.DataFrame) -> list[dict]:
+    """#438 (pedido do Antonio, 2026-12-05 00:41): = noite com regime + IBS sem regime (partilhadas com a #431) + turn of the month
+    com stop curto (#436): long na abertura das 16:00 do ultimo dia util do mes, sai na abertura das 16:00 do 3.o dia de negociacao
+    do mes seguinte, stop 0.5 ATR diario. O ultimo dia util decide-se pelo calendario (o dia util seguinte ja e do mes seguinte)."""
+    from sr.intra_ideas import _atr_d, _primeiro
+    from sr.intraday import simular, tempo
+    mm = historico_59(m1, h1)
+    T = tempo(mm)
+    o = mm["open"].to_numpy()
+    a = _atr_d(mm, T)
+    p16 = _primeiro(T["mins"], T["dia"], 960)
+    ch = sorted(p16)
+    x = ch[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    datas = pd.to_datetime(ch, unit=unid)
+    sinais = []
+    for k, d in enumerate(datas):
+        if (d + pd.offsets.BDay(1)).month == d.month:
+            continue
+        i = p16[ch[k]]
+        if not np.isfinite(a[i]):
+            continue
+        j = p16[ch[k + 3]] if k + 3 < len(ch) else len(o)   # ainda sem o 3.o dia do mes seguinte -> aberta
+        sinais.append((i, 1, o[i], o[i] - 0.5 * a[i], float("nan"), j))
+    tr = simular(mm, sinais, FUT_COST["nq"], return_open=True)
+    rows = []
+    for _, r in tr.iterrows():
+        t0 = pd.Timestamp(r["t0"]).tz_convert("UTC")
+        if t0 < START438:
+            continue
+        t1 = None if r["t1"] is None or pd.isna(r["t1"]) else pd.Timestamp(r["t1"]).tz_convert("UTC")
+        motivo = None if t1 is None else ("stop" if r["motivo"] == "stop" else "16:00 do 3.o dia do mes")
+        rows.append(_row(f"#438t|{t0.isoformat()}", "#438 virada do mes", t0, t1, 1, r["ent"], r["stop"], None, r["saida"],
+                         None if t1 is None else float(r["R"]), motivo, r["risco"], "1m",
+                         {"porque": f"#438 virada do mes: long no fecho das 16:00 NY do ultimo dia util do mes (entradas de dinheiro no "
+                                    f"inicio do mes; Lakonishok e Smidt 1988). Stop 0.5 ATR diario ({r['risco']:.1f} pontos), risco 1%.",
+                          "aconteceu": "" if t1 is None else f"Saiu por {motivo} com {float(r['R']):+.2f}R."},
+                         velas(h1, t0 - pd.Timedelta(hours=60), (t1 or pd.Timestamp(h1.index[-1])) + pd.Timedelta(hours=10))))
     return rows
 
 
@@ -338,7 +382,7 @@ def main():
     d1 = com_abertura(d1[d1.index.dayofweek < 5])
     h1 = com_abertura(yahoo("60m", "730d"))
     m1 = yahoo("1m", "7d").iloc[:-1]
-    rows = c22_trades(d1, h1) + t285_trades(m1, h1) + t431_trades(m1, h1)   # C22 + #285 SMC + carteira #431 (2026-12-05)
+    rows = c22_trades(d1, h1) + t285_trades(m1, h1) + t431_trades(m1, h1) + t438_tom(m1, h1)   # C22 + #285 + #431 + #438 (2026-12-05)
     fechadas = [r for r in rows if r["status"] == "closed"]
     saldo = SALDO0 + sum(float(r["pnl_eur"]) for r in fechadas)
     print(f"{len(rows)} trades desde {START} ({len(fechadas)} fechadas), saldo {saldo:,.2f} USD; ultimo 1m {m1.index[-1]}")
@@ -349,8 +393,8 @@ def main():
                if f"C22 {i}" in abertas else "sem sinal"} for i in C22]
     estado.append({"estrategia": "#285 SMC 3-8R (ver ao vivo)", "agora": "em trade" if "#285 SMC 3-8R (ver ao vivo)" in abertas else
                    "espera gap de 15m/30m/1h + IFVG de 1m a favor da estrutura: Londres 7:00-10:00, NY 14:30-17:00, Asia 01:00-04:00 (Lisboa)"})
-    for nome, espera in (("#431 noite (16:00-9:30)", "entra as 16:00 NY (21:00 Lisboa) seg-qui se o NQ estiver acima da media de 200 fechos"),
-                         ("#431 IBS 16:00", "entra as 16:00 NY se a sessao cash fechar no fundo do range (IBS < 0.2)"),
+    for nome, espera in (("#431/#438 noite (16:00-9:30)", "entra as 16:00 NY (21:00 Lisboa) seg-qui se o NQ estiver acima da media de 200 fechos"),
+                         ("#431/#438 IBS 16:00", "entra as 16:00 NY se a sessao cash fechar no fundo do range (IBS < 0.2)"),
                          ("#431 SMC long", "espera stophunt + gap sponsored + IFVG de 1m, so longs em regime de alta")):
         estado.append({"estrategia": nome, "agora": "em trade" if nome in abertas else espera})
     px = float(m1["close"].iloc[-1])

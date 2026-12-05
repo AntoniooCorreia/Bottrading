@@ -13,7 +13,7 @@
   state.demo_exp tem "fixo" e o demo_pick nao grava. A #D1 (K1, cripto) fica a correr como esta (o Antonio quis assim); nao mexer.
   2026-12-03: o painel ficou SO com testes NQ (carteiras cripto #BK162/#BK163, a referencia K1 e os testes cripto foram para
   arquivo.limpeza_20261202). Nunca envies carteiras nem testes de cripto para o painel (nada de crypto_lab --push).
-- Demo do NQ = conta 5 (#D5): C22 + #285 SMC 3-8R "so para ver ao vivo" desde 2026-12-03 + carteira #431 desde 2026-12-05 00:30
+- Demo do NQ = conta 5 (#D5): C22 + #285 SMC 3-8R "so para ver ao vivo" desde 2026-12-03 + carteira #431 desde 2026-12-05 00:30 + carteira #438 desde 00:45 (partilha noite e IBS; so acrescenta a virada do mes, t438_tom)
   (pedido do Antonio: noite com regime + IBS sem regime + SMC so longs a favor do regime; live/nq_paper.py t431_trades) (live/nq_paper.py no GitHub Actions,
   precos do Yahoo NQ=F). Mudar so com o OK do Antonio.
 - Dados: futuros reais Databento em data/fut1m (nq e es, 1m, 2019 -> 12-2026; load_fut1m). Ferramenta: `python nq_lab.py --ideas a,b

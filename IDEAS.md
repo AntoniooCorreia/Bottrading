@@ -2065,3 +2065,6 @@ media (50/100/200 dao t 3.5-3.8). Verificacoes da #438: t semanal 3.29; custos x
 65% dos meses positivos, pior mes -8.6%; por ano 2019 +17, 2020 +67, 2021 +17, 2022 +9, 2023 +35, 2024 +0.5, 2025 +12, 2026 -0.6.
 Leitura honesta: a #438 e a carteira mais limpa da noite (nenhuma escolha depois de ver resultados alem de juntar as pernas que ja
 existiam), mas a vantagem de 2023-2026 e quase nula. So a demo ao vivo diz se ainda existe.
+2026-12-05 00:45: a #438 entrou na demo #D5 (pedido do Antonio). Partilha as pernas noite e IBS com a #431 (nomes "#431/#438 ..."); so
+acrescenta "#438 virada do mes". AVISO: em nov-dez 2026 o ATR diario do NQ esta em ~966 pts (dias de 1000-1600 pts): os stops de
+0.5 ATR (noite, virada do mes) dao ~480-500 pts e NAO cabem em 1 MNQ numa conta de 50 000 a 1% (precisam de stop <= 250 pts).
