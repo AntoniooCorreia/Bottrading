@@ -808,7 +808,7 @@ function nasCard(n,open){
   if(!n) return `<div class="card"><h2>Mercado do NAS100</h2><div class="empty">O bot da #D6 ainda não correu (falta ligá-lo com o .env da Capital.com).</div></div>`;
   const at=new Date(n.at), mins=Math.round((Date.now()-at)/60000), cor=new Date(n.corrida), mc=Math.round((Date.now()-cor)/60000);
   return `<div class="card"><h2>Mercado do NAS100</h2><p class="hint">${esc(n.fonte)} · última vela ${at.toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})} (há ${mins} min) · o bot corre a cada minuto; última corrida há ${mc} min${mc>5?` <span class="badge bad">bot parado?</span>`:""}.</p>
-    <div class="kpis sm" style="margin:0"><div class="kpi"><div class="k">US100</div><div class="v">${nf(n.px,2)}</div><div class="s">${open.length?`${open.length} trade(s) aberta(s)`:"sem posição"}</div></div>
+    <div class="kpis sm" style="margin:0"><div class="kpi"><div class="k">US100${n.estado==="TRADEABLE"?' <span class="badge ok">aberto</span>':n.estado?' <span class="badge neu">fechado</span>':""}</div><div class="v">${nf(n.px,2)}</div><div class="s">${n.bid?`bid ${nf(n.bid,1)} · ask ${nf(n.offer,1)} · `:""}${n.px_at?`há ${Math.max(0,Math.round((Date.now()-new Date(n.px_at))/1000))} s · `:""}${open.length?`${open.length} trade(s) aberta(s)`:"sem posição"}</div></div>
       <div class="kpi"><div class="k">Saldo na Capital.com</div><div class="v">${nf(n.saldo,2)} ${esc(n.moeda||"")}</div><div class="s">conta demo · desde ${new Date(n.start).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}</div></div></div>
     <table class="t" style="margin-top:10px"><thead><tr><th>Perna da #511</th><th>Agora</th></tr></thead><tbody>${(n.estrategias||[]).map(e=>`<tr><td><code>${esc(e.estrategia)}</code></td><td>${esc(e.agora)}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -820,6 +820,13 @@ async function loadDemo(){
     const nas=await q("state?select=value&key=eq.nas_live").then(r=>r[0]&&r[0].value).catch(()=>null);
     S.demo={...(S.demo||{}),accs:acc,acc:acc[0],pos,eq:eqs,jr,pz,nq,nas}; if(S.route==="demo") render();
   }catch(e){console.error(e);}
+}
+/* #D6: preco do US100 de 5 em 5 segundos (o bot grava o bid/ask da Capital.com em state nas_px) */
+async function loadNasPx(){
+  if(document.hidden||S.route!=="demo"||S.demoAcc!==6||!S.demo||!S.demo.nas) return;
+  try{const v=await q("state?select=value&key=eq.nas_px").then(r=>r[0]&&r[0].value);
+    if(v&&v.px){S.demo.nas={...S.demo.nas,px:v.px,bid:v.bid,offer:v.offer,estado:v.estado,px_at:v.at}; render();}
+  }catch(e){}
 }
 /* precos ao vivo da Kraken de 5 em 5 segundos (so no browser; o bot vigia os stops de minuto a minuto) */
 async function livePx(){
@@ -1005,7 +1012,7 @@ function load(){
   }).catch(e=>{document.getElementById("stTxt").textContent="Erro a carregar dados: "+e;});
 }
 (function(){const t=store("bt_theme"); if(t){document.documentElement.setAttribute("data-theme",t); document.getElementById("theme").value=t;}})();
-render(); load(); loadDemo(); livePx(); setInterval(()=>{load();loadDemo();},60000); setInterval(livePx,5000); loadSig(); setInterval(loadSig,300000); setTimeout(loadExpSig,4000); setInterval(loadExpSig,300000);
+render(); load(); loadDemo(); livePx(); setInterval(()=>{load();loadDemo();},60000); setInterval(livePx,5000); setInterval(loadNasPx,5000); loadSig(); setInterval(loadSig,300000); setTimeout(loadExpSig,4000); setInterval(loadExpSig,300000);
 window.loadDemo=loadDemo;
 window.load=load;
 </script>

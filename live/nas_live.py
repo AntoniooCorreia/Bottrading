@@ -398,6 +398,17 @@ def ciclo(cap, epic: str, seco: bool) -> None:
           f"{len(eventos)} evento(s)")
 
 
+def preco_ao_vivo(cap, epic: str) -> None:
+    """Bid/ask do momento para o painel (state nas_px). Nunca para o bot se falhar."""
+    try:
+        sn = cap.mercado(epic).get("snapshot", {})
+        bid, ofe = float(sn["bid"]), float(sn["offer"])
+        supa.set_state("nas_px", {"px": round((bid + ofe) / 2, 2), "bid": bid, "offer": ofe, "estado": sn.get("marketStatus"),
+                                  "at": pd.Timestamp.now(tz="UTC").isoformat()})
+    except Exception as e:
+        print("preco ao vivo:", str(e)[:120])
+
+
 def main():
     from live.capital import Capital, load_env
     ap = argparse.ArgumentParser()
@@ -415,7 +426,12 @@ def main():
             supa.set_state("nas_live_erro", {"at": pd.Timestamp.now(tz="UTC").isoformat(), "erro": traceback.format_exc()[-1500:]})
         if a.uma:
             break
-        time.sleep(max(5.0, 60 - (time.time() % 60) + 4))   # 4 s depois de cada minuto fechar
+        # ate ao proximo minuto: preco de 5 em 5 s para o painel (as decisoes continuam so no fecho de cada vela de 1m)
+        fim = time.time() + max(5.0, 60 - (time.time() % 60) + 4)   # 4 s depois de cada minuto fechar
+        while time.time() < fim - 5:
+            time.sleep(5)
+            preco_ao_vivo(cap, epic)
+        time.sleep(max(0.0, fim - time.time()))
 
 
 if __name__ == "__main__":
