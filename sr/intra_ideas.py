@@ -625,7 +625,31 @@ def segunda_short(m1):
     return out
 
 
+# ---------------------------------------------------------------- #602 (agente extra 2026-12-05): noite no regime de baixa com tendencia curta
+def noite_bear_tend20(m1):
+    """Regime de baixa (fecho das 16:00 abaixo da media dos 200 fechos das 16:00) mas fecho das 16:00 acima da media dos ultimos 20
+    fechos das 16:00 -> long na abertura das 16:00 (seg-qui), sai na abertura das 9:30; stop 0.5 ATR (teto no mix_lab ^teto)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    m200, m20 = c16.rolling(200).mean(), c16.rolling(20).mean()
+    ok = set(c16.index[((c16 < m200) & (c16 > m20) & m200.notna()).to_numpy()])
+    pe, p930 = _primeiro(mins, dia, 960), _primeiro(mins, dia, 570)
+    ds = sorted(p930); prox = {ds[k]: ds[k + 1] for k in range(len(ds) - 1)}
+    out = []
+    for d, i in pe.items():
+        if dow[i] not in (0, 1, 2, 3) or d not in prox or d not in ok or not np.isfinite(a[i]):
+            continue
+        j = p930.get(prox[d])
+        if j is None or j <= i or (j - i) > 24 * 60:
+            continue
+        out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, j))
+    return out
+
+
 IDEIAS = {
+    "noite-bear-tend20": noite_bear_tend20,
     "fomc-manha": fomc_manha, "segunda-short": segunda_short,
     "manha-queda-reg": manha_queda_reg, "dia-baixa-short": dia_baixa_short, "gap-cima-short": gap_cima_short,
     "noite-reg100": noite_reg100, "noite-reg50": noite_reg50,

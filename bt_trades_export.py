@@ -17,7 +17,7 @@ import os
 import pandas as pd
 
 import nq_lab
-from mix_lab import juntar
+from mix_lab import TETO, com_teto, juntar
 from sr.intra_ideas import IDEIAS
 from sr.intraday import simular
 from sr.swing import FUT_COST, run_positions
@@ -32,9 +32,13 @@ OUT = "web/bt/nq-mix"
 def trades_fonte(f: str, m1, B) -> pd.DataFrame:
     """Trades completas (lado, entrada, stop, alvo, saida) de uma fonte do mix_lab, no NQ."""
     tipo, nome = f.split(":")
+    nome, _, modo = nome.partition("^")   # ^teto / ^salta (#600, mix_lab.TETO)
     utc = lambda s: pd.to_datetime(s, utc=True)
     if tipo == "intra":
-        t = simular(m1, IDEIAS[nome](m1), FUT_COST["nq"])
+        sin = IDEIAS[nome](m1)
+        if modo == "teto":
+            sin = com_teto(sin, TETO["nq"])
+        t = simular(m1, sin, FUT_COST["nq"])
         d = pd.DataFrame({"t0": utc(t["t0"]), "t1": utc(t["t1"]), "lado": t["lado"], "ent": t["ent"], "stop": t["stop"],
                           "alvo": t["alvo"], "saida": t["saida"], "R": t["R"], "risco": t["risco"]})
     elif tipo == "cont":
@@ -46,9 +50,11 @@ def trades_fonte(f: str, m1, B) -> pd.DataFrame:
     else:
         fn, tf, st, tp, mh = IDEAS[nome][:5]
         b = B[tf]
-        t = run_positions(b, fn(b), st, 2.0, FUT_COST["nq"], tp, mh)
+        t = run_positions(b, fn(b), st, 2.0, FUT_COST["nq"], tp, mh, max_risk=TETO["nq"] if modo == "teto" else 0.0)
         d = pd.DataFrame({"t0": utc(t["time"]), "t1": utc(t["exit"]), "lado": t["dir"], "ent": t["entry_px"], "stop": t["stop_px"],
                           "alvo": t["tp_px"] if tp > 0 else float("nan"), "saida": t["exit_px"], "R": t["R_fut"], "risco": t["risk_pts"]})
+    if modo == "salta":
+        d = d[d["risco"] <= TETO["nq"]]
     return d.assign(fonte=f).astype({"R": float, "risco": float})
 
 

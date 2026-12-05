@@ -23,7 +23,11 @@ Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-
   nao existe aqui); #335 short a segunda depois de sexta negativa (Abraham-Ikenberry) -0.191R/160 t -2.58, ES t -2.64: o efeito INVERTEU
   (a segunda sobe depois de sexta negativa; nao se vira o sinal agora, seria escolhido depois de ver). Carteiras #336 (#420 + as duas)
   t 2.36 e #337 (#438 + as duas) t 2.79: REPROVADAS, as pernas sem vantagem diluem. A #438 sozinha (t 3.75) continua a melhor.
-  Total: ~165 ideias NQ (agente #247-#337 + chat #400-#453 + extra #500-#503).
+- 2026-12-05 (01:30, agente extra #600-#603): stops que cabem em 1 MNQ. #600 = #438 com TETO de stop de 250 pts em todas as pernas
+  (1 MNQ a 1% de 50 000; ES 100 pts = 1 MES): PASSA t 3.90, +0.103R/1747, win 52%, +22.5%/ano, pior ano +1.4%, ES t 2.3; robustez
+  melhor que a #438 (t semanal 3.48, sem 2020 2.58, 2.a metade t 1.24, custos x2 3.59). #601 (saltar stops > 250) t 3.64 (pior).
+  #602 noite em baixa com tendencia de 20 dias -0.060R/97 REPROVADA; #603 (#600 + #602) t 3.73 (dilui).
+  Total: ~169 ideias NQ (agente #247-#337 + chat #400-#453 + extra #500-#503, #600-#603).
   (antes:~150 ideias NQ (agente #247-#333 + chat #400-#432).) So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
 - Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
 - Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.

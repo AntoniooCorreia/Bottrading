@@ -83,13 +83,14 @@ def run_positions(b: pd.DataFrame, pos: pd.Series, stop_atr: float, cfd_cost: fl
                   tp_r: float = 0.0, max_hold: int = 0, min_risk_cost: float = 4.0,
                   cost_pct: float = 0.0, financing: bool = True, return_open: bool = False,
                   partial: float = 0.0, be: bool = False, signal_exit: bool = True,
-                  lose_hold: int = 0, exit_fn=None):
+                  lose_hold: int = 0, exit_fn=None, max_risk: float = 0.0):
     """lose_hold > 0: ao fecho da vela lose_hold (ou depois), sai se o fecho estiver pior que a entrada (as que ganham ficam).
     exit_fn: funcao b -> mascara booleana (so passado); sai ao fecho da vela i quando mascara[i] e True. Ambos desligados = igual.
     signal_exit=False: o sinal so serve para ENTRAR; a trade so sai no stop, no alvo ou no tempo maximo.
     partial > 0 (com tp_r > 0): fecha essa fracao no alvo e o resto continua (stop do resto em breakeven se be=True).
     be=True sem partial e com tp_r > 0: nao fecha nada no alvo, so passa o stop para breakeven quando toca o alvo.
-    Breakeven = entrada x (1 + cost_pct) (o resto ja nao perde depois de custos). Sem partial/be: igual ao de sempre."""
+    Breakeven = entrada x (1 + cost_pct) (o resto ja nao perde depois de custos). Sem partial/be: igual ao de sempre.
+    max_risk > 0: o stop nunca fica mais longe que max_risk pontos (teto para caber em 1 micro; 0 = igual ao de sempre)."""
     o, h, l, c = (b[k].to_numpy() for k in ("open", "high", "low", "close"))
     want = pos.reindex(b.index).fillna(0).to_numpy()
     a = atr(b)
@@ -153,6 +154,8 @@ def run_positions(b: pd.DataFrame, pos: pd.Series, stop_atr: float, cfd_cost: fl
         if cur is None and w != 0 and np.isfinite(a[i]) and a[i] > 0:
             entry = o[i + 1]
             risk = stop_atr * a[i]
+            if max_risk > 0:
+                risk = min(risk, max_risk)
             if risk >= min_risk_cost * cfd_cost and risk >= min_risk_cost * entry * cost_pct:
                 cur = {"d": w, "entry": entry, "stop": entry - w * risk, "stop0": entry - w * risk, "risk": risk,
                        "tp": entry + w * tp_r * risk, "i": i + 1, "t": idx[i + 1]}

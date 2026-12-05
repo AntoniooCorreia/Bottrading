@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 
+import numpy as np
 import pandas as pd
 
 import nq_lab
@@ -15,11 +16,23 @@ from sr import supa
 from sr.data import load_fut1m
 from sr.intra_ideas import IDEIAS
 from sr.intraday import simular
-from sr.swing import FUT_COST
+from sr.swing import FUT_COST, run_positions
+from sr.data import SPEC
+
+# TETO (#600, 2026-12-05): maior stop que cabe em 1 micro a 1% de 50 000 USD (MNQ 2 USD/pt, MES 5 USD/pt)
+TETO = {"nq": 250.0, "es": 100.0}
+
+
+def com_teto(sinais: list, teto: float) -> list:
+    """Stop nunca mais longe que teto pontos da entrada (o risco de 1R passa a ser esse)."""
+    return [(i, lado, e, (e - lado * min(abs(e - st), teto)) if np.isfinite(st) else st, al, j) for (i, lado, e, st, al, j) in sinais]
 
 
 def trades(fonte: str, key: str, m1, B) -> pd.DataFrame:
     tipo, nome = fonte.split(":")
+    nome, _, modo = nome.partition("^")   # ^teto: stop com teto; ^salta: nao faz trades com stop > teto
+    if modo not in ("", "teto", "salta"):
+        raise ValueError(modo)
     if tipo == "cont":   # SMC do cont_test (sr/continuacao.py): mesmas regras no NQ e no ES
         from sr.continuacao import backtest_cont
         import cont_test_vars as V
@@ -27,9 +40,21 @@ def trades(fonte: str, key: str, m1, B) -> pd.DataFrame:
         t = pd.DataFrame({"t0": pd.to_datetime(tr["entry_time"], utc=True), "t1": pd.to_datetime(tr["exit_time"], utc=True),
                           "R": tr["R"].astype(float), "risco": tr["risk_pts"].astype(float)})
     elif tipo == "intra":
-        t = simular(m1, IDEIAS[nome](m1), FUT_COST[key])[["t0", "t1", "R", "risco"]]
+        sin = IDEIAS[nome](m1)
+        if modo == "teto":
+            sin = com_teto(sin, TETO[key])
+        t = simular(m1, sin, FUT_COST[key])[["t0", "t1", "R", "risco"]]
+    elif modo == "teto":
+        fn, tf, st, tp, mh = nq_lab.IDEAS[nome][:5]
+        tr = run_positions(B[tf], fn(B[tf]), st, SPEC[key]["cost_pts"], FUT_COST[key], tp, mh, max_risk=TETO[key])
+        t0 = pd.to_datetime(tr["time"]); t1 = pd.to_datetime(tr["exit"])
+        t0 = t0.dt.tz_localize("UTC") if t0.dt.tz is None else t0.dt.tz_convert("UTC")
+        t1 = t1.dt.tz_localize("UTC") if t1.dt.tz is None else t1.dt.tz_convert("UTC")
+        t = pd.DataFrame({"t0": t0, "t1": t1, "R": tr["R_fut"].astype(float), "risco": tr["risk_pts"].astype(float)})
     else:
         t = nq_lab.run_idea(nome, B, key)[["t0", "t1", "R", "risco"]]
+    if modo == "salta":
+        t = t[t["risco"] <= TETO[key]]
     return t.assign(fonte=fonte)
 
 
@@ -69,7 +94,7 @@ def main():
     print(json.dumps(out))
     cart.to_pickle(f"/tmp/mix_{a.num.strip('#')}.pkl")
     if a.push:
-        variant = "nq-mix-" + "+".join(f.split(":")[1] for f in fontes)
+        variant = "nq-mix-" + "+".join(f.split(":")[1].replace("^", "-") for f in fontes)
         curva = pd.Series(eq.values, index=pd.DatetimeIndex(cart.sort_values("t1")["t1"]).tz_localize(None)).resample("6ME").last().dropna()
         run = {"id": f"{variant}__dev", "variant": variant, "period": "dev",
                "verdict": out["veredicto"] + f" (NQ {s['meanR']:+.3f}R por trade, t {s['t']:.2f}, {s['n']} trades, 2019-2026)",

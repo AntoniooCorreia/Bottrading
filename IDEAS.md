@@ -2136,3 +2136,15 @@ stop normal > TETO nao e feita (o risco e conhecido na entrada: sem lookahead).
   -0.032R: aqui a condicao e o contrario (tendencia curta a subir), escolhida pelo fundamento de momento, nao pelo #445.
 - **#603 carteira #600 + #602** (fixada antes de ver as pernas).
 Se uma carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2, stop mediano por perna).
+Resultados #600-#603 (2019-2026, futuros MNQ; ES confirmacao com teto de 100 pts = 1 MES):
+- #600 carteira #438 com teto: **PASSA** 1747 trades (4.25/sem), +0.103R, t 3.90, win 51.6%, +22.5%/ano, pior ano +1.4% (2024), pior
+  mes -9.2%, queda -23%; ES +0.058R (t 2.3). Stops: maximo 250 pts em todas as pernas (cabem SEMPRE em 1 MNQ); medianos noite 136,
+  IBS 204, tom 138; no teto: noite 9%, IBS 35%, tom 7% (293 trades no teto: +0.183R, t 2.1). Robustez (contra a #438): t semanal 3.48
+  (3.29), sem 2020 t 2.58 (2.13), 1.a metade +0.159R t 4.35, 2.a metade (07/2023-2026) +0.047R t 1.24 (+0.029R t 0.7), custos x2
+  +0.095R t 3.59 (3.41). Por ano: 2019 +17, 2020 +70, 2021 +19, 2022 +8, 2023 +35, 2024 +1, 2025 +23, 2026 +6.
+  Leitura: o teto e a regra da conta (nao foi afinado) e melhora tudo um pouco; a parte que melhora vem das trades de volatilidade alta
+  (2025-26), onde o teto equivale a arriscar 1% com um stop mais curto que 0.5 ATR. A 2.a metade continua fraca (t 1.2).
+- #601 carteira #438 a saltar stops > 250: PASSA mas pior: 1454 trades, +0.097R, t 3.64, +17.6%/ano, pior ano -3.9%; t semanal 3.16,
+  sem 2020 2.25, 2.a metade t 1.25, custos x2 t 3.29. Saltar os dias volateis perde trades boas.
+- #602 noite-bear-tend20: REPROVADA -0.060R/97, t -0.80, win 43%; ES +0.055R. A noite em baixa nao paga (como #441/#445).
+- #603 carteira #600 + #602: PASSA t 3.73, +21.8%/ano (a perna de baixa so dilui a #600).
