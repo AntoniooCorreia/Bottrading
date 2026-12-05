@@ -2211,3 +2211,15 @@ Registado antes de correr. AVISO: a familia foi escolhida depois de ver o #455 -
   minimo desde as 9:30 - 1 tick (salta se > 0.4 ATR), sai as 15:55. Hipotese: rutura do maximo de ontem em tendencia = continuacao.
 - **#463 carteira intraday v2**: SMC #429 + orb5-long-reg + #455 + #462 (so pernas com hipotese de continuacao; max 3).
 - **#464** = #463 sem o SMC.
+Resultados lote 13 (#460-#464): #460 rompe-globex-2lados +0.217R/584 t 2.90, ES +0.136R (REPROVADA por pouco); **#461
+rompe-globex-sem-regime: PASSA** 669 trades (1.6/sem), +0.219R, t 3.29, win 41%, stop mediano 58 pts (cabe em MNQ), TODOS os anos
+positivos (pior 2019 +0.5%), ES +0.141R (t 2.1). Verificacoes: t semanal 3.45; sem 2021 t 2.64; 1.a metade +0.236R (t 2.8), 2.a
+metade +0.202R (t 2.1); custos x2 t 2.92, x3 t 2.54; 56% dos meses positivos, pior mes -5.3%, ate 9 perdas seguidas; ganho medio
++1.88R, perda -0.95R. AVISO: familia escolhida depois do #455 (inflacionada). Intraday (fecha 15:55): serve para a Lucid.
+#462 rompe-pdh-reg +0.169R t 1.46 (REPROVADA); #463 carteira intraday v2 (com SMC) PASSA t 3.41 mas pior ano -18.1% e ES +0.013;
+#464 (sem SMC) t 2.97.
+
+Lote 14 (registado antes; ROBUSTEZ do #461 - NAO serve para escolher parametros) + carteiras:
+- **#465** #461 com a janela de entrada so ate as 10:30 (em vez de 11:00). **#466** janela ate as 12:00.
+- **#467** #461 a sair as 12:00 (em vez de 15:55). **#468** #461 sem o teto de 0.4 ATR no stop.
+- **#469 carteira #600 + #461**: a #600 (noite, IBS, virada do mes, com teto) cobre 16:00->9:30 e dias; o #461 cobre 9:30-15:55.

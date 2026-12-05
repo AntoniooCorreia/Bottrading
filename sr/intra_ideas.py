@@ -766,16 +766,16 @@ def ultima_hora_reg(m1):
     return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
 
 
-def _rompe(m1, nivel_hi, nivel_lo, lados_reg):
+def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4):
     """1.o fecho de 5m (9:30-11:00) acima de nivel_hi (long) ou abaixo de nivel_lo (short); stop no extremo desde as 9:30 +-1 tick;
     salta se o risco > 0.4 ATR; sai as 15:55. lados_reg(d) -> conjunto de lados permitidos nesse dia."""
     T, o, h, l, c = _base(m1)
     mins, dia = T["mins"], T["dia"]
     a = _atr_d(m1, T)
-    f = mapa_fim(T, 955)
+    f = mapa_fim(T, sair)
     out, feito, lo, hi = [], set(), {}, {}
     n = len(c)
-    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+    for k in np.nonzero((mins >= 570) & (mins < fim_janela))[0]:
         d = dia[k]
         lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
         if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
@@ -783,11 +783,11 @@ def _rompe(m1, nivel_hi, nivel_lo, lados_reg):
         ok = lados_reg(d)
         if 1 in ok and np.isfinite(nivel_hi[k]) and c[k] > nivel_hi[k]:
             feito.add(d); stop = lo[d] - 0.25
-            if o[k + 1] - stop <= 0.4 * a[k]:
+            if o[k + 1] - stop <= teto * a[k]:
                 out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
         elif -1 in ok and np.isfinite(nivel_lo[k]) and c[k] < nivel_lo[k]:
             feito.add(d); stop = hi[d] + 0.25
-            if stop - o[k + 1] <= 0.4 * a[k]:
+            if stop - o[k + 1] <= teto * a[k]:
                 out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
     return out
 
@@ -824,7 +824,30 @@ def rompe_pdh_reg(m1):
     return _rompe(m1, pdh, np.full(len(c), np.nan), lambda d: {1} if d in up else set())
 
 
+def _rg(m1, **kw):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1}, **kw)
+
+
+def rg_1030(m1):
+    return _rg(m1, fim_janela=630)
+
+
+def rg_1200(m1):
+    return _rg(m1, fim_janela=720)
+
+
+def rg_sai12(m1):
+    return _rg(m1, sair=720)
+
+
+def rg_semteto(m1):
+    return _rg(m1, teto=99.0)
+
+
 IDEIAS = {
+    "rg-1030": rg_1030, "rg-1200": rg_1200, "rg-sai12": rg_sai12, "rg-semteto": rg_semteto,
     "rompe-globex-2lados": rompe_globex_2lados, "rompe-globex-sem-regime": rompe_globex_sem_regime, "rompe-pdh-reg": rompe_pdh_reg,
     "abertura-queda-reg": abertura_queda_reg, "rompe-globex-reg": rompe_globex_reg, "ultima-hora-reg": ultima_hora_reg,
     "opex-dia": opex_dia, "dia-dip-reg": dia_dip_reg, "nfp-dia": nfp_dia,
