@@ -94,7 +94,7 @@ def main():
     print(json.dumps(out))
     cart.to_pickle(f"/tmp/mix_{a.num.strip('#')}.pkl")
     if a.push:
-        variant = "nq-mix-" + "+".join(f.split(":")[1].replace("^", "-") for f in fontes)
+        variant = "nq-mix-" + "+".join(f.split(":")[1].replace("^", "-") for f in fontes) + (f"-max{a.max}" if a.max != 3 else "")   # sem isto, --max 2 pisava o teste com max 3
         curva = pd.Series(eq.values, index=pd.DatetimeIndex(cart.sort_values("t1")["t1"]).tz_localize(None)).resample("6ME").last().dropna()
         run = {"id": f"{variant}__dev", "variant": variant, "period": "dev",
                "verdict": out["veredicto"] + f" (NQ {s['meanR']:+.3f}R por trade, t {s['t']:.2f}, {s['n']} trades, 2019-2026)",
