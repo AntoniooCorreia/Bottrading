@@ -2247,3 +2247,11 @@ Lote 16 (registado antes de correr):
 - **#473 rompe-globex-2lados-sem-regime**: #461 + #471 juntos (o 1.o lado que romper, 1 por dia). Hipotese: a rutura do range da
   noite na sessao de NY segue nos dois sentidos (procura/oferta real da sessao cash contra o inventario da noite).
 - **#474 carteira #600 + #473** (a #469 com a perna de NY nos dois sentidos).
+Resultados lote 16: **#473 rompe-globex-2l: PASSA** 1144 trades (2.8/sem), +0.185R, t 3.55, win 39%, stop 62 pts (cabe em MNQ), pior ano
+-6.2% (2019), ES +0.104R (t 1.8). Verificacoes: t semanal 3.94; sem 2020 t 3.91; sem 2022 t 3.24; 1.a metade +0.175R (t 2.6), 2.a
+metade +0.195R (t 2.9: MELHOR na parte recente); custos x2 t 3.1; pior mes -10.6%, pior queda -17.9%.
+**#474 carteira #600 + #473: PASSA** 2891 trades (7.0/sem), +0.136R, t 5.19, win 46.7%, +49.0%/ano, TODOS os anos >= +11.1% (2019 +11,
+2020 +82, 2021 +58, 2022 +62.5, 2023 +67, 2024 +40, 2025 +33, 2026 +38), ES +0.076R (t 2.8). Verificacoes: t semanal 5.05; sem 2020
+t 4.24; sem 2022 t 4.56; 1.a metade +0.164R (t 4.5), 2.a metade +0.107R (t 2.7); custos x2 t 4.65; 66% dos meses positivos, pior mes
+-9.8%, pior queda -20.3%. A MELHOR CARTEIRA ATE HOJE. Mesmos avisos (vies de selecao; so a demo prova).
+- **#475** (registado antes) = #474 com no maximo 2 trades abertas (2% de risco total).
