@@ -2542,3 +2542,8 @@ Ultima sessao da noite (nenhuma ideia nova depois das 04:40): so 1 perna + 1 car
 - **#517 carteira #474 + #516** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto,
   intra:rompe-globex-2l, intra:rg2l-globex-tarde). Fixada antes de ver a perna.
 Se passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, alta vs baixa, stop mediano e se cabe em 1 MNQ).
+Resultados #516-#517 (2019-2026, futuros MNQ; ES confirmacao):
+- #516 rg2l-globex-tarde: REPROVADA -0.018R/81 (0.2/sem), t -0.21, win 51%, stop 100 pts, pior ano -3.5% (2026); ES -0.040R/111.
+  Longs +0.057R/42, shorts -0.098R/39. Poucos dias e sem vantagem: a rutura do range da noite so funciona na abertura.
+- #517 carteira #474 + #516: PASSA mas nao melhora: 2972 trades (7.2/sem), +0.131R, t 5.15, +48.8%/ano, pior ano +12.1% (2019),
+  pior mes -10.0%, queda -23.6%; ES +0.071R (t 2.7). Igual a #474 (t 5.19) menos ~0; sem robustez (nao bate). Fica a #474.
