@@ -20,6 +20,14 @@
   --num "#2xx" --nota "..." [--carteira] --push` (ideias em sr/swing_ideas.py, timeframes 5m/15m/1h/4h/1d; ES = confirmacao).
   Setups intraday do Antonio (SMC): sr/continuacao.py (cont_test.py) e sr/bionic.py (bionic_test.py); trades no painel com
   viewer_export.py / bionic_export.py (ficha de cada trade obrigatoria).
+- FOCO DA PESQUISA DESDE 2026-12-05 02:20 (pedido do Antonio: "os agentes a fazerem testes conforme o que fizemos hoje"):
+  a melhor carteira e a #474 = #600 (noite-reg^teto + nq-ibs-cash-allreg-1h^teto + tom-curto^teto) + #473 rompe-globex-2l (romper o
+  maximo/minimo da sessao Globex 18:00-9:30 entre 9:30 e 11:00 NY com fecho de 5m, stop no extremo do dia, sai 15:55): t 5.19,
+  +49%/ano, todos os anos >= +11%. Cada sessao: (1) robustez/variantes do #473 com UMA mudanca e fundamento (filtros de volatilidade
+  ou de range da noite, alvos, horas, dias da semana, eventos), (2) pernas NOVAS intraday de NY que fechem antes das 16:00 (servem a
+  conta Lucid do Antonio, que nao deixa segurar posicoes depois das 16:45), (3) carteiras #474 + X com mix_lab e robustez completa
+  (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, regime de alta vs baixa). Ferramentas: nq_intra.py (sr/intra_ideas.py, funcao
+  _rompe/_globex para ruturas), mix_lab.py. Ver IDEAS.md #454-#475.
 - TRADES DE CADA TESTE NO PAINEL (pedido do Antonio, 2026-12-05): no fim de cada sessao corre
   `python bt_trades_export.py --nums "#n1,#n2" --push` com os testes novos do nq_lab/nq_intra/mix_lab: grava web/bt/nq-mix/n<num>.json
   (todas as trades, abrem em qualquer timeframe) e poe params.chart="nq-mix" no run (calendario anual/mensal + grafico no separador Testes).
