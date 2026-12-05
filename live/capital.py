@@ -2,7 +2,8 @@
 
 Credenciais SO por variaveis de ambiente (ficheiro .env no NAS, nunca no git):
   CAPITAL_API_KEY, CAPITAL_API_PASSWORD (a password propria da chave), CAPITAL_EMAIL
-  CAPITAL_DEMO=1 (por defeito; 0 = conta real, so com o OK do Antonio), CAPITAL_EPIC=US100
+  CAPITAL_DEMO=1 (por defeito; 0 = conta real, so com o OK do Antonio), CAPITAL_EPIC=US100,
+  CAPITAL_CONTA=USD (moeda, nome ou id da conta a usar; a demo do Antonio tem uma em EUR e outra em USD)
 Documentacao: https://open-api.capital.com (sessao expira com 10 min de inatividade; 10 pedidos/s; ordens 1 por 0.1 s).
 """
 from __future__ import annotations
@@ -82,7 +83,18 @@ class Capital:
             raise CapitalError("Login sem CST/X-SECURITY-TOKEN")
         self.t_login = self.t_last = time.time()
         self.sessao = d
+        self._escolher_conta()
         return d
+
+    def _escolher_conta(self):
+        """CAPITAL_CONTA = moeda (USD, por defeito) ou nome/id da conta. Muda a sessao para essa conta se for preciso."""
+        alvo = os.environ.get("CAPITAL_CONTA", "USD")
+        acc = self._req("GET", "/accounts")[0].get("accounts", [])
+        a = next((x for x in acc if alvo in (x.get("accountId"), x.get("accountName"))), None) \
+            or next((x for x in acc if x.get("currency") == alvo), None)
+        if a and a.get("accountId") != self.sessao.get("currentAccountId"):
+            self._req("PUT", "/session", {"accountId": a["accountId"]})
+            self.sessao["currentAccountId"] = a["accountId"]
 
     # ------------------------------------------------------------------ conta e mercado
     def contas(self) -> list[dict]:
@@ -91,7 +103,7 @@ class Capital:
     def conta(self) -> dict:
         """Conta ativa: saldo, moeda."""
         acc = self.contas()
-        cur = (self.sessao or {}).get("currentAccountId") if hasattr(self, "sessao") else None
+        cur = getattr(self, "sessao", {}).get("currentAccountId")
         a = next((x for x in acc if x.get("accountId") == cur), None) or next((x for x in acc if x.get("preferred")), acc[0])
         b = a.get("balance", {})
         return {"id": a.get("accountId"), "nome": a.get("accountName"), "moeda": a.get("currency"),
