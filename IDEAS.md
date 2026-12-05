@@ -2578,3 +2578,11 @@ Pedido do Antonio: "vamos fazer um teste da 511 mas em nas100" (a demo vai corre
   e custos de CFD (spread 2.0 pts NAS100 / 0.6 US500 + financiamento overnight 7.5%/ano sobre o preco em cada rollover das 17:00 NY,
   sexta x3). Hipotese: se a vantagem e do comportamento do Nasdaq, aparece igual no CFD; se depender de detalhes do futuro (horario
   Globex, gaps do roll), cai. Nada afinado. AVISO: ~230 ideias NQ ja testadas.
+Resultado #703 (2019-01 a 2026-11, 1m Dukascopy; a #511 no futuro: +0.124R, t 5.19, win 46%, +52.8%/ano, pior ano +15.1%,
+pior mes -8.8%, queda -19.6%):
+- Custos de futuros: PASSA 3508 trades (8.6/sem), +0.112R, t 4.75, win 46%, +49.1%/ano, pior ano +10.6% (2019), pior mes -12.2%,
+  queda -25.7%, mes mediano +4.0%, 19% dos meses < -3%; US500 +0.077R t 3.05. A vantagem e do Nasdaq, nao do contrato.
+- Custos de CFD (spread + financiamento 7.5%/ano): PASSA +0.083R, t 3.51, win 45%, +36.2%/ano, pior ano -1.6% (2019), pior mes -13.2%,
+  queda -35.1%, mes mediano +2.9%, 22% dos meses < -3%. O financiamento das pernas que dormem (noite-reg, ibs 1h) custa ~1/4 do lucro.
+  Pernas: rompe-globex-2l +0.200R t 3.27 (o motor), noite-reg +0.046R t 2.0, ibs-1h +0.144R t 2.3; manha/eventos/retoma ~0.
+  Stop mediano 98 pts.
