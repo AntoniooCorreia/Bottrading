@@ -1415,7 +1415,9 @@ def rg2l_globex_tarde(m1):
     T = tempo(m1)
     gh, gl = _globex(m1, T)
     ok = _dentro_globex_ate11(m1, T, gh, gl)
-    return _rompe(m1, gh, gl, lambda d: {1, -1} if d in ok else set(), ini_janela=660, fim_janela=810)
+    tarde = T["mins"] >= 660  # sinais so a partir das 11:00; o extremo do stop conta desde as 9:30
+    return _rompe(m1, np.where(tarde, gh, np.nan), np.where(tarde, gl, np.nan), lambda d: {1, -1} if d in ok else set(),
+                  ini_janela=570, fim_janela=810)
 
 
 IDEIAS.update({"rg2l-globex-tarde": rg2l_globex_tarde})
