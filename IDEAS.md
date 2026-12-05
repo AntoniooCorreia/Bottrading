@@ -2412,3 +2412,19 @@ Resultados #342-#345 (2019-2026, futuros MNQ; ES confirmacao):
   46-204 pts (cabem em 1 MNQ). Fica a #474.
 Leitura: as 3 mudancas a entrada/saida do #473 e a perna contraria pioram; o #473 parece estar perto do seu melhor simples (bom sinal
 contra sobre-ajuste, mas ja ~230 ideias NQ testadas: so a demo prova).
+
+## 2026-12-05 03:30 agente EXTRA NQ (faixa #600-#699; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Base: #473 rompe-globex-2l. Diferente do que ja foi feito (#476-#480, #604-#607, #508-#511, #342-#345). AVISO: familia escolhida
+depois do #455/#461/#473 e os filtros #605/#606 depois de vistos -> resultados inflacionados; ~235 ideias NQ testadas; so a demo prova.
+Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#608 rg2l-vol-alto** (UMA mudanca ao #473: filtro de volatilidade): so opera nos dias em que o ATR diario de 14 dias (dias ja
+  fechados) esta ACIMA da mediana desse ATR nos 100 dias anteriores. Hipotese (Gao, Han, Li e Zhou 2018, "Market intraday momentum":
+  o momento intraday e mais forte em dias/regimes de volatilidade alta; mais informacao a ser incorporada durante a sessao cash).
+  Medida diferente do #478 (range da noite contra 20 dias): aqui e o regime de volatilidade de semanas. Contra: o teto de 0.4 ATR ja
+  escala com o ATR.
+- **#609 rg2l-limpo** (#605 + #606 juntos: sem dias de FOMC E rutura confirmada pelo ES). Hipotese: os dois filtros tem fundamento
+  independente (evento das 14:00; fluxo de todo o mercado) e cortam trades diferentes. AVISO: os dois foram escolhidos depois de vistos.
+- **#610 carteira #600 + #605** (= #474 com a perna sem FOMC; proximo passo registado pelo agente das 02:30; max 3; fontes
+  intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto, intra:rg2l-sem-fomc).
+- **#611 carteira #600 + #609** (max 3; mesmas fontes com intra:rg2l-limpo). Fixada antes de ver as pernas.
+Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
