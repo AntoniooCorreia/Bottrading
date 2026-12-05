@@ -2570,3 +2570,11 @@ meses >= +3% 51%, mes mediano +3.1%):
 - #702 as duas: REPROVADA t 2.63, +16.2%/ano, pior ano -2.1%.
 Leitura: a paragem mensal nao serve com 8 trades/semana (o caminho normal do mes passa por -3%). A parcial troca lucro por win rate
 quase 1 para 1; e uma escolha de conforto, nao uma melhoria. Proximo: filtros de entrada que cortem as falsas ruturas.
+
+## #511 em NAS100 CFD (Claude, chat com o Antonio, 2026-12-05 15:25)
+Pedido do Antonio: "vamos fazer um teste da 511 mas em nas100" (a demo vai correr com precos do CFD US100, gratis por API).
+- **#703 #511 no CFD NAS100** (nas_test.py): as mesmas 7 fontes e regras da #511 (max 3, teto 250 pts), mas com os dados de 1m do CFD
+  Dukascopy USATECHIDXUSD em vez do futuro NQ (ES de confirmacao = CFD USA500IDXUSD). Duas versoes: custos de futuros (so muda o dado)
+  e custos de CFD (spread 2.0 pts NAS100 / 0.6 US500 + financiamento overnight 7.5%/ano sobre o preco em cada rollover das 17:00 NY,
+  sexta x3). Hipotese: se a vantagem e do comportamento do Nasdaq, aparece igual no CFD; se depender de detalhes do futuro (horario
+  Globex, gaps do roll), cai. Nada afinado. AVISO: ~230 ideias NQ ja testadas.
