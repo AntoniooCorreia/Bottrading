@@ -861,7 +861,14 @@ def rompe_globex_baixo(m1):
     return _rompe(m1, gh, gl, lambda d: {-1})
 
 
+def rompe_globex_2l(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1})
+
+
 IDEIAS = {
+    "rompe-globex-2l": rompe_globex_2l,
     "rompe-asia-londres": rompe_asia_londres, "rompe-globex-baixo": rompe_globex_baixo,
     "rg-1030": rg_1030, "rg-1200": rg_1200, "rg-sai12": rg_sai12, "rg-semteto": rg_semteto,
     "rompe-globex-2lados": rompe_globex_2lados, "rompe-globex-sem-regime": rompe_globex_sem_regime, "rompe-pdh-reg": rompe_pdh_reg,

@@ -2239,3 +2239,11 @@ Lote 15 (registado antes de correr):
 - **#471 rompe-globex-baixo**: espelho do #461 em short (sem regime): fecho de 5m (9:30-11:00) abaixo do minimo Globex -> short, stop no
   maximo desde as 9:30 + 1 tick, sai as 15:55. Mede se o #461 e so "o NQ sobe".
 - **#472 carteira #469 + #470**.
+Resultados lote 15: #470 rompe-asia-londres -0.043R/673 (em Londres a rutura da Asia NAO segue; so a sessao de NY); #471
+rompe-globex-baixo +0.134R/481 t 1.62, ES +0.053R (o efeito tambem existe em short: nao e so "o NQ sobe"); #472 carteira #469 +
+#470: PASSA mas pior (t 3.80, pior ano -14.4%).
+
+Lote 16 (registado antes de correr):
+- **#473 rompe-globex-2lados-sem-regime**: #461 + #471 juntos (o 1.o lado que romper, 1 por dia). Hipotese: a rutura do range da
+  noite na sessao de NY segue nos dois sentidos (procura/oferta real da sessao cash contra o inventario da noite).
+- **#474 carteira #600 + #473** (a #469 com a perna de NY nos dois sentidos).
