@@ -1368,3 +1368,42 @@ def dia_tendencia_13h(m1):
 
 
 IDEIAS.update({"rg2l-15m": rg2l_15m, "nr4-pdhl-2l": nr4_pdhl_2l, "dia-tendencia-13h": dia_tendencia_13h})
+
+
+# ---------------------------------------------------------------- #612-#614 (agente EXTRA 04:22 2026-12-05)
+def rg2l_sai12(m1):
+    """#612: #473 (dois sentidos) mas sai as 12:00 em vez das 15:55."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1}, sair=720)
+
+
+def rg2l_abre_dentro(m1):
+    """#613: #473 so nos dias em que a abertura das 9:30 esta dentro do range Globex (18:00-9:30)."""
+    T, o, h, l, c = _base(m1)
+    gh, gl = _globex(m1, T)
+    mins, dia = T["mins"], T["dia"]
+    ok = set()
+    for k in np.nonzero(mins == 570)[0]:
+        if np.isfinite(gh[k]) and gl[k] <= o[k] <= gh[k]:
+            ok.add(dia[k])
+    return _rompe(m1, gh, gl, lambda d: {1, -1} if d in ok else set())
+
+
+def rg2l_a_favor_noite(m1):
+    """#614: #473 so no lado do movimento da noite (fecho das 9:29 contra a abertura das 18:00 da sessao Globex)."""
+    T, o, h, l, c = _base(m1)
+    gh, gl = _globex(m1, T)
+    mins, dia, tday = T["mins"], T["dia"], T["tday"]
+    g = (mins >= 1080) | (mins < 570)
+    O = pd.DataFrame({"o": o[g], "c": c[g], "k": tday[g]}).groupby("k").agg(o=("o", "first"), c=("c", "last"))
+    lado = {}
+    for k in np.nonzero(mins == 570)[0]:
+        t = tday[k]
+        if t in O.index:
+            mv = O.at[t, "c"] - O.at[t, "o"]
+            lado[dia[k]] = {1} if mv > 0 else ({-1} if mv < 0 else set())
+    return _rompe(m1, gh, gl, lambda d: lado.get(d, set()))
+
+
+IDEIAS.update({"rg2l-sai12": rg2l_sai12, "rg2l-abre-dentro": rg2l_abre_dentro, "rg2l-a-favor-noite": rg2l_a_favor_noite})

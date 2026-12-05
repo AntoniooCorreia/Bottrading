@@ -2518,3 +2518,15 @@ Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES 
 - **#615 carteira #600 + #613** (= #474 com a perna #613 em vez da #473; max 3; fontes intra:noite-reg^teto,
   swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto, intra:rg2l-abre-dentro). Fixada antes de ver as pernas.
 Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
+Resultados #612-#615 (2019-2026, futuros MNQ; ES confirmacao; #473 com o mesmo script: +0.185R/1144, t 3.55, t semanal 3.94, custos x2 t 3.10):
+- #612 rg2l-sai12: PASSA mas pior: +0.129R/1144 (2.8/sem), t 3.15, win 45.1%, stop 62 pts, pior ano -0.5% (2020), queda -14.4%; ES
+  +0.052R (t 1.19). Robustez: t semanal 3.36, sem 2020 t 3.31, 1.a metade +0.125R t 2.19, 2.a +0.132R t 2.26, custos x2 t 2.58 (falha),
+  alta +0.154R / baixa +0.068R (t 0.94). Sair as 12:00 sobe a win rate mas tira ~30% do R: a tarde paga nas ruturas da manha.
+- #613 rg2l-abre-dentro: PASSA = #473 (+0.190R/1140, t 3.62; ES +0.105R). So corta 4 trades: o range Globex vai ate as 9:29, a
+  abertura das 9:30 quase nunca esta fora. Filtro sem efeito (erro de desenho; devia ter sido visto antes de registar).
+- #614 rg2l-a-favor-noite: PASSA mas nao bate o #473: +0.198R/912 (2.2/sem), t 3.27, win 38.8%, stop 58 pts, pior ano -9.4% (2025),
+  queda -21.6%; ES +0.146R (t 2.14). Robustez: t semanal 3.54, sem 2020 t 3.14, 1.a metade t 2.45, 2.a t 2.17, custos x2 t 2.86,
+  alta +0.216R / baixa +0.156R (t 1.43); stops > 250 em 0.7%. Mais R por trade, menos t e pior ano pior.
+- #615 carteira #600 + #613: PASSA = #474: 2887 trades (7/sem), +0.137R, t 5.25, +49.5%/ano, pior ano +11.1%, pior mes -9.8%, queda
+  -20.3%; ES +0.076R (t 2.82).
+Leitura: o #473 simples (saida 15:55, dois sentidos, sem filtros) continua a melhor versao; a #474 continua a melhor carteira.
