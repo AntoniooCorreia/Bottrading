@@ -2057,3 +2057,34 @@ Resultados #500-#503 (2019-2026, futuros MNQ; ES confirmacao). Todas REPROVADAS:
 - #502 gap-cima-short: +0.037R/546 (1.3/sem), t 0.81, win 43%, stop 137 pts; ES -0.016R.
 - #503 carteira #420 + #500/#501/#502: +0.027R/2726, t 1.34, pior ano -33.9% (2024). Pernas sem vantagem estragam a #420.
 Leitura: a sessao cash do NQ (9:30-16:00) continua sem vantagem mecanica simples, em alta e em baixa; a deriva e da noite.
+Resultados lote 9: #440 dia-bear-short -0.003R/370 t -0.07 (REPROVADA); #441 noite-bear-short +0.082R/132 t 1.29, win 56%, ES +0.049R
+(REPROVADA, pequena); #442 (#429 + tolerancia) +0.070R/738 t 1.38 (REPROVADA; o #429 dava +0.122R/464); #443 carteira #438 + SMC
+#429: **PASSA** 2174 trades (5.3/sem), +0.099R, t 4.20, win 51%, +26.9%/ano, TODOS os anos positivos (pior +2.4%), ES +0.021R
+(t 0.9) - herda a inflacao da perna SMC; #444 carteira #438 + dia-bear-short: PASSA +0.075R t 3.38, pior ano -1.9% (a perna de baixa
+nao acrescenta nada: so baixa o R por trade).
+
+Lote 10 (registado antes de correr):
+- **#445 noite-bear-dip**: regime de baixa (fecho das 16:00 de hoje abaixo da media de 200) e dia que DESCEU (fecho das 16:00 abaixo
+  do de ontem) -> long na abertura das 16:00, sai as 9:30, stop 0.5 ATR, seg-qui. Hipotese: em mercado de baixa a reversao de curto
+  prazo e maior (Nagel 2012) e a noite continua a ser onde o NQ sobe.
+- **#446 orb5-long-reg**: #400 so longs e so em regime de alta (AVISO: escolhido depois de ver os longs do #416 a +0.123R).
+- **#447 carteira noite-reg + IBS com saida no 1.o fecho com lucro (#322) + tom-curto**: a #438 com a perna IBS que tem win rate
+  maior (objetivo do Antonio: win rate alto).
+- **#448** = #438 com no maximo 2 trades abertas (2% de risco total em vez de 3%).
+- **#449 carteira #438 + noite-bear-dip** (cobre o regime de baixa).
+Resultados lote 10: #445 noite-bear-dip -0.032R/163 (REPROVADA: em baixa a noite nao paga); #446 orb5-long-reg +0.123R/709 t 1.37, ES
++0.003R (REPROVADA); #447 carteira com IBS-fpc: PASSA +0.089R t 3.68 win 53.4%, +18.9%/ano, pior ano -2.5%, ES t 2.2 (igual a #438);
+#448 (#438 com max 2 abertas): PASSA +0.087R t 3.58, +18.5%/ano, pior ano -3.9% (limitar a 2% de risco quase nao muda nada);
+#449 #438 + noite-bear-dip: PASSA t 3.54 (a perna nova nao ajuda).
+
+Lote 11 - ROBUSTEZ da #438 (registado antes; NAO serve para escolher parametros: se mudar muito, a #438 e fragil):
+- **#450 noite-reg100**: #411 com a media de 100 fechos das 16:00 em vez de 200.
+- **#451 noite-reg50**: idem com 50.
+- **#452 carteira #438 com noite-reg100**; **#453 carteira #438 com noite-reg50**.
+Resultados lote 11 (robustez): #450 noite-reg100 +0.061R/1100 t 2.72; #451 noite-reg50 +0.050R/1035 t 2.19; #452 (#438 com media 100)
+PASSA t 3.79, +19.6%/ano, pior ano -0.3%; #453 (#438 com media 50) PASSA t 3.47, pior ano -5.3%. A #438 NAO depende da escolha da
+media (50/100/200 dao t 3.5-3.8). Verificacoes da #438: t semanal 3.29; custos x2 -> +0.083R t 3.41 (todas as pernas tem stops de
+~140-200 pts: os custos pesam pouco); sem 2020 t 2.13; 1.a metade +0.154R (t 4.0), 2.a metade (2023-2026) +0.029R (t 0.7);
+65% dos meses positivos, pior mes -8.6%; por ano 2019 +17, 2020 +67, 2021 +17, 2022 +9, 2023 +35, 2024 +0.5, 2025 +12, 2026 -0.6.
+Leitura honesta: a #438 e a carteira mais limpa da noite (nenhuma escolha depois de ver resultados alem de juntar as pernas que ja
+existiam), mas a vantagem de 2023-2026 e quase nula. So a demo ao vivo diz se ainda existe.

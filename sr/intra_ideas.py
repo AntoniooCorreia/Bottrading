@@ -547,8 +547,49 @@ def gap_cima_short(m1):
     return out
 
 
+def noite_bear_dip(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    bear = set(c16.index[(c16 < c16.rolling(200).mean()).to_numpy()])
+    desceu = set(c16.index[(c16 < c16.shift(1)).to_numpy()])
+    p16, p930 = _primeiro(mins, dia, 960), _primeiro(mins, dia, 570)
+    ds = sorted(p930); prox = {ds[k]: ds[k + 1] for k in range(len(ds) - 1)}
+    out = []
+    for d, i in p16.items():
+        if dow[i] == 4 or d not in bear or d not in desceu or d not in prox or not np.isfinite(a[i]):
+            continue
+        j = p930.get(prox[d])
+        if j is None or j <= i or (j - i) > 24 * 60:
+            continue
+        out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, j))
+    return out
+
+
+def orb5_long_reg(m1):
+    return [s for s in orb5_tend(m1) if s[1] == 1]
+
+
+def _noite_reg_n(m1, n):
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    ok = set(c16.index[(c16 > c16.rolling(n).mean()).to_numpy()])
+    return [s for s in noite(m1) if T["dia"][s[0]] in ok]
+
+
+def noite_reg100(m1):
+    return _noite_reg_n(m1, 100)
+
+
+def noite_reg50(m1):
+    return _noite_reg_n(m1, 50)
+
+
 IDEIAS = {
     "manha-queda-reg": manha_queda_reg, "dia-baixa-short": dia_baixa_short, "gap-cima-short": gap_cima_short,
+    "noite-reg100": noite_reg100, "noite-reg50": noite_reg50,
+    "noite-bear-dip": noite_bear_dip, "orb5-long-reg": orb5_long_reg,
     "dia-bear-short": dia_bear_short, "noite-bear-short": noite_bear_short,
     "noite-sexta-reg": noite_sexta_reg, "noite-18h-reg": noite_18h_reg, "dia-reg": dia_reg, "tom-curto": tom_curto,
     "gap-baixo-reg": gap_baixo_reg,

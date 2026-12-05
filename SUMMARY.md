@@ -222,3 +222,7 @@ Leitura honesta (10 linhas):
   em 1 MNQ; custos x2 ainda t 3.07); #428 (+SMC #423: t 3.55, +22%/ano); #431 (+SMC so longs: t 3.86, +23%/ano, inflacionada).
 - Avisos: sem 2020 o t cai para 2.2-2.9; a 2.a metade (2023-26) e mais fraca; vies de selecao (~140 ideias NQ testadas).
 - ICT de reversao (Silver Bullet, Judas, varrimentos de Asia/Londres) perde no NQ com t ~ -3.
+- 05-12 00:30-00:40 (chat, #433-#453): #438 = noite-reg + IBS sem regime + tom-curto PASSA (t 3.75, +19.6%/ano, pior ano -0.6%,
+  ES t 2.2, custos x2 t 3.41, robusta a media 50/100/200) -> a recomendada. #443 (+SMC) t 4.2 mas inflacionada. Pernas para
+  regime de baixa: nada (short no dia, short/long a noite em baixa ~0). Fraqueza comum: 2023-2026 quase sem vantagem.
+- #431 em demo #D5 desde 2026-12-05 00:30 (pedido do Antonio). Regime de baixa nesse dia: so a perna IBS pode entrar.
