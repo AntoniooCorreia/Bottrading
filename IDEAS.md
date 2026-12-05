@@ -2530,3 +2530,15 @@ Resultados #612-#615 (2019-2026, futuros MNQ; ES confirmacao; #473 com o mesmo s
 - #615 carteira #600 + #613: PASSA = #474: 2887 trades (7/sem), +0.137R, t 5.25, +49.5%/ano, pior ano +11.1%, pior mes -9.8%, queda
   -20.3%; ES +0.076R (t 2.82).
 Leitura: o #473 simples (saida 15:55, dois sentidos, sem filtros) continua a melhor versao; a #474 continua a melhor carteira.
+
+## 2026-12-05 04:35 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Ultima sessao da noite (nenhuma ideia nova depois das 04:40): so 1 perna + 1 carteira. AVISO: familia #473 escolhida depois de vista;
+~250 ideias NQ testadas; resultados inflacionados, so a demo prova. Parametros fixos. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#516 rg2l-globex-tarde** (2.a rutura depois das 11:00, descorrelacionada por construcao): SO nos dias em que nenhum fecho de 5m
+  entre 9:30 e 11:00 saiu do range Globex (18:00-9:30) (= dias em que o #473 NAO opera). 1.o fecho de 5m entre 11:00 e 13:30 acima do
+  maximo Globex -> long, abaixo do minimo Globex -> short; stop no extremo do dia desde as 9:30 +-1 tick (mecanica _rompe), salta se
+  risco > 0.4 ATR; sem alvo; sai 15:55; 1 por dia. Hipotese (Dalton: o range da noite e o valor aceite; quando a manha o respeita e a
+  meio do dia sai dele, e iniciativa nova de quem decide o dia). Diferente do #508 (rompe o range 9:30-11:00, nao o Globex).
+- **#517 carteira #474 + #516** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto,
+  intra:rompe-globex-2l, intra:rg2l-globex-tarde). Fixada antes de ver a perna.
+Se passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, alta vs baixa, stop mediano e se cabe em 1 MNQ).

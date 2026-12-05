@@ -1407,3 +1407,15 @@ def rg2l_a_favor_noite(m1):
 
 
 IDEIAS.update({"rg2l-sai12": rg2l_sai12, "rg2l-abre-dentro": rg2l_abre_dentro, "rg2l-a-favor-noite": rg2l_a_favor_noite})
+
+
+# ---------------------------------------------------------------- #516 (agente EXTRA 04:35 2026-12-05)
+def rg2l_globex_tarde(m1):
+    """#516: dias sem rutura Globex ate as 11:00; 1.o fecho de 5m 11:00-13:30 fora do range Globex -> segue; sai 15:55."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    ok = _dentro_globex_ate11(m1, T, gh, gl)
+    return _rompe(m1, gh, gl, lambda d: {1, -1} if d in ok else set(), ini_janela=660, fim_janela=810)
+
+
+IDEIAS.update({"rg2l-globex-tarde": rg2l_globex_tarde})
