@@ -1978,3 +1978,26 @@ Resumo da noite (chat, #400-#432, 33 testes): sozinhas, nenhuma ideia nova passa
 #431 (+SMC so longs: t 3.86, +23%/ano, inflacionada). Os modelos de reversao ICT (Silver Bullet, Judas, varrimentos de sessao)
 perdem no NQ com significancia. A vantagem enfraquece desde meados de 2023 (2.a metade t 0.9-1.9). Ja ha ~140 ideias NQ testadas:
 mais testes = mais desconfianca; so a demo ao vivo prova. Proximo passo: #420 (ou #428) em demo ao lado da C22/#285, com o OK do Antonio.
+
+## 2026-12-05 agente NQ - sessao agendada (00h; continua a pesquisa de sexta; 4 ideias; registadas ANTES de correr; futuros reais 2019-2026, custos MNQ)
+Contexto: ~145 ideias NQ (agente #310-#329, chat #400-#432). Sozinhas nada passa; as vantagens que existem sao de "o NQ sobe" (noite com
+regime #411 t 2.65, IBS baixo nas 16:00 #321 t 2.23, turn of the month). Esta sessao: 2 ideias que testam ONDE a deriva da noite vive
+(volatilidade baixa; fim de semana) e 2 de rutura intraday a favor do regime (familia diferente das quedas). Motor swing (nq_lab), entrada
+na abertura da vela seguinte ao sinal, so long, regime16 = ultimo fecho das 16:00 acima da media dos ultimos 200 fechos das 16:00.
+Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, sem grelhas. Numeros #330-#333.
+- **#330 nq-noite-lowvol-1h** (1h): hipotese = carteiras geridas pela volatilidade (Moreira e Muir 2017): o premio por unidade de risco e
+  maior quando a volatilidade recente esta baixa; a deriva da noite (Lou/Polk/Skouras 2019) deve ser mais limpa em mercado calmo.
+  Entrada: no fecho da vela que acaba as 16:00 de segunda a quinta, regime16 e desvio padrao dos ultimos 20 retornos fecho-a-fecho das
+  16:00 < mediana desse desvio nos ultimos 250 fechos das 16:00 -> long na abertura das 16:00. Saida: fecho da vela das 08:00 NY (09:00);
+  stop 3 ATR de 1h; sem alvo.
+- **#331 nq-fimdesemana-1h** (1h): hipotese = premio por segurar risco quando o mercado esta fechado (a deriva da noite estende-se ao fim de
+  semana? a literatura do "weekend effect", French 1980, e negativa mas antiga; teste honesto). Entrada: fecho da vela que acaba as 16:00
+  de sexta (ou do ultimo dia da semana com cash), regime16 -> long. Saida: fecho da vela das 08:00 NY do dia de negociacao seguinte;
+  stop 3 ATR de 1h; sem alvo.
+- **#332 nq-inside-break-15m** (15m; Crabel 1990, dias de contracao precedem expansao): ontem foi um dia interior na sessao cash (maximo
+  cash de ontem < maximo cash de anteontem e minimo de ontem > minimo de anteontem). Hoje, no fecho de uma vela de 15m entre as velas das
+  09:45 e 15:30 (inicio), fecho > maximo cash de ontem e regime16 -> long (1 por dia). Saida: fecho da vela que acaba as 16:00; stop 3 ATR
+  de 15m; sem alvo.
+- **#333 nq-gapup-go-15m** (15m; informacao overnight + impulso da abertura, Zarattini/Barbon/Aziz 2023): abertura das 09:30 >= 0.3% acima
+  do fecho das 16:00 anterior, a 1.a vela de 15m fecha acima da sua abertura e regime16 -> long no fecho dessa vela. Saida: fecho da vela
+  que acaba as 16:00; stop 3 ATR de 15m; sem alvo. (Complemento das #312/#328, que eram gaps para baixo.)
