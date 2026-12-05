@@ -19,6 +19,8 @@
   sem 2020, 1.a vs 2.a metade, custos x2, regime de alta vs baixa, stops em MNQ) e trades no painel (bt_trades_export.py --push).
 - A sessao de sabado das 04:33 faz o resumo da noite: python sync.py --log fim "Noite de testes <data>: N testes, X passaram" com um
   -b por teste que passou, -b "Melhor win rate com lucro" e -b "Proximo passo" (vai para o Telegram).
+- DESCRICAO DE CADA DEMO (pedido do Antonio, 2026-12-05): paper_account.descricao diz em portugues simples o que a conta corre
+  (mercado, fonte de precos, estrategias com #numero). Conta nova = descricao obrigatoria; mudou a estrategia = atualiza a descricao.
 - Nunca mexer nas contas demo (paper_*, live/nq_paper.py, nq-paper.yml) nem no state demo_exp: so o Antonio decide o que entra na demo.
 
 # FOCO ATUAL (2026-12-03, pedido do Antonio: "eu disse que nao queria crypto... quero operar no NQ"). MANDA SOBRE TUDO O QUE SE SEGUE.
