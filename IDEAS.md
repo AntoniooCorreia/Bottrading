@@ -2194,3 +2194,10 @@ segurar posicoes depois das 16:45). Registado antes de correr. Regime = fecho da
 - **#458** = #457 sem o SMC (so regras mecanicas, sem a perna escolhida depois de ver resultados).
 - **#459** = #457 com o regime tambem nas pernas de alta todas (ja estao) e SEM a perna #456 se ela for negativa? NAO: fixo antes ->
   #459 = #457 com no maximo 2 abertas (2% de risco total, como uma conta de avaliacao pede).
+Resultados lote 12 (#454-#459): #454 abertura-queda-reg -0.250R/190 t -2.67 (igual ao #500 do agente: comprar a queda da abertura em alta
+PERDE); #455 rompe-globex-reg **+0.229R/471, t 2.84**, win 41%, 1.15/sem, stop 58 pts (cabe em MNQ), pior ano -5.1%, ES +0.101R
+(t 1.3) - a melhor ideia intraday ate agora, quase passa; #456 ultima-hora-reg -0.076R/1404 t -2.98, ES -0.148R (t -5.5): a ultima
+hora NAO sobe. Carteiras intraday: #457 +0.030R t 1.09, #458 (sem SMC) +0.015R, #459 (max 2) +0.030R: REPROVADAS (as pernas
+negativas #454/#456 matam a carteira; foram fixadas antes, por isso fica registado assim).
+Nota: corrigido um choque de nomes em sr/intra_ideas.py (_reg_ontem do agente vs o meu -> o meu passou a _reg_ontem_set); os
+resultados acima usaram a versao certa.
