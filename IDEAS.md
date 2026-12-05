@@ -2298,3 +2298,13 @@ Leitura: o efeito do #461 esta no maximo da noite (Globex) na 1.a hora e meia; o
   metades juntas = #473 (e uma divisao, nao uma escolha).
 - **#479 rompe-pdhl-2l**: rutura do maximo/minimo da sessao cash de ONTEM (PDH/PDL), dois sentidos, sem regime, regras do #473.
 - **#480 carteira #474 + #479**.
+Resultados lote 17 (#476-#480):
+- #476 rg2l-alvo2 (alvo 2R): +0.084R/1144, t 2.20, win 42%; ES +0.014R. REPROVADA: o alvo corta os dias de tendencia, que sao o lucro.
+- #477 rg2l-estreito: +0.103R/698, t 1.78, ES +0.009R. #478 rg2l-largo: **+0.325R/441, t 3.28, win 40%, pior ano +0.1%, ES +0.258R
+  (t 2.4)**. As duas metades = #473. Ao contrario da hipotese (Crabel), a rutura segue MAIS depois de uma noite com range LARGO (dias
+  de tendencia/noticias). E uma divisao, nao uma escolha: nao trocar o #473 pelo #478 sem confirmar na demo (seria escolher a metade
+  boa). ERRO CORRIGIDO antes de registar: a 1.a versao do filtro usava o range da noite SEGUINTE (lookahead pelas velas da noite);
+  corrigido para usar so velas da sessao cash; os numeros acima sao os corrigidos. O teste de lookahead (tests/test_intraday.py) nao
+  apanhou isto porque so compara sinais longe do corte: fica como nota para o reforcar.
+- #479 rompe-pdhl-2l: +0.101R/1154, t 1.34; ES +0.010R. REPROVADA (o range da noite e melhor que o de ontem).
+- #480 carteira #474 + #479: PASSA t 4.39, +63%/ano, pior ano +16%, mas R/trade e ES piores que a #474 (a perna PDH/PDL dilui).
