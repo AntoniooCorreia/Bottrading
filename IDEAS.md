@@ -2326,3 +2326,27 @@ Resultados lote 17 (#476-#480):
   apanhou isto porque so compara sinais longe do corte: fica como nota para o reforcar.
 - #479 rompe-pdhl-2l: +0.101R/1154, t 1.34; ES +0.010R. REPROVADA (o range da noite e melhor que o de ontem).
 - #480 carteira #474 + #479: PASSA t 4.39, +63%/ano, pior ano +16%, mas R/trade e ES piores que a #474 (a perna PDH/PDL dilui).
+
+## 2026-12-05 02:40 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: pernas NOVAS pouco correlacionadas com a #474 (#600 + #473 rompe-globex-2l). Diferentes do que ja foi feito hoje (#476-#480,
+#604-#607, #338/#339 so long). Motor sr/intraday.py; ATR diario de 14 dias fechados; sai sempre ate as 15:55 (serve a Lucid).
+Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#508 rompe-manha-2l** (Dalton: dia de equilibrio -> o mercado ficou dentro do range ja aceite da noite durante a 1.a hora e meia;
+  quando sai do range da manha (balance) a tarde, e iniciativa de quem decide o dia): SO nos dias em que entre 9:30 e 11:00 nenhum fecho
+  de 5m saiu do range Globex (18:00-9:30), ou seja os dias em que o #473 NAO opera (descorrelacao por construcao). 1.o fecho de 5m entre
+  11:00 e 14:00 acima do maximo 9:30-11:00 -> long, ou abaixo do minimo 9:30-11:00 -> short; stop no extremo oposto do dia desde as
+  9:30 +-1 tick (salta se risco > 0.4 ATR); sem alvo; sai 15:55. 1 por dia. (O #338/#339 eram so long e com outros ranges.)
+- **#509 eventos-reacao** (deriva depois de anuncios macro: o mercado de futuros incorpora a surpresa ao longo de horas, nao num minuto;
+  dias de emprego e FOMC sao conhecidos com antecedencia): (a) sexta do relatorio de emprego (regra _nfp; sai as 8:30 NY) -> na abertura
+  das 9:30 entra no sentido do movimento abertura 8:30 -> fecho 9:29 (se for 0, nao entra); (b) dia de decisao do FOMC (FOMC_DATES;
+  comunicado as 14:00) -> na abertura das 14:30 entra no sentido do movimento abertura 14:00 -> fecho 14:29. Stop 0.5 ATR, sem alvo,
+  sai 15:55. ~95 + ~64 = ~160 trades. Contra: a conferencia de imprensa das 14:30 inverte muitas vezes; #506 nfp-dia (long) +0.11R t 1.0.
+- **#510 rg2l-retoma** (2.a rutura no MESMO sentido: o stop do #473 e apertado - extremo desde as 9:30 - e muitas ruturas verdadeiras
+  sacodem esse stop primeiro; se o preco volta a fechar fora do range Globex do mesmo lado depois do stop, a iniciativa persiste): so nos
+  dias em que a trade do #473 ja saiu no stop; 1.o fecho de 5m seguinte (ate as 12:00) de novo para la do mesmo nivel Globex -> entra no
+  mesmo sentido; stop no extremo oposto desde as 9:30 +-1 tick (salta se > 0.4 ATR); sai 15:55. No maximo 1 reentrada por dia.
+  (Diferente do #604, que vira para o OUTRO lado.)
+- **#511 carteira #474 + #508 + #509 + #510** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
+  intra:tom-curto^teto, intra:rompe-globex-2l, intra:rompe-manha-2l, intra:eventos-reacao, intra:rg2l-retoma). Fixada antes de ver as pernas.
+Se a carteira passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
+AVISO: a familia de ruturas foi escolhida depois de ver o #455/#461/#473 -> resultados inflacionados; ~220 ideias NQ ja testadas.
