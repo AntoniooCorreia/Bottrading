@@ -2051,3 +2051,9 @@ Registado antes de correr. Regime de baixa = fecho das 16:00 de ontem abaixo da 
 - **#443 carteira #438 + SMC #429** (= #431 + tom-curto).
 - **#444 carteira #438 + dia-bear-short** (uma perna para o regime de baixa; so entra se #440 for positivo no NQ e no ES - se nao,
   corre na mesma e fica registado).
+Resultados #500-#503 (2019-2026, futuros MNQ; ES confirmacao). Todas REPROVADAS:
+- #500 manha-queda-reg: -0.383R/189, t -2.88, win 15%, stop 31 pts; ES -0.010R. 160 de 189 batem no stop: a queda da abertura continua.
+- #501 dia-baixa-short: -0.003R/370 (0.9/sem), t -0.07, win 45%, stop 200 pts; ES -0.006R. A sessao cash e ~0 tambem em baixa.
+- #502 gap-cima-short: +0.037R/546 (1.3/sem), t 0.81, win 43%, stop 137 pts; ES -0.016R.
+- #503 carteira #420 + #500/#501/#502: +0.027R/2726, t 1.34, pior ano -33.9% (2024). Pernas sem vantagem estragam a #420.
+Leitura: a sessao cash do NQ (9:30-16:00) continua sem vantagem mecanica simples, em alta e em baixa; a deriva e da noite.
