@@ -262,6 +262,7 @@ const ROUTES=[
   ["trades","Trades",'<path d="M4 6h16M4 12h16M4 18h10"/>'],
   ["indices","Índices e estratégias",'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 5"/>'],
   ["revisao","Revisão de trades",'<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
+  ["ranking","Ranking",'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/>'],
   ["testes","Testes",'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>'],
   ["diario","Diário do agente",'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/>',"Agente"],
   ["plano","Plano e ideias",'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],
@@ -910,17 +911,43 @@ function vCarteiras(){
   </div>`;
 }
 /* ---------- render ---------- */
-const VIEWS={revisao:()=>window.vRevisao?vRevisao():"",demo:vDemo,carteiras:vCarteiras,inicio:vInicio,calendario:vCalendario,periodos:vPeriodos,trades:vTrades,indices:vIndices,testes:vTestes,diario:vDiario,plano:vPlano};
-const SUBS={revisao:"Passa setup a setup em qualquer teste, muda de timeframe e diz o que achas de cada trade",demo:"Bots em paper trading: cripto (preços da Kraken) e NQ (#D5, preços do Yahoo). Trades simuladas, nenhuma ordem real",carteiras:"Todas as carteiras testadas, as melhores em cima, e porquê",inicio:"Resumo da carteira escolhida",calendario:"Resultado de cada dia, semana e mês",periodos:"Todos os meses e todas as semanas",trades:"Lista completa, com filtros",indices:"De onde vem o resultado",testes:"Catálogo numerado de todas as estratégias testadas",diario:"O que o agente fez",plano:"Conclusões, plano e ideias"};
+const VIEWS={ranking:vRanking,revisao:()=>window.vRevisao?vRevisao():"",demo:vDemo,carteiras:vCarteiras,inicio:vInicio,calendario:vCalendario,periodos:vPeriodos,trades:vTrades,indices:vIndices,testes:vTestes,diario:vDiario,plano:vPlano};
+const SUBS={ranking:"Top 1, 2 e 3 pelos teus objetivos (win rate, meses, lucro), porquê, o que falta às outras e o que o Top 1 ainda precisa",revisao:"Passa setup a setup em qualquer teste, muda de timeframe e diz o que achas de cada trade",demo:"Bots em paper trading: cripto (preços da Kraken) e NQ (#D5, preços do Yahoo). Trades simuladas, nenhuma ordem real",carteiras:"Todas as carteiras testadas, as melhores em cima, e porquê",inicio:"Resumo da carteira escolhida",calendario:"Resultado de cada dia, semana e mês",periodos:"Todos os meses e todas as semanas",trades:"Lista completa, com filtros",indices:"De onde vem o resultado",testes:"Catálogo numerado de todas as estratégias testadas",diario:"O que o agente fez",plano:"Conclusões, plano e ideias"};
+/* ---------- Ranking (pedido do Antonio, 2026-12-05): Top 1/2/3 pelos objetivos dele, porque, o que falta as outras ---------- */
+S.rk={todos:false,so:"passa"};
+function vRanking(){
+  const R=S.data.ranking;
+  if(!R||!R.top||!R.top.length) return `<div class="card"><div class="empty">Ainda sem ranking. Corre <code>python ranking.py --push</code>.</div></div>`;
+  const pct=v=>v==null?"–":(v>0?"+":"")+v+"%", cor=v=>v>0?"pos":v<0?"neg":"";
+  const med=["🥇","🥈","🥉"];
+  const go=n=>{const r=(S.data.runs||[]).find(x=>x.params&&x.params.num===n); return r?`<a href="#testes" onclick="S.tests.sel='${esc(r.variant)}';S.tests.per='dev'">ver no Testes →</a>`:"";};
+  const obj=R.objetivos||{};
+  const top=R.top.map((t,i)=>`<div class="card" style="border-left:4px solid ${i===0?"#d4a017":i===1?"#9aa4ad":"#b87333"}">
+    <h3 style="margin:0 0 4px">${med[i]} Top ${i+1} · ${esc(t.num)} <span class="sub">${esc((t.nota||"").replace(t.num,"").trim())}</span></h3>
+    <div class="kpis">${kpi("Pontuação",t.score+"/100")}${kpi("Win rate",t.win+"%","meta "+obj.win_meta+"%",t.win>=obj.win_real?"pos":"")}${kpi("% ao ano",pct(t.pct_ano),"pior ano "+pct(t.pior_ano),cor(t.pct_ano))}
+      ${kpi("Meses ≥ +3%",t.meses_pos_3+"%","mês mediano "+pct(t.mes_mediano))}${kpi("Meses < −3%",t.meses_neg_3+"%","pior mês "+pct(t.pior_mes),t.meses_neg_3>0?"neg":"pos")}
+      ${kpi("Trades",t.n,t.por_semana+"/semana · "+t.dur_h+"h")}${kpi("R por trade",(t.r_trade>0?"+":"")+t.r_trade+"R","t "+t.t)}${kpi("Stop",t.stop+" pts","cabe em 1 MNQ")}</div>
+    <p style="margin:8px 0 4px"><b>Porque é Top ${i+1}:</b></p><ul style="margin:0 0 6px 18px">${t.porque.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${go(t.num)}</div>`).join("");
+  const mel=`<div class="card"><h3 style="margin:0 0 6px">O que o Top 1 ainda precisa</h3><ul style="margin:0 0 0 18px">${(R.melhorias_top1||[]).map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Cumpre todos os objetivos.</li>"}</ul></div>`;
+  let L=R.outros||[]; if(S.rk.so==="passa") L=L.filter(o=>o.passa); const N=L.length; if(!S.rk.todos) L=L.slice(0,25);
+  const tab=`<div class="card"><h3 style="margin:0 0 6px">Todos os outros: o que lhes falta face ao Top 1</h3>
+    <div class="seg" style="margin-bottom:8px"><button class="${S.rk.so==="passa"?"on":""}" onclick="S.rk.so='passa';render()">Só os que passam</button><button class="${S.rk.so==="todos"?"on":""}" onclick="S.rk.so='todos';render()">Todos (${(R.outros||[]).length})</button></div>
+    <div class="scroll"><table class="t"><thead><tr><th>#</th><th>Teste</th><th class="num">Pont.</th><th class="num">Win</th><th class="num">%/ano</th><th class="num">Meses &lt; −3%</th><th class="num">Pior mês</th><th>O que lhe falta</th></tr></thead><tbody>
+    ${L.map(o=>`<tr><td>${esc(o.num)}</td><td>${esc((o.nota||"").replace(o.num,"").trim().slice(0,70))}${o.passa?"":` <span class="neg">· reprovado</span>`}</td><td class="num">${o.score}</td><td class="num">${o.win}%</td><td class="num ${cor(o.pct_ano)}">${pct(o.pct_ano)}</td><td class="num">${o.meses_neg_3}%</td><td class="num ${cor(o.pior_mes)}">${pct(o.pior_mes)}</td><td style="min-width:260px">${o.falta.map(esc).join("<br>")}</td></tr>`).join("")}
+    </tbody></table></div>${N>25?`<p><a href="javascript:void 0" onclick="S.rk.todos=!S.rk.todos;render()">${S.rk.todos?"Mostrar menos":"Mostrar os "+N}</a></p>`:""}</div>`;
+  return `<div class="card"><h3 style="margin:0 0 6px">Os teus objetivos</h3><p style="margin:0">${esc(obj.texto||"")}</p>
+    <p class="hint" style="margin:6px 0 0">Pontuação: ${esc(R.pesos||"")}. Só entram no Top os testes que passam o critério oficial e cabem em 1 MNQ. Atualizado ${esc(R.gerado||"")}.</p></div>
+    ${top}${mel}${tab}`;
+}
 function render(){
   S.route=(location.hash.slice(1)||"demo"); if(!VIEWS[S.route]) S.route="demo";
   renderNav();
   const lab=ROUTES.find(r=>r[0]===S.route)[1];
   document.getElementById("ttl").innerHTML=`${lab}<span class="sub">${SUBS[S.route]}</span>`;
-  document.getElementById("pfCtl").style.display=["testes","diario","plano","demo","carteiras","revisao"].includes(S.route)?"none":"";
+  document.getElementById("pfCtl").style.display=["testes","diario","plano","demo","carteiras","revisao","ranking"].includes(S.route)?"none":"";
   if(!S.data){document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar dados…</div></div>`; return;}
   const L=portfolios(); document.getElementById("pfSel").innerHTML=L.map(p=>`<option value="${p.id}" ${p.id===(curPf()||{}).id?"selected":""}>${esc(pfName(p))}</option>`).join("");
-  if(!["testes","diario","plano","demo","carteiras","revisao"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
+  if(!["testes","diario","plano","demo","carteiras","revisao","ranking"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
   document.getElementById("acc").value=S.acc;
   hideTip();
   if(window.btReset) btReset();
@@ -960,7 +987,7 @@ function load(){
     const st=Object.fromEntries(state.map(r=>[r.key,r.value]));
     const old=Object.fromEntries(((S.data&&S.data.runs)||[]).filter(r=>r.equity).map(r=>[r.id,r]));
     runs.forEach(r=>{const o=old[r.id]; if(o&&o.created_at===r.created_at){r.equity=o.equity;r.periods=o.periods;}});
-    S.data={runs,log,todo:st.todo||[],summary:st.summary||"",holdoutLog:st.holdout_log||"",ideas:st.ideas||"",portfolio:st.portfolio||null,
+    S.data={runs,log,todo:st.todo||[],summary:st.summary||"",holdoutLog:st.holdout_log||"",ideas:st.ideas||"",portfolio:st.portfolio||null,ranking:st.ranking||null,
       extra:Object.keys(st).filter(k=>k.startsWith("portfolio_")).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(k=>({label:k.slice(10),...st[k]}))};
     status(log); render();
   }).catch(e=>{document.getElementById("stTxt").textContent="Erro a carregar dados: "+e;});
