@@ -2049,3 +2049,12 @@ Lote 10 (registado antes de correr):
   maior (objetivo do Antonio: win rate alto).
 - **#448** = #438 com no maximo 2 trades abertas (2% de risco total em vez de 3%).
 - **#449 carteira #438 + noite-bear-dip** (cobre o regime de baixa).
+Resultados lote 10: #445 noite-bear-dip -0.032R/163 (REPROVADA: em baixa a noite nao paga); #446 orb5-long-reg +0.123R/709 t 1.37, ES
++0.003R (REPROVADA); #447 carteira com IBS-fpc: PASSA +0.089R t 3.68 win 53.4%, +18.9%/ano, pior ano -2.5%, ES t 2.2 (igual a #438);
+#448 (#438 com max 2 abertas): PASSA +0.087R t 3.58, +18.5%/ano, pior ano -3.9% (limitar a 2% de risco quase nao muda nada);
+#449 #438 + noite-bear-dip: PASSA t 3.54 (a perna nova nao ajuda).
+
+Lote 11 - ROBUSTEZ da #438 (registado antes; NAO serve para escolher parametros: se mudar muito, a #438 e fragil):
+- **#450 noite-reg100**: #411 com a media de 100 fechos das 16:00 em vez de 200.
+- **#451 noite-reg50**: idem com 50.
+- **#452 carteira #438 com noite-reg100**; **#453 carteira #438 com noite-reg50**.

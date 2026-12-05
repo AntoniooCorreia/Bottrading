@@ -519,7 +519,23 @@ def orb5_long_reg(m1):
     return [s for s in orb5_tend(m1) if s[1] == 1]
 
 
+def _noite_reg_n(m1, n):
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    ok = set(c16.index[(c16 > c16.rolling(n).mean()).to_numpy()])
+    return [s for s in noite(m1) if T["dia"][s[0]] in ok]
+
+
+def noite_reg100(m1):
+    return _noite_reg_n(m1, 100)
+
+
+def noite_reg50(m1):
+    return _noite_reg_n(m1, 50)
+
+
 IDEIAS = {
+    "noite-reg100": noite_reg100, "noite-reg50": noite_reg50,
     "noite-bear-dip": noite_bear_dip, "orb5-long-reg": orb5_long_reg,
     "dia-bear-short": dia_bear_short, "noite-bear-short": noite_bear_short,
     "noite-sexta-reg": noite_sexta_reg, "noite-18h-reg": noite_18h_reg, "dia-reg": dia_reg, "tom-curto": tom_curto,
