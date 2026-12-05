@@ -766,7 +766,7 @@ def ultima_hora_reg(m1):
     return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
 
 
-def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4, ini_janela=570):
+def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4, ini_janela=570, alvo_r=None):
     """1.o fecho de 5m (9:30-11:00) acima de nivel_hi (long) ou abaixo de nivel_lo (short); stop no extremo desde as 9:30 +-1 tick;
     salta se o risco > 0.4 ATR; sai as 15:55. lados_reg(d) -> conjunto de lados permitidos nesse dia."""
     T, o, h, l, c = _base(m1)
@@ -784,11 +784,13 @@ def _rompe(m1, nivel_hi, nivel_lo, lados_reg, fim_janela=660, sair=955, teto=0.4
         if 1 in ok and np.isfinite(nivel_hi[k]) and c[k] > nivel_hi[k]:
             feito.add(d); stop = lo[d] - 0.25
             if o[k + 1] - stop <= teto * a[k]:
-                out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+                al = o[k + 1] + alvo_r * (o[k + 1] - stop) if alvo_r else NAN
+                out.append((k + 1, 1, o[k + 1], stop, al, f[k + 1]))
         elif -1 in ok and np.isfinite(nivel_lo[k]) and c[k] < nivel_lo[k]:
             feito.add(d); stop = hi[d] + 0.25
             if stop - o[k + 1] <= teto * a[k]:
-                out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
+                al = o[k + 1] - alvo_r * (stop - o[k + 1]) if alvo_r else NAN
+                out.append((k + 1, -1, o[k + 1], stop, al, f[k + 1]))
     return out
 
 
@@ -891,7 +893,43 @@ def rompe_tarde(m1):
     return _rompe(m1, mh, np.full(len(mh), np.nan), lambda d: {1}, ini_janela=720, fim_janela=870)
 
 
+def rg2l_alvo2(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1}, alvo_r=2.0)
+
+
+def _rg2l_range(m1, estreito):
+    T = tempo(m1)
+    mins, tday = T["mins"], T["tday"]
+    g = (mins >= 1080) | (mins < 570)
+    G = pd.DataFrame({"h": m1["high"].to_numpy()[g], "l": m1["low"].to_numpy()[g], "k": tday[g]}).groupby("k").agg(h=("h", "max"), l=("l", "min"))
+    rg = G["h"] - G["l"]
+    med = rg.rolling(20).median().shift(1)
+    sel = set(rg.index[((rg < med) if estreito else (rg > med)).to_numpy()])
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1} if d in sel else set())
+
+
+def rg2l_estreito(m1):
+    return _rg2l_range(m1, True)
+
+
+def rg2l_largo(m1):
+    return _rg2l_range(m1, False)
+
+
+def rompe_pdhl_2l(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    P = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    pdh = pd.Series(dia).map(P["h"].shift(1)).to_numpy(); pdl = pd.Series(dia).map(P["l"].shift(1)).to_numpy()
+    return _rompe(m1, pdh, pdl, lambda d: {1, -1})
+
+
 IDEIAS = {
+    "rg2l-alvo2": rg2l_alvo2, "rg2l-estreito": rg2l_estreito, "rg2l-largo": rg2l_largo, "rompe-pdhl-2l": rompe_pdhl_2l,
     "ib-rompe-long": ib_rompe_long, "rompe-tarde": rompe_tarde,
     "rompe-globex-2l": rompe_globex_2l,
     "rompe-asia-londres": rompe_asia_londres, "rompe-globex-baixo": rompe_globex_baixo,

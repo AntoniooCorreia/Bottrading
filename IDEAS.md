@@ -2289,3 +2289,12 @@ Resultados #338-#341 (2019-2026, futuros MNQ; ES confirmacao):
   terem vantagem (t 0.3 e 1.2 sozinhas, ES negativo nas duas).
 Leitura: o efeito do #461 esta no maximo da noite (Globex) na 1.a hora e meia; o maximo do IB e o maximo da manha nao repetem
 (ES negativo nos dois). Mais 2 pernas da sessao cash sem vantagem. Ficam a #420 (limpa) e a #469 (melhor, com vies de selecao).
+
+## 2026-12-05 02:20 (chat) lote 17 - #476-#480 (familia #473). Registado antes de correr.
+- **#476 rg2l-alvo2**: #473 com alvo fixo de 2R (ou sai as 15:55). Hipotese: o ganho medio das ruturas e ~+1.9R; um alvo de 2R sobe
+  a win rate sem cortar muito (objetivo do Antonio: win rate alto).
+- **#477 rg2l-estreito** e **#478 rg2l-largo**: #473 so nos dias em que o range da noite (18:00-9:30) e MENOR (#477) / MAIOR (#478)
+  que a mediana dos 20 dias anteriores. Hipotese (Crabel, compressao -> expansao): a rutura de um range estreito segue mais. As duas
+  metades juntas = #473 (e uma divisao, nao uma escolha).
+- **#479 rompe-pdhl-2l**: rutura do maximo/minimo da sessao cash de ONTEM (PDH/PDL), dois sentidos, sem regime, regras do #473.
+- **#480 carteira #474 + #479**.
