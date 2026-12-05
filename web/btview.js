@@ -132,13 +132,26 @@ function btNum() {
 }
 function btList() { return btFilter((S.bt.trades || []).filter(t => t.num === btNum())); }
 
+/* calendario diario dos testes com trades (2026-12-05, pedido do Antonio): R por dia de saida, hora de Lisboa */
+function btDays(r) {
+  if (S.bt.set !== btSetKey(r.params.chart, r.params.num) || !S.bt.trades) return null;
+  const dm = {}, fmt = new Intl.DateTimeFormat("sv-SE", {timeZone: "Europe/Lisbon"});
+  for (const t of S.bt.trades) if (t.num === r.params.num) {
+    const k = fmt.format(new Date(t.saida_t * 1000)), x = dm[k] || (dm[k] = {r: 0, n: 0, w: 0});
+    x.r += t.R; x.n++; if (t.R > 0) x.w++;
+  }
+  return dm;
+}
+/* testes NQ do nq_lab/nq_intra/mix_lab: um ficheiro por teste (web/bt/nq-mix/n<num>.json) */
+function btUrl(set, num) { return "bt/" + set + "/" + (set === "nq-mix" ? "n" + String(num).replace("#", "") + ".json" : "trades.json"); }
+function btSetKey(set, num) { return set === "nq-mix" ? set + "/" + num : set; }
 function btSection(r) {
-  const set = r.params.chart, num = r.params.num;
+  const set = btSetKey(r.params.chart, r.params.num), num = r.params.num;
   if (S.bt.set !== set) { S.bt.set = set; S.bt.trades = null; S.bt.months = {}; S.bt.sel = null; S.bt.page = 0; }
   if (!S.bt.trades) {
     if (!S.bt.loading) {
       S.bt.loading = true;
-      fetch("bt/" + set + "/trades.json").then(x => x.json())
+      fetch(btUrl(r.params.chart, num)).then(x => x.json())
         .then(t => { S.bt.trades = t; S.bt.loading = false; render(); })
         .catch(() => { S.bt.loading = false; S.bt.trades = []; render(); });
     }
@@ -150,11 +163,11 @@ function btSection(r) {
   const pages = Math.max(1, Math.ceil(L.length / BTPER));
   if (k >= 0) S.bt.page = Math.floor(k / BTPER);
   const vis = L.slice(S.bt.page * BTPER, S.bt.page * BTPER + BTPER);
-  const rrr = cur ? Math.abs(cur.tp - cur.entrada) / Math.abs(cur.entrada - cur.sl) : 0;
+  const rrr = cur && cur.tp != null ? Math.abs(cur.tp - cur.entrada) / Math.abs(cur.entrada - cur.sl) : null;
   const info = cur ? `<div class="kpis sm">
       ${kpi(cur.lado === "long" ? "Long ▲" : "Short ▼", btFmt(cur.entrada_t), cur.sessao + " · hora de Lisboa")}
       ${kpi("Entrada", nf(cur.entrada, 2), "risco " + nf(cur.risco, 2) + " pontos")}
-      ${kpi("Stop / Alvo", nf(cur.sl, 2) + " / " + nf(cur.tp, 2), "RR 1:" + nf(rrr, 2) + (cur.be_nivel != null ? " · BE em " + nf(cur.be_nivel, 2) : ""))}
+      ${kpi("Stop / Alvo", nf(cur.sl, 2) + " / " + (cur.tp != null ? nf(cur.tp, 2) : "sem alvo"), (rrr != null ? "RR 1:" + nf(rrr, 2) : "sai por tempo ou sinal") + (cur.be_nivel != null ? " · BE em " + nf(cur.be_nivel, 2) : ""))}
       ${kpi("Resultado", rr(cur.R, 2), (btBE(cur) ? "saiu em break-even · " : cur.be ? "stop passou para BE e depois " + (cur.R > 0 ? "bateu o TP · " : "saiu · ") : "") + "saída " + nf(cur.saida, 2) + " às " + btHora(cur.saida_t), cls(cur.R))}
     </div>` : "";
   const J = cur && cur.journal;
@@ -339,7 +352,7 @@ function rvTrades(src) {
   if (S.rv.listKey === k && S.rv.list) return S.rv.list;
   S.rv.list = null; S.rv.listKey = k;
   if (src.kind === "nq") {
-    fetch("bt/" + src.set + "/trades.json").then(x => x.json()).then(all => {
+    fetch(btUrl(src.set, src.num)).then(x => x.json()).then(all => {
       S.rv.list = all.filter(t => t.num === src.num).map(t => rvNorm(t, src.num));
       render();
     }).catch(() => { S.rv.list = []; render(); });

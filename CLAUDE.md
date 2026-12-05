@@ -20,6 +20,9 @@
   --num "#2xx" --nota "..." [--carteira] --push` (ideias em sr/swing_ideas.py, timeframes 5m/15m/1h/4h/1d; ES = confirmacao).
   Setups intraday do Antonio (SMC): sr/continuacao.py (cont_test.py) e sr/bionic.py (bionic_test.py); trades no painel com
   viewer_export.py / bionic_export.py (ficha de cada trade obrigatoria).
+- TRADES DE CADA TESTE NO PAINEL (pedido do Antonio, 2026-12-05): no fim de cada sessao corre
+  `python bt_trades_export.py --nums "#n1,#n2" --push` com os testes novos do nq_lab/nq_intra/mix_lab: grava web/bt/nq-mix/n<num>.json
+  (todas as trades, abrem em qualquer timeframe) e poe params.chart="nq-mix" no run (calendario anual/mensal + grafico no separador Testes).
 - Criterio oficial NQ (fixo): 2019-2026, >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Risco 1% por trade (1R = 1%); conta de
   referencia 50 000 USD: diz SEMPRE o stop mediano em pontos e se cabe em 1 MNQ (stop <= 250 pts).
 - Ja testado no NQ (nao repetir igual): continuacao #249-#252, #262-#270 (tudo negativo; melhor #268 -0.011R); BionicNQ #253-#261
