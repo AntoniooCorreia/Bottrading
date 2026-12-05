@@ -2041,3 +2041,13 @@ ATR = ATR diario de 14 dias ja fechados. Parametros fixos, sem grelhas. Criterio
 - **#503 carteira #420 + #500 + #501 + #502** (mix_lab, 1% cada, max 3 abertas; fontes intra:noite-reg, swing:nq-ibs-cash-allreg-1h,
   intra:manha-queda-reg, intra:dia-baixa-short, intra:gap-cima-short). Fixada antes de ver as pernas. Se passar: robustez (t semanal,
   sem 2020, metades, custos x2).
+## 2026-12-05 00:40 (chat) lote 9 - #440-#444 (o NQ esta agora ABAIXO da media de 200 fechos das 16:00: faltam pernas para esse regime).
+Registado antes de correr. Regime de baixa = fecho das 16:00 de ontem abaixo da media dos ultimos 200 fechos das 16:00.
+- **#440 dia-bear-short**: short na abertura das 9:30 em regime de baixa, sai na abertura das 16:00, stop 0.5 ATR diario. Hipotese:
+  em mercado de baixa as vendas acontecem na sessao cash (quem tem de reduzir risco vende com liquidez) e a noite e onde sobe.
+- **#441 noite-bear-short**: em regime de baixa, depois de um dia que SUBIU (fecho das 16:00 acima do de ontem), short na abertura das
+  16:00, sai na abertura das 9:30; stop 0.5 ATR. Hipotese: ressaltos de um dia em tendencia de baixa falham (reversao de curto prazo).
+- **#442** = #429 (SMC so longs a favor do regime) + tolerancia do gap de 2% ATR (#308): mais trades na mesma regra.
+- **#443 carteira #438 + SMC #429** (= #431 + tom-curto).
+- **#444 carteira #438 + dia-bear-short** (uma perna para o regime de baixa; so entra se #440 for positivo no NQ e no ES - se nao,
+  corre na mesma e fica registado).
