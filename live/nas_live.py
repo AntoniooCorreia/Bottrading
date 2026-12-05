@@ -170,12 +170,27 @@ def decidir(m1: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- dados
+def _duk_desde(ano: int) -> pd.DataFrame:
+    """Le so os ficheiros de 1m da Dukascopy a partir de 'ano' (menos memoria numa VM pequena)."""
+    import glob
+    parts = []
+    for f in sorted(glob.glob("data/m1gz/usatechidxusd_*.csv.gz")):
+        if int(f[-11:-7]) >= ano:
+            df = pd.read_csv(f)
+            df.index = pd.to_datetime(df["timestamp"].astype("int64"), unit="ms", utc=True)
+            parts.append(df[["open", "high", "low", "close"]].astype(float))
+    m1 = pd.concat(parts).sort_index()
+    return m1[~m1.index.duplicated(keep="last")]
+
+
 def historico() -> pd.DataFrame:
     """Dukascopy (repo) + cache das velas da Capital.com; as da Capital.com mandam onde se sobrepoem."""
-    from sr.data import load_m1
     desde = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=DIAS_HIST)
-    if getattr(historico, "duk", None) is None:   # a Dukascopy do repo nao muda: le uma vez por arranque
-        historico.duk = load_m1("nq")
+    if getattr(historico, "duk", None) is None:   # a Dukascopy do repo nao muda: le uma vez por arranque (so os anos precisos)
+        import glob
+        anos = sorted(int(f[-11:-7]) for f in glob.glob("data/m1gz/usatechidxusd_*.csv.gz"))
+        a0 = max([y for y in anos if y <= desde.year] or anos[:1])
+        historico.duk = _duk_desde(a0)
     duk = historico.duk
     duk = duk[duk.index >= desde]
     if os.path.exists(CACHE):
