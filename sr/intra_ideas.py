@@ -714,7 +714,60 @@ def dia_dip_reg(m1):
             out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, p16[d]))
     return out
 
+def _reg_ontem(m1, T):
+    c16 = _c16(m1, T)
+    up = (c16 > c16.rolling(200).mean()).shift(1)
+    return set(up.index[up.fillna(False).astype(bool).to_numpy()])
+
+
+def abertura_queda_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T); reg = _reg_ontem(m1, T)
+    p930, p1000, f = _primeiro(mins, dia, 570), _primeiro(mins, dia, 600), mapa_fim(T, 955)
+    out = []
+    for d, i in p1000.items():
+        j = p930.get(d)
+        if d not in reg or j is None or not np.isfinite(a[i]) or i - j != 30:
+            continue
+        if c[i - 1] <= o[j] - 0.25 * a[i]:
+            out.append((i, 1, o[i], o[i] - 0.25 * a[i], NAN, f[i]))
+    return out
+
+
+def rompe_globex_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia, tday = T["mins"], T["dia"], T["tday"]
+    a = _atr_d(m1, T); reg = _reg_ontem(m1, T)
+    glob = (mins >= 1080) | (mins < 570)
+    G = pd.DataFrame({"h": h[glob], "k": tday[glob]}).groupby("k")["h"].max()
+    gh = pd.Series(tday).map(G).to_numpy()
+    f = mapa_fim(T, 955)
+    out, feito, lo = [], set(), {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k])
+        if d in feito or d not in reg or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(gh[k]) or not np.isfinite(a[k]):
+            continue
+        if c[k] > gh[k]:
+            feito.add(d)
+            stop = lo[d] - 0.25
+            if o[k + 1] - stop <= 0.4 * a[k]:
+                out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+    return out
+
+
+def ultima_hora_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T); reg = _reg_ontem(m1, T)
+    p15, f = _primeiro(mins, dia, 900), mapa_fim(T, 955)
+    return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
+
+
 IDEIAS = {
+    "abertura-queda-reg": abertura_queda_reg, "rompe-globex-reg": rompe_globex_reg, "ultima-hora-reg": ultima_hora_reg,
     "opex-dia": opex_dia, "dia-dip-reg": dia_dip_reg, "nfp-dia": nfp_dia,
     "noite-bear-tend20": noite_bear_tend20,
     "fomc-manha": fomc_manha, "segunda-short": segunda_short,

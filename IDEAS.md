@@ -2179,3 +2179,18 @@ Resultados #504-#507 (2019-2026, futuros MNQ; ES confirmacao):
   +0.123R t 4.06, 2.a metade +0.031R t 0.97, custos x2 t 3.11. As pernas da sessao cash so diluem. Fica a #600.
 Leitura: mais 3 tentativas de calendario/fluxo na sessao cash 9:30-16:00 sem vantagem (somam-se a #334/#335/#435/#440/#500-#502).
 A sessao cash do NQ nao e onde esta a deriva; pernas novas para a #600 devem vir de outra fonte (ex.: SMC #429, que ja passou em #443).
+
+## 2026-12-05 02:00 (chat) lote 12 - #454-#459: CARTEIRA INTRADAY PARA A LUCID (tudo fecha antes das 16:00 NY; a Lucid nao deixa
+segurar posicoes depois das 16:45). Registado antes de correr. Regime = fecho das 16:00 de ONTEM acima da media de 200 fechos das 16:00.
+- **#454 abertura-queda-reg**: regime de alta; se o fecho das 9:59 ficou pelo menos 0.25 ATR diario abaixo da abertura das 9:30 -> long
+  na abertura das 10:00, stop 0.25 ATR, sai as 15:55. Hipotese (Nagel 2012; reversao intraday de quem da liquidez): em tendencia de
+  alta, vendas fortes na abertura sao absorvidas durante o dia.
+- **#455 rompe-globex-reg**: regime de alta; 1.o fecho de 5m entre 9:30 e 11:00 acima do maximo da sessao Globex (18:00-9:30) -> long
+  na abertura seguinte; stop no minimo desde as 9:30 - 1 tick (salta se o stop for > 0.4 ATR); sai as 15:55. Hipotese (Dalton,
+  inventario da noite): quebrar o maximo da noite em tendencia de alta mostra procura real da sessao cash.
+- **#456 ultima-hora-reg**: regime de alta; long na abertura das 15:00, sai as 15:55, stop 0.15 ATR. Hipotese (Heston, Korajczyk e
+  Sadka 2010: os retornos intraday repetem-se nas mesmas meias horas; fecho com compras de fundos e rebalanceamento).
+- **#457 carteira intraday Lucid**: SMC #429 + orb5-long-reg (#446) + #454 + #455 + #456 (max 3 abertas, 1% cada).
+- **#458** = #457 sem o SMC (so regras mecanicas, sem a perna escolhida depois de ver resultados).
+- **#459** = #457 com o regime tambem nas pernas de alta todas (ja estao) e SEM a perna #456 se ela for negativa? NAO: fixo antes ->
+  #459 = #457 com no maximo 2 abertas (2% de risco total, como uma conta de avaliacao pede).
