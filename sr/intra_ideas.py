@@ -460,7 +460,43 @@ def gap_baixo_reg(m1):
     return out
 
 
+def _bear_ontem(m1, T):
+    c16 = _c16(m1, T)
+    dn = (c16 < c16.rolling(200).mean()).shift(1)
+    return set(dn.index[dn.fillna(False).astype(bool).to_numpy()]), c16
+
+
+def dia_bear_short(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    bear, _ = _bear_ontem(m1, T)
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    return [(i, -1, o[i], o[i] + 0.5 * a[i], NAN, p16[d]) for d, i in p930.items() if d in bear and d in p16 and np.isfinite(a[i])]
+
+
+def noite_bear_short(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    bear = set(c16.index[(c16 < c16.rolling(200).mean()).to_numpy()])   # regime no fecho das 16:00 de hoje (ja conhecido)
+    subiu = set(c16.index[(c16 > c16.shift(1)).to_numpy()])
+    p16, p930 = _primeiro(mins, dia, 960), _primeiro(mins, dia, 570)
+    ds = sorted(p930); prox = {ds[k]: ds[k + 1] for k in range(len(ds) - 1)}
+    out = []
+    for d, i in p16.items():
+        if dow[i] == 4 or d not in bear or d not in subiu or d not in prox or not np.isfinite(a[i]):
+            continue
+        j = p930.get(prox[d])
+        if j is None or j <= i or (j - i) > 24 * 60:
+            continue
+        out.append((i, -1, o[i], o[i] + 0.5 * a[i], NAN, j))
+    return out
+
+
 IDEIAS = {
+    "dia-bear-short": dia_bear_short, "noite-bear-short": noite_bear_short,
     "noite-sexta-reg": noite_sexta_reg, "noite-18h-reg": noite_18h_reg, "dia-reg": dia_reg, "tom-curto": tom_curto,
     "gap-baixo-reg": gap_baixo_reg,
     "terca": terca,

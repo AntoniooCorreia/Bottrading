@@ -2023,3 +2023,14 @@ Carteiras: #438 (#420 + tom-curto) **PASSA**: 1715 trades, +0.091R, t 3.75, win 
 todos os stops cabem em MNQ. #439 (#420 + fim de semana) PASSA: +0.072R t 3.46, mas pior ano -12.1% (pior que a #420).
 2026-12-05 00:30: a #431 entrou na demo #D5 (pedido do Antonio). Nesse momento o NQ estava ~2.5% abaixo da media dos 200 fechos das
 16:00: as pernas noite e SMC (precisam de regime de alta) ficam paradas; so a perna IBS pode entrar.
+
+## 2026-12-05 00:40 (chat) lote 9 - #440-#444 (o NQ esta agora ABAIXO da media de 200 fechos das 16:00: faltam pernas para esse regime).
+Registado antes de correr. Regime de baixa = fecho das 16:00 de ontem abaixo da media dos ultimos 200 fechos das 16:00.
+- **#440 dia-bear-short**: short na abertura das 9:30 em regime de baixa, sai na abertura das 16:00, stop 0.5 ATR diario. Hipotese:
+  em mercado de baixa as vendas acontecem na sessao cash (quem tem de reduzir risco vende com liquidez) e a noite e onde sobe.
+- **#441 noite-bear-short**: em regime de baixa, depois de um dia que SUBIU (fecho das 16:00 acima do de ontem), short na abertura das
+  16:00, sai na abertura das 9:30; stop 0.5 ATR. Hipotese: ressaltos de um dia em tendencia de baixa falham (reversao de curto prazo).
+- **#442** = #429 (SMC so longs a favor do regime) + tolerancia do gap de 2% ATR (#308): mais trades na mesma regra.
+- **#443 carteira #438 + SMC #429** (= #431 + tom-curto).
+- **#444 carteira #438 + dia-bear-short** (uma perna para o regime de baixa; so entra se #440 for positivo no NQ e no ES - se nao,
+  corre na mesma e fica registado).

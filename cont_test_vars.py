@@ -57,4 +57,5 @@ VAR = {"249": dict(), "250": dict(use_be=True), "251": dict(es=es), "252": dict(
        "426": dict(regime200=True, modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2),
        "427": dict(regime200=True, dol_max=3.0, modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2, entrada="m5", wait=120, max_risk=80.0),
        "429": dict(regime200=True, so_long=True, sweep5=True, modelo_dol=True, bias_fvg1h=True, iguais=True, pd_filtro=False, gap_tfs=(5, 15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2, dol_max=3.0, max_risk=80.0),
+       "442": dict(regime200=True, so_long=True, tol_gap="atr", sweep5=True, modelo_dol=True, bias_fvg1h=True, iguais=True, pd_filtro=False, gap_tfs=(5, 15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2, dol_max=3.0, max_risk=80.0),
        "300": dict(dol_max=2.0, modelo_dol=True, dol_gaps=True, pd_filtro=False, key_todos=True, gap_tfs=(15, 30, 60), stop_mode="wick", sessoes="largas", max_dia=2, entrada="m5", wait=120, max_risk=80.0)}
