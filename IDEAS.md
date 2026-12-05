@@ -2501,3 +2501,20 @@ Resultados #346-#349 (2019-2026, futuros MNQ; ES confirmacao):
   2.a +0.073R t 2.28 (custos x2 nao calculado: o pickle do mix_lab nao guarda o custo por trade). Fica a #474.
 Leitura: a tarde do NQ (12:00-15:55) continua sem vantagem mecanica (#339, #508, #513, #348) e os filtros de compressao (NR4, #477)
 nao acrescentam. A #474 continua a melhor; o passo seguinte e a demo, nao mais testes.
+
+## 2026-12-05 04:22 agente EXTRA NQ (faixa #600-#699; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Base: #473 rompe-globex-2l. Diferente do que ja foi feito (#476-#480, #604-#611, #508-#515, #342-#349; o rg-sai12 era so long).
+AVISO: familia escolhida depois do #455/#461/#473 -> resultados inflacionados; ~250 ideias NQ testadas; so a demo prova.
+Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#612 rg2l-sai12** (UMA mudanca ao #473: sai as 12:00 em vez das 15:55, dois sentidos). Hipotese: o impulso da abertura esgota-se
+  antes do almoco de NY (volume em U; a tarde do NQ nao tem vantagem: #339/#508/#513/#348); sair as 12:00 tira o ruido da tarde e
+  liberta a conta Lucid mais cedo. Contra: os dias de tendencia rendem ate ao fecho.
+- **#613 rg2l-abre-dentro** (UMA mudanca: so nos dias em que a abertura das 9:30 esta DENTRO do range Globex). Hipotese: quando a
+  abertura ja esta fora do range (gap sobre a noite), o 1.o fecho de 5m apenas confirma o gap e os gaps tendem a encher em parte na
+  1.a hora; a rutura feita DURANTE a sessao cash mostra iniciativa nova (Dalton, open-drive vs open-auction).
+- **#614 rg2l-a-favor-noite** (UMA mudanca: so o lado a favor do movimento da noite: long se o fecho das 9:29 > abertura das 18:00,
+  short se <). Hipotese: o fluxo informado da noite (Europa, noticias das 8:30) continua na sessao cash quando o preco rompe no mesmo
+  sentido; a rutura contra a noite e mais vezes reversao.
+- **#615 carteira #600 + #613** (= #474 com a perna #613 em vez da #473; max 3; fontes intra:noite-reg^teto,
+  swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto, intra:rg2l-abre-dentro). Fixada antes de ver as pernas.
+Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
