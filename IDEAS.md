@@ -2326,6 +2326,20 @@ Resultados lote 17 (#476-#480):
   apanhou isto porque so compara sinais longe do corte: fica como nota para o reforcar.
 - #479 rompe-pdhl-2l: +0.101R/1154, t 1.34; ES +0.010R. REPROVADA (o range da noite e melhor que o de ontem).
 - #480 carteira #474 + #479: PASSA t 4.39, +63%/ano, pior ano +16%, mas R/trade e ES piores que a #474 (a perna PDH/PDL dilui).
+Resultados #604-#607 (2019-2026, futuros MNQ; ES confirmacao):
+- #604 rg2l-vira: PASSA mas = #473: 1149 trades (+5), +0.183R, t 3.51, win 39%, pior ano -6.2%; ES +0.104R. A viragem quase nunca
+  acontece (o stop no extremo oposto fica > 0.4 ATR). Nao acrescenta nada.
+- **#605 rg2l-sem-fomc: PASSA** 1107 trades (2.7/sem), +0.196R, t 3.70, win 39.7%, stop 62 pts, pior ano -0.9% (2019), queda -14.9%
+  (era -17.9%); ES +0.119R (t 2.0). As 37 trades de dias de FOMC davam ~-0.14R cada. Robustez: t semanal 4.10, sem 2020 t 3.71,
+  1.a metade +0.205R (t 2.75), 2.a +0.186R (t 2.49), custos x2 t 3.26, regime de alta +0.222R (t 3.5) / baixa +0.157R (t 1.6);
+  stops > 250 pts em 0.7% das trades (max 441).
+- **#606 rg2l-par: PASSA** 740 trades (1.8/sem), +0.214R, t 3.45, win 41.9%, stop 70 pts, TODOS os anos positivos (2019 +3.2, 2020
+  +3.1, 2021 +31, 2022 +41, 2023 +21, 2024 +22, 2025 +10, 2026 +26), pior mes -8.4%, queda -17.9%; ES (confirmado pelo NQ) +0.162R
+  (t 2.5; era +0.104R). Robustez: t semanal 3.65, sem 2020 t 3.54, 1.a metade +0.220R (t 2.42), 2.a +0.207R (t 2.46), custos x2
+  t 3.11, alta +0.204R / baixa +0.237R; stops > 250 em 1.1%. Mais R por trade e mais estavel, mas 35% menos trades.
+- #607 carteira #600 + #604: PASSA = #474 (t 5.16, +48.7%/ano, pior ano +11.1%, queda -20.8%; ES t 2.8).
+Leitura: a rutura do range da noite e mais limpa quando o ES tambem rompe (#606) e pior nos dias de FOMC (#605). Proximo passo com
+fundamento (a registar antes): #474 com a perna #605 em vez da #473, e #605+#606 juntos (sem FOMC e com confirmacao).
 
 ## 2026-12-05 02:40 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
 Objetivo: pernas NOVAS pouco correlacionadas com a #474 (#600 + #473 rompe-globex-2l). Diferentes do que ja foi feito hoje (#476-#480,

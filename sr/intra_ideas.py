@@ -1016,8 +1016,97 @@ def rg2l_retoma(m1):
                 out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
     return out
 
+# ---------------------------------------------------------------- #604-#606 (agente extra 2026-12-05 02:30): variantes do #473
+def _rompe_vira(m1, nivel_hi, nivel_lo, fim_janela=660, sair=955, teto=0.4, ini_janela=570):
+    """#604: como _rompe (2 lados) mas, depois da 1.a trade do dia sair no stop, a 1.a rutura do OUTRO lado (ate fim_janela) abre a
+    trade contraria. Maximo 1 trade por lado por dia. So velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, sair)
+    out, lo, hi = [], {}, {}
+    est = {}   # dia -> [lado da 1.a, stop da 1.a, saiu_no_stop, feito_2.a, i_entrada]
+    n = len(c)
+    for k in np.nonzero((mins >= ini_janela) & (mins < fim_janela))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        e = est.get(d)
+        if e is not None and e[2] is False and k >= e[4]:
+            if (e[0] == 1 and l[k] <= e[1]) or (e[0] == -1 and h[k] >= e[1]):
+                e[2] = True
+        if (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
+            continue
+        if e is None:
+            lados = (1, -1)
+        elif e[2] is True and not e[3]:
+            lados = (-e[0],)
+        else:
+            continue
+        for lado in lados:
+            if lado == 1 and np.isfinite(nivel_hi[k]) and c[k] > nivel_hi[k]:
+                stop = lo[d] - 0.25
+            elif lado == -1 and np.isfinite(nivel_lo[k]) and c[k] < nivel_lo[k]:
+                stop = hi[d] + 0.25
+            else:
+                continue
+            if e is None:
+                est[d] = [lado, stop, False, False, k + 1]
+            else:
+                e[3] = True
+            if lado * (o[k + 1] - stop) <= teto * a[k]:
+                out.append((k + 1, lado, o[k + 1], stop, NAN, f[k + 1]))
+            elif e is None:
+                est[d][2] = "salta"   # 1.a saltada (risco grande): nao ha trade, nao ha viragem
+                est[d][3] = True
+            break
+    return out
+
+
+def rg2l_vira(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe_vira(m1, gh, gl)
+
+
+def rg2l_sem_fomc(m1):
+    from .swing_ideas import FOMC_DATES
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    datas = set(pd.DatetimeIndex(pd.to_datetime(FOMC_DATES)).as_unit(m1.index.unit).asi8)
+    return _rompe(m1, gh, gl, lambda d: set() if d in datas else {1, -1})
+
+
+def _fora_globex_5m(m1):
+    """Por vela de m1: +1 se ja houve hoje (9:30-11:00) um fecho de 5m acima do maximo Globex, -1 abaixo do minimo (o 1.o), 0 nada.
+    Devolve dois arrays booleanos (ja_cima, ja_baixo) cumulativos no dia, ate a vela inclusive."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    mins, dia = T["mins"], T["dia"]
+    c = m1["close"].to_numpy()
+    fecho5 = ((mins + 1) % 5 == 0) & (mins >= 570) & (mins < 660)
+    up = fecho5 & (c > gh); dn = fecho5 & (c < gl)
+    df = pd.DataFrame({"u": up, "d": dn, "k": dia})
+    cu = df.groupby("k")["u"].cummax().to_numpy(); cd = df.groupby("k")["d"].cummax().to_numpy()
+    return pd.Series(cu, index=m1.index), pd.Series(cd, index=m1.index)
+
+
+def rg2l_par(m1):
+    from .data import load_fut1m
+    outro = "es" if float(np.nanmedian(m1["close"].to_numpy())) > 9000 else "nq"
+    m2 = load_fut1m(outro, "dev", adjusted=True)
+    m2 = m2[(m2.index >= m1.index[0]) & (m2.index <= m1.index[-1])]
+    cu, cd = _fora_globex_5m(m2)
+    cu = cu.reindex(m1.index).fillna(False).astype(bool).to_numpy()
+    cd = cd.reindex(m1.index).fillna(False).astype(bool).to_numpy()
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    gh = np.where(cu, gh, np.inf); gl = np.where(cd, gl, -np.inf)   # sem confirmacao o nivel nao pode ser rompido
+    return _rompe(m1, gh, gl, lambda d: {1, -1})
+
+
 IDEIAS = {
     "rompe-manha-2l": rompe_manha_2l, "eventos-reacao": eventos_reacao, "rg2l-retoma": rg2l_retoma,
+    "rg2l-vira": rg2l_vira, "rg2l-sem-fomc": rg2l_sem_fomc, "rg2l-par": rg2l_par,
     "rg2l-alvo2": rg2l_alvo2, "rg2l-estreito": rg2l_estreito, "rg2l-largo": rg2l_largo, "rompe-pdhl-2l": rompe_pdhl_2l,
     "ib-rompe-long": ib_rompe_long, "rompe-tarde": rompe_tarde,
     "rompe-globex-2l": rompe_globex_2l,
