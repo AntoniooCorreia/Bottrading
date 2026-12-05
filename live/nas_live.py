@@ -67,7 +67,7 @@ def barras(m1: pd.DataFrame) -> dict:
     fim = m1.index[-1] + pd.Timedelta(minutes=1)
     ny = m1.index.tz_convert("America/New_York")
     d1 = m1.groupby((ny + pd.Timedelta(hours=6)).normalize().tz_localize(None)).agg(AGG)
-    out = {"1d": d1[d1.index.dayofweek < 5]}
+    out = {"1d": d1[d1.index.day_of_week < 5]}
     for tf, rule, dt in (("1h", "1h", 60), ("4h", "4h", 240), ("15m", "15min", 15), ("5m", "5min", 5)):
         b = m1.resample(rule).agg(AGG).dropna()
         ok = b.index + pd.Timedelta(minutes=dt) <= fim
@@ -96,7 +96,7 @@ def tom_curto_live(m1: pd.DataFrame) -> list:
     por_data = dict(zip(datas, ch))
     out = []
     for d in datas:
-        if d.dayofweek >= 5 or (d + pd.offsets.BDay(1)).month == d.month:
+        if d.day_of_week >= 5 or (d + pd.offsets.BDay(1)).month == d.month:
             continue
         i = p16[por_data[d]]
         if not np.isfinite(a[i]):
