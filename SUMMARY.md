@@ -16,6 +16,10 @@ Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-
 - 2026-12-04 (5.a sessao, 23h): angulos novos: #326 reversao do meio-dia 15m t 0.76 (ES negativo: a tarde nao reverte); #327 IBS
   de 2 dias +0.140R/366 t 2.16, ES +0.152R (mesmo teto da familia); #328 gap grande para baixo -0.093R (gaps grandes NAO fecham);
   #329 momento maximo de 20 dias +0.198R/241 t 1.91, win 42%, 2024 -9.9%, ES +0.034R: familia diferente, candidata a 2.a perna.
+- 2026-12-05 (00h): onde vive a deriva e ruturas a favor do regime: #330 noite so com volatilidade baixa +0.013R/634 t 0.58 (a calma NAO
+  ajuda, Moreira-Muir nao se ve aqui); #331 fim de semana +0.036R/330 t 1.13 win 58% (mesma deriva pequena); #332 rutura de dia interior
+  (Crabel) -0.153R/160; #333 gap up a favor do regime +0.066R/407 t 1.11, mas 2024 faz tudo e ES negativo. Todas REPROVADAS.
+  Total: ~150 ideias NQ (agente #247-#333 + chat #400-#432). So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
 - Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
 - Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
 

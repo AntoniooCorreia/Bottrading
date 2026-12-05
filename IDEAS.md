@@ -2001,3 +2001,6 @@ Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, se
 - **#333 nq-gapup-go-15m** (15m; informacao overnight + impulso da abertura, Zarattini/Barbon/Aziz 2023): abertura das 09:30 >= 0.3% acima
   do fecho das 16:00 anterior, a 1.a vela de 15m fecha acima da sua abertura e regime16 -> long no fecho dessa vela. Saida: fecho da vela
   que acaba as 16:00; stop 3 ATR de 15m; sem alvo. (Complemento das #312/#328, que eram gaps para baixo.)
+Resultados (2019-2026, futuros MNQ): #330 +0.013R/634, t 0.58, win 53%, ES -0.020R (a volatilidade baixa nao melhora a noite); #331 fim de
+semana +0.036R/330, t 1.13, win 58%, ES +0.006R; #332 dia interior -0.153R/160, t -1.77; #333 gap up +0.066R/407, t 1.11, win 48%, 2024
++19.8% faz quase tudo, ES -0.045R. Todas REPROVADAS (t < 3). Stops medianos 87-183 pts (cabem em MNQ).
