@@ -2170,3 +2170,12 @@ Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
 - **#507 carteira #600 + #504 + #505 + #506** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
   intra:tom-curto^teto, intra:opex-dia^teto, intra:dia-dip-reg^teto, intra:nfp-dia^teto). Fixada antes de ver as pernas.
 Se a carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2).
+Resultados #504-#507 (2019-2026, futuros MNQ; ES confirmacao):
+- #504 opex-dia: REPROVADA -0.024R/457 (1.1/sem), t -0.55, win 49%, stop 140 pts; ES -0.049R. A semana da expiracao nao paga na sessao cash.
+- #505 dia-dip-reg: REPROVADA +0.058R/83 (0.2/sem), t 0.51, win 51%, stop 135 pts; ES +0.122R. Positiva nos dois, rara, sem prova.
+- #506 nfp-dia: REPROVADA +0.112R/87 (0.2/sem), t 1.04, win 48%, stop 141 pts; ES +0.088R. Positiva nos dois, ~11/ano, sem prova.
+- #507 carteira #600 + #504/#505/#506 (teto): PASSA mas PIOR que a #600: 2373 trades (5.8/sem), +0.077R, t 3.50, win 50.8%, +22.7%/ano,
+  pior ano -6.0% (2024), pior mes -13.1%, queda -32%; ES +0.040R (t 1.9). Robustez: t semanal 2.94, sem 2020 t 2.14, 1.a metade
+  +0.123R t 4.06, 2.a metade +0.031R t 0.97, custos x2 t 3.11. As pernas da sessao cash so diluem. Fica a #600.
+Leitura: mais 3 tentativas de calendario/fluxo na sessao cash 9:30-16:00 sem vantagem (somam-se a #334/#335/#435/#440/#500-#502).
+A sessao cash do NQ nao e onde esta a deriva; pernas novas para a #600 devem vir de outra fonte (ex.: SMC #429, que ja passou em #443).

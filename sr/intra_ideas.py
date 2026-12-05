@@ -648,7 +648,74 @@ def noite_bear_tend20(m1):
     return out
 
 
+
+# ---------------------------------------------------------------- #504-#506 (2026-12-05 01:45, agente extra): pernas na sessao cash
+def _datas(chaves):
+    x = chaves[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    return pd.to_datetime(chaves, unit=unid)
+
+
+def _cash_long(m1, quais):
+    """Long na abertura das 9:30 dos dias NY em `quais` (funcao data -> bool), sai na abertura das 16:00; stop 0.5 ATR."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    ch = sorted(p930)
+    if not ch:
+        return []
+    ds = _datas(ch)
+    return [(p930[d], 1, o[p930[d]], o[p930[d]] - 0.5 * a[p930[d]], NAN, p16[d])
+            for d, dt in zip(ch, ds) if d in p16 and np.isfinite(a[p930[d]]) and quais(dt)]
+
+
+def _terceira_sexta(y, m):
+    d = pd.Timestamp(year=y, month=m, day=1)
+    return d + pd.Timedelta(days=(4 - d.dayofweek) % 7 + 14)
+
+
+def opex_dia(m1):
+    def ok(dt):
+        f = _terceira_sexta(dt.year, dt.month)
+        return dt.dayofweek < 5 and f - pd.Timedelta(days=4) <= dt <= f
+    return _cash_long(m1, ok)
+
+
+def _nfp(y, m):
+    """Sexta do relatorio de emprego do mes de referencia (y, m): 3.a sexta depois do sabado da semana (dom-sab) com o dia 12."""
+    d12 = pd.Timestamp(year=y, month=m, day=12)
+    sab = d12 + pd.Timedelta(days=(5 - d12.dayofweek) % 7)
+    return sab + pd.Timedelta(days=20)
+
+
+def nfp_dia(m1):
+    datas = set()
+    for y in range(2018, 2028):
+        for m in range(1, 13):
+            datas.add(_nfp(y, m))
+    return _cash_long(m1, lambda dt: dt in datas)
+
+
+def dia_dip_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    up = (c16 > c16.rolling(200).mean()).shift(1)            # regime com o fecho das 16:00 de ontem
+    queda = (c16 - c16.shift(1)).shift(1)                    # variacao 16:00 de anteontem -> 16:00 de ontem
+    reg = up.fillna(False).astype(bool).to_dict(); qd = queda.to_dict()
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    out = []
+    for d, i in p930.items():
+        if d not in p16 or not reg.get(d, False) or not np.isfinite(a[i]) or not np.isfinite(qd.get(d, np.nan)):
+            continue
+        if qd[d] <= -1.0 * a[i]:
+            out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, p16[d]))
+    return out
+
 IDEIAS = {
+    "opex-dia": opex_dia, "dia-dip-reg": dia_dip_reg, "nfp-dia": nfp_dia,
     "noite-bear-tend20": noite_bear_tend20,
     "fomc-manha": fomc_manha, "segunda-short": segunda_short,
     "manha-queda-reg": manha_queda_reg, "dia-baixa-short": dia_baixa_short, "gap-cima-short": gap_cima_short,
