@@ -1,0 +1,12 @@
+.git
+.env
+data/fut1m
+data/m5
+data/crypto
+data/m1gz/usa30*
+data/m1gz/usa500*
+data/live
+results
+web
+reports
+**/__pycache__

@@ -612,13 +612,13 @@ function vPlano(){
 
 
 /* ---------- conta demo (paper trading crypto) ---------- */
-const CN={nq:"Nasdaq (NQ)",btc:"Bitcoin (BTC)",eth:"Ethereum (ETH)",sol:"Solana (SOL)",xrp:"XRP",ada:"Cardano (ADA)",doge:"Dogecoin (DOGE)",link:"Chainlink (LINK)",avax:"Avalanche (AVAX)"};
+const CN={nq:"Nasdaq (NQ)",nas100:"NAS100 (CFD US100)",btc:"Bitcoin (BTC)",eth:"Ethereum (ETH)",sol:"Solana (SOL)",xrp:"XRP",ada:"Cardano (ADA)",doge:"Dogecoin (DOGE)",link:"Chainlink (LINK)",avax:"Avalanche (AVAX)"};
 function vDemo(){
   const D0=S.demo; if(!D0||!D0.accs) return `<div class="card"><div class="empty">A carregar a conta demo…</div></div>`;
   const AC=S.demoAcc||1, X=AC>=2;
   const cfg=(S.stc&&S.stc.demo_exp&&S.stc.demo_exp.value)||null;
   const contaOf=id=>cfg?((cfg.contas||[]).find(c=>+c.id===+id)||(id===2&&!cfg.contas&&cfg.estrategias?{id:2,estrategias:cfg.estrategias,aviso:cfg.aviso}:null)):null;
-  const ICON={1:"📌",2:"🐢",3:"⚡",4:"🎯"};
+  const ICON={1:"📌",2:"🐢",3:"⚡",4:"🎯",6:"📈"};
   const accLabel=a=>`${ICON[a.id]||"🧪"} #D${a.id} ${a.id===1?"K1 (referência)":esc(a.name||("Conta "+a.id))}`;
   const accStats=a=>{const P=D0.pos.filter(p=>(p.account||1)===a.id), op=P.filter(p=>p.status==="open"), cl=P.filter(p=>p.status==="closed");
     const px=D0.px||{}; const un=op.reduce((s,p)=>s+(px[p.coin]?(+(p.side||1))*(+p.qty)*(px[p.coin]-(+p.entry_price)):0),0);
@@ -626,14 +626,14 @@ function vDemo(){
   const ranked=[...D0.accs].sort((x,y)=>accStats(y).ret-accStats(x).ret);
   const tabs=`<div class="card"><h2>As contas demo lado a lado</h2><p class="hint">Cada conta tem 100 000 $ a fingir; nenhuma ordem com dinheiro real. Por baixo do nome está o que cada conta é. Ordenadas por resultado. Toca numa conta para abrir o espaço dela e ver a descrição completa.</p>
     <div class="scroll"><table class="t"><thead><tr><th>Conta</th><th class="num">Saldo</th><th class="num">Resultado</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Abertas</th><th>Agora</th></tr></thead><tbody>
-    ${ranked.map(a=>{const t=accStats(a), c=contaOf(a.id); const st=t.open?`<span class="badge ok">em trade</span>`:a.id===5?`<span class="badge neu">à espera de sinal (NQ)</span>`:a.id!==1&&(!c||!(c.estrategias||[]).length)?`<span class="badge neu">sem estratégias</span>`:`<span class="badge neu">à espera de sinal</span>`;
+    ${ranked.map(a=>{const t=accStats(a), c=contaOf(a.id); const st=t.open?`<span class="badge ok">em trade</span>`:(a.id===5||a.id===6)?`<span class="badge neu">à espera de sinal (${a.id===6?"NAS100":"NQ"})</span>`:a.id!==1&&(!c||!(c.estrategias||[]).length)?`<span class="badge neu">sem estratégias</span>`:`<span class="badge neu">à espera de sinal</span>`;
       return `<tr class="click ${a.id===AC?"sel":""}" onclick="S.demoAcc=${a.id};render();loadExpSig()"><td><b>${accLabel(a)}</b>${a.descricao?`<div class="small muted" style="white-space:normal;max-width:420px">${esc(a.descricao.split(". ")[0])}.</div>`:""}</td><td class="num">${nf(t.eq,0)} $</td><td class="num ${cls(t.ret)}">${pc(t.ret,2)}</td><td class="num">${t.n}</td><td class="num">${t.n?Math.round(t.w/t.n*100)+"%":"—"}</td><td class="num">${t.open}</td><td>${st}</td></tr>`;}).join("")}
     </tbody></table></div></div>
     <div style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${seg(D0.accs.map(a=>[String(a.id),accLabel(a)]),String(AC),"(v=>{S.demoAcc=+v;render();loadExpSig()})")}<a class="btn" href="#calendario" onclick="setPf('#D${AC}')" style="text-decoration:none">📅 Calendário desta conta</a><a class="btn" href="#calendario" onclick="setPf('#D')" style="text-decoration:none">📅 Todas as demos</a></div>`;
   const D={...D0,acc:D0.accs.find(x=>x.id===AC),pos:D0.pos.filter(p=>(p.account||1)===AC),eq:(D0.eq||[]).filter(e=>(e.account||1)===AC)};
   if(!D.acc) return tabs+`<div class="card"><div class="empty">Conta ainda não criada.</div></div>`;
   const a=D.acc||{balance:100000,start_balance:100000}, open=D.pos.filter(p=>p.status==="open"), closed=D.pos.filter(p=>p.status==="closed");
-  const px={...(D.px||{}),...(D0.nq?{nq:D0.nq.px}:{})}; const unreal=open.reduce((s,p)=>s+(px[p.coin]?(+(p.side||1))*(+p.qty)*(px[p.coin]-(+p.entry_price)):0),0);
+  const px={...(D.px||{}),...(D0.nq?{nq:D0.nq.px}:{}),...(D0.nas?{nas100:D0.nas.px}:{})}; const NQL=AC===5||AC===6; const unreal=open.reduce((s,p)=>s+(px[p.coin]?(+(p.side||1))*(+p.qty)*(px[p.coin]-(+p.entry_price)):0),0);
   const eq=(+a.balance)+unreal, ret=(eq/(+a.start_balance)-1)*100;
   const wins=closed.filter(p=>+p.pnl_eur>0).length;
   const last=a.last_run?new Date(a.last_run).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"}):"ainda não correu";
@@ -673,7 +673,7 @@ function vDemo(){
       <p style="margin:0 0 6px"><b>Agora:</b> ${open.length?`${open.length} trade(s) aberta(s), vê em "Posições abertas".`:`sem trades abertas, à espera que todas as condições de uma estratégia fiquem ✅ (vê "O que falta para abrir trade").`} ${cfg&&cfg.escolhida?`Estratégias escolhidas a ${esc(cfg.escolhida)}.`:""}</p>
       ${conta&&(conta.estrategias||[]).length?`<ul style="margin:0 0 8px;padding-left:18px">${conta.estrategias.map(e=>`<li><b>${esc(e.num||"")} ${esc(e.ideia)}</b> · velas de ${esc(e.tf)} · ${e.side===1?"long":"short"} · stop ${e.stop_atr} ATR${e.tp_r?` · alvo ${e.tp_r}R`:""}${e.max_hold?` · máx. ${e.max_hold} velas`:""}<br><span class="muted">backtest 2019–24: ${e.trades_semana!=null?nf(+e.trades_semana,1)+" trades/semana, ":""}${e.win!=null?"win rate "+nf(+e.win,0)+"%, ":""}${e.r_trade!=null?rr(+e.r_trade,3)+" por trade":""}</span> ${String(e.estado||"").startsWith("passa")?`<span class="badge ok">passa as regras da demo</span>`:`<span class="badge bad">não passa no backtest · só para ver ao vivo</span>`}</li>`).join("")}</ul>`:`<p style="margin-bottom:0">O agente ainda não escolheu estratégias para esta conta.</p>`}
       ${conta&&conta.aviso?`<p style="margin:8px 0 0"><span class="badge mid" style="white-space:normal">⚠ ${esc(conta.aviso)}</span></p>`:""}</div></div>`:"";
-  const jcard=AC===5?"":journalCard(D0,AC);
+  const jcard=NQL?"":journalCard(D0,AC);
   const howNQ=AC===5?`<div class="card"><h2>🧪 #D5 NQ — o que esta conta está a fazer</h2><div class="small" style="color:var(--text-2)">
       <p style="margin-top:0"><b>Só NQ (Nasdaq futuro), nada de cripto.</b> Preços do Yahoo (NQ=F, ~10 min de atraso). Simulação: nenhuma ordem real, 100 000 USD, <b>1% de risco por trade</b> (o painel mostra quantos MNQ isso dá), custos de micro-futuros.</p>
       <ul style="margin:0 0 6px;padding-left:18px"><li><b>C22</b> — rsi2-dip-d, #42 ibs-cash-1h, down3-d, ibs-bear-d, double7-d (diárias e de 1h); 1 trade de cada vez; pára o mês a −3%.</li>
@@ -684,10 +684,10 @@ function vDemo(){
   return tabs+descCard+`<div class="kpis">${kpi("Saldo (com trades abertas)",nf(eq,2)+" $",`começou com ${nf(+a.start_balance,0)} $`, cls(eq-(+a.start_balance)))}
     ${kpi("Rentabilidade",pc(ret,2),"desde o início da demo",cls(ret))}
     ${kpi("Trades fechadas",closed.length,closed.length?`${wins} ganhas (${Math.round(wins/closed.length*100)}%)`:"ainda nenhuma")}
-    ${kpi("Abertas agora",open.length,`${AC===5?"C22: 1 de cada vez; #285: até 2 por dia, 1 de cada vez":X?"1 por moeda e estratégia":"máximo 1 por moeda"} · última verificação ${last}`)}</div>${AC===5?howNQ:how}${jcard}
-    ${AC===5?nqCard(D0.nq,open):""}<div class="card" style="${AC===5?"display:none":""}"><h2>Preços ao vivo</h2><p class="hint">Kraken, em dólares. Atualiza de 5 em 5 segundos${D.pxAt?" · "+D.pxAt.toLocaleTimeString("pt-PT"):""}. Variação desde a abertura do dia.</p>
+    ${kpi("Abertas agora",open.length,`${AC===5?"C22: 1 de cada vez; #285: até 2 por dia, 1 de cada vez":AC===6?"#511: no máximo 3 ao mesmo tempo":X?"1 por moeda e estratégia":"máximo 1 por moeda"} · última verificação ${last}`)}</div>${AC===5?howNQ:how}${jcard}
+    ${AC===5?nqCard(D0.nq,open):AC===6?nasCard(D0.nas,open):""}<div class="card" style="${NQL?"display:none":""}"><h2>Preços ao vivo</h2><p class="hint">Kraken, em dólares. Atualiza de 5 em 5 segundos${D.pxAt?" · "+D.pxAt.toLocaleTimeString("pt-PT"):""}. Variação desde a abertura do dia.</p>
       <div class="kpis sm" style="margin:0">${(()=>{const L=X?[...new Set(((conta&&conta.estrategias)||[]).flatMap(e=>e.coins||["btc","eth","sol"]))]:[]; return L.length?L:["btc","eth","sol"];})().map(c=>{const o=open.find(p=>p.coin===c); return `<div class="kpi"><div class="k">${CN[c]}</div><div class="v">${px[c]?nf(px[c],2)+" $":"—"}</div><div class="s"><span class="${cls((D.chg||{})[c])}">${pc((D.chg||{})[c],2)}</span>${o?` · em posição, stop ${nf(+o.stop,2)} $`:" · sem posição"}</div></div>`;}).join("")}</div></div>
-    ${AC===5?"":X?expSigCard(D,open,AC):sigCard(D,open)}
+    ${NQL?"":X?expSigCard(D,open,AC):sigCard(D,open)}
     ${X?"":`<div class="card"><h2>Como funciona</h2><div class="small" style="color:var(--text-2)">
       <p style="margin-top:0">De hora a hora (quando fecha cada vela) o bot lê os <b>preços reais da Kraken</b> (BTC, ETH, SOL em dólares) e aplica as estratégias de tendência <b>K1</b>: compra quando o preço rompe máximos ou fica acima da média, e vende quando a tendência acaba ou o stop é tocado (o stop é vigiado a cada minuto). <b>Nenhuma ordem real é enviada</b>: as trades são simuladas aqui, com a comissão da Kraken (0,26% por lado).</p>
       <p style="margin-bottom:0">Risco de 1% do saldo por trade, stop a 3 ATR, no máximo 1 posição por moeda e 1/3 do saldo por moeda (sem alavancagem). Cada compra e venda chega também ao Telegram.</p></div></div>`}
@@ -803,12 +803,22 @@ function nqCard(n,open){
       <div class="kpi"><div class="k">Hoje</div><div class="v">${nf(n.min_dia,2)} – ${nf(n.max_dia,2)}</div><div class="s">mínimo – máximo · abertura ${nf(n.abertura_dia,2)}</div></div></div>
     <table class="t" style="margin-top:10px"><thead><tr><th>Estratégia</th><th>Agora</th></tr></thead><tbody>${(n.estrategias||[]).map(e=>`<tr><td><code>${esc(e.estrategia)}</code></td><td>${esc(e.agora)}</td></tr>`).join("")}</tbody></table></div>`;
 }
+/* #D6: mercado do NAS100 (gravado pelo bot live/nas_live.py a cada minuto; Capital.com US100, conta demo) */
+function nasCard(n,open){
+  if(!n) return `<div class="card"><h2>Mercado do NAS100</h2><div class="empty">O bot da #D6 ainda não correu (falta ligá-lo com o .env da Capital.com).</div></div>`;
+  const at=new Date(n.at), mins=Math.round((Date.now()-at)/60000), cor=new Date(n.corrida), mc=Math.round((Date.now()-cor)/60000);
+  return `<div class="card"><h2>Mercado do NAS100</h2><p class="hint">${esc(n.fonte)} · última vela ${at.toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})} (há ${mins} min) · o bot corre a cada minuto; última corrida há ${mc} min${mc>5?` <span class="badge bad">bot parado?</span>`:""}.</p>
+    <div class="kpis sm" style="margin:0"><div class="kpi"><div class="k">US100</div><div class="v">${nf(n.px,2)}</div><div class="s">${open.length?`${open.length} trade(s) aberta(s)`:"sem posição"}</div></div>
+      <div class="kpi"><div class="k">Saldo na Capital.com</div><div class="v">${nf(n.saldo,2)} ${esc(n.moeda||"")}</div><div class="s">conta demo · desde ${new Date(n.start).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}</div></div></div>
+    <table class="t" style="margin-top:10px"><thead><tr><th>Perna da #511</th><th>Agora</th></tr></thead><tbody>${(n.estrategias||[]).map(e=>`<tr><td><code>${esc(e.estrategia)}</code></td><td>${esc(e.agora)}</td></tr>`).join("")}</tbody></table></div>`;
+}
 async function loadDemo(){
   try{
     const [acc,pos,eqs,jr,pz]=await Promise.all([q("paper_account?select=*&order=id.asc"),q("paper_positions?select=*&order=id.asc"),q("paper_equity?select=at,equity,account&order=at.asc&limit=10000"),
       q("paper_journal?select=*&order=id.desc&limit=300").catch(()=>[]),q("paper_pause?select=*").catch(()=>[])]);
     const nq=await q("state?select=value&key=eq.nq_live").then(r=>r[0]&&r[0].value).catch(()=>null);
-    S.demo={...(S.demo||{}),accs:acc,acc:acc[0],pos,eq:eqs,jr,pz,nq}; if(S.route==="demo") render();
+    const nas=await q("state?select=value&key=eq.nas_live").then(r=>r[0]&&r[0].value).catch(()=>null);
+    S.demo={...(S.demo||{}),accs:acc,acc:acc[0],pos,eq:eqs,jr,pz,nq,nas}; if(S.route==="demo") render();
   }catch(e){console.error(e);}
 }
 /* precos ao vivo da Kraken de 5 em 5 segundos (so no browser; o bot vigia os stops de minuto a minuto) */

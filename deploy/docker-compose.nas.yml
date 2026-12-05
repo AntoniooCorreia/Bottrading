@@ -1,0 +1,12 @@
+# Uso (na pasta do repo):  docker compose -f deploy/docker-compose.nas.yml up -d --build
+# Logs:                    docker compose -f deploy/docker-compose.nas.yml logs -f
+services:
+  nas-bot:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.nas
+    restart: unless-stopped
+    env_file: ../.env
+    volumes:
+      - ../data/live:/app/data/live   # cache das velas e estado das trades (sobrevive a reinicios)
+    mem_limit: 1500m

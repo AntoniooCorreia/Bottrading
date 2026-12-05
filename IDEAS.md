@@ -2586,3 +2586,7 @@ pior mes -8.8%, queda -19.6%):
   queda -35.1%, mes mediano +2.9%, 22% dos meses < -3%. O financiamento das pernas que dormem (noite-reg, ibs 1h) custa ~1/4 do lucro.
   Pernas: rompe-globex-2l +0.200R t 3.27 (o motor), noite-reg +0.046R t 2.0, ibs-1h +0.144R t 2.3; manha/eventos/retoma ~0.
   Stop mediano 98 pts.
+- (2026-12-05 16:30, Claude no chat) #D6: a #511 vai para a demo da Capital.com (US100) em live/nas_live.py. Unica diferenca para o
+  backtest: a perna tom-curto decide o ultimo dia util do mes pelo calendario (o original so o sabia com velas do dia seguinte e a
+  Dukascopy tem velas paradas ao fim de semana: ex. 31-08-2025, domingo, contava como ultimo dia). tests/test_nas_live.py: igual ao
+  mix_lab com essa troca e sem lookahead em 7 cortes.
