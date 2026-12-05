@@ -867,7 +867,32 @@ def rompe_globex_2l(m1):
     return _rompe(m1, gh, gl, lambda d: {1, -1})
 
 
+def _max_janela(m1, T, ini, fim, desde):
+    """Por vela: maximo do dia entre os minutos [ini, fim) se a vela ja esta em >= desde (senao NaN). So velas ja fechadas."""
+    mins, dia = T["mins"], T["dia"]
+    h = m1["high"].to_numpy()
+    j = (mins >= ini) & (mins < fim)
+    M = pd.DataFrame({"h": h[j], "d": dia[j]}).groupby("d")["h"].max()
+    v = pd.Series(dia).map(M).to_numpy()
+    return np.where(mins >= desde, v, np.nan)
+
+
+def ib_rompe_long(m1):
+    """#338: 1.o fecho de 5m entre 10:30 e 13:00 acima do maximo do IB (9:30-10:30) -> long; stop no minimo desde as 9:30."""
+    T = tempo(m1)
+    ib = _max_janela(m1, T, 570, 630, 630)
+    return _rompe(m1, ib, np.full(len(ib), np.nan), lambda d: {1}, ini_janela=570, fim_janela=780)
+
+
+def rompe_tarde(m1):
+    """#339: 1.o fecho de 5m entre 12:00 e 14:30 acima do maximo 9:30-12:00 -> long; stop no minimo desde as 12:00."""
+    T = tempo(m1)
+    mh = _max_janela(m1, T, 570, 720, 720)
+    return _rompe(m1, mh, np.full(len(mh), np.nan), lambda d: {1}, ini_janela=720, fim_janela=870)
+
+
 IDEIAS = {
+    "ib-rompe-long": ib_rompe_long, "rompe-tarde": rompe_tarde,
     "rompe-globex-2l": rompe_globex_2l,
     "rompe-asia-londres": rompe_asia_londres, "rompe-globex-baixo": rompe_globex_baixo,
     "rg-1030": rg_1030, "rg-1200": rg_1200, "rg-sai12": rg_sai12, "rg-semteto": rg_semteto,

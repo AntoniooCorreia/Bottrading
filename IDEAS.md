@@ -2257,3 +2257,35 @@ t 4.24; sem 2022 t 4.56; 1.a metade +0.164R (t 4.5), 2.a metade +0.107R (t 2.7);
 - **#475** (registado antes) = #474 com no maximo 2 trades abertas (2% de risco total).
 - #475 (#474 com max 2 abertas): PASSA 2851 trades, +0.135R, t 5.13, +48.1%/ano, pior ano +12.1%, pior mes -9.8%, pior queda -20.2%,
   ES t 2.6. Limitar a 2% de risco total quase nao muda nada (as pernas raramente estao abertas ao mesmo tempo).
+
+## 2026-12-05 02:10 agente NQ - sessao agendada (02h; faixa #326-#399; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: 2 pernas NOVAS para a #420 (noite-reg 16:00->9:30 + IBS nas 16:00) em horas da sessao cash e diferentes das do #461
+(rompe o maximo Globex entre 9:30 e 11:00). Fundamento comum (Dalton, "Mind over Markets"; o #461 mostra que a extensao de range a
+favor de quem compra na sessao cash existe): quando o preco sai do range ja aceite por cima, entraram compradores de prazo maior
+("other timeframe") e o dia tende a acabar perto dos maximos. AVISO: a familia "rutura para cima na sessao cash" foi escolhida
+depois de ver o #455/#461 -> resultado inflacionado; so a demo prova. Mesma mecanica do #461 (sr/intra_ideas._rompe): entra na
+abertura da vela de 1m seguinte ao fecho de 5m, stop = minimo desde o inicio da janela do stop - 1 tick, salta se o risco > 0.4 ATR
+diario (14 dias fechados), sem alvo, sai na abertura das 15:55. So long, sem regime (como o #461). Parametros fixos, sem grelhas.
+- **#338 ib-rompe-long** (Initial Balance = 9:30-10:30): 1.o fecho de 5m entre 10:30 e 13:00 acima do maximo do IB -> long; stop no
+  minimo desde as 9:30 - 1 tick (salta se > 0.4 ATR); sai as 15:55. 1 por dia. (Diferente do #401 orb30: range de 60 min, so long,
+  stop no extremo do dia e nao no meio do range, janela 10:30-13:00.)
+- **#339 rompe-tarde** (range da manha 9:30-12:00): 1.o fecho de 5m entre 12:00 e 14:30 acima do maximo da manha -> long; stop no
+  minimo desde as 12:00 - 1 tick (salta se > 0.4 ATR); sai as 15:55. 1 por dia. Hipotese: rutura depois do almoco = iniciativa de
+  compradores de prazo maior na tarde. Contra: o #456 (ultima hora em alta) perdeu.
+- **#340 carteira #420 + #338 + #339** (mix_lab, 1% cada, max 3 abertas; fontes intra:noite-reg, swing:nq-ibs-cash-allreg-1h,
+  intra:ib-rompe-long, intra:rompe-tarde). Fixada antes de ver as pernas.
+- **#341 carteira #469 + #338 + #339** (#469 = #600 com teto + #461; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
+  intra:tom-curto^teto, intra:rompe-globex-sem-regime, intra:ib-rompe-long, intra:rompe-tarde). Fixada antes de ver as pernas.
+Se uma carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2).
+Resultados #338-#341 (2019-2026, futuros MNQ; ES confirmacao):
+- #338 ib-rompe-long: REPROVADA +0.013R/366 (0.9/sem), t 0.29, win 56%, stop 87 pts; ES -0.016R. Pior ano -9.1% (2019).
+- #339 rompe-tarde: REPROVADA +0.074R/625 (1.5/sem), t 1.21, win 43%, stop 39 pts; ES -0.053R. 2021 +19.7% e 2024 +25.5% fazem tudo.
+- #340 carteira #420 + #338 + #339: PASSA mas PIOR que a #420: 2612 trades (6.3/sem), +0.068R, t 3.21, win 51%, +22.3%/ano, pior ano
+  -7.6% (2026), pior mes -9.6%; ES +0.012R (t 0.6). Robustez: t semanal 2.83, sem 2020 t 2.34, 1.a metade t 2.72, 2.a metade +0.055R
+  t 1.82, custos x2 t 2.42.
+- #341 carteira #469 + #338 + #339: PASSA mas PIOR que a #469: 3374 trades (8.2/sem), +0.109R, t 4.86, +46%/ano, pior ano +6.1%, pior
+  mes -16.7% (era -11.8%), queda -31.8% (era -23.2%); ES +0.042R (t 2.0). Robustez: t semanal 4.03, sem 2020 t 3.88, 1.a metade t 4.30,
+  2.a metade +0.084R t 2.61, custos x2 t 4.06. O t mais alto sem 2020 e na 2.a metade vem de haver mais trades, nao de as pernas novas
+  terem vantagem (t 0.3 e 1.2 sozinhas, ES negativo nas duas).
+Leitura: o efeito do #461 esta no maximo da noite (Globex) na 1.a hora e meia; o maximo do IB e o maximo da manha nao repetem
+(ES negativo nos dois). Mais 2 pernas da sessao cash sem vantagem. Ficam a #420 (limpa) e a #469 (melhor, com vies de selecao).

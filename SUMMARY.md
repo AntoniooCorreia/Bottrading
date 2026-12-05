@@ -27,7 +27,11 @@ Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-
   (1 MNQ a 1% de 50 000; ES 100 pts = 1 MES): PASSA t 3.90, +0.103R/1747, win 52%, +22.5%/ano, pior ano +1.4%, ES t 2.3; robustez
   melhor que a #438 (t semanal 3.48, sem 2020 2.58, 2.a metade t 1.24, custos x2 3.59). #601 (saltar stops > 250) t 3.64 (pior).
   #602 noite em baixa com tendencia de 20 dias -0.060R/97 REPROVADA; #603 (#600 + #602) t 3.73 (dilui).
-  Total: ~169 ideias NQ (agente #247-#337 + chat #400-#453 + extra #500-#503, #600-#603).
+- 2026-12-05 (02h, agente #338-#341): outras ruturas para cima na sessao cash para a #420: #338 maximo do IB 9:30-10:30 (+0.013R/366,
+  t 0.29, ES -0.016R) e #339 maximo da manha rompido a tarde (+0.074R/625, t 1.21, ES -0.053R): REPROVADAS. O efeito do #461 esta no
+  maximo da noite (Globex), nao em qualquer maximo. Carteiras #340 (#420 + as duas: t 3.21 < 3.43) e #341 (#469 + as duas: t 4.86 < 5.09,
+  pior mes -16.7%) passam mas ficam PIORES: as pernas sem vantagem so diluem.
+  Total: ~210 ideias NQ (agente #247-#341 + chat #400-#475 + extra #500-#507, #600-#603).
   (antes:~150 ideias NQ (agente #247-#333 + chat #400-#432).) So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
 - Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
 - Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
