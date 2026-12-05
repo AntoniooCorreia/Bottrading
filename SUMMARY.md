@@ -31,7 +31,11 @@ Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-
   t 0.29, ES -0.016R) e #339 maximo da manha rompido a tarde (+0.074R/625, t 1.21, ES -0.053R): REPROVADAS. O efeito do #461 esta no
   maximo da noite (Globex), nao em qualquer maximo. Carteiras #340 (#420 + as duas: t 3.21 < 3.43) e #341 (#469 + as duas: t 4.86 < 5.09,
   pior mes -16.7%) passam mas ficam PIORES: as pernas sem vantagem so diluem.
-  Total: ~210 ideias NQ (agente #247-#341 + chat #400-#475 + extra #500-#507, #600-#603).
+- 2026-12-05 (03h, agente #342-#345): em volta do #473 (rompe o range Globex, a melhor perna): #342 contra a rutura falhada (Dalton
+  "look above and fail") -0.007R/1011, ES t -2.7: REPROVADA; #343 entrada no reteste do nivel +0.113R t 1.80 (pior que entrar a
+  mercado); #344 sair ao voltar ao range +0.132R t 3.04, win 21% (pior que o #473: +0.185R t 3.55); #345 #474 + #342 t 3.80, pior ano
+  -19.5% (PIOR que a #474: t 5.19, pior ano +11%). O #473 simples ja e o melhor da familia; fica a #474.
+  Total: ~240 ideias NQ (agente #247-#345 + chat #400-#480 + extra #500-#511, #600-#607).
   (antes:~150 ideias NQ (agente #247-#333 + chat #400-#432).) So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
 - Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
 - Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.

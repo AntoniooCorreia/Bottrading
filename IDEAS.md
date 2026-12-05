@@ -2399,3 +2399,16 @@ Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES 
 - **#345 carteira #474 + #342** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto,
   intra:rompe-globex-2l, intra:globex-falha). Fixada antes de ver a perna. Se passar: robustez (t semanal, sem 2020, 1.a vs 2.a
   metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
+Resultados #342-#345 (2019-2026, futuros MNQ; ES confirmacao):
+- #342 globex-falha: REPROVADA -0.007R/1011 (2.45/sem), t -0.10, win 29%, stop 47 pts; ES -0.168R (t -2.7); pior ano -30.6% (2019).
+  Ir contra a rutura falhada da noite nao tem vantagem (o falhanco do #473 e ruido).
+- #343 rg2l-reteste: REPROVADA +0.113R/1038, t 1.80, win 34%, stop 52 pts; ES +0.052R. Esperar o reteste do nivel piora o #473
+  (+0.185R): as melhores ruturas nao voltam ao nivel.
+- #344 rg2l-sai-dentro: PASSA mas PIOR que o #473: +0.132R/1144, t 3.04, win 21%, stop 62 pts, pior ano -9.4% (2025); ES +0.068R
+  (t 1.45). Sair ao voltar ao range corta trades que depois recuperam; o stop no extremo do dia do #473 esta certo.
+- #345 carteira #474 + #342: PASSA mas PIOR: +0.100R/3894 (9.4/sem), t 3.80, +48.6%/ano, pior ano -19.5% (2019), pior mes -14.7%,
+  queda -37%; ES +0.019R (t 0.76). Robustez (#474 entre parenteses): t semanal 3.93 (5.05), sem 2020 3.38 (4.36), 1.a metade +0.101R
+  t 2.76 (+0.164R t 4.47), 2.a metade +0.098R t 2.61 (+0.107R t 2.88), custos x2 +0.081R t 3.08 (+0.121R t 4.65); stops medianos
+  46-204 pts (cabem em 1 MNQ). Fica a #474.
+Leitura: as 3 mudancas a entrada/saida do #473 e a perna contraria pioram; o #473 parece estar perto do seu melhor simples (bom sinal
+contra sobre-ajuste, mas ja ~230 ideias NQ testadas: so a demo prova).

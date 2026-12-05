@@ -1130,3 +1130,97 @@ IDEIAS = {
     "orb5": orb5, "orb30": orb30, "vwap2": vwap2, "noite": noite,
     "silver-am": silver_am, "silver-3": silver_3, "judas-londres": judas_londres, "ny-varre-londres": ny_varre_londres,
 }
+
+
+# ---------------------------------------------------------------- #342-#344 (agente 03h 2026-12-05): falha / reteste / saida do #473
+def _sinais_473(m1):
+    """Por dia: (k do fecho de 5m do sinal, lado, stop) do #473, mesmo quando o #473 salta pelo teto (so velas ja fechadas)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    sig, lo, hi = {}, {}, {}
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        if d in sig or (mins[k] + 1) % 5 or k + 1 >= len(c):
+            continue
+        if np.isfinite(gh[k]) and c[k] > gh[k]:
+            sig[d] = (k, 1, lo[d] - 0.25)
+        elif np.isfinite(gl[k]) and c[k] < gl[k]:
+            sig[d] = (k, -1, hi[d] + 0.25)
+    return T, o, h, l, c, gh, gl, sig
+
+
+def globex_falha(m1):
+    """#342: depois do sinal do #473, 1.o fecho de 5m (ate 12:00) de volta dentro do range Globex -> entra contra a rutura;
+    stop no extremo do dia desde as 9:30 +-1 tick (salta se > 0.4 ATR); sai 15:55."""
+    T, o, h, l, c, gh, gl, sig = _sinais_473(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T); f = mapa_fim(T, 955)
+    out, n = [], len(c)
+    for d, (k0, lado, _) in sig.items():
+        lo, hi = l[k0], h[k0]
+        k = k0 + 1
+        # extremos do dia desde as 9:30 ate k0
+        j0 = k0
+        while j0 > 0 and dia[j0 - 1] == d and mins[j0 - 1] >= 570:
+            j0 -= 1
+        lo, hi = l[j0:k0 + 1].min(), h[j0:k0 + 1].max()
+        while k < n - 1 and dia[k] == d and mins[k] < 720:
+            lo = min(lo, l[k]); hi = max(hi, h[k])
+            if (mins[k] + 1) % 5 == 0 and np.isfinite(a[k]):
+                if lado == 1 and c[k] < gh[k]:
+                    stop = hi + 0.25
+                    if stop - o[k + 1] <= 0.4 * a[k]:
+                        out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
+                    break
+                if lado == -1 and c[k] > gl[k]:
+                    stop = lo - 0.25
+                    if o[k + 1] - stop <= 0.4 * a[k]:
+                        out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+                    break
+            k += 1
+    return out
+
+
+def rg2l_reteste(m1):
+    """#343: depois do sinal do #473, limite no nivel Globex rompido ate as 12:00; stop do #473; salta se risco > 0.4 ATR."""
+    T, o, h, l, c, gh, gl, sig = _sinais_473(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T); f = mapa_fim(T, 955)
+    out, n = [], len(c)
+    for d, (k0, lado, stop) in sig.items():
+        nivel = gh[k0] if lado == 1 else gl[k0]
+        k = k0 + 1
+        while k < n and dia[k] == d and mins[k] < 720:
+            if lado == 1 and l[k] <= nivel:
+                ent = min(o[k], nivel)
+                if ent > stop and ent - stop <= 0.4 * a[k0]:
+                    out.append((k, 1, ent, stop, NAN, f[k]))
+                break
+            if lado == -1 and h[k] >= nivel:
+                ent = max(o[k], nivel)
+                if ent < stop and stop - ent <= 0.4 * a[k0]:
+                    out.append((k, -1, ent, stop, NAN, f[k]))
+                break
+            k += 1
+    return out
+
+
+def rg2l_sai_dentro(m1):
+    """#344: #473 mas sai na abertura seguinte ao 1.o fecho de 5m de volta dentro do range Globex (ou 15:55)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    out, n = [], len(c)
+    for (i, lado, ent, stop, al, i_fim) in rompe_globex_2l(m1):
+        fim = i_fim
+        for k in range(i, i_fim):
+            if (mins[k] + 1) % 5 == 0 and k + 1 < n and ((lado == 1 and c[k] < gh[k]) or (lado == -1 and c[k] > gl[k])):
+                fim = k + 1
+                break
+        out.append((i, lado, ent, stop, al, fim))
+    return out
+
+
+IDEIAS.update({"globex-falha": globex_falha, "rg2l-reteste": rg2l_reteste, "rg2l-sai-dentro": rg2l_sai_dentro})
