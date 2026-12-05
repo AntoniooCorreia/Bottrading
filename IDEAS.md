@@ -2034,3 +2034,18 @@ Registado antes de correr. Regime de baixa = fecho das 16:00 de ontem abaixo da 
 - **#443 carteira #438 + SMC #429** (= #431 + tom-curto).
 - **#444 carteira #438 + dia-bear-short** (uma perna para o regime de baixa; so entra se #440 for positivo no NQ e no ES - se nao,
   corre na mesma e fica registado).
+Resultados lote 9: #440 dia-bear-short -0.003R/370 t -0.07 (REPROVADA); #441 noite-bear-short +0.082R/132 t 1.29, win 56%, ES +0.049R
+(REPROVADA, pequena); #442 (#429 + tolerancia) +0.070R/738 t 1.38 (REPROVADA; o #429 dava +0.122R/464); #443 carteira #438 + SMC
+#429: **PASSA** 2174 trades (5.3/sem), +0.099R, t 4.20, win 51%, +26.9%/ano, TODOS os anos positivos (pior +2.4%), ES +0.021R
+(t 0.9) - herda a inflacao da perna SMC; #444 carteira #438 + dia-bear-short: PASSA +0.075R t 3.38, pior ano -1.9% (a perna de baixa
+nao acrescenta nada: so baixa o R por trade).
+
+Lote 10 (registado antes de correr):
+- **#445 noite-bear-dip**: regime de baixa (fecho das 16:00 de hoje abaixo da media de 200) e dia que DESCEU (fecho das 16:00 abaixo
+  do de ontem) -> long na abertura das 16:00, sai as 9:30, stop 0.5 ATR, seg-qui. Hipotese: em mercado de baixa a reversao de curto
+  prazo e maior (Nagel 2012) e a noite continua a ser onde o NQ sobe.
+- **#446 orb5-long-reg**: #400 so longs e so em regime de alta (AVISO: escolhido depois de ver os longs do #416 a +0.123R).
+- **#447 carteira noite-reg + IBS com saida no 1.o fecho com lucro (#322) + tom-curto**: a #438 com a perna IBS que tem win rate
+  maior (objetivo do Antonio: win rate alto).
+- **#448** = #438 com no maximo 2 trades abertas (2% de risco total em vez de 3%).
+- **#449 carteira #438 + noite-bear-dip** (cobre o regime de baixa).
