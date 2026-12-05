@@ -714,7 +714,7 @@ def dia_dip_reg(m1):
             out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, p16[d]))
     return out
 
-def _reg_ontem(m1, T):
+def _reg_ontem_set(m1, T):
     c16 = _c16(m1, T)
     up = (c16 > c16.rolling(200).mean()).shift(1)
     return set(up.index[up.fillna(False).astype(bool).to_numpy()])
@@ -723,7 +723,7 @@ def _reg_ontem(m1, T):
 def abertura_queda_reg(m1):
     T, o, h, l, c = _base(m1)
     mins, dia = T["mins"], T["dia"]
-    a = _atr_d(m1, T); reg = _reg_ontem(m1, T)
+    a = _atr_d(m1, T); reg = _reg_ontem_set(m1, T)
     p930, p1000, f = _primeiro(mins, dia, 570), _primeiro(mins, dia, 600), mapa_fim(T, 955)
     out = []
     for d, i in p1000.items():
@@ -738,7 +738,7 @@ def abertura_queda_reg(m1):
 def rompe_globex_reg(m1):
     T, o, h, l, c = _base(m1)
     mins, dia, tday = T["mins"], T["dia"], T["tday"]
-    a = _atr_d(m1, T); reg = _reg_ontem(m1, T)
+    a = _atr_d(m1, T); reg = _reg_ontem_set(m1, T)
     glob = (mins >= 1080) | (mins < 570)
     G = pd.DataFrame({"h": h[glob], "k": tday[glob]}).groupby("k")["h"].max()
     gh = pd.Series(tday).map(G).to_numpy()
@@ -761,7 +761,7 @@ def rompe_globex_reg(m1):
 def ultima_hora_reg(m1):
     T, o, h, l, c = _base(m1)
     mins, dia = T["mins"], T["dia"]
-    a = _atr_d(m1, T); reg = _reg_ontem(m1, T)
+    a = _atr_d(m1, T); reg = _reg_ontem_set(m1, T)
     p15, f = _primeiro(mins, dia, 900), mapa_fim(T, 955)
     return [(i, 1, o[i], o[i] - 0.15 * a[i], NAN, f[i]) for d, i in p15.items() if d in reg and np.isfinite(a[i])]
 
