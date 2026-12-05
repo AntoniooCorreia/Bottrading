@@ -2148,3 +2148,25 @@ Resultados #600-#603 (2019-2026, futuros MNQ; ES confirmacao com teto de 100 pts
   sem 2020 2.25, 2.a metade t 1.25, custos x2 t 3.29. Saltar os dias volateis perde trades boas.
 - #602 noite-bear-tend20: REPROVADA -0.060R/97, t -0.80, win 43%; ES +0.055R. A noite em baixa nao paga (como #441/#445).
 - #603 carteira #600 + #602: PASSA t 3.73, +21.8%/ano (a perna de baixa so dilui a #600).
+
+## 2026-12-05 01:45 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: pernas NOVAS para a #600 (= #438 com teto de 250 pts: noite-reg + IBS das 16:00 + virada do mes) em horas DIFERENTES da
+noite 16:00->9:30 e do fecho das 16:00, ou seja SO a sessao cash 9:30->16:00, com fundamento de calendario/fluxo (o "o NQ sobe na
+sessao cash" ja falhou: #435/#440/#500-#502). Motor sr/intraday.py; ATR diario de 14 dias fechados; stop 0.5 ATR (o mesmo das outras
+pernas); nas carteiras todas as pernas levam ^teto (stop <= 250 pts NQ / 100 pts ES). Parametros fixos, sem grelhas.
+Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#504 opex-dia** (Stivers e Sun 2013, "Are there abnormal returns around monthly option expiration?": as acoes grandes sobem na
+  semana da expiracao mensal de opcoes - cobertura delta dos market makers / desfazer de hedges): em qualquer regime, em cada dia
+  (seg-sex) da semana que contem a 3.a sexta-feira do mes -> long na abertura das 9:30, sai na abertura das 16:00; stop 0.5 ATR.
+  ~5 dias x 12 meses x 8 anos = ~470 trades.
+- **#505 dia-dip-reg** (reversao de curto prazo dos fornecedores de liquidez, Nagel 2012; comprar quedas fortes em tendencia de alta,
+  a mesma vantagem da C22 mas so na sessao cash do dia SEGUINTE, que a noite-reg nao cobre): regime de alta (fecho das 16:00 de ONTEM
+  acima da media dos 200 fechos das 16:00) e fecho das 16:00 de ontem pelo menos 1.0 ATR abaixo do fecho das 16:00 de anteontem ->
+  long na abertura das 9:30, sai na abertura das 16:00; stop 0.5 ATR.
+- **#506 nfp-dia** (Savor e Wilson 2013: os dias de anuncios macro programados - emprego, CPI, FOMC - pagam premio de risco): na
+  sexta-feira do relatorio de emprego (regra da BLS conhecida com antecedencia: 3.a sexta depois do sabado que fecha a semana que
+  contem o dia 12; se nao houver sessao nesse dia, salta) -> long na abertura das 9:30, sai na abertura das 16:00; stop 0.5 ATR.
+  ~95 trades (sozinha fica abaixo de 100: vale como perna). Aviso: o #334 fomc-manha (mesma familia) deu -0.066R.
+- **#507 carteira #600 + #504 + #505 + #506** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
+  intra:tom-curto^teto, intra:opex-dia^teto, intra:dia-dip-reg^teto, intra:nfp-dia^teto). Fixada antes de ver as pernas.
+Se a carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2).
