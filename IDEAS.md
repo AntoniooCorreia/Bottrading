@@ -2350,3 +2350,16 @@ Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES 
   intra:tom-curto^teto, intra:rompe-globex-2l, intra:rompe-manha-2l, intra:eventos-reacao, intra:rg2l-retoma). Fixada antes de ver as pernas.
 Se a carteira passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
 AVISO: a familia de ruturas foi escolhida depois de ver o #455/#461/#473 -> resultados inflacionados; ~220 ideias NQ ja testadas.
+Resultados #508-#511 (2019-2026, futuros MNQ; ES confirmacao):
+- #508 rompe-manha-2l: REPROVADA -0.024R/179 (0.4/sem), t -0.37, win 51%, stop 85 pts; ES -0.054R. Dias de equilibrio ate as 11:00
+  continuam equilibrio: a rutura do range da manha a tarde nao segue (nem long nem short).
+- #509 eventos-reacao: REPROVADA -0.031R/152 (0.4/sem), t -0.38, win 45%, stop 141 pts; ES -0.059R. Seguir a reacao ao emprego/FOMC
+  ate ao fecho nao paga (shorts -0.064R).
+- #510 rg2l-retoma: REPROVADA +0.202R/187 (0.45/sem), t 1.48, win 38%, stop 62 pts; ES -0.003R. Positiva no NQ (2025 +19%, 2026 +12%),
+  sem confirmacao no ES.
+- #511 carteira #474 + #508/#509/#510: PASSA 3403 trades (8.2/sem), +0.124R (a #474: +0.136R), t 5.19 (igual), win 46%, +52.8%/ano,
+  pior ano +15.1%, pior mes -8.8%, queda -19.6%; ES +0.055R t 2.34 (a #474: t 2.8). Robustez (mesmo script nas duas; #474 entre
+  parenteses): t semanal 5.22 (5.05), sem 2020 t 4.53 (4.36), 1.a metade +0.129R t 3.86 (+0.164R t 4.47), 2.a metade +0.119R t 3.48
+  (+0.107R t 2.88), custos x2 t 4.57 (4.65), regime de alta t 4.59 (4.78), baixa +0.154R t 2.47 (t 2.17); stops medianos 62-204 pts
+  (cabem em 1 MNQ; maximo 441 pts nas pernas sem teto). NAO bate claramente a #474: o ganho na 2.a metade vem so do #510 (t 1.5, ES 0),
+  e #508/#509 sao negativas. Fica a #474.

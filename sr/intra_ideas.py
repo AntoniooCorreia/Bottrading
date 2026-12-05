@@ -930,7 +930,94 @@ def rompe_pdhl_2l(m1):
     return _rompe(m1, pdh, pdl, lambda d: {1, -1})
 
 
+
+# ---------------------------------------------------------------- #508-#510 (agente extra 2026-12-05 02:40)
+def _dentro_globex_ate11(m1, T, gh, gl):
+    """Dias (dia NY) em que nenhum fecho de 5m entre 9:30 e 11:00 saiu do range Globex (sabe-se as 11:00)."""
+    mins, dia = T["mins"], T["dia"]
+    c = m1["close"].to_numpy()
+    j = (mins >= 570) & (mins < 660) & ((mins + 1) % 5 == 0)
+    fora = set(dia[j & ((c > gh) | (c < gl))])
+    return set(dia[j]) - fora
+
+
+def rompe_manha_2l(m1):
+    """#508: dias sem rutura Globex ate as 11:00; 1.o fecho de 5m 11:00-14:00 fora do range 9:30-11:00 -> segue; sai 15:55."""
+    T = tempo(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    ok = _dentro_globex_ate11(m1, T, gh, gl)
+    l = m1["low"].to_numpy()
+    j = (mins >= 570) & (mins < 660)
+    M = pd.DataFrame({"l": l[j], "d": dia[j]}).groupby("d")["l"].min()
+    mh = _max_janela(m1, T, 570, 660, 660)
+    ml = np.where(mins >= 660, pd.Series(dia).map(M).to_numpy(), np.nan)
+    return _rompe(m1, mh, ml, lambda d: {1, -1} if d in ok else set(), ini_janela=570, fim_janela=840)
+
+
+def eventos_reacao(m1):
+    """#509: dia do emprego -> 9:30 no sentido 8:30->9:29; dia FOMC -> 14:30 no sentido 14:00->14:29. Stop 0.5 ATR, sai 15:55."""
+    from .swing_ideas import FOMC_DATES
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    u = m1.index.unit
+    nfp = set(pd.DatetimeIndex([_nfp(y, m) for y in range(2018, 2028) for m in range(1, 13)]).as_unit(u).asi8)
+    fomc = set(pd.DatetimeIndex(pd.to_datetime(FOMC_DATES)).as_unit(u).asi8)
+    out = []
+    for datas, ini, fim in ((nfp, 510, 569), (fomc, 840, 869)):
+        p0, p1, pe = _primeiro(mins, dia, ini), _primeiro(mins, dia, fim), _primeiro(mins, dia, fim + 1)
+        for d in datas:
+            if d not in p0 or d not in p1 or d not in pe:
+                continue
+            i0, i1, i = p0[d], p1[d], pe[d]
+            mv = c[i1] - o[i0]
+            if mv == 0 or not np.isfinite(a[i]) or i <= i1:
+                continue
+            lado = 1 if mv > 0 else -1
+            out.append((i, lado, o[i], o[i] - lado * 0.5 * a[i], NAN, f[i]))
+    return out
+
+
+def rg2l_retoma(m1):
+    """#510: depois de a trade do #473 sair no stop, 1.o fecho de 5m (ate 12:00) de novo fora do range Globex do MESMO lado -> reentra."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    prim = {}
+    for (i, lado, e, st, al, j) in rompe_globex_2l(m1):
+        prim[dia[i]] = (i, lado, st)
+    out, feito, lo, hi, parado = [], set(), {}, {}, set()
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 720))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        if d not in prim or d in feito:
+            continue
+        i0, lado, st = prim[d]
+        if k < i0:
+            continue
+        if d not in parado:
+            if (lado == 1 and l[k] <= st) or (lado == -1 and h[k] >= st):
+                parado.add(d)
+            continue   # a vela do stop nao serve de sinal
+        if (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
+            continue
+        if lado == 1 and c[k] > gh[k]:
+            feito.add(d); stop = lo[d] - 0.25
+            if o[k + 1] - stop <= 0.4 * a[k]:
+                out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+        elif lado == -1 and c[k] < gl[k]:
+            feito.add(d); stop = hi[d] + 0.25
+            if stop - o[k + 1] <= 0.4 * a[k]:
+                out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
+    return out
+
 IDEIAS = {
+    "rompe-manha-2l": rompe_manha_2l, "eventos-reacao": eventos_reacao, "rg2l-retoma": rg2l_retoma,
     "rg2l-alvo2": rg2l_alvo2, "rg2l-estreito": rg2l_estreito, "rg2l-largo": rg2l_largo, "rompe-pdhl-2l": rompe_pdhl_2l,
     "ib-rompe-long": ib_rompe_long, "rompe-tarde": rompe_tarde,
     "rompe-globex-2l": rompe_globex_2l,
