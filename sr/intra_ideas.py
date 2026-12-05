@@ -586,7 +586,47 @@ def noite_reg50(m1):
     return _noite_reg_n(m1, 50)
 
 
+# ---------------------------------------------------------------- #334 manha do dia do FOMC (Lucca e Moench 2015)
+def fomc_manha(m1):
+    from .swing_ideas import FOMC_DATES
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    datas = set(pd.DatetimeIndex(pd.to_datetime(FOMC_DATES)).as_unit(m1.index.unit).asi8)
+    p930, p1359 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 839)
+    return [(i, 1, o[i], o[i] - 0.5 * a[i], NAN, p1359[d]) for d, i in p930.items()
+            if d in datas and d in p1359 and np.isfinite(a[i])]
+
+
+def _por_dia(m1):
+    return int(pd.Timedelta(days=1) / pd.Timedelta(1, unit=m1.index.unit))
+
+
+# ---------------------------------------------------------------- #335 segunda short depois de sexta negativa (Abraham e Ikenberry 1994)
+def segunda_short(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    dias = list(c16.index)
+    dow = pd.to_datetime(np.array(dias), unit=m1.index.unit).dayofweek
+    sexta_neg = set()
+    for k in range(1, len(dias)):
+        if dow[k] == 4 and c16.iloc[k] < c16.iloc[k - 1]:
+            sexta_neg.add(dias[k])
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    out = []
+    for d, i in p930.items():
+        if T["dow"][i] != 0 or d not in p16 or not np.isfinite(a[i]):
+            continue
+        sx = d - 3 * _por_dia(m1)   # sexta anterior (ja fechada)
+        if sx in sexta_neg:
+            out.append((i, -1, o[i], o[i] + 0.5 * a[i], NAN, p16[d]))
+    return out
+
+
 IDEIAS = {
+    "fomc-manha": fomc_manha, "segunda-short": segunda_short,
     "manha-queda-reg": manha_queda_reg, "dia-baixa-short": dia_baixa_short, "gap-cima-short": gap_cima_short,
     "noite-reg100": noite_reg100, "noite-reg50": noite_reg50,
     "noite-bear-dip": noite_bear_dip, "orb5-long-reg": orb5_long_reg,

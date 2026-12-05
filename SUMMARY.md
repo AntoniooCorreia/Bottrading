@@ -19,7 +19,12 @@ Leitura honesta (2026-12-04): ~86 ideias NQ testadas no periodo 2019-2026 (#247-
 - 2026-12-05 (00h): onde vive a deriva e ruturas a favor do regime: #330 noite so com volatilidade baixa +0.013R/634 t 0.58 (a calma NAO
   ajuda, Moreira-Muir nao se ve aqui); #331 fim de semana +0.036R/330 t 1.13 win 58% (mesma deriva pequena); #332 rutura de dia interior
   (Crabel) -0.153R/160; #333 gap up a favor do regime +0.066R/407 t 1.11, mas 2024 faz tudo e ES negativo. Todas REPROVADAS.
-  Total: ~150 ideias NQ (agente #247-#333 + chat #400-#432). So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
+- 2026-12-05 (01h): pernas novas na sessao cash para a #420: #334 manha do dia do FOMC (Lucca-Moench) -0.066R/62, ES t -2.1 (o efeito
+  nao existe aqui); #335 short a segunda depois de sexta negativa (Abraham-Ikenberry) -0.191R/160 t -2.58, ES t -2.64: o efeito INVERTEU
+  (a segunda sobe depois de sexta negativa; nao se vira o sinal agora, seria escolhido depois de ver). Carteiras #336 (#420 + as duas)
+  t 2.36 e #337 (#438 + as duas) t 2.79: REPROVADAS, as pernas sem vantagem diluem. A #438 sozinha (t 3.75) continua a melhor.
+  Total: ~165 ideias NQ (agente #247-#337 + chat #400-#453 + extra #500-#503).
+  (antes:~150 ideias NQ (agente #247-#333 + chat #400-#432).) So as carteiras do chat (#420/#428/#431) passam; nenhuma ideia sozinha.
 - Demo #D5 (C22 + #285, desde 2026-12-03): 0 trades em 2 dias, conta nos 100 000 USD; normal para ~0.85 trades/semana.
 - Mais testes = mais desconfianca: com ~86 ideias, um t de 3 isolado ja pode ser sorte. So a demo (#D5) prova.
 
