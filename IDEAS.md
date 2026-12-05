@@ -2277,3 +2277,15 @@ diario (14 dias fechados), sem alvo, sai na abertura das 15:55. So long, sem reg
 - **#341 carteira #469 + #338 + #339** (#469 = #600 com teto + #461; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
   intra:tom-curto^teto, intra:rompe-globex-sem-regime, intra:ib-rompe-long, intra:rompe-tarde). Fixada antes de ver as pernas.
 Se uma carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2).
+Resultados #338-#341 (2019-2026, futuros MNQ; ES confirmacao):
+- #338 ib-rompe-long: REPROVADA +0.013R/366 (0.9/sem), t 0.29, win 56%, stop 87 pts; ES -0.016R. Pior ano -9.1% (2019).
+- #339 rompe-tarde: REPROVADA +0.074R/625 (1.5/sem), t 1.21, win 43%, stop 39 pts; ES -0.053R. 2021 +19.7% e 2024 +25.5% fazem tudo.
+- #340 carteira #420 + #338 + #339: PASSA mas PIOR que a #420: 2612 trades (6.3/sem), +0.068R, t 3.21, win 51%, +22.3%/ano, pior ano
+  -7.6% (2026), pior mes -9.6%; ES +0.012R (t 0.6). Robustez: t semanal 2.83, sem 2020 t 2.34, 1.a metade t 2.72, 2.a metade +0.055R
+  t 1.82, custos x2 t 2.42.
+- #341 carteira #469 + #338 + #339: PASSA mas PIOR que a #469: 3374 trades (8.2/sem), +0.109R, t 4.86, +46%/ano, pior ano +6.1%, pior
+  mes -16.7% (era -11.8%), queda -31.8% (era -23.2%); ES +0.042R (t 2.0). Robustez: t semanal 4.03, sem 2020 t 3.88, 1.a metade t 4.30,
+  2.a metade +0.084R t 2.61, custos x2 t 4.06. O t mais alto sem 2020 e na 2.a metade vem de haver mais trades, nao de as pernas novas
+  terem vantagem (t 0.3 e 1.2 sozinhas, ES negativo nas duas).
+Leitura: o efeito do #461 esta no maximo da noite (Globex) na 1.a hora e meia; o maximo do IB e o maximo da manha nao repetem
+(ES negativo nos dois). Mais 2 pernas da sessao cash sem vantagem. Ficam a #420 (limpa) e a #469 (melhor, com vies de selecao).
