@@ -1224,3 +1224,42 @@ def rg2l_sai_dentro(m1):
 
 
 IDEIAS.update({"globex-falha": globex_falha, "rg2l-reteste": rg2l_reteste, "rg2l-sai-dentro": rg2l_sai_dentro})
+
+
+# ---------------------------------------------------------------- #608-#609 (agente EXTRA 03:30 2026-12-05)
+def _atr_acima_mediana100(m1, T):
+    """Por vela: True se o ATR diario de 14 dias (so dias fechados) esta acima da mediana dos 100 dias anteriores."""
+    a = pd.Series(_atr_d(m1, T), index=T["tday"])
+    a = a.groupby(level=0).first()
+    med = a.shift(1).rolling(100, min_periods=100).median()
+    ok = (a > med).fillna(False)
+    return pd.Series(T["tday"]).map(ok).fillna(False).astype(bool).to_numpy()
+
+
+def rg2l_vol_alto(m1):
+    """#608: #473 so quando o ATR diario de 14 dias esta acima da mediana dos 100 dias anteriores."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    ok = _atr_acima_mediana100(m1, T)
+    gh = np.where(ok, gh, np.inf); gl = np.where(ok, gl, -np.inf)
+    return _rompe(m1, gh, gl, lambda d: {1, -1})
+
+
+def rg2l_limpo(m1):
+    """#609: #605 + #606 (sem dias de FOMC e rutura confirmada pelo outro indice)."""
+    from .swing_ideas import FOMC_DATES
+    from .data import load_fut1m
+    outro = "es" if float(np.nanmedian(m1["close"].to_numpy())) > 9000 else "nq"
+    m2 = load_fut1m(outro, "dev", adjusted=True)
+    m2 = m2[(m2.index >= m1.index[0]) & (m2.index <= m1.index[-1])]
+    cu, cd = _fora_globex_5m(m2)
+    cu = cu.reindex(m1.index).fillna(False).astype(bool).to_numpy()
+    cd = cd.reindex(m1.index).fillna(False).astype(bool).to_numpy()
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    gh = np.where(cu, gh, np.inf); gl = np.where(cd, gl, -np.inf)
+    datas = set(pd.DatetimeIndex(pd.to_datetime(FOMC_DATES)).as_unit(m1.index.unit).asi8)
+    return _rompe(m1, gh, gl, lambda d: set() if d in datas else {1, -1})
+
+
+IDEIAS.update({"rg2l-vol-alto": rg2l_vol_alto, "rg2l-limpo": rg2l_limpo})

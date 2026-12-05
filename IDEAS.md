@@ -2428,3 +2428,18 @@ Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES 
   intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto, intra:rg2l-sem-fomc).
 - **#611 carteira #600 + #609** (max 3; mesmas fontes com intra:rg2l-limpo). Fixada antes de ver as pernas.
 Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
+Resultados #608-#611 (2019-2026, futuros MNQ; ES confirmacao; robustez com o mesmo script na #474, entre parenteses):
+- #608 rg2l-vol-alto: REPROVADA +0.138R/596 (1.4/sem), t 1.94, win 38.6%, stop 73 pts, pior ano -6.6% (2025); ES +0.178R (t 2.1).
+  O regime de volatilidade de semanas nao ajuda o #473 (o que ajuda e o range largo da noite, #478).
+- #609 rg2l-limpo (#605+#606): PASSA +0.220R/714 (1.7/sem), t 3.50, win 42.3%, stop 70 pts, todos os anos positivos (pior 2019 +0.7%),
+  queda -14.8%; ES +0.176R (t 2.66). Robustez: t semanal 3.69, sem 2020 3.61, 1.a metade +0.239R t 2.6, 2.a +0.201R t 2.34, custos
+  x2 t 3.17, alta +0.209R / baixa +0.240R; stops > 250 em 1.1%. = #606 (sem FOMC tira so 26 trades). Inflacionado (filtros vistos antes).
+- #610 carteira #600 + #605: PASSA 2854 trades (6.9/sem), +0.139R, t 5.32, win 47%, +49.5%/ano, TODOS os anos >= +16.4% (2019), pior
+  mes -10.6%, queda -22.1%; ES +0.081R (t 2.99). Robustez: t semanal 5.25 (5.05), sem 2020 4.51 (4.36), 1.a metade +0.176R t 4.76
+  (+0.164R t 4.47), 2.a +0.102R t 2.77 (+0.107R t 2.88), custos x2 t 4.78 (4.65), alta t 4.87 (4.80), baixa t 2.28 (2.13); stops
+  medianos 62-204 pts (cabem em 1 MNQ; 0.3% > 250). Ligeiramente melhor que a #474 em quase tudo, mas diferenca pequena, pior mes e
+  queda um pouco piores e o filtro FOMC foi escolhido depois de visto: NAO troca a #474 sem mais prova (candidata a variante).
+- #611 carteira #600 + #609: PASSA 2461 trades (6.0/sem), +0.137R, t 5.24, +42.1%/ano, pior ano +18.0%, pior mes -9.8%, queda -23.8%;
+  ES +0.096R (t 3.53, a melhor confirmacao). Robustez: t semanal 4.89, sem 2020 4.37, 1.a metade t 4.89, 2.a +0.089R t 2.46, custos x2
+  t 4.78, alta t 4.40, baixa t 2.85. Menos %/ano e 2.a metade pior que a #474.
+Leitura: nenhuma bate claramente a #474. Filtros por cima do #473 (FOMC, ES, volatilidade) mexem pouco: o #473 simples continua a base.
