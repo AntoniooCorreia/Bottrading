@@ -2109,3 +2109,9 @@ Parametros fixos (stop 0.5 ATR = o mesmo das outras pernas do chat), sem grelhas
   intra:fomc-manha, intra:segunda-short). Fixada antes de ver as pernas.
 - **#337 carteira #438 + #334 + #335** (#438 = #420 + tom-curto; a carteira da demo). Fixada antes de ver as pernas.
 Se uma carteira passar: robustez (t com P&L semanal, sem 2020, 1.a vs 2.a metade, custos x2).
+Resultados #334-#337 (2019-2026, futuros MNQ; ES confirmacao). Todas REPROVADAS:
+- #334 fomc-manha: -0.066R/62, t -0.98, win 47%, stop 139 pts; ES -0.136R (t -2.14).
+- #335 segunda-short: -0.191R/160 (0.4/sem), t -2.58, win 35%, stop 144 pts; ES -0.196R (t -2.64). Efeito INVERTIDO (a segunda sobe
+  depois de sexta negativa). Virar o sinal agora seria escolher depois de ver: se alguem o testar, tem de levar esse aviso.
+- #336 carteira #420 + #334 + #335: +0.050R/1843, t 2.36, pior ano -3.5%; #337 carteira #438 + #334 + #335: +0.063R/1937, t 2.79,
+  pior ano -0.2%. As pernas sem vantagem so diluem a #420/#438.
