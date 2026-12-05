@@ -2443,3 +2443,21 @@ Resultados #608-#611 (2019-2026, futuros MNQ; ES confirmacao; robustez com o mes
   ES +0.096R (t 3.53, a melhor confirmacao). Robustez: t semanal 4.89, sem 2020 4.37, 1.a metade t 4.89, 2.a +0.089R t 2.46, custos x2
   t 4.78, alta t 4.40, baixa t 2.85. Menos %/ano e 2.a metade pior que a #474.
 Leitura: nenhuma bate claramente a #474. Filtros por cima do #473 (FOMC, ES, volatilidade) mexem pouco: o #473 simples continua a base.
+
+## 2026-12-05 03:45 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: pernas novas pouco correlacionadas com a #474 (#600 + #473). AVISO: familia #473 escolhida depois de vista; ~240 ideias NQ
+testadas; resultados inflacionados, so a demo prova. Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#512 rg2l-rvol** (UMA mudanca ao #473: filtro de volume): so entra se o volume da vela de 5m do sinal for >= 1.5x a media do
+  volume da MESMA vela de 5m (mesma hora) nos 20 dias anteriores. Hipotese (Harris/Karpoff; ruturas com volume = participacao
+  institucional, as sem volume sao falsas): corta as ruturas fracas. Medida diferente do #608 (ATR) e do #478 (range da noite).
+- **#513 rompe-tarde-2l** (perna de horas DIFERENTES do #473): 1.o fecho de 5m entre 14:30 e 15:30 acima do maximo do dia 9:30-14:30
+  -> long, abaixo do minimo 9:30-14:30 -> short; stop no extremo oposto desde as 14:30 +-1 tick; salta se risco > 0.4 ATR; sai 15:55.
+  Hipotese (Baltussen, Da, Lammers e Martens 2021, "Hedging demand and market intraday momentum": a cobertura de gama dos market
+  makers e o rebalanceamento dos ETFs alavancados empurram o preco no sentido do movimento na ultima hora). Diferente do #339
+  (12:00-14:30, so long, maximo 9:30-12:00).
+- **#514 rompe-semana-2l** (outro nivel de referencia): mecanica do #473 (_rompe: 9:30-11:00, 1.o fecho de 5m, stop no extremo desde
+  as 9:30, teto 0.4 ATR, sai 15:55) mas o nivel e o maximo/minimo da sessao cash (9:30-16:00) da SEMANA anterior (seg-sex).
+  Hipotese: os niveis semanais sao vistos por mais participantes (stops e ordens acumulados) que os da noite; rutura rara (~0.5/sem).
+- **#515 carteira #474 + #513 + #514** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
+  intra:tom-curto^teto, intra:rompe-globex-2l, intra:rompe-tarde-2l, intra:rompe-semana-2l). Fixada antes de ver as pernas.
+Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano e se cabe em 1 MNQ).
