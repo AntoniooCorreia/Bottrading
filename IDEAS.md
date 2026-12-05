@@ -2470,3 +2470,24 @@ Resultados #512-#515 (2019-2026, futuros MNQ; ES confirmacao):
   fica rompido dias seguidos -> muitas entradas com stop apertado. Range da noite > ontem (#479) > semana (#514).
 - #515 carteira #474 + #513 + #514: PASSA mas PIOR: 4367 trades (10.6/sem), +0.109R, t 3.90, +59%/ano, pior ano -12.8% (2025), pior
   mes -15.5%, queda -42%; ES t 2.1. Sem robustez (nao bate a #474: t 5.19, pior ano +11.1%). A #474 continua a melhor.
+
+## 2026-12-05 04:10 agente NQ - sessao agendada (04h, ultima da noite; faixa #326-#399; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: 2 pernas NOVAS para a #420/#474 que fecham antes das 16:00 (servem a Lucid) e 1 variante do #473. Diferente do que ja foi
+feito (#476-#480, #508-#515, #604-#611, #338-#345). AVISO: a familia de ruturas foi escolhida depois de ver o #455/#461/#473 ->
+resultados inflacionados; ~245 ideias NQ testadas; so a demo prova. Parametros fixos, sem grelhas. Criterio: >= 100 trades,
+meanR > 0, t >= 3.0, ES >= 0. ATR = ATR diario de 14 dias fechados.
+- **#346 rg2l-15m** (UMA mudanca ao #473: confirmacao com fecho de 15m em vez de 5m, janela igual 9:30-11:00, stop/teto/saida iguais).
+  Hipotese: um fecho de 15m fora do range da noite filtra as "espetadelas" de 5m (stop hunts por cima do maximo Globex); menos ruturas
+  falsas -> mais R por trade. Contra: entrada mais tarde e stop maior.
+- **#347 nr4-pdhl-2l** (perna NOVA; Crabel 1990, "Day Trading with Short Term Price Patterns": dia NR4 = compressao -> expansao):
+  so nos dias em que o range da sessao cash de ONTEM (9:30-16:00) foi o mais pequeno dos ultimos 4 dias de sessao cash; mecanica do
+  #473 (_rompe) com o maximo/minimo da sessao cash de ontem: 1.o fecho de 5m 9:30-11:00 acima -> long, abaixo -> short; stop no
+  extremo desde as 9:30 +-1 tick (salta se > 0.4 ATR); sai 15:55. (O #479 sem o filtro NR4 deu +0.101R t 1.34.)
+- **#348 dia-tendencia-13h** (perna NOVA, horas 13:00-15:55; Dalton "trend day": dias de tendencia fecham perto do extremo; Gao, Han,
+  Li e Zhou 2018: a 1.a parte do dia preve a ultima): as 13:00, se o range 9:30-12:59 >= 0.6 ATR e o fecho das 12:59 esta no quinto
+  de cima desse range (>= 80%) -> long na abertura das 13:00; no quinto de baixo (<= 20%) -> short. Stop 0.25 ATR, sem alvo, sai
+  15:55. 1 por dia. (Diferente do #513 rutura 14:30-15:30, do #339 rutura 12:00-14:30 e da ultima-meia-hora: aqui e a posicao no
+  range a meio do dia, sem esperar rutura.)
+- **#349 carteira #474 + #347 + #348** (mix_lab, max 3; fontes intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
+  intra:tom-curto^teto, intra:rompe-globex-2l, intra:nr4-pdhl-2l, intra:dia-tendencia-13h). Fixada antes de ver as pernas.
+Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, stop mediano e se cabe em 1 MNQ).
