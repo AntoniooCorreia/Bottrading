@@ -390,7 +390,75 @@ def terca(m1):
     return out
 
 
+def _regime_dias(m1, T):
+    c16 = _c16(m1, T)
+    return set(c16.index[(c16 > c16.rolling(200).mean()).to_numpy()])
+
+
+def noite_x(m1, ent_min=960, dias_sem=(0, 1, 2, 3), max_h=24, stop_atr=0.5):
+    """Long na abertura da vela das ent_min do dia (dow em dias_sem), regime ligado (fecho das 16:00 desse dia; para entradas antes
+    das 16:00 usa o de ontem), sai na abertura das 9:30 do dia de negociacao seguinte; stop stop_atr x ATR diario."""
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    reg = _regime_dias(m1, T)
+    pe, p930 = _primeiro(mins, dia, ent_min), _primeiro(mins, dia, 570)
+    ds = sorted(p930); prox = {ds[k]: ds[k + 1] for k in range(len(ds) - 1)}
+    out = []
+    for d, i in pe.items():
+        if dow[i] not in dias_sem or d not in prox or d not in reg or not np.isfinite(a[i]):
+            continue
+        j = p930.get(prox[d])
+        if j is None or j <= i or (j - i) > max_h * 60:
+            continue
+        out.append((i, 1, o[i], o[i] - stop_atr * a[i], NAN, j))
+    return out
+
+
+def noite_sexta_reg(m1):
+    return noite_x(m1, dias_sem=(4,), max_h=72)
+
+
+def noite_18h_reg(m1):
+    return noite_x(m1, ent_min=1080)
+
+
+def dia_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T); up = (c16 > c16.rolling(200).mean()).shift(1)
+    reg = set(up.index[up.fillna(False).astype(bool).to_numpy()])
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    return [(i, 1, o[i], o[i] - 0.5 * a[i], NAN, p16[d]) for d, i in p930.items() if d in reg and d in p16 and np.isfinite(a[i])]
+
+
+def tom_curto(m1):
+    T = tempo(m1)
+    a = _atr_d(m1, T)
+    return [(i, 1, e, e - 0.5 * a[i], al, j) for (i, _, e, _, al, j) in tom(m1)]
+
+
+def gap_baixo_reg(m1):
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T); up = (c16 > c16.rolling(200).mean()).shift(1)
+    reg = set(up.index[up.fillna(False).astype(bool).to_numpy()])
+    ant = c16.shift(1).to_dict()
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    out = []
+    for d, i in p930.items():
+        if d not in reg or d not in p16 or not np.isfinite(a[i]) or not np.isfinite(ant.get(d, np.nan)):
+            continue
+        if o[i] <= ant[d] - 0.25 * a[i]:
+            out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, p16[d]))
+    return out
+
+
 IDEIAS = {
+    "noite-sexta-reg": noite_sexta_reg, "noite-18h-reg": noite_18h_reg, "dia-reg": dia_reg, "tom-curto": tom_curto,
+    "gap-baixo-reg": gap_baixo_reg,
     "terca": terca,
     "pre-feriado": pre_feriado,
     "noite-reg-1.5atr": noite_reg15, "orb5-tend": orb5_tend, "ultima-meia-hora": ultima_meia_hora,

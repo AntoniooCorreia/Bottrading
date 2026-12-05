@@ -2004,3 +2004,15 @@ Criterio fixo: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0. Parametros fixos, se
 Resultados (2019-2026, futuros MNQ): #330 +0.013R/634, t 0.58, win 53%, ES -0.020R (a volatilidade baixa nao melhora a noite); #331 fim de
 semana +0.036R/330, t 1.13, win 58%, ES +0.006R; #332 dia interior -0.153R/160, t -1.77; #333 gap up +0.066R/407, t 1.11, win 48%, 2024
 +19.8% faz quase tudo, ES -0.045R. Todas REPROVADAS (t < 3). Stops medianos 87-183 pts (cabem em MNQ).
+
+## 2026-12-05 00:30 (chat) lote 8 - #433-#439 (o Antonio pediu testes sem parar ate as 5; agentes extra as :33 usam #500-#599,
+os das :03 #326-#399). Registado antes de correr. Regime = fecho das 16:00 acima da media dos ultimos 200 fechos das 16:00.
+- **#433 noite-sexta-reg**: a deriva do fim de semana: long na abertura das 16:00 de sexta (regime ligado), sai na abertura das 9:30
+  de segunda; stop 0.5 ATR diario. Hipotese: a #411 exclui sextas; se a deriva da noite e premio de risco por segurar o mercado
+  fechado, o fim de semana (mais tempo fechado) tambem paga (French 1980 dizia o contrario: medir).
+- **#434 noite-18h-reg**: #411 mas entra na reabertura das 18:00 (so a sessao Globex, sem a hora 16:00-17:00).
+- **#435 dia-reg** (controlo): long 9:30 -> 16:00 com regime, stop 0.5 ATR. Esperado ~0 (a literatura diz que o retorno do dia e ~0).
+- **#436 tom-curto**: #410 com stop 0.5 ATR diario (para caber em 1 MNQ).
+- **#437 gap-baixo-reg**: abertura das 9:30 pelo menos 0.25 ATR diario abaixo do fecho das 16:00 de ontem, com regime -> long na
+  abertura das 9:30, sai as 16:00, stop 0.5 ATR. Hipotese: sobre-reacao da noite revertida na sessao cash em tendencia de alta.
+- **#438 carteira #420 + tom-curto**; **#439 carteira #420 + noite-sexta-reg**.
