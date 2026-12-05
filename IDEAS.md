@@ -2255,3 +2255,5 @@ metade +0.195R (t 2.9: MELHOR na parte recente); custos x2 t 3.1; pior mes -10.6
 t 4.24; sem 2022 t 4.56; 1.a metade +0.164R (t 4.5), 2.a metade +0.107R (t 2.7); custos x2 t 4.65; 66% dos meses positivos, pior mes
 -9.8%, pior queda -20.3%. A MELHOR CARTEIRA ATE HOJE. Mesmos avisos (vies de selecao; so a demo prova).
 - **#475** (registado antes) = #474 com no maximo 2 trades abertas (2% de risco total).
+- #475 (#474 com max 2 abertas): PASSA 2851 trades, +0.135R, t 5.13, +48.1%/ano, pior ano +12.1%, pior mes -9.8%, pior queda -20.2%,
+  ES t 2.6. Limitar a 2% de risco total quase nao muda nada (as pernas raramente estao abertas ao mesmo tempo).

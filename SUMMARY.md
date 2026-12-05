@@ -235,3 +235,9 @@ Leitura honesta (10 linhas):
   ES t 2.2, custos x2 t 3.41, robusta a media 50/100/200) -> a recomendada. #443 (+SMC) t 4.2 mas inflacionada. Pernas para
   regime de baixa: nada (short no dia, short/long a noite em baixa ~0). Fraqueza comum: 2023-2026 quase sem vantagem.
 - #431 em demo #D5 desde 2026-12-05 00:30 (pedido do Antonio). Regime de baixa nesse dia: so a perna IBS pode entrar.
+- 05-12 02:00-02:25 (chat, #454-#475): **#461 rompe-globex** (romper o maximo da sessao Globex entre 9:30 e 11:00 NY, stop no minimo
+  do dia, sai 15:55) PASSA sozinho: +0.219R t 3.29, todos os anos positivos, stop 58 pts; robusto a janela (10:30/12:00) e ao teto.
+  Nos dois sentidos (#473): +0.185R t 3.55, 2.8/sem, 2.a metade melhor que a 1.a. Intraday: cabe na Lucid.
+  **#474 = #600 + #473: t 5.19, +49%/ano, 7 trades/sem, todos os anos >= +11%, pior mes -9.8%, pior queda -20%, ES t 2.8; custos
+  x2 t 4.65; 2.a metade t 2.7.** A melhor carteira ate hoje (vies de selecao: ~200 ideias NQ testadas; so a demo prova).
+  Modelos ICT de reversao (Silver Bullet, Judas, varrimentos) e a ultima hora/abertura em queda: negativos.
