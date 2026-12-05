@@ -2298,3 +2298,21 @@ Leitura: o efeito do #461 esta no maximo da noite (Globex) na 1.a hora e meia; o
   metades juntas = #473 (e uma divisao, nao uma escolha).
 - **#479 rompe-pdhl-2l**: rutura do maximo/minimo da sessao cash de ONTEM (PDH/PDL), dois sentidos, sem regime, regras do #473.
 - **#480 carteira #474 + #479**.
+
+## 2026-12-05 02:30 agente EXTRA NQ (faixa #600-#699; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Base: #473 rompe-globex-2l (1.o fecho de 5m 9:30-11:00 fora do range Globex 18:00-9:30, stop no extremo desde as 9:30 +-1 tick, salta se
+risco > 0.4 ATR, sai 15:55, 1 trade por dia). Cada variante muda UMA coisa; diferentes das do lote 17 (#476-#480: alvo 2R, range
+estreito/largo, PDH/PDL). AVISO: familia escolhida depois do #455/#461/#473 -> resultados inflacionados; so a demo prova.
+- **#604 rg2l-vira** (stop-and-reverse): igual ao #473 mas, se a 1.a trade do dia ja saiu no stop, o 1.o fecho de 5m (ate as 11:00) do
+  OUTRO lado do range Globex abre a trade contraria (stop no extremo oposto desde as 9:30 +-1 tick, mesmo teto 0.4 ATR, sai 15:55). No
+  maximo 2 trades por dia (1 por lado). Hipotese (rutura falhada = quem comprou/vendeu a rutura fica preso; a rutura do outro lado
+  depois disso mostra a iniciativa real da sessao cash; Dalton "failed auction").
+- **#605 rg2l-sem-fomc**: #473 sem trades nos dias de decisao do FOMC (FOMC_DATES de sr/swing_ideas.py). Hipotese (Lucca e Moench 2015;
+  o anuncio das 14:00 inverte muitas vezes a manha): nesses dias a rutura da manha e ruido antes do evento e o hold ate 15:55 apanha
+  o anuncio. Corta ~8 dias por ano (filtro de evento, nao afinado).
+- **#606 rg2l-par** (confirmacao do outro indice): #473 mas a rutura so conta se o OUTRO indice (ES para o NQ; NQ para o ES) ja fechou
+  uma vela de 5m do mesmo lado fora do SEU range Globex hoje (na mesma vela ou antes, entre 9:30 e a vela do sinal). Hipotese: procura/
+  oferta de todo o mercado (fluxos de indice e ETF) segue; uma rutura so do Nasdaq (idiossincratica, tecnologicas) e mais vezes falsa.
+- **#607 carteira #600 + #604** (= #474 com a perna #604 em vez da #473; fixada antes de ver as pernas; max 3; fontes
+  intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto^teto, intra:rg2l-vira).
+Parametros fixos, sem grelhas. Se algo passar: robustez (t semanal, sem 2020, 1.a vs 2.a metade, custos x2, alta vs baixa, stop mediano).
