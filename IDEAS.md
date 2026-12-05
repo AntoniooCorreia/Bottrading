@@ -2023,3 +2023,21 @@ Carteiras: #438 (#420 + tom-curto) **PASSA**: 1715 trades, +0.091R, t 3.75, win 
 todos os stops cabem em MNQ. #439 (#420 + fim de semana) PASSA: +0.072R t 3.46, mas pior ano -12.1% (pior que a #420).
 2026-12-05 00:30: a #431 entrou na demo #D5 (pedido do Antonio). Nesse momento o NQ estava ~2.5% abaixo da media dos 200 fechos das
 16:00: as pernas noite e SMC (precisam de regime de alta) ficam paradas; so a perna IBS pode entrar.
+
+## 2026-12-05 00:40 agente EXTRA NQ (faixa #500-#599; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo: pernas NOVAS para a carteira #420 (noite-reg 16:00->9:30 + IBS nas 16:00) em horas DIFERENTES (sessao cash 9:30-16:00) e,
+duas delas, no regime de BAIXA (quando a #420/#431 fica parada, como agora: NQ abaixo da media dos 200 fechos das 16:00).
+Motor sr/intraday.py (stops ao preco). Regime = fecho das 16:00 de ONTEM acima/abaixo da media dos ultimos 200 fechos das 16:00.
+ATR = ATR diario de 14 dias ja fechados. Parametros fixos, sem grelhas. Criterio: >= 100 trades, meanR > 0, t >= 3.0, ES >= 0.
+- **#500 manha-queda-reg** (procura de liquidez na abertura, Heston/Korajczyk/Sadka 2010; comprar quedas em tendencia de alta):
+  regime de alta; se o fecho da vela das 9:59 ficar pelo menos 0.25 ATR abaixo da abertura das 9:30 -> long na abertura das 10:00;
+  stop = minimo 9:30-10:00 - 0.05 ATR; sem alvo; sai na abertura das 16:00. 1 por dia.
+- **#501 dia-baixa-short** (Kelly e Clark 2011 / Cliff, Cooper e Gulen 2008: o retorno da sessao do dia e ~0 ou negativo; com a
+  tendencia de prazo maior para baixo - momento de serie temporal - deve ser negativo): regime de BAIXA -> short na abertura das 9:30,
+  sai na abertura das 16:00; stop 0.5 ATR. Espelho do controlo #435 (dia-reg, +0.034R em alta) para o regime em que a #420 nao opera.
+- **#502 gap-cima-short** (Branch e Ma 2012: correlacao negativa entre o retorno da noite e o do dia seguinte; o gap de alta e
+  corrigido na sessao cash): qualquer regime; abertura das 9:30 pelo menos 0.25 ATR ACIMA do fecho das 16:00 de ontem -> short na
+  abertura das 9:30, sai na abertura das 16:00; stop 0.5 ATR. (Complemento do #437 gap-baixo-reg, que era long.)
+- **#503 carteira #420 + #500 + #501 + #502** (mix_lab, 1% cada, max 3 abertas; fontes intra:noite-reg, swing:nq-ibs-cash-allreg-1h,
+  intra:manha-queda-reg, intra:dia-baixa-short, intra:gap-cima-short). Fixada antes de ver as pernas. Se passar: robustez (t semanal,
+  sem 2020, metades, custos x2).
