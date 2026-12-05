@@ -3,9 +3,10 @@
 #   curl -fsSL https://raw.githubusercontent.com/AntoniooCorreia/Bottrading/main/deploy/setup_oracle.sh | bash
 set -euo pipefail
 sudo apt-get update -y
-sudo apt-get install -y git ca-certificates curl
+sudo apt-get install -y git ca-certificates curl nano
 if ! command -v docker >/dev/null; then
-  curl -fsSL https://get.docker.com | sudo sh
+  # imagens Ubuntu muito novas podem ainda nao estar no get.docker.com: nesse caso usa o Docker do Ubuntu
+  curl -fsSL https://get.docker.com | sudo sh || sudo apt-get install -y docker.io docker-compose-v2
   sudo usermod -aG docker "$USER"
 fi
 # 1 GB de RAM (e2-micro): swap de 2 GB para o pandas nao morrer
