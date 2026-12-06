@@ -2766,3 +2766,13 @@ Resultados (2019-2026, futuros MNQ):
 - #731 carteira Lucid max 1: PASSA 1580 (3.9/sem), +0.136R, t 3.42, win 41%, +26.8%/ano, pior ano -0.7%, pior mes -10%; ES +0.032R.
 - #732 carteira Lucid max 2: PASSA 1662, +0.141R, t 3.64, win 41%, +29.2%/ano, pior ano +3.1%, pior mes -10%; ES +0.033R.
 Leitura: as pernas intraday da #715 juntas dao mais trades e um pouco mais de lucro que a #716 sozinha (+24.5%/ano), tudo fechado as 15:55.
+
+## #731 com win rate >= 65% (Claude, chat com o Antonio, 2026-12-06 14:10)
+Pedido do Antonio: "testes em relacao a #731 com trades mais pequenas, minimo de 65% de win rate". Matematica: com stop de 1R, win
+rate de 65% so aparece com alvo perto de 0.5R; para dar lucro, as que ganham tem de valer mais que 0.54 x as que perdem. A #731 tem
+win 41% e +0.136R. Mesmas 4 pernas, mesmas entradas e stops, max 1 aberta; muda SO a saida (AVISO: 0.5R e 0.75R sao dois niveis do
+mesmo parametro):
+- **#734 #731 com TP 0.5R** em todas as pernas (sai ao fim do dia se nao bater).
+- **#735 #731 com TP 0.75R**.
+- **#736 #731 com metade a +0.5R e stop do resto na entrada** (o resto segue a regra normal: TP 5R na rutura Globex, 15:55 nas outras).
+  Hipotese: win rate = trades que chegam a +0.5R (~60-65%) sem cortar os dias grandes.

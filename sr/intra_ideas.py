@@ -1931,3 +1931,25 @@ def arranque_forte(m1):
 
 IDEIAS["gap-fecha"] = gap_fecha
 IDEIAS["arranque-forte"] = arranque_forte
+
+
+# ---------------- #731 com trades mais curtas e win rate alto (#734-#737, pedido do Antonio 2026-12-06) ----------------
+def _com_alvo(fn, k):
+    """Mesma entrada e stop da perna; alvo fixo a k*R (substitui o alvo/saida por tempo continua as 15:55)."""
+    def f(m1):
+        return [(i, lado, e, st, e + lado * k * abs(e - st), j) for (i, lado, e, st, al, j) in fn(m1)]
+    return f
+
+
+def _com_parcial(fn, k):
+    def f(m1):
+        return fn(m1)
+    f.parcial = k
+    return f
+
+
+for _nome, _fn in (("rg2l-alvo5", rg2l_alvo5), ("rompe-manha-2l", rompe_manha_2l), ("eventos-reacao", eventos_reacao),
+                   ("rg2l-retoma", rg2l_retoma)):
+    IDEIAS[_nome + "-tp05"] = _com_alvo(_fn, 0.5)
+    IDEIAS[_nome + "-tp075"] = _com_alvo(_fn, 0.75)
+    IDEIAS[_nome + "-parc05"] = _com_parcial(_fn, 0.5)
