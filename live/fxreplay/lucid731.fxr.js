@@ -11,9 +11,9 @@
 
 indicator({ onMainPanel: true, format: 'inherit' });
 
-const riscoUSD = input.float('Risco por trade (USD)', 200, { min: 10, max: 5000 });
-const usdPonto = input.float('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min: 0.01, max: 100 });
-const tick = input.float('Tick (NQ 0.25)', 0.25, { min: 0.0001, max: 10 });
+const riscoUSD = input.int('Risco por trade (USD)', 200, { min: 10, max: 5000 });
+const usdPonto = input.int('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min: 1, max: 100 });
+const tick = 0.25;   // tick do NQ/MNQ
 const mostrarNaoCabe = input.bool('Mostrar trades que nao cabem no risco', true);
 
 const ALVO_R = 5.0, TETO_ATR = 0.4;
@@ -24,23 +24,32 @@ const FOMC = '2019-01-30,2019-03-20,2019-05-01,2019-06-19,2019-07-31,2019-09-18,
 const NOMES = ['', 'Rutura Globex', 'Rutura da manha', 'Emprego/FOMC', 'Retoma Globex'];
 
 // ---- hora de Nova Iorque (regras de horario de verao dos EUA desde 2007) ----
-function domingoN(ano, mes, n) {            // n-esimo domingo do mes (mes 0-11), em ms UTC a meia-noite
-  const d1 = Date.UTC(ano, mes, 1);
-  const dow = new Date(d1).getUTCDay();
-  return d1 + (((7 - dow) % 7) + 7 * (n - 1)) * 86400000;
-}
-function nyInfo(ms) {
-  const ano = new Date(ms).getUTCFullYear();
-  const ini = domingoN(ano, 2, 2) + 7 * 3600000;   // 2.o domingo de marco, 2:00 NY = 7:00 UTC
-  const fim = domingoN(ano, 10, 1) + 6 * 3600000;  // 1.o domingo de novembro, 2:00 NY = 6:00 UTC
-  const d = new Date(ms + (ms >= ini && ms < fim ? -4 : -5) * 3600000);
-  const mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
-  return {
-    mi: d.getUTCHours() * 60 + d.getUTCMinutes(),
-    dia: d.getUTCFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd,
-  };
-}
-function ms(t) { return t < 1e12 ? t * 1000 : t; }
+const civil = (dias) => {           // dias desde 1970-01-01 -> [ano, mes 1-12, dia] (algoritmo de H. Hinnant, sem Date)
+  const z = dias + 719468, era = Math.floor(z / 146097), doe = z - era * 146097;
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100)), mp = Math.floor((5 * doy + 2) / 153);
+  const d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
+  return [yoe + era * 400 + (m <= 2 ? 1 : 0), m, d];
+};
+const diasDe = (ano, mes, dia) => {   // inverso do civil
+  const y = mes <= 2 ? ano - 1 : ano, era = Math.floor(y / 400), yoe = y - era * 400;
+  const doy = Math.floor((153 * (mes > 2 ? mes - 3 : mes + 9) + 2) / 5) + dia - 1;
+  return era * 146097 + yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy - 719468;
+};
+const domingoN = (ano, mes, n) => {   // n-esimo domingo do mes (1-12), em dias desde 1970
+  const d1 = diasDe(ano, mes, 1), dow = (d1 + 4) % 7;   // 1970-01-01 foi quinta (4)
+  return d1 + ((7 - dow) % 7) + 7 * (n - 1);
+};
+const nyInfo = (msUTC) => {
+  const ano = civil(Math.floor(msUTC / 86400000))[0];
+  const ini = domingoN(ano, 3, 2) * 86400000 + 7 * 3600000;    // 2.o domingo de marco, 2:00 NY
+  const fim = domingoN(ano, 11, 1) * 86400000 + 6 * 3600000;   // 1.o domingo de novembro, 2:00 NY
+  const loc = msUTC + (msUTC >= ini && msUTC < fim ? -4 : -5) * 3600000;
+  const dias = Math.floor(loc / 86400000), mi = Math.floor((loc - dias * 86400000) / 60000);
+  const c = civil(dias);
+  return { mi: mi, dia: c[0] + '-' + (c[1] < 10 ? '0' : '') + c[1] + '-' + (c[2] < 10 ? '0' : '') + c[2] };
+};
+const ms = (t) => (t < 1e12 ? t * 1000 : t);
 const f1 = (x) => (Math.round(x * 10) / 10).toString();
 
 // ---- estado (persiste entre velas) ----
@@ -56,7 +65,7 @@ if (S === null) {
   };
 }
 
-function desenha(t0, t1, ent, stp, alvo, ld, q, xP, p) {
+const desenha = (t0, t1, ent, stp, alvo, ld, q, xP, p) => {
   if (q < 1 && !mostrarNaoCabe) return;
   const slPts = Math.abs(ent - stp);
   const rr = ld * (xP - ent) / slPts;
@@ -72,7 +81,7 @@ function desenha(t0, t1, ent, stp, alvo, ld, q, xP, p) {
       color: 'rgba(76, 175, 80, 0.0)', fillColor: 'rgba(76, 175, 80, 0.25)',
     });
   }
-}
+};
 
 // Processa so velas FECHADAS: quando aparece uma vela nova, corre as regras na anterior (indice 1). Assim o replay/tempo real,
 // em que a vela 0 ainda se esta a formar, decide igual ao backtest.
