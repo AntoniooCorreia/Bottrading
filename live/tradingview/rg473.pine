@@ -111,7 +111,8 @@ if novaFechada
         box.set_right(bTP, bar_index)
         line.set_x2(lEnt, bar_index)
 
-// --- range da noite ---
-plot(janela or (mi >= 660 and mi < 960) ? gH : na, "Maximo da noite", color.new(color.teal, 0), 1, plot.style_linebr)
-plot(janela or (mi >= 660 and mi < 960) ? gL : na, "Minimo da noite", color.new(color.orange, 0), 1, plot.style_linebr)
-bgcolor(janela ? color.new(color.blue, 93) : na, title = "Janela 9:30-11:00")
+// --- range da noite e janela (desligados por defeito; ligar nas definicoes se quiseres ver) ---
+verRange = input.bool(false, "Mostrar range da noite e janela")
+plot(verRange and (janela or (mi >= 660 and mi < 960)) ? gH : na, "Maximo da noite", color.new(color.teal, 0), 1, plot.style_linebr)
+plot(verRange and (janela or (mi >= 660 and mi < 960)) ? gL : na, "Minimo da noite", color.new(color.orange, 0), 1, plot.style_linebr)
+bgcolor(verRange and janela ? color.new(color.blue, 93) : na, title = "Janela 9:30-11:00")
