@@ -56,7 +56,7 @@ const f1 = (x) => (Math.round(x * 10) / 10).toString();
 var S = null;
 if (S === null) {
   S = {
-    trs: [], atr: NaN, sesH: NaN, sesL: NaN, cAnt: NaN, cUlt: NaN, gH: NaN, gL: NaN, o830: NaN, o1400: NaN,
+    trs: [0].slice(1), atr: NaN, sesH: NaN, sesL: NaN, cAnt: NaN, cUlt: NaN, gH: NaN, gL: NaN, o830: NaN, o1400: NaN,
     dH: NaN, dL: NaN, mH: NaN, mL: NaN, feitoG: false, feitoM: false, feitoR: false, manhaOK: true,
     vLado: 0, vStop: NaN, vT: NaN, parado: false,
     ld: 0, perna: 0, eT: NaN, eP: NaN, sl: NaN, tp: NaN, q: 0,
