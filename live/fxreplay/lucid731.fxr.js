@@ -15,6 +15,7 @@ const riscoUSD = input.int('Risco por trade (USD)', 200, { min: 10, max: 5000 })
 const usdPonto = input.int('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min: 1, max: 100 });
 const tick = 0.25;   // tick do NQ/MNQ
 const mostrarNaoCabe = input.bool('Mostrar trades que nao cabem no risco', true);
+const mostrarEstado = input.bool('Mostrar estado (linhas da noite e caixa das 9:30)', true);
 
 const ALVO_R = 5.0, TETO_ATR = 0.4;
 const CEDO13 = '2019-01-21,2019-02-18,2019-05-27,2019-07-03,2019-07-04,2019-09-02,2019-11-28,2019-11-29,2019-12-24,2020-01-20,2020-02-17,2020-05-25,2020-07-03,2020-09-07,2020-11-26,2020-11-27,2020-12-24,2021-01-18,2021-02-15,2021-05-31,2021-07-05,2021-09-06,2021-11-25,2021-11-26,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-11-24,2022-11-25,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-03,2023-07-04,2023-09-04,2023-11-23,2023-11-24,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-03,2024-07-04,2024-09-02,2024-11-28,2024-11-29,2024-12-24,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-03,2025-07-04,2025-09-01,2025-11-27,2025-11-28,2025-12-24,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-11-26,2026-11-27,2026-12-24,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-11-25,2027-11-26,2028-01-17,2028-02-21,2028-05-29,2028-06-19,2028-07-03,2028-07-04,2028-09-04,2028-11-23,2028-11-24,2029-01-15,2029-02-19,2029-05-28,2029-06-19,2029-07-03,2029-07-04,2029-09-03,2029-11-22,2029-11-23,2029-12-24,2030-01-21,2030-02-18,2030-05-27,2030-06-19,2030-07-03,2030-07-04,2030-09-02,2030-11-28,2030-11-29,2030-12-24';
@@ -139,6 +140,13 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     s_dH = Math.max(s_dH, H); s_dL = Math.min(s_dL, L);
     if (mi < 660) { s_mH = Math.max(s_mH, H); s_mL = Math.min(s_mL, L); }
   }
+  if (mostrarEstado && mi === 570) {
+    rectangle.create(tMs, H, tMs + 30 * 60000, L, {
+      color: '#2196f3', fillColor: 'rgba(33,150,243,0.10)',
+      text: '#731 ' + hoje + ' | vela ' + passo + 'm | ATR ' + (nada(s_atr) ? 'a aquecer (' + s_trs.length + '/14 dias)' : Math.round(s_atr)) +
+        ' | noite ' + (nada(s_gH) ? '-' : s_gL + '-' + s_gH) + (s_ld !== 0 ? ' | trade aberta' : ''),
+    });
+  }
   const fim5 = miF % 5 === 0;
   let sinal = 0, sPerna = 0, sStop = NaN, sTP = false;
   const temAtr = !nada(s_atr);
@@ -188,4 +196,10 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     s_erro = String(e && e.message ? e.message : e);
     rectangle.create(time(0), high(0), time(0), low(0), { color: '#ff0000', fillColor: 'rgba(255,0,0,0.3)', text: 'ERRO #731: ' + s_erro });
   }
+}
+
+// Linhas do range da noite (Globex) - mostram que o script esta a correr.
+if (mostrarEstado) {
+  plot(nada(s_gH) ? NaN : s_gH, { title: 'Maximo da noite', color: color.blue });
+  plot(nada(s_gL) ? NaN : s_gL, { title: 'Minimo da noite', color: color.orange });
 }
