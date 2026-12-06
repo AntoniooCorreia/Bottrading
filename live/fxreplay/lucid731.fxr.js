@@ -1,10 +1,11 @@
-// #731 Lucid (Bottrading) para o FX Replay (FXR Script). Mesmas regras do lucid731.pine / backtest (sr/intra_ideas.py + mix_lab):
+// #745 Lucid (Bottrading) para o FX Replay (FXR Script) = #731 com TP 5R em TODAS as trades (pedido do Antonio 2026-12-06).
+// Regras do backtest (sr/intra_ideas.py + mix_lab; o lucid731.pine ainda e a #731 sem TP nas pernas M/E/R):
 // G) Rutura Globex: range da noite 18:00->9:30 NY; 1.o fecho de 5m fora dele entre 9:30 e 11:00; stop no extremo do dia desde as
 //    9:30 +-1 tick (salta se > 0.4 ATR); TP 5R.
 // M) Rutura da manha: so nos dias sem fecho de 5m fora do range Globex ate as 11:00; 1.o fecho de 5m 11:00-14:00 fora do range
-//    9:30-11:00; stop no extremo do dia (salta se > 0.4 ATR); sem TP.
-// E) Eventos: dia do emprego -> 9:30 no sentido 8:30->9:30; FOMC -> 14:30 no sentido 14:00->14:30; stop 0.5 ATR; sem TP.
-// R) Retoma: se a G do dia bateu no stop, 1.o fecho de 5m ate as 12:00 de novo fora do range Globex do mesmo lado; sem TP.
+//    9:30-11:00; stop no extremo do dia (salta se > 0.4 ATR); TP 5R.
+// E) Eventos: dia do emprego -> 9:30 no sentido 8:30->9:30; FOMC -> 14:30 no sentido 14:00->14:30; stop 0.5 ATR; TP 5R.
+// R) Retoma: se a G do dia bateu no stop, 1.o fecho de 5m ate as 12:00 de novo fora do range Globex do mesmo lado; TP 5R.
 // Tudo sai as 15:55 NY (5 min antes do fecho nos dias curtos do CME). Max 1 trade aberta. ATR = media do true range de 14 sessoes.
 // Usar em grafico de 1m ou 5m do NQ/US100 (noutros timeframes nao desenha). Desenha cada trade quando ABRE: caixa vermelha = SL,
 // verde = TP, texto com perna, contratos, pontos e resultado em R.
@@ -16,6 +17,7 @@ const usdPonto = input.int('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min
 const tick = 0.25;   // tick do NQ/MNQ
 const mostrarNaoCabe = input.bool('Mostrar trades que nao cabem no risco', true);
 const atrInicial = input.int('ATR inicial em pontos enquanto aquece (0 = esperar 14 dias)', 0, { min: 0, max: 5000 });
+const avisos = input.bool('Aviso laranja antes do sinal (grafico de 1m)', true);
 const mostrarEstado = input.bool('Mostrar estado (linhas da noite e caixa das 9:30)', true);
 
 const ALVO_R = 5.0, TETO_ATR = 0.4;
@@ -198,6 +200,34 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
       if (s_vLado === 1 && C > s_gH) { s_feitoR = true; const st = s_dL - tick; if (C - st <= TETO_ATR * s_atr) { sinal = 1; sPerna = 4; sStop = st; } }
       else if (s_vLado === -1 && C < s_gL) { s_feitoR = true; const st = s_dH + tick; if (st - C <= TETO_ATR * s_atr) { sinal = -1; sPerna = 4; sStop = st; } }
     }
+  }
+  // #745 (pedido do Antonio): todas as trades tem TP 5R (a rutura da manha, os eventos e a retoma tambem); continua a sair as 15:55
+  if (sinal !== 0) sTP = true;
+  // AVISO antes do sinal (grafico de 1m): a vela de 5m ainda nao fechou mas o preco ja esta fora do nivel -> mostra a trade que abre
+  // se a vela de 5m fechar assim (entrada ~ preco atual, SL no extremo do dia, TP 5R).
+  if (avisos && sinal === 0 && !fim5 && s_ld === 0 && s_pend === 0 && temAtr && mi >= 570 && mi < 840) {
+    let aL = 0, aNome = '';
+    if (mi < 660 && !s_feitoG && !nada(s_gH) && (C > s_gH || C < s_gL)) { aL = C > s_gH ? 1 : -1; aNome = 'Rutura Globex'; }
+    else if (mi >= 660 && s_manhaOK && !s_feitoM && !nada(s_mH) && (C > s_mH || C < s_mL)) { aL = C > s_mH ? 1 : -1; aNome = 'Rutura da manha'; }
+    else if (mi < 720 && s_parado && !s_feitoR && s_vLado !== 0 && ((s_vLado === 1 && C > s_gH) || (s_vLado === -1 && C < s_gL))) { aL = s_vLado; aNome = 'Retoma Globex'; }
+    if (aL !== 0) {
+      const st = aL === 1 ? s_dL - tick : s_dH + tick, risco = Math.abs(C - st);
+      if (risco <= TETO_ATR * s_atr) {
+        const fimBloco = tMs + (5 - (miF % 5)) * 60000 + passo * 60000;
+        rectangle.create(tMs, aL === 1 ? C + 0.15 * risco : C - 0.15 * risco, fimBloco, C, {
+          color: '#ff9800', fillColor: 'rgba(255, 152, 0, 0.35)',
+          text: 'ATENCAO: ' + (aL === 1 ? 'LONG ' : 'SHORT ') + aNome + ' se a vela de 5m fechar assim | entrada ~' + C.toFixed(2) +
+            ' | SL ' + st.toFixed(2) + ' (' + f1(risco) + ' pts) | TP ' + (C + aL * ALVO_R * risco).toFixed(2),
+        });
+      }
+    }
+  }
+  if (avisos && sinal === 0 && temAtr && ((mi === 565 && NFP.includes(hoje)) || (mi === 865 && FOMC.includes(hoje)))) {
+    rectangle.create(tMs, H, tMs + 5 * 60000, L, {
+      color: '#ff9800', fillColor: 'rgba(255, 152, 0, 0.35)',
+      text: 'ATENCAO: ' + (mi === 565 ? 'dia do emprego: as 9:30' : 'dia de FOMC: as 14:30') + ' entra no sentido do movimento desde ' +
+        (mi === 565 ? 'as 8:30' : 'as 14:00') + ' | SL 0.5 ATR = ' + f1(0.5 * s_atr) + ' pts | TP 5R',
+    });
   }
   // carteira: so entra se nao houver trade aberta (entra na abertura da vela seguinte)
   if (sinal !== 0 && s_ld === 0 && s_pend === 0) {
