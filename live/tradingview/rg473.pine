@@ -1,146 +1,210 @@
 //@version=6
-// #714 = #473 rompe-globex-2l com take profit a 5R (Bottrading) - mesmas regras do backtest em sr/intra_ideas.py (rg2l_alvo5):
-// 1) Range Globex = maximo e minimo das 18:00 (NY) da vespera ate as 9:30.
-// 2) Entre as 9:30 e as 11:00 NY, o 1.o FECHO de 5m acima do maximo Globex -> long; abaixo do minimo -> short. So 1 tentativa por dia.
-// 3) Stop no extremo do dia desde as 9:30 (minimo para long, maximo para short) +- 1 tick. Take profit a 5R (quadrado verde).
-// 4) Salta a trade se o risco for maior que 0.4 x ATR de 14 dias (dias ja fechados).
-// 4b) Tamanho: risco fixo em USD pelo tamanho do stop (150 USD por defeito, Lucid 50K); se nem 1 contrato cabe, nao entra.
+// #716 = #473 rompe-globex-2l com take profit a 5R e risco fixo em USD (Bottrading). Mesmas regras do backtest (sr/intra_ideas.py):
+// 1) Range da noite = maximo e minimo das 18:00 NY da vespera ate as 9:30.
+// 2) Entre as 9:30 e as 11:00 NY, o 1.o FECHO de 5 minutos acima do maximo -> long; abaixo do minimo -> short. So 1 tentativa por dia.
+// 3) Stop no extremo do dia desde as 9:30 +- 1 tick. Take profit a 5R (fim do quadrado verde).
+// 4) Salta se o risco > 0.4 x ATR de 14 dias (media do true range das ultimas 14 sessoes fechadas) ou se nem 1 contrato cabe no risco.
 // 5) Sai as 15:55 NY (antes das 16:45 da Lucid); nos dias de fecho cedo do CME, 5 min antes do fecho.
-// Usar num grafico de 5 minutos do CME_MINI:MNQ1! (ou NQ1!). Alertas: "Any alert() function call" NAO; usar o alerta da estrategia
-// com a mensagem {{strategy.order.alert_message}} (ja vem em JSON para a ponte).
-strategy("#714 Rompe Globex TP 5R", overlay = true, initial_capital = 50000,
+// Funciona em QUALQUER timeframe: as regras correm sempre em velas de 5m (ou de 1m, se o grafico for de 1m: os fechos das 9:35, 9:40...
+// sao os mesmos) e os quadrados sao desenhados por hora, por isso ficam do tamanho certo em 1m, 5m, 15m, 1h...
+// Strategy Tester e alertas: so nos graficos de 1m e 5m (onde as ordens batem certo com as regras).
+strategy("#716 Rompe Globex TP 5R", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
-     max_boxes_count = 500, max_lines_count = 500,
-     margin_long = 0, margin_short = 0)   // futuros: sem isto o TradingView (v6) exige 100% do valor do contrato e recusa as ordens
+     max_boxes_count = 500, max_lines_count = 500, margin_long = 0, margin_short = 0)
 
 riscoUSD = input.float(150, "Risco por trade (USD)", step = 10)   // Lucid 50K: perda maxima 2 000 USD -> 150-200 USD por trade
-// contratos = floor(risco em USD / (stop em pontos x valor do ponto)); MNQ = 2 USD/ponto, NQ = 20. Se nem 1 contrato cabe, nao entra.
-contratos(float stopPts) => math.floor(riscoUSD / (stopPts * syminfo.pointvalue))
-tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
-alvoR   = 5.0   // take profit a 5R = fim do quadrado verde (#714: +0.175R, t 3.54, pior ano -1.1%; 2R e 3R reprovaram)
-tz      = "America/New_York"
-corTP   = input.color(color.new(#4caf50, 75), "Cor do take profit")
-corSL   = input.color(color.new(#787b86, 55), "Cor do stop loss")
+tetoAtr  = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
+corTP    = input.color(color.new(#4caf50, 75), "Cor do take profit")
+corSL    = input.color(color.new(#787b86, 55), "Cor do stop loss")
+alvoR    = 5.0
+tz       = "America/New_York"
 
-// As regras sao em velas de 5 minutos: noutro timeframe os sinais e a saida das 15:55 nao batem certo.
-if timeframe.period != "5"
-    runtime.error("A #473 so funciona no grafico de 5 minutos. Muda o grafico para 5m (podes fazer zoom out a vontade).")
+// dias de fecho cedo do CME (mesma lista que sr/calendario.py no backtest e no bot)
+CEDO13   = "2019-01-21,2019-02-18,2019-05-27,2019-07-03,2019-07-04,2019-09-02,2019-11-28,2019-11-29,2019-12-24,2020-01-20,2020-02-17,2020-05-25,2020-07-03,2020-09-07,2020-11-26,2020-11-27,2020-12-24,2021-01-18,2021-02-15,2021-05-31,2021-07-05,2021-09-06,2021-11-25,2021-11-26,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-11-24,2022-11-25,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-03,2023-07-04,2023-09-04,2023-11-23,2023-11-24,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-03,2024-07-04,2024-09-02,2024-11-28,2024-11-29,2024-12-24,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-03,2025-07-04,2025-09-01,2025-11-27,2025-11-28,2025-12-24,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-11-26,2026-11-27,2026-12-24,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-11-25,2027-11-26,2028-01-17,2028-02-21,2028-05-29,2028-06-19,2028-07-03,2028-07-04,2028-09-04,2028-11-23,2028-11-24,2029-01-15,2029-02-19,2029-05-28,2029-06-19,2029-07-03,2029-07-04,2029-09-03,2029-11-22,2029-11-23,2029-12-24,2030-01-21,2030-02-18,2030-05-27,2030-06-19,2030-07-03,2030-07-04,2030-09-02,2030-11-28,2030-11-29,2030-12-24"
+CEDO0915 = "2021-04-02,2023-04-07,2026-04-03"
 
-// minuto NY do INICIO de cada vela
-mi = hour(time, tz) * 60 + minute(time, tz)
+// ---------------------------------------------------------------- motor (igual ao backtest)
+// Corre em velas de 1m ou 5m. Devolve: trade fechada nesta vela (entrada, preco, stop, alvo, saida, preco saida, lado, contratos),
+// trade aberta (lado, entrada, preco, stop, alvo) e o sinal desta vela (lado, stop, contratos) para as ordens da estrategia.
+motor() =>
+    var float gH = na
+    var float gL = na
+    var float dH = na
+    var float dL = na
+    var bool feito = false
+    var array<float> trs = array.new_float()
+    var float atr = na
+    var float sesH = na
+    var float sesL = na
+    var float cAnt = na
+    var float cUlt = na
+    var int ld = 0
+    var int eT = na
+    var float eP = na
+    var float sl = na
+    var float tp = na
+    var int q = 0
+    var int pend = 0
+    var float pendSl = na
+    var int pendQ = 0
+    mi  = hour(time, tz) * 60 + minute(time, tz)
+    miF = hour(time_close, tz) * 60 + minute(time_close, tz)
+    noite = mi >= 1080 or mi < 570
+    nova = mi >= 1080 and (nz(mi[1], 0) < 1080 or time - nz(time[1], time) > 3600000)
+    // ATR: media do true range das ultimas 14 sessoes (18:00 -> 18:00) fechadas
+    if nova and not na(sesH)
+        tr = na(cAnt) ? sesH - sesL : math.max(sesH - sesL, math.abs(sesH - cAnt), math.abs(sesL - cAnt))
+        array.push(trs, tr)
+        if array.size(trs) > 14
+            array.shift(trs)
+        atr := array.size(trs) == 14 ? array.avg(trs) : na
+        cAnt := cUlt
+    if nova or na(sesH)
+        sesH := high
+        sesL := low
+    else
+        sesH := math.max(sesH, high)
+        sesL := math.min(sesL, low)
+    cUlt := close
+    // range da noite
+    if nova
+        gH := high
+        gL := low
+    else if noite and not na(gH)
+        gH := math.max(gH, high)
+        gL := math.min(gL, low)
+    // limite de saida do dia
+    hoje = str.format_time(time, "yyyy-MM-dd", tz)
+    fecho = str.contains(CEDO13, hoje) ? 780 : str.contains(CEDO0915, hoje) ? 555 : 9999
+    limSaida = math.min(955, fecho - 5)
+    // entrada pendente: abre na abertura desta vela
+    entrou = false
+    if pend != 0
+        r0 = pend * (open - pendSl)
+        if r0 > 0
+            ld := pend
+            eT := time
+            eP := open
+            sl := pendSl
+            tp := open + pend * alvoR * r0
+            q := pendQ
+            entrou := true
+        pend := 0
+    // saidas (stop primeiro, como no backtest)
+    saiu = false
+    xP = float(na)
+    lado0 = ld
+    if ld != 0
+        if (ld == 1 and low <= sl) or (ld == -1 and high >= sl)
+            xP := (ld == 1 and open < sl) or (ld == -1 and open > sl) ? open : sl
+            saiu := true
+        else if (ld == 1 and high >= tp) or (ld == -1 and low <= tp)
+            xP := (ld == 1 and open > tp) or (ld == -1 and open < tp) ? open : tp
+            saiu := true
+        else if miF >= limSaida or miF < 570
+            xP := close
+            saiu := true
+    rET = saiu ? eT : int(na)
+    rEP = eP
+    rSL = sl
+    rTP = tp
+    rQ  = q
+    if saiu
+        ld := 0
+    // janela 9:30-11:00 e sinal no fecho de cada vela de 5 minutos
+    janela = mi >= 570 and mi < 660
+    if janela and not janela[1]
+        dH := high
+        dL := low
+        feito := false
+    else if janela
+        dH := math.max(dH, high)
+        dL := math.min(dL, low)
+    sinal = 0
+    if janela and not feito and ld == 0 and miF % 5 == 0 and not na(gH) and not na(atr)
+        if close > gH
+            feito := true
+            stp = dL - syminfo.mintick
+            r = close - stp
+            qq = math.floor(riscoUSD / (r * syminfo.pointvalue))
+            if r <= tetoAtr * atr and qq >= 1
+                pend := 1
+                pendSl := stp
+                pendQ := qq
+                sinal := 1
+        else if close < gL
+            feito := true
+            stp = dH + syminfo.mintick
+            r = stp - close
+            qq = math.floor(riscoUSD / (r * syminfo.pointvalue))
+            if r <= tetoAtr * atr and qq >= 1
+                pend := -1
+                pendSl := stp
+                pendQ := qq
+                sinal := -1
+    [rET, rEP, rSL, rTP, saiu ? time_close : int(na), xP, lado0, rQ, ld, eT, eP, sl, tp, sinal, pendSl, pendQ]
 
-// ATR de 14 dias, so dias fechados (sem olhar para o futuro)
-atrD = request.security(syminfo.tickerid, "D", ta.atr(14)[1], lookahead = barmerge.lookahead_on)
+// ---------------------------------------------------------------- onde corre o motor
+// Grafico de 1m/5m (ou segundos que dividam 5 min): no proprio grafico. Outros (15m, 1h, 3m...): em velas de 5m (ou 1m) por dentro.
+seg = timeframe.in_seconds()
+direto = seg <= 300 and 300 % seg == 0
+tfDentro = direto ? "1D" : seg < 300 ? "1" : "5"   // com direto o pedido e invalido de proposito e fica vazio (ignore_invalid_timeframe)
+[dET, dEP, dSL, dTP, dXT, dXP, dLD, dQ, dOLD, dOET, dOEP, dOSL, dOTP, dSIN, dPSL, dPQ] = motor()
+[aET, aEP, aSL, aTP, aXT, aXP, aLD, aQ, oLD, oET, oEP, oSL, oTP, aSIN, aPSL, aPQ] = request.security_lower_tf(syminfo.tickerid, tfDentro, motor(), ignore_invalid_timeframe = true)
 
-var float gH = na    // maximo Globex
-var float gL = na    // minimo Globex
-var float dH = na    // maximo desde as 9:30
-var float dL = na    // minimo desde as 9:30
-var bool feito = false
-var float pendStop = na   // stop da ordem que vai entrar na abertura seguinte
+// ---------------------------------------------------------------- desenho (por hora: fica do tamanho certo em qualquer timeframe)
+desenha(int t0, int t1, float ent, float stp, float alvo) =>
+    box.new(t0, math.max(ent, stp), t1, math.min(ent, stp), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
+    box.new(t0, math.max(ent, alvo), t1, math.min(ent, alvo), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
+    line.new(t0, ent, t1, ent, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
 
-// --- range Globex (18:00 -> 9:30) ---
-noite = mi >= 1080 or mi < 570
-if noite and not noite[1]
-    gH := high
-    gL := low
-else if noite
-    gH := math.max(gH, high)
-    gL := math.min(gL, low)
+var box abSL = na
+var box abTP = na
+var line abE = na
+// trades fechadas nesta vela do grafico
+if direto
+    if not na(dET)
+        desenha(dET, dXT, dEP, dSL, dTP)
+else if not na(aET)
+    if array.size(aET) > 0
+        for k = 0 to array.size(aET) - 1
+            t0 = array.get(aET, k)
+            if not na(t0)
+                desenha(t0, array.get(aXT, k), array.get(aEP, k), array.get(aSL, k), array.get(aTP, k))
+// trade aberta: desenha ate agora e vai crescendo
+nA = na(aET) ? 0 : array.size(aET)
+abLD = direto ? dOLD : nA > 0 ? array.get(oLD, nA - 1) : 0
+box.delete(abSL)
+box.delete(abTP)
+line.delete(abE)
+if abLD != 0
+    t0 = direto ? dOET : array.get(oET, nA - 1)
+    e0 = direto ? dOEP : array.get(oEP, nA - 1)
+    s0 = direto ? dOSL : array.get(oSL, nA - 1)
+    p0 = direto ? dOTP : array.get(oTP, nA - 1)
+    abSL := box.new(t0, math.max(e0, s0), time_close, math.min(e0, s0), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
+    abTP := box.new(t0, math.max(e0, p0), time_close, math.min(e0, p0), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
+    abE := line.new(t0, e0, time_close, e0, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
 
-// --- janela de entrada 9:30 -> 11:00 ---
-janela = mi >= 570 and mi < 660
-if janela and not janela[1]
-    dH := high
-    dL := low
-    feito := false
-else if janela
-    dH := math.max(dH, high)
-    dL := math.min(dL, low)
-
+// ---------------------------------------------------------------- ordens (Strategy Tester e alertas): so em graficos de 1m/5m
 f2(x) => str.tostring(x, "#.##")
 tk = syminfo.ticker
-
-if janela and not feito and not na(gH) and not na(atrD) and strategy.position_size == 0
-    if close > gH
-        feito := true
-        stp = dL - syminfo.mintick
-        qty = contratos(close - stp)
-        if close - stp <= tetoAtr * atrD and qty >= 1
-            pendStop := stp
-            strategy.entry("Long", strategy.long, qty,
-                 alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '},"takeProfit":{"limitPrice":' + f2(close + alvoR * math.abs(close - stp)) + '}}')
-            strategy.exit("Stop L", "Long", stop = stp, limit = close + alvoR * math.abs(close - stp), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
-    else if close < gL
-        feito := true
-        stp = dH + syminfo.mintick
-        qty = contratos(stp - close)
-        if stp - close <= tetoAtr * atrD and qty >= 1
-            pendStop := stp
-            strategy.entry("Short", strategy.short, qty,
-                 alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '},"takeProfit":{"limitPrice":' + f2(close - alvoR * math.abs(close - stp)) + '}}')
-            strategy.exit("Stop S", "Short", stop = stp, limit = close - alvoR * math.abs(close - stp), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
-
-// --- dias de fecho cedo do CME (feriados/vesperas; mesma lista que sr/calendario.py no backtest e no bot) ---
-// Pedido do Antonio (2026-12-06): fechar sempre 5 min antes do fecho do mercado. Fecho as 13:00 NY nestes dias:
-CEDO13 = "2019-01-21,2019-02-18,2019-05-27,2019-07-03,2019-07-04,2019-09-02,2019-11-28,2019-11-29,2019-12-24,2020-01-20,2020-02-17,2020-05-25,2020-07-03,2020-09-07,2020-11-26,2020-11-27,2020-12-24,2021-01-18,2021-02-15,2021-05-31,2021-07-05,2021-09-06,2021-11-25,2021-11-26,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-11-24,2022-11-25,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-03,2023-07-04,2023-09-04,2023-11-23,2023-11-24,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-03,2024-07-04,2024-09-02,2024-11-28,2024-11-29,2024-12-24,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-03,2025-07-04,2025-09-01,2025-11-27,2025-11-28,2025-12-24,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-11-26,2026-11-27,2026-12-24,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-11-25,2027-11-26,2028-01-17,2028-02-21,2028-05-29,2028-06-19,2028-07-03,2028-07-04,2028-09-04,2028-11-23,2028-11-24,2029-01-15,2029-02-19,2029-05-28,2029-06-19,2029-07-03,2029-07-04,2029-09-03,2029-11-22,2029-11-23,2029-12-24,2030-01-21,2030-02-18,2030-05-27,2030-06-19,2030-07-03,2030-07-04,2030-09-02,2030-11-28,2030-11-29,2030-12-24"
-CEDO0915 = "2021-04-02,2023-04-07,2026-04-03"
-hojeNY = str.format_time(time, "yyyy-MM-dd", tz)
-fechoHoje = str.contains(CEDO13, hojeNY) ? 780 : str.contains(CEDO0915, hojeNY) ? 555 : 9999
-limSaida = math.min(955, fechoHoje - 5)
-
-// --- saida as 15:55: a vela que comeca as 15:50 fecha as 15:55; a ordem executa na abertura seguinte ---
-// Seguranca: qualquer posicao ainda aberta depois das 15:50 NY (ou noutro dia) fecha logo. Nunca fica de um dia para o outro.
-var int diaEnt = na
-if strategy.position_size != 0 and strategy.position_size[1] == 0
-    diaEnt := dayofmonth(time, tz)
-miFecho = hour(time_close, tz) * 60 + minute(time_close, tz)
-if strategy.position_size != 0 and (miFecho >= limSaida or miFecho < 570 or dayofmonth(time, tz) != diaEnt)
-    strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
-
-// --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (5R, ordem real);
-// quadrado cinzento = entrada -> stop loss. Sai no TP, no stop ou as 15:55 NY (5 min antes do fecho nos dias de fecho cedo).
-var box bSL = na
-var box bTP = na
-var line lEnt = na
-abriu = strategy.position_size != 0 and strategy.position_size[1] == 0
-novaFechada = strategy.closedtrades > nz(strategy.closedtrades[1])
-desenha(int b0, int b1, float ent, float stp, int ld) =>
-    tp = ent + ld * alvoR * math.abs(ent - stp)
-    s1 = box.new(b0, math.max(ent, stp), b1, math.min(ent, stp), border_color = color.new(color.white, 100), bgcolor = corSL)
-    s2 = box.new(b0, math.max(ent, tp), b1, math.min(ent, tp), border_color = color.new(color.white, 100), bgcolor = corTP)
-    s3 = line.new(b0, ent, b1, ent, color = color.new(color.gray, 0), style = line.style_dashed)
-    [s1, s2, s3]
-if abriu   // TP exato a partir do preco de entrada real (como no backtest)
-    tpReal = strategy.position_avg_price + (strategy.position_size > 0 ? 1 : -1) * alvoR * math.abs(strategy.position_avg_price - pendStop)
-    if strategy.position_size > 0
-        strategy.exit("Stop L", "Long", stop = pendStop, limit = tpReal, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
-    else
-        strategy.exit("Stop S", "Short", stop = pendStop, limit = tpReal, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
-    [a1, a2, a3] = desenha(bar_index, bar_index + 1, strategy.position_avg_price, pendStop, strategy.position_size > 0 ? 1 : -1)
-    bSL := a1
-    bTP := a2
-    lEnt := a3
-else if strategy.position_size != 0
-    box.set_right(bSL, bar_index + 1)
-    box.set_right(bTP, bar_index + 1)
-    line.set_x2(lEnt, bar_index + 1)
-if novaFechada
-    k = strategy.closedtrades - 1
-    b0 = strategy.closedtrades.entry_bar_index(k)
-    if na(bSL) or box.get_left(bSL) != b0   // entrou e saiu na mesma vela: desenha agora
-        [c1, c2, c3] = desenha(b0, bar_index, strategy.closedtrades.entry_price(k), pendStop, strategy.closedtrades.size(k) > 0 ? 1 : -1)
-        bSL := c1
-        bTP := c2
-        lEnt := c3
-    else
-        box.set_right(bSL, bar_index)
-        box.set_right(bTP, bar_index)
-        line.set_x2(lEnt, bar_index)
-
-// --- range da noite e janela (desligados por defeito; ligar nas definicoes se quiseres ver) ---
-verRange = input.bool(false, "Mostrar range da noite e janela")
-plot(verRange and (janela or (mi >= 660 and mi < 960)) ? gH : na, "Maximo da noite", color.new(color.teal, 0), 1, plot.style_linebr)
-plot(verRange and (janela or (mi >= 660 and mi < 960)) ? gL : na, "Minimo da noite", color.new(color.orange, 0), 1, plot.style_linebr)
-bgcolor(verRange and janela ? color.new(color.blue, 93) : na, title = "Janela 9:30-11:00")
+if direto
+    if dSIN == 1
+        strategy.entry("Long", strategy.long, dPQ,
+             alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(dPQ) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(dPSL) + '},"takeProfit":{"limitPrice":' + f2(close + alvoR * (close - dPSL)) + '}}')
+        strategy.exit("Saida L", "Long", stop = dPSL, limit = close + alvoR * (close - dPSL), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    else if dSIN == -1
+        strategy.entry("Short", strategy.short, dPQ,
+             alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(dPQ) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(dPSL) + '},"takeProfit":{"limitPrice":' + f2(close - alvoR * (dPSL - close)) + '}}')
+        strategy.exit("Saida S", "Short", stop = dPSL, limit = close - alvoR * (dPSL - close), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    // TP exato a partir do preco real de entrada (como o motor)
+    if strategy.position_size != 0 and strategy.position_size[1] == 0 and not na(dOTP)
+        if strategy.position_size > 0
+            strategy.exit("Saida L", "Long", stop = dOSL, limit = dOTP, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+        else
+            strategy.exit("Saida S", "Short", stop = dOSL, limit = dOTP, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    // saida por tempo (15:55 NY ou 5 min antes do fecho cedo): o motor ja fechou a trade nesta vela
+    if strategy.position_size != 0 and dOLD == 0
+        strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
