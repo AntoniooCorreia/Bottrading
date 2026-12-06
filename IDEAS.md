@@ -2603,3 +2603,9 @@ domingo = 23:00 Lisboa so entra no range Globex de segunda). Duas pernas novas s
   Hipotese: a abertura de Toquio/Hong Kong traz o 1.o volume real da semana e a rutura do range de reabertura segue.
 - **#706 = #511 + as pernas #704/#705 que PASSAREM o criterio** (max 3, mesmo teto). Se nenhuma passar, nao corre.
 Criterio oficial (>= 100 trades, meanR > 0, t >= 3, ES >= 0). ~400 domingos em 2019-2026: poucas trades, t >= 3 e dificil.
+Resultados (2019-2026, futuros MNQ):
+- #704 domingo-gap: REPROVADA 121 trades, -0.085R, t -0.74, win 38%, 0.29/semana, stop 45 pts; ES -0.153R (t -1.67). 6 de 8 anos negativos.
+  O gap de fim de semana do NQ NAO se devolve de forma fiavel nas horas da Asia.
+- #705 domingo-asia-rompe: REPROVADA 270 trades, -0.003R, t -0.06, win 49%, 0.65/semana, stop 53 pts; ES -0.001R. Zero: a rutura
+  da Asia ao domingo e moeda ao ar (a vantagem da #473 vem do volume da abertura de NY, que a Asia nao tem).
+- #706 nao corre (nenhuma perna passou). Domingo fica sem trades.
