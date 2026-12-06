@@ -10,7 +10,8 @@
 strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
-     max_boxes_count = 500, max_lines_count = 500)
+     max_boxes_count = 500, max_lines_count = 500,
+     margin_long = 0, margin_short = 0)   // futuros: sem isto o TradingView (v6) exige 100% do valor do contrato e recusa as ordens
 
 qty     = input.int(1, "Contratos", minval = 1)
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
