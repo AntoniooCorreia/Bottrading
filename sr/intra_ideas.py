@@ -1975,6 +1975,16 @@ def _tp1_filtro(fn, tipo):
             ok = (rg < med)
             okv = pd.Series(tday).map(ok).fillna(False).astype(bool).to_numpy()
             return [s for s in sig if okv[s[0]]]
+        if tipo in ("gapf", "gapreg"):
+            c16 = _c16(m1, T); ontem = c16.shift(1); a = _atr_d(m1, T)
+            p930 = _primeiro(T["mins"], dia, 570)
+            g = {d: o[i] - ontem.get(d, np.nan) for d, i in p930.items()}
+            if tipo == "gapf":
+                return [s for s in sig if np.isfinite(g.get(dia[s[0]], np.nan)) and np.sign(g[dia[s[0]]]) == s[1]
+                        and abs(g[dia[s[0]]]) >= 0.15 * a[s[0]]]
+            up = _reg_ontem_set(m1, T)
+            return [s for s in sig if np.isfinite(g.get(dia[s[0]], np.nan)) and np.sign(g[dia[s[0]]]) == s[1]
+                    and ((s[1] == 1) == (dia[s[0]] in up))]
         if tipo == "gap":
             c16 = _c16(m1, T)
             ontem = c16.shift(1)
@@ -1994,3 +2004,17 @@ for _nome, _fn in (("rg2l-alvo5", rg2l_alvo5), ("rompe-manha-2l", rompe_manha_2l
                    ("rg2l-retoma", rg2l_retoma)):
     for _t in ("", "comp", "gap", "reg"):
         IDEIAS[_nome + "-tp1" + ("-" + _t if _t else "")] = _tp1_filtro(_fn, _t)
+
+
+def rg2l_alvo5_cedo(m1):
+    """#744: rutura Globex 2 lados so ate as 10:00 (abertura forte), TP 5R (o _tp1_filtro troca para 1R)."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1}, fim_janela=600, alvo_r=5.0)
+
+
+for _nome, _fn in (("rg2l-alvo5", rg2l_alvo5), ("rompe-manha-2l", rompe_manha_2l), ("eventos-reacao", eventos_reacao),
+                   ("rg2l-retoma", rg2l_retoma)):
+    for _t in ("gapf", "gapreg"):
+        IDEIAS[_nome + "-tp1-" + _t] = _tp1_filtro(_fn, _t)
+IDEIAS["rg2l-cedo-tp1-gap"] = _tp1_filtro(rg2l_alvo5_cedo, "gap")

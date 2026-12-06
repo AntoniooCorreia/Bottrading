@@ -2793,3 +2793,16 @@ no historico do NQ chega perto. Ronda 1 (4 testes, alvo fixo 1R = cada win e um 
   no mesmo sentido sao dias de tendencia (sem fecho do gap contra a trade).
 - **#740 #737 so a favor do regime** (long com NQ acima da media de 200 dias ontem, short abaixo). Fundamento: a rutura a favor da
   tendencia maior segue mais vezes.
+Resultados ronda 1 (2019-2026; "win" do mix_lab = R > 0; win >= 1R da perna Globex ~44%):
+- #737 TP 1R: REPROVADA 1592, win 52.8%, +0.029R, t 1.26, +5.8%/ano, pior ano -15.9%; ES -0.023.
+- #738 + noite comprimida: REPROVADA 956, win 52.3%, +0.019R, t 0.64; ES -0.057.
+- #739 + a favor do gap: REPROVADA 1125, win 54.8%, +0.056R, t 2.00, +7.9%/ano, pior ano -17.3%; ES +0.001. (melhor da ronda)
+- #740 + a favor do regime: REPROVADA 817, win 52.6%, +0.017R, t 0.54.
+Por perna na #739: Globex +0.073R (win>=1R 46%), retoma -0.006, eventos -0.005, rompe-manha +0.073 mas so 22% chegam a 1R.
+Ronda 2 (base #739; AVISO: ja e a 2.a ronda sobre o mesmo pedido, mais testes = mais desconfianca; #743 vem de olhar para as pernas):
+- **#741 #739 so com gap forte** (|gap| >= 0.15 ATR diario). Fundamento: gaps grandes no sentido da rutura = dias de tendencia.
+- **#742 #739 + regime** (a favor do gap E da media de 200 dias). Fundamento: os dois filtros de sentido que deram >= 0 juntos.
+- **#743 #739 so com as pernas Globex** (rutura + retoma). Fundamento: as pernas que entram depois das 11:00 raramente tem tempo de
+  andar 1R antes das 15:55 (18-31% chegam a 1R), o que baixa o win >= 1R por construcao. Regra tirada dos resultados: inflacionada.
+- **#744 #739 com a rutura Globex so ate as 10:00** (em vez das 11:00). Fundamento: ruturas na primeira meia hora (opening drive)
+  tem mais dia pela frente para chegar a 1R.
