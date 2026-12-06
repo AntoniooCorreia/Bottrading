@@ -1655,3 +1655,75 @@ def rg_falso_30m(m1):
 IDEIAS["rg2l-30m-1.5r"] = rg2l_30m_15r
 IDEIAS["rg2l-30m-1r"] = rg2l_30m_1r
 IDEIAS["rg-falso-30m"] = rg_falso_30m
+
+
+# ---------------- Stop pequeno em zona protegida + alvo na liquidez obvia (#720-#722, pedido do Antonio 2026-12-06) ----------------
+def _niveis_dol(m1, T):
+    """Por vela: maximo/minimo da sessao cash (9:30-16:00) do dia anterior (PDH/PDL) e maximo/minimo da semana anterior (PWH/PWL)."""
+    mins, dia = T["mins"], T["dia"]
+    h, l = m1["high"].to_numpy(), m1["low"].to_numpy()
+    cash = (mins >= 570) & (mins < 960)
+    D = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    pdh = pd.Series(dia).map(D["h"].shift(1)).to_numpy()
+    pdl = pd.Series(dia).map(D["l"].shift(1)).to_numpy()
+    sem = pd.to_datetime(pd.Series(D.index)).dt.to_period("W-SUN").to_numpy()
+    W = pd.DataFrame({"h": D["h"].to_numpy(), "l": D["l"].to_numpy(), "w": sem}).groupby("w").agg(h=("h", "max"), l=("l", "min"))
+    wk = pd.Series(W.index)
+    prevW = dict(zip(wk.iloc[1:].to_numpy(), zip(W["h"].to_numpy()[:-1], W["l"].to_numpy()[:-1])))
+    dsem = dict(zip(D.index, sem))
+    pw = pd.Series(dia).map(lambda d: prevW.get(dsem.get(d), (np.nan, np.nan)))
+    return pdh, pdl, np.array([x[0] for x in pw]), np.array([x[1] for x in pw])
+
+
+def _rompe_vela(m1, alvo="5r"):
+    """Entrada da #473 (1.o fecho de 5m fora do range Globex, 9:30-11:00, 1 por dia), mas o stop fica atras da VELA de 5m que rompeu
+    (zona protegida: o deslocamento que partiu o nivel) +-1 tick. alvo: '5r' (TP 5R), '2r' (TP 2R) ou 'dol' (liquidez obvia mais
+    proxima no sentido: PDH/PWH para long, PDL/PWL para short; salta se estiver a menos de 1R ou nao existir). Sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    if alvo == "dol":
+        pdh, pdl, pwh, pwl = _niveis_dol(m1, T)
+    out, feito = [], set()
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or k < 4 or not np.isfinite(a[k]) or not np.isfinite(gh[k]):
+            continue
+        lado = 1 if c[k] > gh[k] else -1 if c[k] < gl[k] else 0
+        if not lado:
+            continue
+        feito.add(d)
+        e = o[k + 1]
+        stop = l[k - 4:k + 1].min() - 0.25 if lado == 1 else h[k - 4:k + 1].max() + 0.25
+        r = lado * (e - stop)
+        if r <= 0 or r > 0.4 * a[k]:
+            continue
+        if alvo == "dol":
+            cand = [x for x in ((pdh[k], pwh[k]) if lado == 1 else (pdl[k], pwl[k])) if np.isfinite(x) and lado * (x - e) >= r]
+            if not cand:
+                continue
+            al = min(cand) if lado == 1 else max(cand)
+        else:
+            al = e + lado * (5.0 if alvo == "5r" else 2.0) * r
+        out.append((k + 1, lado, e, stop, al, f[k + 1]))
+    return out
+
+
+def rg_vela_5r(m1):
+    return _rompe_vela(m1, "5r")
+
+
+def rg_vela_2r(m1):
+    return _rompe_vela(m1, "2r")
+
+
+def rg_vela_dol(m1):
+    return _rompe_vela(m1, "dol")
+
+
+IDEIAS["rg-vela-5r"] = rg_vela_5r
+IDEIAS["rg-vela-2r"] = rg_vela_2r
+IDEIAS["rg-vela-dol"] = rg_vela_dol

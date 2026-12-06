@@ -2695,3 +2695,14 @@ Nota (2026-12-06 11:45, simulacao da avaliacao Lucid 50K com contratos inteiros 
 com risco fixo de 150 USD so entram as trades com stop <= 75 pts (63%); 200 USD -> stop <= 100 pts (80%). As trades de stop pequeno
 tem +0.23R vs +0.17R no total (observado agora, NAO registado antes: pode ser sorte). Passa a avaliacao (+3 000 antes de -2 000 EOD):
 150 USD 91% (~100 sinais, ~8 meses), 200 USD 77% (~6 meses), 250 USD 62%, 300 USD 47%. TradingView: risco fixo em USD (150 por defeito).
+
+## Stops pequenos em zona protegida e alvos na liquidez obvia (Claude, chat com o Antonio, 2026-12-06 11:55)
+Pedido do Antonio: com risco fixo de 150 USD a #716 ficou ~3 meses sem trades (stops > 75 pts desde setembro); quer stops mais pequenos
+em zonas protegidas e take profit mais curto em DOL obvios. Mesma entrada da #473 (1.o fecho de 5m fora do range Globex, 9:30-11:00,
+1 por dia); o stop passa para tras da VELA DE 5M QUE ROMPEU (o deslocamento que partiu o nivel; mediana ~37 pts vs ~61) +-1 tick;
+salta se risco > 0.4 ATR; sai 15:55 (5 min antes do fecho nos dias de fecho cedo). Tres alvos fixos (uma pergunta cada):
+- **#720 rg-vela-5r**: TP 5R (so muda o stop face a #714 -> o stop na vela aguenta?).
+- **#721 rg-vela-2r**: TP 2R (alvo curto).
+- **#722 rg-vela-dol**: TP na liquidez obvia mais proxima no sentido da trade: maximo/minimo da sessao cash de ontem (PDH/PDL) ou da
+  semana passada (PWH/PWL); salta se o DOL estiver a menos de 1R (ou nao houver). Hipotese ICT: o preco procura a liquidez acima/abaixo.
+Reportar win rate, R/trade, stop mediano, trades/semana e a MAIOR PAUSA sem trades com risco fixo de 150 USD (1 MNQ cabe ate 75 pts).
