@@ -2746,3 +2746,17 @@ Resultados (2019-2026, futuros MNQ):
 - #729 FVG de 5m depois da rutura, TP 1.5R: REPROVADA 509, -0.032R, t -0.59, win 41%, stop 32 pts; ES -0.028R.
 Leitura: com stop <= 50 pts e alvo fixo de 1-2R a vantagem desaparece (todas entre -0.03R e +0.05R); a #473 so ganha porque segura os
 dias de tendencia ate a tarde. Total de testes com stop curto/alvo curto na familia #473: 14 (#717-#729), nenhum passou.
+
+## Lucid: varios testes intraday (Claude, chat com o Antonio, 2026-12-06 13:30)
+Pedido do Antonio: "lanca multiplos testes para ser tradable na Lucid" (tudo fechado antes das 16:45 NY, stops que caibam no limite
+de perda, mais trades e meses mais estaveis). Ja sabido: reversoes (vwap #402, judas #406, rutura falsa #719) perdem no NQ; stop
+curto na rutura da noite (#717-#729) perde. Quatro testes fixos:
+- **#730 gap-fecha**: gap da abertura cash 0.15-0.6 ATR; se a 1.a vela de 5m anda no sentido de fechar o gap, entra a favor do fecho
+  as 9:35; stop atras dessa vela (<= 50 pts); alvo = fecho de ontem (>= 1R); sai 12:00. Hipotese: gaps medios do NQ tendem a fechar
+  na 1.a hora quando a abertura ja confirma (Connors/Crabel; diferente de reverter niveis de liquidez).
+- **#733 arranque-forte**: opening drive: 9:30-10:00 andou >= 0.3 ATR e fechou no quarto extremo -> entra a favor as 10:00; stop no
+  meio do range da meia hora (<= 0.25 ATR e <= 125 pts); TP 2R; sai 15:55. Hipotese: dias com arranque forte e fecho no extremo sao
+  dias de tendencia (continuacao, que e o que funciona no NQ).
+- **#731 carteira Lucid (so intraday, max 1 aberta)**: rg2l-alvo5 (#714) + rompe-manha-2l + eventos-reacao + rg2l-retoma (as pernas
+  intraday da #715). Hipotese: mais trades por semana e meses mais estaveis do que a #716 sozinha, tudo fechado as 15:55.
+- **#732 = #731 com max 2 abertas** (a Lucid deixa; o risco por trade baixa para metade na pratica).

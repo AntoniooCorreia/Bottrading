@@ -1867,3 +1867,67 @@ IDEIAS["rg-stop50-1r"] = rg_stop50_1r
 IDEIAS["rg-stop50-1.5r"] = rg_stop50_15r
 IDEIAS["rg-stop50-2r"] = rg_stop50_2r
 IDEIAS["rg-fvg5m-1.5r"] = rg_fvg5m
+
+
+# ---------------- Lucid: pernas intraday novas (#730, #733; pedido do Antonio 2026-12-06) ----------------
+def gap_fecha(m1):
+    """#730: gap da abertura cash (9:30 vs fecho das 16:00 de ontem) entre 0.15 e 0.6 ATR. Se a 1.a vela de 5m (9:30-9:35) fecha no
+    sentido de fechar o gap, entra a favor do fecho na abertura das 9:35; stop atras do extremo dessa vela (+-1 tick; salta se > 50 pts);
+    alvo = fecho de ontem (salta se < 1R); sai as 12:00."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    ontem = pd.Series(dia).map(c16.shift(1)).to_numpy()
+    f = mapa_fim(T, 720)
+    out = []
+    p930 = _primeiro(mins, dia, 570)
+    for d, k in p930.items():
+        if k + 5 >= len(c) or not np.isfinite(a[k]) or not np.isfinite(ontem[k]) or mins[k + 4] != 574:
+            continue
+        gap = o[k] - ontem[k]
+        if not (0.15 * a[k] <= abs(gap) <= 0.6 * a[k]):
+            continue
+        lado = -1 if gap > 0 else 1
+        if lado * (c[k + 4] - o[k]) <= 0:                 # a 1.a vela de 5m tem de andar no sentido do fecho
+            continue
+        e = o[k + 5]
+        stop = (h[k:k + 5].max() + 0.25) if lado == -1 else (l[k:k + 5].min() - 0.25)
+        r = lado * (e - stop)
+        if r <= 0 or r > 50 or lado * (ontem[k] - e) < r:
+            continue
+        out.append((k + 5, lado, e, stop, ontem[k], f[k + 5]))
+    return out
+
+
+def arranque_forte(m1):
+    """#733: opening drive. A 1.a meia hora (9:30-10:00) andou >= 0.3 ATR e fechou no quarto extremo do seu range -> entra a favor
+    na abertura das 10:00; stop no meio do range da meia hora (+-1 tick; salta se > 0.25 ATR ou > 125 pts); TP 2R; sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    out = []
+    for d, k in _primeiro(mins, dia, 570).items():
+        j = k + 30
+        if j >= len(c) or mins[j] != 600 or dia[j] != d or not np.isfinite(a[k]):
+            continue
+        hi, lo = h[k:j].max(), l[k:j].min()
+        mov, cl = c[j - 1] - o[k], c[j - 1]
+        if abs(mov) < 0.3 * a[k] or hi - lo <= 0:
+            continue
+        pos = (cl - lo) / (hi - lo)
+        lado = 1 if (mov > 0 and pos >= 0.75) else -1 if (mov < 0 and pos <= 0.25) else 0
+        if not lado:
+            continue
+        e = o[j]
+        stop = (hi + lo) / 2 - lado * 0.25
+        r = lado * (e - stop)
+        if r <= 0 or r > 0.25 * a[k] or r > 125:
+            continue
+        out.append((j, lado, e, stop, e + lado * 2 * r, f[j]))
+    return out
+
+
+IDEIAS["gap-fecha"] = gap_fecha
+IDEIAS["arranque-forte"] = arranque_forte
