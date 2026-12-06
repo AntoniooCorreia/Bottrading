@@ -47,12 +47,23 @@ def metricas(run: dict, tr: list) -> dict:
         "meses": len(meses), "meses_neg": round(float((meses < 0).mean() * 100), 1),
         "meses_neg_3": round(float((meses < MES_NEG_MAX).mean() * 100), 1),
         "meses_pos_3": round(float((meses >= MES_POS_MIN).mean() * 100), 1),
-        "pior_mes": round(float(meses.min()), 1), "mes_mediano": round(float(meses.median()), 1),
+        "pior_mes": round(float(meses.min()), 1), "mes_mediano": round(float(meses.median()), 1), "melhor_mes": round(float(meses.max()), 1),
+        "pct_mes": round(float(meses.mean()), 2), "meses_pos": round(float((meses > 0).mean() * 100), 1),
+        "consist": consistencia(meses),
         "dur_h": round(float(dur.median()), 1), "stop": round(float(pd.Series([x.get("risco", np.nan) for x in tr]).median()), 1),
         "es_r": es.get("meanR"), "es_t": es.get("t"), "t_run": pooled.get("t"),
         "ganho_medio": round(float(r[r > 0].mean()), 2) if (r > 0).any() else 0.0,
         "perda_media": round(float(r[r <= 0].mean()), 2) if (r <= 0).any() else 0.0,
     }
+
+
+def consistencia(meses: pd.Series) -> str:
+    """Regra fixa (pedido do Antonio, 2026-12-06): consistente = >= 70% dos meses positivos e pior mes > -5%;
+    media = >= 55% dos meses positivos; irregular = o resto."""
+    pos = (meses > 0).mean() * 100
+    if pos >= 70 and meses.min() > -5:
+        return "consistente"
+    return "media" if pos >= 55 else "irregular"
 
 
 def pontuacao(m: dict) -> float:

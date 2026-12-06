@@ -64,6 +64,9 @@
 - TRADES DE CADA TESTE NO PAINEL (pedido do Antonio, 2026-12-05): no fim de cada sessao corre
   `python bt_trades_export.py --nums "#n1,#n2" --push` com os testes novos do nq_lab/nq_intra/mix_lab: grava web/bt/nq-mix/n<num>.json
   (todas as trades, abrem em qualquer timeframe) e poe params.chart="nq-mix" no run (calendario anual/mensal + grafico no separador Testes).
+- METRICAS DE CADA TESTE (pedido do Antonio, 2026-12-06): em TODOS os testes (diario, Telegram, chat) dar win rate, profit total
+  (soma de R = % da conta sem juros compostos), % medio por ano e por mes, pior mes, melhor mes, % de meses positivos e a
+  consistencia (ranking.py consistencia(): consistente >= 70% meses positivos e pior mes > -5%; media >= 55%; irregular o resto).
 - RANKING (pedido do Antonio, 2026-12-05): no fim de cada sessao, depois do bt_trades_export, corre `python ranking.py --push`
   (pagina Ranking: Top 1/2/3 pelos objetivos dele = win rate alto, meses negativos nunca abaixo de -3%, meses positivos >= +3%,
   lucro; o que falta aos outros e o que o Top 1 precisa). Nao mudes os pesos sem o Antonio.
