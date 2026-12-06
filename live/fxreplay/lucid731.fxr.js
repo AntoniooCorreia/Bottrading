@@ -67,11 +67,11 @@ var s_vLado = 0; var s_vStop = NaN; var s_vT = NaN; var s_parado = false; var s_
 var s_eT = NaN; var s_eP = NaN; var s_sl = NaN; var s_tp = NaN; var s_q = 0; var s_pend = 0;
 var s_pendPerna = 0; var s_pendSl = NaN; var s_pendQ = 0; var s_pendTP = false; var s_prevMi = 0; var s_prevT = NaN;
 var s_ultT = NaN; var s_tick = false; var s_passo = 0;
-var s_erro = '';
+var s_erro = ''; var s_lE = NaN; var s_lSL = NaN; var s_lTP = NaN;
 const nada = (x) => x === null || x === undefined || (typeof x === 'number' && isNaN(x));   // NaN guardado pode voltar como null
 
-// Desenho como a ferramenta de posicao: assim que a trade abre, caixa vermelha (SL) e verde (TP) desde a entrada ate as 15:55
-// (fim maximo da trade). Quando fecha, uma caixa com contorno da entrada ate a saida com o resultado.
+// Desenho: no sinal, caixa vermelha (SL) e verde (TP) na vela de entrada com o texto da trade + linhas de entrada/SL/TP que seguem
+// vela a vela; quando fecha, as caixas inteiras (entrada ate a saida) e uma caixa com contorno com o resultado.
 const desenhaEntrada = (t0, tFim, ent, stp, alvo, ld, q, p) => {
   if (q < 1 && !mostrarNaoCabe) return;
   const slPts = Math.abs(ent - stp);
@@ -87,9 +87,11 @@ const desenhaEntrada = (t0, tFim, ent, stp, alvo, ld, q, p) => {
     });
   }
 };
-const desenhaSaida = (t0, t1, ent, stp, ld, q, xP) => {
+const desenhaSaida = (t0, t1, ent, stp, alvo, ld, q, xP) => {
   if (q < 1 && !mostrarNaoCabe) return;
   const rr = ld * (xP - ent) / Math.abs(ent - stp);
+  rectangle.create(t0, Math.max(ent, stp), t1, Math.min(ent, stp), { color: '#f23645', fillColor: 'rgba(242, 54, 69, 0.25)' });
+  if (!nada(alvo)) rectangle.create(t0, Math.max(ent, alvo), t1, Math.min(ent, alvo), { color: '#089981', fillColor: 'rgba(8, 153, 129, 0.25)' });
   rectangle.create(t0, Math.max(ent, xP), t1, Math.min(ent, xP), {
     color: rr >= 0 ? '#089981' : '#f23645', fillColor: 'rgba(0, 0, 0, 0)',
     text: 'Resultado ' + (rr >= 0 ? '+' : '') + rr.toFixed(2) + 'R (' + (rr >= 0 ? '+' : '') + f1(ld * (xP - ent)) + ' pts)',
@@ -139,7 +141,9 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if (r0 > 0) {
       s_ld = s_pend; s_perna = s_pendPerna; s_eT = tMs; s_eP = O; s_sl = s_pendSl;
       s_tp = s_pendTP ? O + s_pend * ALVO_R * r0 : NaN; s_q = s_pendQ;
+      s_lE = s_eP; s_lSL = s_sl; s_lTP = s_tp;   // linhas da trade aberta (precos reais)
     }
+    else { s_lE = NaN; s_lSL = NaN; s_lTP = NaN; }
     s_pend = 0;
   }
   // saidas (stop primeiro)
@@ -148,7 +152,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if ((s_ld === 1 && L <= s_sl) || (s_ld === -1 && H >= s_sl)) xP = (s_ld === 1 && O < s_sl) || (s_ld === -1 && O > s_sl) ? O : s_sl;
     else if (!nada(s_tp) && ((s_ld === 1 && H >= s_tp) || (s_ld === -1 && L <= s_tp))) xP = (s_ld === 1 && O > s_tp) || (s_ld === -1 && O < s_tp) ? O : s_tp;
     else if (miF >= limSaida || miF < 570) xP = C;
-    if (!nada(xP)) { desenhaSaida(s_eT, tMs + passo * 60000, s_eP, s_sl, s_ld, s_q, xP); s_ld = 0; }
+    if (!nada(xP)) { desenhaSaida(s_eT, tMs + passo * 60000, s_eP, s_sl, s_tp, s_ld, s_q, xP); s_ld = 0; s_lE = NaN; s_lSL = NaN; s_lTP = NaN; }
   }
   // dia: reinicia as 9:30
   if (mi >= 570 && mi < 960 && s_prevMi < 570) {
@@ -213,7 +217,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if (aL !== 0) {
       const st = aL === 1 ? s_dL - tick : s_dH + tick, risco = Math.abs(C - st);
       if (risco <= TETO_ATR * s_atr) {
-        const fimBloco = tMs + (5 - (miF % 5)) * 60000 + passo * 60000;
+        const fimBloco = tMs + passo * 60000;
         rectangle.create(tMs, aL === 1 ? C + 0.15 * risco : C - 0.15 * risco, fimBloco, C, {
           color: '#ff9800', fillColor: 'rgba(255, 152, 0, 0.35)',
           text: 'ATENCAO: ' + (aL === 1 ? 'LONG ' : 'SHORT ') + aNome + ' se a vela de 5m fechar assim | entrada ~' + C.toFixed(2) +
@@ -239,7 +243,8 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if (sinal * (ent - stp) > 0) {
       const miE = (mi + passo) % 1440;
       const alvo = sTP ? ent + sinal * ALVO_R * Math.abs(ent - stp) : NaN;
-      desenhaEntrada(tE, tE + Math.max(limSaida - miE, passo) * 60000, ent, stp, alvo, sinal, s_pendQ, sPerna);
+      desenhaEntrada(tE, tE + passo * 60000, ent, stp, alvo, sinal, s_pendQ, sPerna);
+      s_lE = ent; s_lSL = stp; s_lTP = alvo;
     }
   }
   s_prevMi = mi;
@@ -257,3 +262,9 @@ if (mostrarEstado) {
   plot(nada(s_gH) ? NaN : s_gH, { title: 'Maximo da noite', color: color.blue });
   plot(nada(s_gL) ? NaN : s_gL, { title: 'Minimo da noite', color: color.orange });
 }
+
+// Linhas da trade aberta (desde o sinal ate a saida): entrada a cinzento, stop a vermelho, take profit a verde. Sao series (plot), por
+// isso aparecem vela a vela no replay, ao contrario das caixas que o FX Replay nao desenha a frente da ultima vela.
+plot(nada(s_lE) ? NaN : s_lE, { title: 'Entrada', color: '#787b86' });
+plot(nada(s_lSL) ? NaN : s_lSL, { title: 'Stop loss', color: '#f23645' });
+plot(nada(s_lTP) ? NaN : s_lTP, { title: 'Take profit', color: '#089981' });
