@@ -2739,3 +2739,10 @@ AVISO: os tres RR (1, 1.5, 2) foram pedidos pelo Antonio; correr os tres e uma p
 - **#729 rg-fvg5m-1.5r**: direcao da #473; depois do sinal, o 1.o FVG de 5m a favor (ate as 11:30) -> limite na borda do gap ate as
   12:00, stop atras da vela 1 do FVG (salta se > 50 pts), TP 1.5R, sai 15:55. Hipotese (o setup do Antonio): entrar no recuo ao
   desequilibrio deixado pelo deslocamento da rutura da um stop pequeno e protegido.
+Resultados (2019-2026, futuros MNQ):
+- #726 stop <= 50, TP 1R: REPROVADA 437 trades (1.1/sem), +0.047R, t 1.02, win 54%, stop 34 pts, pior ano -14%; ES -0.013R.
+- #727 stop <= 50, TP 1.5R: REPROVADA 437, +0.036R, t 0.64, win 45%; ES +0.015R.
+- #728 stop <= 50, TP 2R: REPROVADA 437, +0.018R, t 0.28, win 39%; ES +0.018R.
+- #729 FVG de 5m depois da rutura, TP 1.5R: REPROVADA 509, -0.032R, t -0.59, win 41%, stop 32 pts; ES -0.028R.
+Leitura: com stop <= 50 pts e alvo fixo de 1-2R a vantagem desaparece (todas entre -0.03R e +0.05R); a #473 so ganha porque segura os
+dias de tendencia ate a tarde. Total de testes com stop curto/alvo curto na familia #473: 14 (#717-#729), nenhum passou.

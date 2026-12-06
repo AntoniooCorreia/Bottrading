@@ -17,6 +17,10 @@
   #473/#474 (reportar SEMPRE win rate e R/trade); pernas de reversao intraday com win rate alto; filtros com fundamento que cortem
   falsas ruturas; pernas intraday que fechem antes das 16:00 (conta Lucid). Cada carteira que passe: robustez completa (t semanal,
   sem 2020, 1.a vs 2.a metade, custos x2, regime de alta vs baixa, stops em MNQ) e trades no painel (bt_trades_export.py --push).
+- PEDIDO DO ANTONIO (2026-12-06) PARA AS PROXIMAS NOITES: estrategia positiva para prop firms com STOP <= 50 pts e RR 1:1 a 1:2,
+  trades curtas. Ja falhou na familia #473 (14 testes, #717-#729: stop na vela, reteste, max 30 min, FVG 5m, stop <= 50 com 1/1.5/2R).
+  Procurar FORA da rutura Globex: outros momentos (abertura de Londres 3:00 NY, 14:00-16:00 NY, dados das 8:30 e 10:00), reversao a
+  media intraday com stop fixo de 0.1 ATR, niveis do dia anterior. Cada ideia com fundamento proprio; reportar win rate e R/trade.
 - A sessao de sabado das 04:33 faz o resumo da noite: python sync.py --log fim "Noite de testes <data>: N testes, X passaram" com um
   -b por teste que passou, -b "Melhor win rate com lucro" e -b "Proximo passo" (vai para o Telegram).
 - DESCRICAO DE CADA DEMO (pedido do Antonio, 2026-12-05): paper_account.descricao diz em portugues simples o que a conta corre
