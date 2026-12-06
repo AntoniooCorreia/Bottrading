@@ -16,7 +16,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPOSE = ["docker", "compose", "-f", "deploy/docker-compose.nas.yml"]
 URL = "https://ctyndeyumrvcwlxzdgnz.supabase.co"
 PUBLISHABLE = "sb_publishable_hMd_xtAGBa1zcJY30QRNIA_LupFPdfp"
-FEITO = os.path.join(RAIZ, "data", "live", "vigia_ultimo_cmd.txt")
+FEITO = os.path.join(os.path.expanduser("~"), ".vigia_ultimo_cmd")   # fora de data/live (essa pasta e do contentor, dono root)
 COMANDOS = {
     "atualizar": [COMPOSE + ["up", "-d", "--build"]],
     "reiniciar": [COMPOSE + ["restart"]],
@@ -88,8 +88,10 @@ def main():
                 estado["ultimo_cmd"] = {"id": cmd["id"], "cmd": nome, "resultado": saidas}
             else:
                 estado["ultimo_cmd"] = {"id": cmd["id"], "cmd": nome, "resultado": "recusado: nao esta na lista"}
-            os.makedirs(os.path.dirname(FEITO), exist_ok=True)
-            open(FEITO, "w").write(str(cmd["id"]))
+            try:
+                open(FEITO, "w").write(str(cmd["id"]))
+            except OSError as e:
+                estado["erros"].append(f"nao gravou o id do comando: {e}")
     # 3) estado da maquina
     estado["commit"] = sh(["git", "log", "-1", "--format=%h %cd %s", "--date=iso"])[1]
     estado["contentor"] = sh(COMPOSE + ["ps", "--format", "{{.Name}} {{.State}} {{.Status}}"])[1]
@@ -100,4 +102,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:   # mesmo com erro, o Claude tem de ver o que se passa
+        gravar({"hora": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()) + " UTC", "erros": [f"vigia falhou: {e!r}"]})
+        raise
