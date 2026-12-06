@@ -2653,3 +2653,7 @@ Pedido do Antonio: "quero que o fim do quadrado verde seja o take profit". TP fi
   medio das que ganham e ~1.9R), mantendo mais do lucro que o 2R.
 - **#713 rg2l-parc2**: #473 com METADE fechada no TP de 2R e stop do resto na entrada (o resto sai as 15:55). Hipotese: o quadrado verde
   e o TP de metade da posicao; segura parte do lucro nos dias como 13-11 sem cortar os dias de tendencia. Nota: metade = 2 MNQ.
+Resultados (2019-2026, futuros MNQ; base #710 = #473 com fecho 5 min antes: +0.184R, t 3.53, win 39%, pior ano -5.8%):
+- #712 TP 3R: REPROVADA 1144 trades, +0.119R, t 2.76, win 40%, pior ano -8.3% (135 no alvo); ES +0.043R.
+- #713 metade no TP 2R + resto BE: PASSA 1144 trades, +0.133R, t 3.12, win 42%, pior ano -10.2% (2019); ES +0.060R.
+Leitura: qualquer TP tira lucro a #473 (2R -55%, 3R -35%, metade a 2R -28%); a metade a 2R e a unica que ainda passa.
