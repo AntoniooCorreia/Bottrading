@@ -1421,3 +1421,78 @@ def rg2l_globex_tarde(m1):
 
 
 IDEIAS.update({"rg2l-globex-tarde": rg2l_globex_tarde})
+
+
+# ---------------- Domingo a noite / Asia (#704-#705, pedido do Antonio 2026-12-06) ----------------
+def _domingos(m1, T):
+    """Indice da 1.a vela de cada reabertura de domingo (dow 6, >= 18:00 NY) e o indice da saida (1.a vela de segunda >= 01:55 NY)."""
+    mins, dow, dia = T["mins"], T["dow"], T["dia"]
+    n = len(mins)
+    k = np.nonzero((dow == 6) & (mins >= 1080))[0]
+    if not len(k):
+        return []
+    ini = k[np.r_[True, dia[k][1:] != dia[k][:-1]]]
+    out = []
+    for i0 in ini:
+        j = i0
+        while j < n and not (dia[j] != dia[i0] and mins[j] >= 115):
+            j += 1
+        out.append((int(i0), int(min(j, n))))
+    return out
+
+
+def domingo_gap(m1):
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    out = []
+    for i0, fim in _domingos(m1, T):
+        if i0 == 0 or not np.isfinite(a[i0]):
+            continue
+        sexta = c[i0 - 1]
+        gap = o[i0] - sexta
+        if abs(gap) < 0.10 * a[i0]:
+            continue
+        i = i0 + 5
+        if i >= fim:
+            continue
+        lado = -1 if gap > 0 else 1
+        if lado * (sexta - o[i]) <= 0:          # gap ja fechado ate as 18:05
+            continue
+        out.append((i, lado, o[i], o[i] - lado * 0.15 * a[i0], sexta, fim))
+    return out
+
+
+def domingo_asia_rompe(m1):
+    T, o, h, l, c = _base(m1)
+    mins = T["mins"]
+    a = _atr_d(m1, T)
+    out = []
+    for i0, fim in _domingos(m1, T):
+        if not np.isfinite(a[i0]):
+            continue
+        k = i0
+        hi = lo = None
+        while k < fim and mins[k] >= 1080 and mins[k] < 1140:
+            hi = h[k] if hi is None else max(hi, h[k]); lo = l[k] if lo is None else min(lo, l[k]); k += 1
+        if hi is None:
+            continue
+        dh, dl = hi, lo
+        while k + 1 < fim and mins[k] >= 1140 and mins[k] < 1260:
+            dh, dl = max(dh, h[k]), min(dl, l[k])
+            if (mins[k] + 1) % 5 == 0:
+                if c[k] > hi:
+                    stop = dl - 0.25
+                    if o[k + 1] - stop <= 0.4 * a[i0]:
+                        out.append((k + 1, 1, o[k + 1], stop, NAN, fim))
+                    break
+                if c[k] < lo:
+                    stop = dh + 0.25
+                    if stop - o[k + 1] <= 0.4 * a[i0]:
+                        out.append((k + 1, -1, o[k + 1], stop, NAN, fim))
+                    break
+            k += 1
+    return out
+
+
+IDEIAS["domingo-gap"] = domingo_gap
+IDEIAS["domingo-asia-rompe"] = domingo_asia_rompe

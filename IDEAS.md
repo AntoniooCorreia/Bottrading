@@ -2590,3 +2590,16 @@ pior mes -8.8%, queda -19.6%):
   backtest: a perna tom-curto decide o ultimo dia util do mes pelo calendario (o original so o sabia com velas do dia seguinte e a
   Dukascopy tem velas paradas ao fim de semana: ex. 31-08-2025, domingo, contava como ultimo dia). tests/test_nas_live.py: igual ao
   mix_lab com essa troca e sem lookahead em 7 cortes.
+
+## Domingo a noite: sessao da Asia (Claude, chat com o Antonio, 2026-12-06 10:40)
+Pedido do Antonio: "quero que funcione tambem aos domingos na Asia". A #511 nao abre trades ao domingo (a reabertura das 18:00 NY de
+domingo = 23:00 Lisboa so entra no range Globex de segunda). Duas pernas novas so de domingo, parametros fixos, sem grelha:
+- **#704 domingo-gap**: o fim de semana acumula noticias e o NQ reabre com um salto (gap) face ao fecho de sexta; na reabertura
+  a liquidez e fina e boa parte do salto costuma ser devolvida nas primeiras horas (fade do gap de fim de semana). Regras: gap =
+  abertura de domingo 18:00 NY - ultimo fecho de sexta. Se |gap| >= 0.10 ATR diario: as 18:05 (abertura da 6.a vela de 1m), se o
+  preco ainda nao fechou o gap, entra CONTRA o gap; alvo = fecho de sexta; stop = 0.15 ATR; sai a 01:55 NY de segunda (antes de Londres).
+- **#705 domingo-asia-rompe**: a #473 aplicada a Asia: range da 1.a hora de domingo (18:00-19:00 NY); entre 19:00 e 21:00 o 1.o fecho
+  de 5m acima (long) ou abaixo (short); stop no extremo oposto desde as 18:00 +-1 tick; salta se o risco > 0.4 ATR; sai a 01:55 NY.
+  Hipotese: a abertura de Toquio/Hong Kong traz o 1.o volume real da semana e a rutura do range de reabertura segue.
+- **#706 = #511 + as pernas #704/#705 que PASSAREM o criterio** (max 3, mesmo teto). Se nenhuma passar, nao corre.
+Criterio oficial (>= 100 trades, meanR > 0, t >= 3, ES >= 0). ~400 domingos em 2019-2026: poucas trades, t >= 3 e dificil.
