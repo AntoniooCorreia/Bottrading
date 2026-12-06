@@ -2781,3 +2781,15 @@ Resultados (2019-2026, futuros MNQ; base #731: win 41%, +0.136R, t 3.42, +26.8%/
 - #735 TP 0.75R: REPROVADA 1597, win 57.5%, +0.008R, t 0.42, +1.7%/ano, pior ano -18.6%; ES -0.048R.
 - #736 metade a 0.5R + resto BE: REPROVADA 1596, win 64.7%, +0.011R, t 0.55, +2.3%/ano, pior ano -18.8%; ES -0.023R.
 Leitura: a win rate de 65% aparece, mas o lucro desaparece; a vantagem da #731 esta nas trades que andam muito (dias de tendencia).
+
+## #731 com win = trade fechada a >= +1R (Claude, chat com o Antonio, 2026-12-06 14:25)
+Regra nova do Antonio: "win so conta trades fechadas com pelo menos 1:1". Com essa contagem a #731 tem 23% de win (#715 21%).
+Para 65% de trades >= +1R com stop de 1R a estrategia teria de dar >= +0.3R por trade (o dobro da #731): aviso desde ja que nada
+no historico do NQ chega perto. Ronda 1 (4 testes, alvo fixo 1R = cada win e um TP batido; mesmas 4 pernas, max 1 aberta):
+- **#737 #731 com TP 1R** (base desta contagem).
+- **#738 #737 so em dias de noite comprimida** (range Globex de hoje < mediana dos 20 dias anteriores). Fundamento: compressao
+  de volatilidade -> expansao; a rutura de um range pequeno tem mais espaco para andar 1R.
+- **#739 #737 so a favor do gap** (abertura das 9:30 do lado da trade face ao fecho de ontem). Fundamento: dias de gap com rutura
+  no mesmo sentido sao dias de tendencia (sem fecho do gap contra a trade).
+- **#740 #737 so a favor do regime** (long com NQ acima da media de 200 dias ontem, short abaixo). Fundamento: a rutura a favor da
+  tendencia maior segue mais vezes.

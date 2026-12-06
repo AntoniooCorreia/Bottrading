@@ -1953,3 +1953,44 @@ for _nome, _fn in (("rg2l-alvo5", rg2l_alvo5), ("rompe-manha-2l", rompe_manha_2l
     IDEIAS[_nome + "-tp05"] = _com_alvo(_fn, 0.5)
     IDEIAS[_nome + "-tp075"] = _com_alvo(_fn, 0.75)
     IDEIAS[_nome + "-parc05"] = _com_parcial(_fn, 0.5)
+
+
+# ---------------- #737-#740: #731 com alvo 1R (win = trade fechada a >= +1R) + 1 filtro (pedido do Antonio 2026-12-06) ----------------
+def _tp1_filtro(fn, tipo):
+    """Mesmas entradas/stops da perna, alvo fixo 1R, e so os sinais que passam o filtro do dia (so informacao anterior a entrada).
+    tipo: '' (sem filtro), 'comp' (range Globex de hoje < mediana dos 20 dias anteriores), 'gap' (abertura das 9:30 do lado
+    da trade face ao fecho das 16:00 de ontem), 'reg' (longs so com NQ acima da media de 200 dias ontem, shorts so abaixo)."""
+    base = _com_alvo(fn, 1.0)
+
+    def f(m1):
+        sig = base(m1)
+        if not tipo:
+            return sig
+        T, o, h, l, c = _base(m1)
+        dia, tday = T["dia"], T["tday"]
+        if tipo == "comp":
+            gh, gl = _globex(m1, T)
+            rg = pd.Series(gh - gl, index=tday).groupby(level=0).first()
+            med = rg.shift(1).rolling(20, min_periods=20).median()
+            ok = (rg < med)
+            okv = pd.Series(tday).map(ok).fillna(False).astype(bool).to_numpy()
+            return [s for s in sig if okv[s[0]]]
+        if tipo == "gap":
+            c16 = _c16(m1, T)
+            ontem = c16.shift(1)
+            p930 = _primeiro(T["mins"], dia, 570)
+            sinal = {d: np.sign(o[i] - ontem.get(d, np.nan)) for d, i in p930.items() if np.isfinite(ontem.get(d, np.nan))}
+            return [s for s in sig if sinal.get(dia[s[0]], 0) == s[1]]
+        if tipo == "reg":
+            up = _reg_ontem_set(m1, T)
+            c16 = _c16(m1, T)
+            tem = set(c16.index[c16.rolling(200).mean().shift(1).notna().to_numpy()])
+            return [s for s in sig if dia[s[0]] in tem and ((s[1] == 1) == (dia[s[0]] in up))]
+        raise ValueError(tipo)
+    return f
+
+
+for _nome, _fn in (("rg2l-alvo5", rg2l_alvo5), ("rompe-manha-2l", rompe_manha_2l), ("eventos-reacao", eventos_reacao),
+                   ("rg2l-retoma", rg2l_retoma)):
+    for _t in ("", "comp", "gap", "reg"):
+        IDEIAS[_nome + "-tp1" + ("-" + _t if _t else "")] = _tp1_filtro(_fn, _t)
