@@ -2837,3 +2837,13 @@ Risco por trade = 10% da perda maxima (regra fixa usada desde a #716). AVISO: #7
   do NQ em dolares por contrato, por isso cabem mais trades; o ES ja confirmava a #745 (+0.030R). NOTA: o Antonio disse que nao quer ES;
   fica so como medida.
 Reportar por conta: % de avaliacoes passadas (inicios em 2019-2025 e so 2025-2026), semanas ate passar, trades por semana em 2025-26.
+Resultados (lucid_sim.py; avaliacoes a comecar em cada 2.a trade; "2025-2026 100%" so conta as que ja acabaram = enviesado para cima):
+- #746 50K NQ, 200 USD (stop <= 100): entram 73% dos sinais (2.8/sem) em 2019-26, 43% (1.6/sem) em 2025-26, 15% (0.5/sem) desde set-2026;
+  passa 80% (inicios 2019-2025), ~24 semanas, ~69 trades.
+- #747 100K NQ, 300 USD (stop <= 150): 89% / 68% (2.5/sem) / 34% (1.2/sem); passa 86%, ~30 semanas.
+- #748 150K NQ, 450 USD (stop <= 225): 98% / 91% (3.4/sem) / 74% (2.7/sem, win 51%); passa 81%, ~26 semanas, ~98 trades, ~890 USD/mes em 2025-26.
+- #748b 150K com perda maxima 3 600 (uma fonte diz que a Lucid baixou a do 150K), 360 USD (stop <= 180): 93% / 78% / 43% (1.5/sem); passa 84%, ~41 semanas.
+- #749 50K MES, 200 USD (stop ES <= 40): 95% / 91% / 81% (3.3/sem), mas a #745 no ES vale pouco (+0.040R 2019-26): passa so 36%.
+Leitura: o problema das poucas trades e o tamanho minimo do contrato (1 MNQ) face a volatilidade de 2025-26, nao a estrategia. A conta
+150K (perda maxima 4 500) volta a dar ~3 trades/semana com a mesma #745 e a mesma probabilidade de passar. Falta confirmar a perda
+maxima atual do 150K na Lucid (4 500 ou 3 600).
