@@ -67,6 +67,9 @@
 - METRICAS DE CADA TESTE (pedido do Antonio, 2026-12-06): em TODOS os testes (diario, Telegram, chat) dar win rate, profit total
   (soma de R = % da conta sem juros compostos), % medio por ano e por mes, pior mes, melhor mes, % de meses positivos e a
   consistencia (ranking.py consistencia(): consistente >= 70% meses positivos e pior mes > -5%; media >= 55%; irregular o resto).
+- TELEGRAM COM AS METRICAS (pedido do Antonio, 2026-12-06): depois do bt_trades_export, `python relatorio.py --nums "#n1,#n2"
+  --titulo "..."` envia uma mensagem por teste com win rate, total, %/ano, %/mes, pior/melhor mes, meses positivos, consistencia,
+  stop mediano e se cabe na Lucid. Usar SEMPRE em vez de um --log teste curto.
 - RANKING (pedido do Antonio, 2026-12-05): no fim de cada sessao, depois do bt_trades_export, corre `python ranking.py --push`
   (pagina Ranking: Top 1/2/3 pelos objetivos dele = win rate alto, meses negativos nunca abaixo de -3%, meses positivos >= +3%,
   lucro; o que falta aos outros e o que o Top 1 precisa). Nao mudes os pesos sem o Antonio.

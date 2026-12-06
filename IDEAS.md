@@ -2760,3 +2760,9 @@ curto na rutura da noite (#717-#729) perde. Quatro testes fixos:
 - **#731 carteira Lucid (so intraday, max 1 aberta)**: rg2l-alvo5 (#714) + rompe-manha-2l + eventos-reacao + rg2l-retoma (as pernas
   intraday da #715). Hipotese: mais trades por semana e meses mais estaveis do que a #716 sozinha, tudo fechado as 15:55.
 - **#732 = #731 com max 2 abertas** (a Lucid deixa; o risco por trade baixa para metade na pratica).
+Resultados (2019-2026, futuros MNQ):
+- #730 gap-fecha: REPROVADA 307, +0.023R, t 0.24, win 34%, stop 27 pts; ES -0.043R.
+- #733 arranque-forte: REPROVADA 242 (0.6/sem), +0.137R, t 1.53, win 41%, stop 51 pts; ES -0.071R (nao confirma).
+- #731 carteira Lucid max 1: PASSA 1580 (3.9/sem), +0.136R, t 3.42, win 41%, +26.8%/ano, pior ano -0.7%, pior mes -10%; ES +0.032R.
+- #732 carteira Lucid max 2: PASSA 1662, +0.141R, t 3.64, win 41%, +29.2%/ano, pior ano +3.1%, pior mes -10%; ES +0.033R.
+Leitura: as pernas intraday da #715 juntas dao mais trades e um pouco mais de lucro que a #716 sozinha (+24.5%/ano), tudo fechado as 15:55.
