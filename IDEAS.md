@@ -2624,3 +2624,9 @@ e captura-se com CONDICOES na sessao de NY. Gap valido: |gap| >= 0.10 ATR diario
   domingo 18:00, entra no sentido de o fechar; stop no extremo da semana (desde domingo 18:00) +-1 tick, salta se risco > 0.4 ATR;
   alvo = fecho de sexta; sai sexta 15:55 (fica a semana; NAO serve a Lucid). Condicao = gap ainda aberto na abertura de NY.
 - **#709 = #511 + as que PASSAREM** (max 3, mesmo teto). Se nenhuma passar, nao corre.
+Resultados NWOG (2019-2026, futuros MNQ). Descritivo: 126 NWOG >= 0.10 ATR em ~400 semanas; 41% fechados antes de segunda 9:30 e 82%
+fechados ate ao fim da semana (o iman existe), mas:
+- #707 nwog-rompe: REPROVADA 41 trades, -0.182R, t -1.08, win 41%, stop 75 pts (21 stops, 12 alvos, 8 por tempo); ES -0.257R.
+- #708 nwog-semana: REPROVADA 44 trades, -0.150R, t -0.50, win 25%, stop 44 pts (33 stops, 11 alvos); ES -0.177R.
+- #709 nao corre. Leitura: o gap fecha quase sempre, mas so depois de ir buscar o stop (o preco primeiro afasta-se do NWOG); e ha poucos
+  NWOG grandes (0.3/semana): mesmo uma regra boa nunca chegaria as 100 trades.
