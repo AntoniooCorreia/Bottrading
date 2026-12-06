@@ -2706,3 +2706,9 @@ salta se risco > 0.4 ATR; sai 15:55 (5 min antes do fecho nos dias de fecho cedo
 - **#722 rg-vela-dol**: TP na liquidez obvia mais proxima no sentido da trade: maximo/minimo da sessao cash de ontem (PDH/PDL) ou da
   semana passada (PWH/PWL); salta se o DOL estiver a menos de 1R (ou nao houver). Hipotese ICT: o preco procura a liquidez acima/abaixo.
 Reportar win rate, R/trade, stop mediano, trades/semana e a MAIOR PAUSA sem trades com risco fixo de 150 USD (1 MNQ cabe ate 75 pts).
+Resultados (2019-2026, futuros MNQ; base #714: +0.175R, t 3.54, win 40%, stop 62 pts):
+- #720 stop na vela + TP 5R: REPROVADA 1476 trades, +0.082R, t 1.55, win 27%, stop 37 pts (72% saem no stop); ES +0.041R.
+- #721 stop na vela + TP 2R: REPROVADA 1476, -0.027R, t -0.74, win 35%, pior ano -38%; ES -0.015R.
+- #722 stop na vela + TP no DOL: REPROVADA 516, -0.034R, t -0.42, win 28.5%; ES -0.062R.
+Leitura: o stop atras da vela de rutura fica dentro do ruido normal da abertura de NY e e varrido 7 em cada 10 vezes; o stop no
+extremo do dia (o verdadeiro nivel protegido) e o que da a vantagem a #473. Stops mais pequenos = win rate MAIS BAIXA, nao mais alta.
