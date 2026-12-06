@@ -2723,3 +2723,8 @@ Mudanca ao motor: simular(be=) move o stop para a entrada quando o preco chega a
   tras); salta se < 1R.
 - **#725 rg2l-alvo5-be1**: #714 (stop no extremo do dia, TP 5R) com stop para a entrada quando chega a +1R. Hipotese: corta perdas
   das ruturas que andam e voltam (bom para o limite de perda das prop firms); custa algumas trades que voltavam a andar.
+Resultados (2019-2026, futuros MNQ; base #714: +0.175R, t 3.54, win 40%, 602 de 1144 no stop cheio):
+- #723 reteste + stop 0.1 ATR + TP 5R: REPROVADA 1241, +0.025R, t 0.42, win 22%, stop 28 pts (77% no stop); ES -0.013R.
+- #724 reteste + TP no topo: REPROVADA 499, -0.105R, t -1.62, win 33.5%; ES -0.180R.
+- #725 #714 + breakeven a +1R: PASSA 1144, +0.151R, t 3.43, pior ano -0.2%; perdas cheias (-1R) 473 em vez de 602 (-21%), 243 saem a 0;
+  win (R>0) 32% porque os BE contam como nao-ganhos; ES +0.052R. Bom para o limite de perda das prop firms: menos -1R seguidos.
