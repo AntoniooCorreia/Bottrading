@@ -52,18 +52,16 @@ const nyInfo = (msUTC) => {
 const ms = (t) => (t < 1e12 ? t * 1000 : t);
 const f1 = (x) => (Math.round(x * 10) / 10).toString();
 
-// ---- estado (persiste entre velas) ----
-var S = null;
-if (S === null) {
-  S = {
-    trs: [0].slice(1), atr: NaN, sesH: NaN, sesL: NaN, cAnt: NaN, cUlt: NaN, gH: NaN, gL: NaN, o830: NaN, o1400: NaN,
-    dH: NaN, dL: NaN, mH: NaN, mL: NaN, feitoG: false, feitoM: false, feitoR: false, manhaOK: true,
-    vLado: 0, vStop: NaN, vT: NaN, parado: false,
-    ld: 0, perna: 0, eT: NaN, eP: NaN, sl: NaN, tp: NaN, q: 0,
-    pend: 0, pendPerna: 0, pendSl: NaN, pendQ: 0, pendTP: false,
-    prevMi: 0, prevT: NaN, ultT: NaN, passo: 0,
-  };
-}
+// ---- estado (persiste entre velas): uma variavel `var` simples por campo (o FXR guarda numeros, texto e listas) ----
+var s_trs = [0].slice(1); var s_atr = NaN; var s_sesH = NaN; var s_sesL = NaN; var s_cAnt = NaN; var s_cUlt = NaN;
+var s_gH = NaN; var s_gL = NaN; var s_o830 = NaN; var s_o1400 = NaN; var s_dH = NaN; var s_dL = NaN;
+var s_mH = NaN; var s_mL = NaN; var s_feitoG = false; var s_feitoM = false; var s_feitoR = false; var s_manhaOK = true;
+var s_vLado = 0; var s_vStop = NaN; var s_vT = NaN; var s_parado = false; var s_ld = 0; var s_perna = 0;
+var s_eT = NaN; var s_eP = NaN; var s_sl = NaN; var s_tp = NaN; var s_q = 0; var s_pend = 0;
+var s_pendPerna = 0; var s_pendSl = NaN; var s_pendQ = 0; var s_pendTP = false; var s_prevMi = 0; var s_prevT = NaN;
+var s_ultT = NaN; var s_passo = 0;
+var s_erro = '';
+const nada = (x) => x === null || x === undefined || (typeof x === 'number' && isNaN(x));   // NaN guardado pode voltar como null
 
 const desenha = (t0, t1, ent, stp, alvo, ld, q, xP, p) => {
   if (q < 1 && !mostrarNaoCabe) return;
@@ -71,116 +69,123 @@ const desenha = (t0, t1, ent, stp, alvo, ld, q, xP, p) => {
   const rr = ld * (xP - ent) / slPts;
   const txt = (ld === 1 ? 'LONG ' : 'SHORT ') + NOMES[p] + ' ' + ent.toFixed(2) + ' | ' +
     (q >= 1 ? q + ' contr. risco ' + Math.round(q * slPts * usdPonto) + ' USD' : 'nao cabe em ' + riscoUSD + ' USD') +
-    ' | SL ' + f1(slPts) + ' pts' + (isNaN(alvo) ? ' sem TP (15:55)' : ' TP ' + f1(Math.abs(alvo - ent)) + ' pts RR 1:' + f1(Math.abs(alvo - ent) / slPts)) +
+    ' | SL ' + f1(slPts) + ' pts' + (nada(alvo) ? ' sem TP (15:55)' : ' TP ' + f1(Math.abs(alvo - ent)) + ' pts RR 1:' + f1(Math.abs(alvo - ent) / slPts)) +
     ' | ' + (rr >= 0 ? '+' : '') + rr.toFixed(2) + 'R (' + (rr >= 0 ? '+' : '') + f1(ld * (xP - ent)) + ' pts)';
   rectangle.create(t0, Math.max(ent, stp), t1, Math.min(ent, stp), {
     color: 'rgba(120, 123, 134, 0.0)', fillColor: 'rgba(120, 123, 134, 0.45)', text: txt,
   });
-  if (!isNaN(alvo)) {
+  if (!nada(alvo)) {
     rectangle.create(t0, Math.max(ent, alvo), t1, Math.min(ent, alvo), {
       color: 'rgba(76, 175, 80, 0.0)', fillColor: 'rgba(76, 175, 80, 0.25)',
     });
   }
 };
 
+if (barIndex >= 2) try {
 // Processa so velas FECHADAS: quando aparece uma vela nova, corre as regras na anterior (indice 1). Assim o replay/tempo real,
 // em que a vela 0 ainda se esta a formar, decide igual ao backtest.
 const t0 = ms(time(0));
-let novaVela = t0 !== S.ultT;
-S.ultT = t0;
+let novaVela = t0 !== s_ultT;
+s_ultT = t0;
 const T = time(1), O = open(1), H = high(1), L = low(1), C = close(1);
 const tMs = ms(T);
 const barMin = Math.round((t0 - tMs) / 60000);
-if (barMin === 1 || barMin === 5) S.passo = barMin;
-const passo = S.passo || 0;
+if (barMin === 1 || barMin === 5) s_passo = barMin;
+const passo = s_passo || 0;
 
-if (novaVela && !isNaN(tMs) && tMs !== S.prevT && (passo === 1 || passo === 5)) {
+if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
   const ny = nyInfo(tMs);
   const mi = ny.mi, miF = (mi + (passo || 1)) % 1440, hoje = ny.dia;
   const noite = mi >= 1080 || mi < 570;
-  const nova = mi >= 1080 && (S.prevMi < 1080 || (!isNaN(S.prevT) && tMs - S.prevT > 3600000));
-  if (nova && !isNaN(S.sesH)) {
-    const tr = isNaN(S.cAnt) ? S.sesH - S.sesL : Math.max(S.sesH - S.sesL, Math.abs(S.sesH - S.cAnt), Math.abs(S.sesL - S.cAnt));
-    S.trs.push(tr); if (S.trs.length > 14) S.trs.shift();
-    S.atr = S.trs.length === 14 ? S.trs.reduce((a, b) => a + b, 0) / 14 : NaN;
-    S.cAnt = S.cUlt;
+  const nova = mi >= 1080 && (s_prevMi < 1080 || (!nada(s_prevT) && tMs - s_prevT > 3600000));
+  if (nova && !nada(s_sesH)) {
+    const tr = nada(s_cAnt) ? s_sesH - s_sesL : Math.max(s_sesH - s_sesL, Math.abs(s_sesH - s_cAnt), Math.abs(s_sesL - s_cAnt));
+    s_trs.push(tr); if (s_trs.length > 14) s_trs.shift();
+    s_atr = s_trs.length === 14 ? s_trs.reduce((a, b) => a + b, 0) / 14 : NaN;
+    s_cAnt = s_cUlt;
   }
-  if (nova || isNaN(S.sesH)) { S.sesH = H; S.sesL = L; } else { S.sesH = Math.max(S.sesH, H); S.sesL = Math.min(S.sesL, L); }
-  S.cUlt = C;
-  if (nova) { S.gH = H; S.gL = L; S.o830 = NaN; S.o1400 = NaN; }
-  else if (noite && !isNaN(S.gH)) { S.gH = Math.max(S.gH, H); S.gL = Math.min(S.gL, L); }
-  if (mi === 510) S.o830 = O;
-  if (mi === 840) S.o1400 = O;
+  if (nova || nada(s_sesH)) { s_sesH = H; s_sesL = L; } else { s_sesH = Math.max(s_sesH, H); s_sesL = Math.min(s_sesL, L); }
+  s_cUlt = C;
+  if (nova) { s_gH = H; s_gL = L; s_o830 = NaN; s_o1400 = NaN; }
+  else if (noite && !nada(s_gH)) { s_gH = Math.max(s_gH, H); s_gL = Math.min(s_gL, L); }
+  if (mi === 510) s_o830 = O;
+  if (mi === 840) s_o1400 = O;
   const fecho = CEDO13.includes(hoje) ? 780 : CEDO0915.includes(hoje) ? 555 : 9999;
   const limSaida = Math.min(955, fecho - 5);
 
   // entrada pendente: abre na abertura desta vela
-  if (S.pend !== 0) {
-    if (S.pendPerna === 3) S.pendSl = O - S.pend * 0.5 * S.atr;
-    const r0 = S.pend * (O - S.pendSl);
+  if (s_pend !== 0) {
+    if (s_pendPerna === 3) s_pendSl = O - s_pend * 0.5 * s_atr;
+    const r0 = s_pend * (O - s_pendSl);
     if (r0 > 0) {
-      S.ld = S.pend; S.perna = S.pendPerna; S.eT = tMs; S.eP = O; S.sl = S.pendSl;
-      S.tp = S.pendTP ? O + S.pend * ALVO_R * r0 : NaN; S.q = S.pendQ;
+      s_ld = s_pend; s_perna = s_pendPerna; s_eT = tMs; s_eP = O; s_sl = s_pendSl;
+      s_tp = s_pendTP ? O + s_pend * ALVO_R * r0 : NaN; s_q = s_pendQ;
     }
-    S.pend = 0;
+    s_pend = 0;
   }
   // saidas (stop primeiro)
-  if (S.ld !== 0) {
+  if (s_ld !== 0) {
     let xP = NaN;
-    if ((S.ld === 1 && L <= S.sl) || (S.ld === -1 && H >= S.sl)) xP = (S.ld === 1 && O < S.sl) || (S.ld === -1 && O > S.sl) ? O : S.sl;
-    else if (!isNaN(S.tp) && ((S.ld === 1 && H >= S.tp) || (S.ld === -1 && L <= S.tp))) xP = (S.ld === 1 && O > S.tp) || (S.ld === -1 && O < S.tp) ? O : S.tp;
+    if ((s_ld === 1 && L <= s_sl) || (s_ld === -1 && H >= s_sl)) xP = (s_ld === 1 && O < s_sl) || (s_ld === -1 && O > s_sl) ? O : s_sl;
+    else if (!nada(s_tp) && ((s_ld === 1 && H >= s_tp) || (s_ld === -1 && L <= s_tp))) xP = (s_ld === 1 && O > s_tp) || (s_ld === -1 && O < s_tp) ? O : s_tp;
     else if (miF >= limSaida || miF < 570) xP = C;
-    if (!isNaN(xP)) { desenha(S.eT, tMs, S.eP, S.sl, S.tp, S.ld, S.q, xP, S.perna); S.ld = 0; }
+    if (!nada(xP)) { desenha(s_eT, tMs, s_eP, s_sl, s_tp, s_ld, s_q, xP, s_perna); s_ld = 0; }
   }
   // dia: reinicia as 9:30
-  if (mi >= 570 && mi < 960 && S.prevMi < 570) {
-    S.dH = H; S.dL = L; S.mH = H; S.mL = L; S.feitoG = false; S.feitoM = false; S.feitoR = false; S.manhaOK = true;
-    S.vLado = 0; S.vStop = NaN; S.vT = NaN; S.parado = false;
+  if (mi >= 570 && mi < 960 && s_prevMi < 570) {
+    s_dH = H; s_dL = L; s_mH = H; s_mL = L; s_feitoG = false; s_feitoM = false; s_feitoR = false; s_manhaOK = true;
+    s_vLado = 0; s_vStop = NaN; s_vT = NaN; s_parado = false;
   } else if (mi >= 570 && mi < 960) {
-    S.dH = Math.max(S.dH, H); S.dL = Math.min(S.dL, L);
-    if (mi < 660) { S.mH = Math.max(S.mH, H); S.mL = Math.min(S.mL, L); }
+    s_dH = Math.max(s_dH, H); s_dL = Math.min(s_dL, L);
+    if (mi < 660) { s_mH = Math.max(s_mH, H); s_mL = Math.min(s_mL, L); }
   }
   const fim5 = miF % 5 === 0;
   let sinal = 0, sPerna = 0, sStop = NaN, sTP = false;
-  const temAtr = !isNaN(S.atr);
+  const temAtr = !nada(s_atr);
   // G) rutura Globex 9:30-11:00
-  if (mi >= 570 && mi < 660 && fim5 && !isNaN(S.gH) && (C > S.gH || C < S.gL)) S.manhaOK = false;
-  if (mi >= 570 && mi < 660 && fim5 && !isNaN(S.gH) && temAtr && !S.feitoG) {
-    if (C > S.gH) {
-      S.feitoG = true; const st = S.dL - tick;
-      if (C - st <= TETO_ATR * S.atr) { S.vLado = 1; S.vStop = st; S.vT = tMs + (passo || 1) * 60000; sinal = 1; sPerna = 1; sStop = st; sTP = true; }
-    } else if (C < S.gL) {
-      S.feitoG = true; const st = S.dH + tick;
-      if (st - C <= TETO_ATR * S.atr) { S.vLado = -1; S.vStop = st; S.vT = tMs + (passo || 1) * 60000; sinal = -1; sPerna = 1; sStop = st; sTP = true; }
+  if (mi >= 570 && mi < 660 && fim5 && !nada(s_gH) && (C > s_gH || C < s_gL)) s_manhaOK = false;
+  if (mi >= 570 && mi < 660 && fim5 && !nada(s_gH) && temAtr && !s_feitoG) {
+    if (C > s_gH) {
+      s_feitoG = true; const st = s_dL - tick;
+      if (C - st <= TETO_ATR * s_atr) { s_vLado = 1; s_vStop = st; s_vT = tMs + (passo || 1) * 60000; sinal = 1; sPerna = 1; sStop = st; sTP = true; }
+    } else if (C < s_gL) {
+      s_feitoG = true; const st = s_dH + tick;
+      if (st - C <= TETO_ATR * s_atr) { s_vLado = -1; s_vStop = st; s_vT = tMs + (passo || 1) * 60000; sinal = -1; sPerna = 1; sStop = st; sTP = true; }
     }
   }
   // M) rutura da manha 11:00-14:00
-  if (sinal === 0 && mi >= 660 && mi < 840 && fim5 && S.manhaOK && !S.feitoM && temAtr && !isNaN(S.mH)) {
-    if (C > S.mH) { S.feitoM = true; const st = S.dL - tick; if (C - st <= TETO_ATR * S.atr) { sinal = 1; sPerna = 2; sStop = st; } }
-    else if (C < S.mL) { S.feitoM = true; const st = S.dH + tick; if (st - C <= TETO_ATR * S.atr) { sinal = -1; sPerna = 2; sStop = st; } }
+  if (sinal === 0 && mi >= 660 && mi < 840 && fim5 && s_manhaOK && !s_feitoM && temAtr && !nada(s_mH)) {
+    if (C > s_mH) { s_feitoM = true; const st = s_dL - tick; if (C - st <= TETO_ATR * s_atr) { sinal = 1; sPerna = 2; sStop = st; } }
+    else if (C < s_mL) { s_feitoM = true; const st = s_dH + tick; if (st - C <= TETO_ATR * s_atr) { sinal = -1; sPerna = 2; sStop = st; } }
   }
   // E) emprego (9:30) e FOMC (14:30)
   if (sinal === 0 && temAtr) {
-    if (miF === 570 && NFP.includes(hoje) && !isNaN(S.o830) && C !== S.o830) {
-      sinal = C > S.o830 ? 1 : -1; sPerna = 3; sStop = C - sinal * 0.5 * S.atr;
-    } else if (miF === 870 && FOMC.includes(hoje) && !isNaN(S.o1400) && C !== S.o1400) {
-      sinal = C > S.o1400 ? 1 : -1; sPerna = 3; sStop = C - sinal * 0.5 * S.atr;
+    if (miF === 570 && NFP.includes(hoje) && !nada(s_o830) && C !== s_o830) {
+      sinal = C > s_o830 ? 1 : -1; sPerna = 3; sStop = C - sinal * 0.5 * s_atr;
+    } else if (miF === 870 && FOMC.includes(hoje) && !nada(s_o1400) && C !== s_o1400) {
+      sinal = C > s_o1400 ? 1 : -1; sPerna = 3; sStop = C - sinal * 0.5 * s_atr;
     }
   }
   // R) retoma da G depois do stop, ate as 12:00
-  if (S.vLado !== 0 && !S.feitoR && mi >= 570 && mi < 720 && !isNaN(S.vT) && tMs >= S.vT) {
-    if (!S.parado) {
-      if ((S.vLado === 1 && L <= S.vStop) || (S.vLado === -1 && H >= S.vStop)) S.parado = true;
+  if (s_vLado !== 0 && !s_feitoR && mi >= 570 && mi < 720 && !nada(s_vT) && tMs >= s_vT) {
+    if (!s_parado) {
+      if ((s_vLado === 1 && L <= s_vStop) || (s_vLado === -1 && H >= s_vStop)) s_parado = true;
     } else if (sinal === 0 && fim5 && temAtr) {
-      if (S.vLado === 1 && C > S.gH) { S.feitoR = true; const st = S.dL - tick; if (C - st <= TETO_ATR * S.atr) { sinal = 1; sPerna = 4; sStop = st; } }
-      else if (S.vLado === -1 && C < S.gL) { S.feitoR = true; const st = S.dH + tick; if (st - C <= TETO_ATR * S.atr) { sinal = -1; sPerna = 4; sStop = st; } }
+      if (s_vLado === 1 && C > s_gH) { s_feitoR = true; const st = s_dL - tick; if (C - st <= TETO_ATR * s_atr) { sinal = 1; sPerna = 4; sStop = st; } }
+      else if (s_vLado === -1 && C < s_gL) { s_feitoR = true; const st = s_dH + tick; if (st - C <= TETO_ATR * s_atr) { sinal = -1; sPerna = 4; sStop = st; } }
     }
   }
   // carteira: so entra se nao houver trade aberta (entra na abertura da vela seguinte)
-  if (sinal !== 0 && S.ld === 0 && S.pend === 0) {
-    S.pend = sinal; S.pendPerna = sPerna; S.pendSl = sStop; S.pendTP = sTP;
-    S.pendQ = Math.floor(riscoUSD / (Math.abs(C - sStop) * usdPonto));
+  if (sinal !== 0 && s_ld === 0 && s_pend === 0) {
+    s_pend = sinal; s_pendPerna = sPerna; s_pendSl = sStop; s_pendTP = sTP;
+    s_pendQ = Math.floor(riscoUSD / (Math.abs(C - sStop) * usdPonto));
   }
-  S.prevMi = mi;
-  S.prevT = tMs;
+  s_prevMi = mi;
+  s_prevT = tMs;
+}
+} catch (e) {
+  if (s_erro === '') {
+    s_erro = String(e && e.message ? e.message : e);
+    rectangle.create(time(0), high(0), time(0), low(0), { color: '#ff0000', fillColor: 'rgba(255,0,0,0.3)', text: 'ERRO #731: ' + s_erro });
+  }
 }
