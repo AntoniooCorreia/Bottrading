@@ -24,6 +24,10 @@
 - #D6 NAS100 (pedido do Antonio, 2026-12-05; desde 2026-12-06 = #715: a #511 com a rutura Globex com TP 5R, #714): a carteira inteira em ORDENS na conta DEMO da Capital.com (US100), live/nas_live.py
   (cliente live/capital.py, credenciais so no .env, deploy/ para Docker numa VM). Mesmo codigo do backtest; tests/test_nas_live.py
   garante igual ao mix_lab e sem lookahead. Diferenca: a virada do mes decide-se pelo calendario (tom_curto_live). Mudar so com o OK do Antonio.
+- VIGIA DA MAQUINA DO #D6 (pedido do Antonio, 2026-12-06): deploy/vigia.py no cron (deploy/instalar_vigia.sh), de 2 em 2 min:
+  git pull + rebuild se o main mudou (push = atualizar o bot), executa o state "nas_cmd" {"id": n, "cmd": atualizar|reiniciar|parar|
+  arrancar|logs} (so esta lista; id novo de cada vez) e grava o estado da maquina no state "nas_host" (commit, contentor, log).
+  Para ver: select value from state where key='nas_host'. Para mandar: upsert em state key 'nas_cmd'. Nunca comandos livres.
 - Nunca mexer nas contas demo (paper_*, live/nq_paper.py, nq-paper.yml) nem no state demo_exp: so o Antonio decide o que entra na demo.
 - TUDO O QUE MUDAR NUMA ESTRATEGIA QUE CORRE AO VIVO (pedido do Antonio, 2026-12-06): (1) teste de backtest com #numero e a regra nova,
   (2) a mesma mudanca no bot (live/nas_live.py usa o mesmo codigo de sr/: confirmar tests/test_nas_live.py; no VM: git pull +

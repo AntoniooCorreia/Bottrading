@@ -20,3 +20,5 @@ cd ~/Bottrading
 echo
 echo "Feito. Agora: nano ~/Bottrading/.env  (preenche a chave, a password da API, o email e o BT_WRITE_TOKEN)"
 echo "Depois:      cd ~/Bottrading && sudo docker compose -f deploy/docker-compose.nas.yml up -d --build"
+echo "Por fim:     sudo usermod -aG docker \$USER && newgrp docker  (uma vez) e  bash deploy/instalar_vigia.sh"
+echo "             (o vigia atualiza o bot sozinho a partir do GitHub e envia o estado da maquina para o Claude ver)"
