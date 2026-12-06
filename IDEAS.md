@@ -2813,3 +2813,9 @@ Resultados ronda 2:
 - #744 rutura so ate 10:00: REPROVADA 974, win 54.7%, +0.046R, t 1.52, pior ano -21.6%.
 Leitura (8 testes): com alvo 1R a #731 fica positiva mas fraca (t <= 2.1); trades fechadas a >= +1R nunca passam de ~46%.
 65% de wins >= 1R nao existe nesta familia. Parar aqui: mais rondas sobre o mesmo pedido = procurar sorte.
+
+## #745 #731 com TP em todas as trades (Claude, chat com o Antonio, 2026-12-06 15:55)
+Pedido do Antonio: "nao quero trades sem take profit, vai sempre ter que ter 1". Na #731 so a rutura Globex tem TP (5R); a rutura da
+manha, os eventos e a retoma saem as 15:55. **#745 = #731 com TP 5R tambem nessas 3 pernas** (mesmas entradas e stops, continua a sair
+as 15:55 se nao bater; max 1 aberta). Hipotese: quase igual a #731 (poucas trades tardias chegam a 5R), mas cada trade passa a ter
+SL e TP definidos na entrada (ordem OCO na prop firm). Um so nivel (5R, o da rutura Globex), sem grelha.

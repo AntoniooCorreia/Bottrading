@@ -2018,3 +2018,8 @@ for _nome, _fn in (("rg2l-alvo5", rg2l_alvo5), ("rompe-manha-2l", rompe_manha_2l
     for _t in ("gapf", "gapreg"):
         IDEIAS[_nome + "-tp1-" + _t] = _tp1_filtro(_fn, _t)
 IDEIAS["rg2l-cedo-tp1-gap"] = _tp1_filtro(rg2l_alvo5_cedo, "gap")
+
+
+# #745 (pedido do Antonio 2026-12-06: "nao quero trades sem take profit"): as pernas sem alvo da #731 passam a ter TP 5R (igual a rutura Globex)
+for _nome, _fn in (("rompe-manha-2l", rompe_manha_2l), ("eventos-reacao", eventos_reacao), ("rg2l-retoma", rg2l_retoma)):
+    IDEIAS[_nome + "-tp5"] = _com_alvo(_fn, 5.0)
