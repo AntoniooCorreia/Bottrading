@@ -2806,3 +2806,10 @@ Ronda 2 (base #739; AVISO: ja e a 2.a ronda sobre o mesmo pedido, mais testes = 
   andar 1R antes das 15:55 (18-31% chegam a 1R), o que baixa o win >= 1R por construcao. Regra tirada dos resultados: inflacionada.
 - **#744 #739 com a rutura Globex so ate as 10:00** (em vez das 11:00). Fundamento: ruturas na primeira meia hora (opening drive)
   tem mais dia pela frente para chegar a 1R.
+Resultados ronda 2:
+- #741 gap forte: REPROVADA 801, win 54.9%, +0.052R, t 1.58, +5.3%/ano, pior ano -8.6%; ES +0.020.
+- #742 gap + regime: REPROVADA 671, win 52.9%, +0.025R, t 0.68.
+- #743 so pernas Globex: REPROVADA 1004, win 54.6%, +0.063R, t 2.07, +7.9%/ano, pior ano -17.1% (inflacionada: regra tirada das pernas).
+- #744 rutura so ate 10:00: REPROVADA 974, win 54.7%, +0.046R, t 1.52, pior ano -21.6%.
+Leitura (8 testes): com alvo 1R a #731 fica positiva mas fraca (t <= 2.1); trades fechadas a >= +1R nunca passam de ~46%.
+65% de wins >= 1R nao existe nesta familia. Parar aqui: mais rondas sobre o mesmo pedido = procurar sorte.
