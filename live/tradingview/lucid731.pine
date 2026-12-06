@@ -1,0 +1,325 @@
+//@version=6
+// #731 Lucid (Bottrading): carteira so intraday, no maximo 1 trade aberta. Mesmas regras do backtest (sr/intra_ideas.py + mix_lab):
+// G) Rutura Globex (#714): range da noite 18:00->9:30 NY; 1.o fecho de 5m fora dele entre 9:30 e 11:00; stop no extremo do dia desde as
+//    9:30 +-1 tick (salta se > 0.4 ATR); TP 5R.
+// M) Rutura da manha (#508): so nos dias sem nenhum fecho de 5m fora do range Globex ate as 11:00; 1.o fecho de 5m entre 11:00 e 14:00
+//    fora do range 9:30-11:00; stop no extremo do dia desde as 9:30 (salta se > 0.4 ATR); sem TP.
+// E) Eventos (#509): dia do emprego -> entra as 9:30 no sentido 8:30->9:30; dia de FOMC -> entra as 14:30 no sentido 14:00->14:30;
+//    stop 0.5 ATR; sem TP.
+// R) Retoma (#510): se a G do dia bateu no stop, 1.o fecho de 5m ate as 12:00 de novo fora do range Globex do mesmo lado -> reentra;
+//    stop no extremo do dia desde as 9:30 (salta se > 0.4 ATR); sem TP.
+// Todas saem as 15:55 NY (5 min antes do fecho nos dias curtos do CME). ATR = media do true range das 14 sessoes fechadas.
+// Tamanho: risco fixo em USD pelo stop; se nem 1 contrato cabe, a trade e desenhada ("nao cabe") mas nao ha ordem.
+// Funciona em qualquer timeframe (regras em velas de 1m/5m; desenho por hora). Ordens e Strategy Tester: so em graficos de 1m e 5m.
+strategy("#731 Lucid (4 pernas intraday)", overlay = true, initial_capital = 50000,
+     default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
+     max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, margin_long = 0, margin_short = 0)
+
+riscoUSD = input.float(200, "Risco por trade (USD)", step = 10)   // Lucid 50K: perda maxima 2 000 USD -> 150-200 USD por trade
+corTP    = input.color(color.new(#4caf50, 75), "Cor do take profit")
+corSL    = input.color(color.new(#787b86, 55), "Cor do stop loss")
+tz       = "America/New_York"
+alvoR    = 5.0
+tetoAtr  = 0.4
+CEDO13   = "2019-01-21,2019-02-18,2019-05-27,2019-07-03,2019-07-04,2019-09-02,2019-11-28,2019-11-29,2019-12-24,2020-01-20,2020-02-17,2020-05-25,2020-07-03,2020-09-07,2020-11-26,2020-11-27,2020-12-24,2021-01-18,2021-02-15,2021-05-31,2021-07-05,2021-09-06,2021-11-25,2021-11-26,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-11-24,2022-11-25,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-03,2023-07-04,2023-09-04,2023-11-23,2023-11-24,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-03,2024-07-04,2024-09-02,2024-11-28,2024-11-29,2024-12-24,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-03,2025-07-04,2025-09-01,2025-11-27,2025-11-28,2025-12-24,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-11-26,2026-11-27,2026-12-24,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-11-25,2027-11-26,2028-01-17,2028-02-21,2028-05-29,2028-06-19,2028-07-03,2028-07-04,2028-09-04,2028-11-23,2028-11-24,2029-01-15,2029-02-19,2029-05-28,2029-06-19,2029-07-03,2029-07-04,2029-09-03,2029-11-22,2029-11-23,2029-12-24,2030-01-21,2030-02-18,2030-05-27,2030-06-19,2030-07-03,2030-07-04,2030-09-02,2030-11-28,2030-11-29,2030-12-24"
+CEDO0915 = "2021-04-02,2023-04-07,2026-04-03"
+NFP      = "2019-02-01,2019-03-08,2019-04-05,2019-05-03,2019-06-07,2019-07-05,2019-08-02,2019-09-06,2019-10-04,2019-11-01,2019-12-06,2020-01-03,2020-02-07,2020-03-06,2020-04-03,2020-05-08,2020-06-05,2020-07-03,2020-08-07,2020-09-04,2020-10-02,2020-11-06,2020-12-04,2021-01-01,2021-02-05,2021-03-05,2021-04-02,2021-05-07,2021-06-04,2021-07-02,2021-08-06,2021-09-03,2021-10-08,2021-11-05,2021-12-03,2022-01-07,2022-02-04,2022-03-04,2022-04-01,2022-05-06,2022-06-03,2022-07-08,2022-08-05,2022-09-02,2022-10-07,2022-11-04,2022-12-02,2023-01-06,2023-02-03,2023-03-10,2023-04-07,2023-05-05,2023-06-02,2023-07-07,2023-08-04,2023-09-01,2023-10-06,2023-11-03,2023-12-08,2024-01-05,2024-02-02,2024-03-08,2024-04-05,2024-05-03,2024-06-07,2024-07-05,2024-08-02,2024-09-06,2024-10-04,2024-11-01,2024-12-06,2025-01-03,2025-02-07,2025-03-07,2025-04-04,2025-05-02,2025-06-06,2025-07-04,2025-08-01,2025-09-05,2025-10-03,2025-11-07,2025-12-05,2026-01-02,2026-02-06,2026-03-06,2026-04-03,2026-05-08,2026-06-05,2026-07-03,2026-08-07,2026-09-04,2026-10-02,2026-11-06,2026-12-04,2027-01-01,2027-02-05,2027-03-05,2027-04-02,2027-05-07,2027-06-04,2027-07-02,2027-08-06,2027-09-03,2027-10-08,2027-11-05,2027-12-03,2028-01-07"
+FOMC     = "2019-01-30,2019-03-20,2019-05-01,2019-06-19,2019-07-31,2019-09-18,2019-10-30,2019-12-11,2020-01-29,2020-04-29,2020-06-10,2020-07-29,2020-09-16,2020-11-05,2020-12-16,2021-01-27,2021-03-17,2021-04-28,2021-06-16,2021-07-28,2021-09-22,2021-11-03,2021-12-15,2022-01-26,2022-03-16,2022-05-04,2022-06-15,2022-07-27,2022-09-21,2022-11-02,2022-12-14,2023-02-01,2023-03-22,2023-05-03,2023-06-14,2023-07-26,2023-09-20,2023-11-01,2023-12-13,2024-01-31,2024-03-20,2024-05-01,2024-06-12,2024-07-31,2024-09-18,2024-11-07,2024-12-18,2025-01-29,2025-03-19,2025-05-07,2025-06-18,2025-07-30,2025-09-17,2025-10-29,2025-12-10,2026-01-28,2026-03-18,2026-04-29,2026-06-17,2026-07-29,2026-09-16,2026-10-28,2026-12-09"
+
+nomePerna(int p) => p == 1 ? "Rutura Globex" : p == 2 ? "Rutura da manha" : p == 3 ? "Emprego/FOMC" : "Retoma Globex"
+
+motor() =>
+    // ATR e range da noite
+    var array<float> trs = array.new_float()
+    var float atr = na
+    var float sesH = na
+    var float sesL = na
+    var float cAnt = na
+    var float cUlt = na
+    var float gH = na
+    var float gL = na
+    var float o830 = na
+    var float o1400 = na
+    // dia (desde as 9:30)
+    var float dH = na
+    var float dL = na
+    var float mH = na
+    var float mL = na
+    var bool feitoG = false
+    var bool feitoM = false
+    var bool feitoR = false
+    var bool manhaOK = true
+    var int vLado = 0
+    var float vStop = na
+    var int vT = na
+    var bool parado = false
+    // posicao da carteira (max 1)
+    var int ld = 0
+    var int perna = 0
+    var int eT = na
+    var float eP = na
+    var float sl = na
+    var float tp = na
+    var int q = 0
+    var int pend = 0
+    var int pendPerna = 0
+    var float pendSl = na
+    var float pendR = na
+    var int pendQ = 0
+    var bool pendTP = false
+    mi  = hour(time, tz) * 60 + minute(time, tz)
+    miF = hour(time_close, tz) * 60 + minute(time_close, tz)
+    noite = mi >= 1080 or mi < 570
+    nova = mi >= 1080 and (nz(mi[1], 0) < 1080 or time - nz(time[1], time) > 3600000)
+    if nova and not na(sesH)
+        tr = na(cAnt) ? sesH - sesL : math.max(sesH - sesL, math.abs(sesH - cAnt), math.abs(sesL - cAnt))
+        array.push(trs, tr)
+        if array.size(trs) > 14
+            array.shift(trs)
+        atr := array.size(trs) == 14 ? array.avg(trs) : na
+        cAnt := cUlt
+    if nova or na(sesH)
+        sesH := high
+        sesL := low
+    else
+        sesH := math.max(sesH, high)
+        sesL := math.min(sesL, low)
+    cUlt := close
+    if nova
+        gH := high
+        gL := low
+        o830 := na
+        o1400 := na
+    else if noite and not na(gH)
+        gH := math.max(gH, high)
+        gL := math.min(gL, low)
+    if mi == 510
+        o830 := open
+    if mi == 840
+        o1400 := open
+    hoje = str.format_time(time, "yyyy-MM-dd", tz)
+    fecho = str.contains(CEDO13, hoje) ? 780 : str.contains(CEDO0915, hoje) ? 555 : 9999
+    limSaida = math.min(955, fecho - 5)
+    // entrada pendente: abre na abertura desta vela
+    if pend != 0
+        if pendPerna == 3   // eventos: stop a 0.5 ATR da entrada real
+            pendSl := open - pend * 0.5 * atr
+        r0 = pend * (open - pendSl)
+        if r0 > 0
+            ld := pend
+            perna := pendPerna
+            eT := time
+            eP := open
+            sl := pendSl
+            tp := pendTP ? open + pend * alvoR * r0 : na
+            q := pendQ
+        pend := 0
+    // saidas (stop primeiro)
+    saiu = false
+    xP = float(na)
+    lado0 = ld
+    if ld != 0
+        if (ld == 1 and low <= sl) or (ld == -1 and high >= sl)
+            xP := (ld == 1 and open < sl) or (ld == -1 and open > sl) ? open : sl
+            saiu := true
+        else if not na(tp) and ((ld == 1 and high >= tp) or (ld == -1 and low <= tp))
+            xP := (ld == 1 and open > tp) or (ld == -1 and open < tp) ? open : tp
+            saiu := true
+        else if miF >= limSaida or miF < 570
+            xP := close
+            saiu := true
+    rET = saiu ? eT : int(na)
+    rEP = eP
+    rSL = sl
+    rTP = tp
+    rQ = q
+    rPerna = perna
+    if saiu
+        ld := 0
+    // dia: reinicia as 9:30
+    if mi >= 570 and mi < 960 and nz(mi[1], 0) < 570
+        dH := high
+        dL := low
+        mH := high
+        mL := low
+        feitoG := false
+        feitoM := false
+        feitoR := false
+        manhaOK := true
+        vLado := 0
+        vStop := na
+        vT := na
+        parado := false
+    else if mi >= 570 and mi < 960
+        dH := math.max(dH, high)
+        dL := math.min(dL, low)
+        if mi < 660
+            mH := math.max(mH, high)
+            mL := math.min(mL, low)
+    fim5 = miF % 5 == 0
+    sinal = 0
+    sPerna = 0
+    sStop = float(na)
+    sTP = false
+    // G) rutura Globex 9:30-11:00
+    if mi >= 570 and mi < 660 and fim5 and not na(gH) and (close > gH or close < gL)
+        manhaOK := false
+    if mi >= 570 and mi < 660 and fim5 and not na(gH) and not na(atr)
+        if not feitoG
+            if close > gH
+                feitoG := true
+                st = dL - syminfo.mintick
+                if close - st <= tetoAtr * atr
+                    vLado := 1
+                    vStop := st
+                    vT := time_close
+                    sinal := 1
+                    sPerna := 1
+                    sStop := st
+                    sTP := true
+            else if close < gL
+                feitoG := true
+                st = dH + syminfo.mintick
+                if st - close <= tetoAtr * atr
+                    vLado := -1
+                    vStop := st
+                    vT := time_close
+                    sinal := -1
+                    sPerna := 1
+                    sStop := st
+                    sTP := true
+    // M) rutura da manha 11:00-14:00
+    if sinal == 0 and mi >= 660 and mi < 840 and fim5 and manhaOK and not feitoM and not na(atr) and not na(mH)
+        if close > mH
+            feitoM := true
+            st = dL - syminfo.mintick
+            if close - st <= tetoAtr * atr
+                sinal := 1
+                sPerna := 2
+                sStop := st
+        else if close < mL
+            feitoM := true
+            st = dH + syminfo.mintick
+            if st - close <= tetoAtr * atr
+                sinal := -1
+                sPerna := 2
+                sStop := st
+    // E) emprego (9:30) e FOMC (14:30)
+    if sinal == 0 and not na(atr)
+        if miF == 570 and str.contains(NFP, hoje) and not na(o830) and close != o830
+            sinal := close > o830 ? 1 : -1
+            sPerna := 3
+            sStop := close - sinal * 0.5 * atr
+        else if miF == 870 and str.contains(FOMC, hoje) and not na(o1400) and close != o1400
+            sinal := close > o1400 ? 1 : -1
+            sPerna := 3
+            sStop := close - sinal * 0.5 * atr
+    // R) retoma da G depois do stop, ate as 12:00
+    if vLado != 0 and not feitoR and mi >= 570 and mi < 720 and not na(vT) and time >= vT
+        if not parado
+            if (vLado == 1 and low <= vStop) or (vLado == -1 and high >= vStop)
+                parado := true
+        else if sinal == 0 and fim5 and not na(atr)
+            if vLado == 1 and close > gH
+                feitoR := true
+                st = dL - syminfo.mintick
+                if close - st <= tetoAtr * atr
+                    sinal := 1
+                    sPerna := 4
+                    sStop := st
+            else if vLado == -1 and close < gL
+                feitoR := true
+                st = dH + syminfo.mintick
+                if st - close <= tetoAtr * atr
+                    sinal := -1
+                    sPerna := 4
+                    sStop := st
+    // carteira: so entra se nao houver trade aberta
+    sQ = 0
+    if sinal != 0 and ld == 0 and pend == 0
+        risco = math.abs(close - sStop)
+        sQ := math.floor(riscoUSD / (risco * syminfo.pointvalue))
+        pend := sinal
+        pendPerna := sPerna
+        pendSl := sStop
+        pendQ := sQ
+        pendTP := sTP
+    else
+        sinal := 0
+    // eventos: o stop de 0.5 ATR e medido a partir da entrada real (abertura seguinte)
+    [rET, rEP, rSL, rTP, saiu ? time_close : int(na), xP, lado0, rQ, rPerna, ld, eT, eP, sl, tp, q, perna, sinal, sStop, sQ, sTP ? 1 : 0, sPerna]
+
+seg = timeframe.in_seconds()
+direto = seg <= 300 and 300 % seg == 0
+tfDentro = direto ? "1D" : seg < 300 ? "1" : "5"
+[dET, dEP, dSL, dTP, dXT, dXP, dLD, dQ, dPE, dOLD, dOET, dOEP, dOSL, dOTP, dOQ, dOPE, dSIN, dPSL, dPQ, dPTP, dSPE] = motor()
+[aET, aEP, aSL, aTP, aXT, aXP, aLD, aQ, aPE, oLD, oET, oEP, oSL, oTP, oQ, oPE, aSIN, aPSL, aPQ, aPTP, aSPE] = request.security_lower_tf(syminfo.tickerid, tfDentro, motor(), ignore_invalid_timeframe = true)
+
+// ---------------------------------------------------------------- desenho (por hora)
+f1(x) => str.tostring(x, "#.#")
+txtEntrada(int ld, float ent, float stp, float alvo, int q, int p) =>
+    slPts = math.abs(ent - stp)
+    (ld == 1 ? "LONG " : "SHORT ") + nomePerna(p) + " " + str.tostring(ent, "#.##") + "\n" +
+     (q >= 1 ? str.tostring(q) + " contratos | risco " + str.tostring(q * slPts * syminfo.pointvalue, "#") + " USD" : "nao cabe em " + str.tostring(riscoUSD, "#") + " USD (" + f1(slPts) + " pts)") + "\n" +
+     "SL " + f1(slPts) + " pts | " + (na(alvo) ? "sem TP (sai 15:55)" : "TP " + f1(math.abs(alvo - ent)) + " pts | RR 1:" + str.tostring(math.abs(alvo - ent) / slPts, "#.#"))
+desenha(int t0, int t1, float ent, float stp, float alvo, int ld, int q, float xP, int p) =>
+    box.new(t0, math.max(ent, stp), t1, math.min(ent, stp), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
+    if not na(alvo)
+        box.new(t0, math.max(ent, alvo), t1, math.min(ent, alvo), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
+    line.new(t0, ent, t1, ent, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
+    label.new(t0, ld == 1 ? math.max(ent, nz(alvo, ent)) : math.min(ent, nz(alvo, ent)), txtEntrada(ld, ent, stp, alvo, q, p), xloc = xloc.bar_time,
+         style = ld == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(color.white, 15),
+         textcolor = color.black, size = size.small)
+    rr = ld * (xP - ent) / math.abs(ent - stp)
+    label.new(t1, xP, (rr >= 0 ? "+" : "") + str.tostring(rr, "#.##") + "R (" + (rr >= 0 ? "+" : "") + f1(ld * (xP - ent)) + " pts)",
+         xloc = xloc.bar_time, style = label.style_label_left, color = rr >= 0 ? color.new(#4caf50, 0) : color.new(#787b86, 0),
+         textcolor = color.white, size = size.small)
+
+var box abSL = na
+var box abTP = na
+var line abE = na
+var label abL = na
+if direto
+    if not na(dET)
+        desenha(dET, dXT, dEP, dSL, dTP, dLD, dQ, dXP, dPE)
+else if not na(aET)
+    if array.size(aET) > 0
+        for k = 0 to array.size(aET) - 1
+            t0 = array.get(aET, k)
+            if not na(t0)
+                desenha(t0, array.get(aXT, k), array.get(aEP, k), array.get(aSL, k), array.get(aTP, k), array.get(aLD, k), array.get(aQ, k), array.get(aXP, k), array.get(aPE, k))
+nA = na(aET) ? 0 : array.size(aET)
+abLD = direto ? dOLD : nA > 0 ? array.get(oLD, nA - 1) : 0
+box.delete(abSL)
+box.delete(abTP)
+line.delete(abE)
+label.delete(abL)
+if abLD != 0
+    t0 = direto ? dOET : array.get(oET, nA - 1)
+    e0 = direto ? dOEP : array.get(oEP, nA - 1)
+    s0 = direto ? dOSL : array.get(oSL, nA - 1)
+    p0 = direto ? dOTP : array.get(oTP, nA - 1)
+    q0 = direto ? dOQ : array.get(oQ, nA - 1)
+    pe0 = direto ? dOPE : array.get(oPE, nA - 1)
+    abSL := box.new(t0, math.max(e0, s0), time_close, math.min(e0, s0), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
+    if not na(p0)
+        abTP := box.new(t0, math.max(e0, p0), time_close, math.min(e0, p0), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
+    abE := line.new(t0, e0, time_close, e0, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
+    abL := label.new(t0, abLD == 1 ? math.max(e0, nz(p0, e0)) : math.min(e0, nz(p0, e0)), txtEntrada(abLD, e0, s0, p0, q0, pe0), xloc = xloc.bar_time,
+         style = abLD == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(color.white, 15), textcolor = color.black, size = size.small)
+
+// ---------------------------------------------------------------- ordens (Strategy Tester e alertas): so em graficos de 1m/5m
+f2(x) => str.tostring(x, "#.##")
+tk = syminfo.ticker
+if direto
+    if dSIN != 0 and dPQ >= 1
+        tpAprox = dPTP == 1 ? close + dSIN * alvoR * math.abs(close - dPSL) : na
+        msg = '{"ticker":"' + tk + '","action":"' + (dSIN == 1 ? "buy" : "sell") + '","quantity":' + str.tostring(dPQ) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(dPSL) + '}' + (na(tpAprox) ? "" : ',"takeProfit":{"limitPrice":' + f2(tpAprox) + '}') + '}'
+        strategy.entry(dSIN == 1 ? "Long" : "Short", dSIN == 1 ? strategy.long : strategy.short, dPQ, alert_message = msg)
+        strategy.exit("Saida", dSIN == 1 ? "Long" : "Short", stop = dPSL, limit = tpAprox, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    // stop/TP exatos a partir do preco real de entrada (como o motor; o stop dos eventos e 0.5 ATR da entrada)
+    if strategy.position_size != 0 and strategy.position_size[1] == 0 and dOLD != 0
+        strategy.exit("Saida", strategy.position_size > 0 ? "Long" : "Short", stop = dOSL, limit = dOTP, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    if strategy.position_size != 0 and dOLD == 0
+        strategy.close_all(comment = "saida", alert_message = '{"ticker":"' + tk + '","action":"exit"}')

@@ -28,6 +28,10 @@
 - #D6 NAS100 (pedido do Antonio, 2026-12-05; desde 2026-12-06 = #715: a #511 com a rutura Globex com TP 5R, #714): a carteira inteira em ORDENS na conta DEMO da Capital.com (US100), live/nas_live.py
   (cliente live/capital.py, credenciais so no .env, deploy/ para Docker numa VM). Mesmo codigo do backtest; tests/test_nas_live.py
   garante igual ao mix_lab e sem lookahead. Diferenca: a virada do mes decide-se pelo calendario (tom_curto_live). Mudar so com o OK do Antonio.
+- #D7 NAS100 LUCID (pedido do Antonio, 2026-12-06): a carteira #731 (so intraday: rg2l-alvo5 + rompe-manha-2l + eventos-reacao +
+  rg2l-retoma, max 1 aberta) na conta DEMO em EUR da Capital.com; mesmo live/nas_live.py com NAS_CARTEIRA=731 (servico nas-bot-731 no
+  deploy/docker-compose.nas.yml; paper_account 7; RPC nas_paper_sync_conta; states nas_live_731/nas_px_731). TradingView da Lucid:
+  live/tradingview/lucid731.pine. Mudar so com o OK do Antonio.
 - VIGIA DA MAQUINA DO #D6 (pedido do Antonio, 2026-12-06): deploy/vigia.py no cron (deploy/instalar_vigia.sh), de 2 em 2 min:
   git pull + rebuild se o main mudou (push = atualizar o bot), executa o state "nas_cmd" {"id": n, "cmd": atualizar|reiniciar|parar|
   arrancar|logs} (so esta lista; id novo de cada vez) e grava o estado da maquina no state "nas_host" (commit, contentor, log).

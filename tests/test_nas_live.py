@@ -63,3 +63,25 @@ def test_sem_lookahead(dados, corte):
     # e nenhuma trade do completo com entrada antes do corte falta no bot
     antes = full[full["t0"] <= ult]
     assert len(antes) == len(viv)
+
+
+def test_carteira_731_igual_ao_mix_lab(dados, monkeypatch):
+    """#D7 Lucid (NAS_CARTEIRA=731): as 4 pernas intraday, max 1 aberta, decidem igual ao mix_lab."""
+    import mix_lab, nq_lab
+    import sr.data as D
+    import live.nas_live as L
+    m1, _ = dados
+    c = L.CARTEIRAS["731"]
+    monkeypatch.setattr(L, "FONTES", c["fontes"])
+    monkeypatch.setattr(L, "MAX_ABERTAS", c["max"])
+    full = L.decidir(m1)
+    orig = (D.load_fut1m, mix_lab.load_fut1m, nq_lab.load_fut1m)
+    D.load_fut1m = mix_lab.load_fut1m = nq_lab.load_fut1m = lambda key, period=None, adjusted=False: m1.assign(volume=0.0)
+    try:
+        B = nq_lab.bars("nq")
+        ref = mix_lab.juntar([mix_lab.trades(f, "nq", m1, B) for f in c["fontes"]], c["max"])
+    finally:
+        D.load_fut1m, mix_lab.load_fut1m, nq_lab.load_fut1m = orig
+    fe = full[full["t1"].notna()]
+    assert len(fe) > 50
+    assert set(zip(fe["t0"], fe["t1"])) == set(zip(ref["t0"], ref["t1"]))

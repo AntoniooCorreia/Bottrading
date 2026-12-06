@@ -33,18 +33,28 @@ from sr.intraday import simular  # noqa: E402
 from sr.swing import run_positions  # noqa: E402
 from sr.swing_ideas import IDEAS as SWING  # noqa: E402
 
-CONTA = 6
-FONTES = ["intra:noite-reg^teto", "swing:nq-ibs-cash-allreg-1h^teto", "intra:tom-curto^teto", "intra:rg2l-alvo5",
-          "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]   # = #715 (#511 com TP 5R na rutura Globex), max 3
-MAX_ABERTAS = 3
+# Carteira escolhida pela variavel NAS_CARTEIRA (pedido do Antonio, 2026-12-06): "715" = #D6 (conta USD), "731" = #D7 Lucid (conta EUR)
+CARTEIRAS = {
+    "715": {"conta": 6, "sufixo": "", "max": 3,
+            "fontes": ["intra:noite-reg^teto", "swing:nq-ibs-cash-allreg-1h^teto", "intra:tom-curto^teto", "intra:rg2l-alvo5",
+                       "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]},   # #715 (#511 com TP 5R), max 3
+    "731": {"conta": 7, "sufixo": "_731", "max": 1,
+            "fontes": ["intra:rg2l-alvo5", "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]},  # #731 so intraday
+}
+CARTEIRA = os.environ.get("NAS_CARTEIRA", "715")
+_C = CARTEIRAS[CARTEIRA]
+CONTA = _C["conta"]
+SUF = _C["sufixo"]
+FONTES = _C["fontes"]
+MAX_ABERTAS = _C["max"]
 TETO = 250.0                     # stop maximo em pontos (como no mix_lab)
 CUSTO = SPEC["nq"]["cost_pts"]   # spread do CFD NAS100 (2.0 pts) para o R do backtest
 RISCO = 0.01                     # 1% do saldo por trade
 MAX_ATRASO = 3                   # minutos
 DIAS_HIST = 420                  # historico usado nos sinais (regime de 200 fechos + folga)
 DIR = os.path.join("data", "live")
-CACHE = os.path.join(DIR, "capital_us100_1m.csv.gz")
-STATE = os.path.join(DIR, "nas_state.json")
+CACHE = os.path.join(DIR, f"capital_us100_1m{SUF}.csv.gz")
+STATE = os.path.join(DIR, f"nas_state{SUF}.json")
 AGG = {"open": "first", "high": "max", "low": "min", "close": "last"}
 NOMES = {"noite-reg": "noite 16:00-9:30 (regime)", "nq-ibs-cash-allreg-1h": "IBS 16:00", "tom-curto": "virada do mes",
          "rompe-globex-2l": "rutura Globex", "rg2l-alvo5": "rutura Globex (TP 5R)", "rompe-manha-2l": "rutura da manha", "eventos-reacao": "emprego/FOMC",
@@ -381,21 +391,24 @@ def ciclo(cap, epic: str, seco: bool) -> None:
         nome = NOMES.get(r.fonte.split(":")[1].split("^")[0], r.fonte)
         lado = "LONG" if r.lado == 1 else "SHORT"
         if tipo == "abriu":
-            supa.log_event("demo", f"#D6 NAS100: {lado} {nome} a {info['fill']:.2f}",
+            supa.log_event("demo", f"#D{CONTA} NAS100: {lado} {nome} a {info['fill']:.2f}",
                            [f"Stop {float(r.stop):.2f} ({float(r.risco):.0f} pts), size {info['size']} = 1% da conta", PORQUE.get(nome, "")])
         elif tipo == "fechou":
-            supa.log_event("demo", f"#D6 NAS100: fechou {nome} {info['R_real']:+.2f}R", [f"Motivo: {info['motivo']}"])
+            supa.log_event("demo", f"#D{CONTA} NAS100: fechou {nome} {info['R_real']:+.2f}R", [f"Motivo: {info['motivo']}"])
         else:
-            supa.log_event("demo", f"#D6 NAS100: trade NAO aberta ({nome})", [info.get("motivo", "")])
+            supa.log_event("demo", f"#D{CONTA} NAS100: trade NAO aberta ({nome})", [info.get("motivo", "")])
     px = float(m1["close"].iloc[-1])
     abertas = {chave(r) for r in cart.itertuples(index=False) if st["trades"].get(chave(r), {}).get("estado") == "aberta"}
     estado = [{"estrategia": NOMES[f.split(":")[1].split("^")[0]],
                "agora": "em trade" if any(k.startswith(f.split(":")[1].split("^")[0] + "|") for k in abertas) else "sem sinal"} for f in FONTES]
-    supa.set_state("nas_live", {"px": round(px, 2), "at": m1.index[-1].isoformat(), "fonte": "Capital.com US100 (demo)",
+    supa.set_state("nas_live" + SUF, {"px": round(px, 2), "at": m1.index[-1].isoformat(), "fonte": "Capital.com US100 (demo)",
                                 "saldo": conta["saldo"], "moeda": conta["moeda"], "estrategias": estado,
                                 "corrida": agora.isoformat(), "start": st["start"]})
     if linhas or eventos:
-        supa._rpc("nas_paper_sync", {"p_rows": linhas, "p_balance": conta["saldo"], "p_start": st["saldo0"]})
+        if CONTA == 6:
+            supa._rpc("nas_paper_sync", {"p_rows": linhas, "p_balance": conta["saldo"], "p_start": st["saldo0"]})
+        else:
+            supa._rpc("nas_paper_sync_conta", {"p_rows": linhas, "p_balance": conta["saldo"], "p_start": st["saldo0"], "p_account": CONTA})
     print(f"{agora:%Y-%m-%d %H:%M} US100 {px:.2f} | {len(abertas)} aberta(s) | saldo {conta['saldo']:.2f} {conta['moeda']} | "
           f"{len(eventos)} evento(s)")
 
@@ -405,7 +418,7 @@ def preco_ao_vivo(cap, epic: str) -> None:
     try:
         sn = cap.mercado(epic).get("snapshot", {})
         bid, ofe = float(sn["bid"]), float(sn["offer"])
-        supa.set_state("nas_px", {"px": round((bid + ofe) / 2, 2), "bid": bid, "offer": ofe, "estado": sn.get("marketStatus"),
+        supa.set_state("nas_px" + SUF, {"px": round((bid + ofe) / 2, 2), "bid": bid, "offer": ofe, "estado": sn.get("marketStatus"),
                                   "at": pd.Timestamp.now(tz="UTC").isoformat()})
     except Exception as e:
         print("preco ao vivo:", str(e)[:120])
@@ -425,7 +438,7 @@ def main():
             ciclo(cap, epic, a.seco)
         except Exception:
             traceback.print_exc()
-            supa.set_state("nas_live_erro", {"at": pd.Timestamp.now(tz="UTC").isoformat(), "erro": traceback.format_exc()[-1500:]})
+            supa.set_state("nas_live_erro" + SUF, {"at": pd.Timestamp.now(tz="UTC").isoformat(), "erro": traceback.format_exc()[-1500:]})
         if a.uma:
             break
         # ate ao proximo minuto: preco de 5 em 5 s para o painel (as decisoes continuam so no fecho de cada vela de 1m)
