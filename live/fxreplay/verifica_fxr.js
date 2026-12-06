@@ -8,7 +8,7 @@ const rows = fs.readFileSync(process.argv[3], 'utf8').trim().split('\n').map((l)
 const json = process.argv[5] === 'json';
 const boxes = []; let i = 0;
 const ser = (k) => (n) => { const j = i - n; return j >= 0 ? rows[j][k] : NaN; };
-const ctx = { barIndex: 0, indicator() {}, color: {}, input: { int: (t, d) => d, bool: (t, d) => d }, plot() {},
+const ctx = { barIndex: 0, indicator() {}, color: {}, ta: { sma: () => NaN }, input: { int: (t, d) => d, bool: (t, d) => d }, plot() {},
   rectangle: { create: (a, b, c, d, o) => boxes.push({ t0: a, t1: c, o }) },
   time: ser(0), open: ser(1), high: ser(2), low: ser(3), close: ser(4) };
 const fn = new Function(...Object.keys(ctx), src);
