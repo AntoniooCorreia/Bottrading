@@ -11,14 +11,19 @@
 // Todas saem as 15:55 NY (5 min antes do fecho nos dias curtos do CME). ATR = media do true range das 14 sessoes fechadas.
 // Tamanho: risco fixo em USD pelo stop; se nem 1 contrato cabe, a trade e desenhada ("nao cabe") mas nao ha ordem.
 // Funciona em qualquer timeframe (regras em velas de 1m/5m; desenho por hora). Ordens e Strategy Tester: so em graficos de 1m e 5m.
+// Desenho igual ao FX Replay (lucid731.fxr.js): linhas azul/laranja do maximo/minimo da noite; no fecho da vela de 5m que da o sinal,
+// etiqueta com lado, contratos, SL e TP (entras na abertura da vela seguinte); posicao vermelha (SL) e verde (TP) a crescer ate a
+// saida, com linhas de entrada/SL/TP; aviso laranja "ATENCAO" no grafico de 1m antes de a vela de 5m fechar fora do nivel.
 strategy("#745 Lucid (4 pernas intraday, TP 5R em todas)", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
      max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, margin_long = 0, margin_short = 0)
 
 riscoUSD = input.float(200, "Risco por trade (USD)", step = 10)   // Lucid 50K: perda maxima 2 000 USD -> 150-200 USD por trade
-corTP    = input.color(color.new(#4caf50, 75), "Cor do take profit")
-corSL    = input.color(color.new(#787b86, 55), "Cor do stop loss")
+corTP    = input.color(color.new(#089981, 75), "Cor do take profit")
+corSL    = input.color(color.new(#f23645, 75), "Cor do stop loss")
+avisos   = input.bool(true, "Aviso laranja antes do sinal (grafico de 1m)")
+verNoite = input.bool(true, "Linhas do maximo/minimo da noite")
 tz       = "America/New_York"
 alvoR    = 5.0
 tetoAtr  = 0.4
@@ -250,14 +255,38 @@ motor() =>
         pendTP := sTP
     else
         sinal := 0
+    // aviso antes do sinal (como no FX Replay): a vela de 5m ainda nao fechou mas o preco ja esta fora do nivel
+    avL = 0
+    avP = 0
+    avSt = float(na)
+    if sinal == 0 and not fim5 and ld == 0 and pend == 0 and not na(atr) and mi >= 570 and mi < 840
+        if mi < 660 and not feitoG and not na(gH) and (close > gH or close < gL)
+            avL := close > gH ? 1 : -1
+            avP := 1
+        else if mi >= 660 and manhaOK and not feitoM and not na(mH) and (close > mH or close < mL)
+            avL := close > mH ? 1 : -1
+            avP := 2
+        else if mi < 720 and parado and not feitoR and vLado != 0 and ((vLado == 1 and close > gH) or (vLado == -1 and close < gL))
+            avL := vLado
+            avP := 4
+        if avL != 0
+            avSt := avL == 1 ? dL - syminfo.mintick : dH + syminfo.mintick
+            if math.abs(close - avSt) > tetoAtr * atr
+                avL := 0
+    avEv = 0
+    if sinal == 0 and not na(atr)
+        if mi == 565 and str.contains(NFP, hoje)
+            avEv := 1
+        else if mi == 865 and str.contains(FOMC, hoje)
+            avEv := 2
     // eventos: o stop de 0.5 ATR e medido a partir da entrada real (abertura seguinte)
-    [rET, rEP, rSL, rTP, saiu ? time_close : int(na), xP, lado0, rQ, rPerna, ld, eT, eP, sl, tp, q, perna, sinal, sStop, sQ, sTP ? 1 : 0, sPerna]
+    [rET, rEP, rSL, rTP, saiu ? time_close : int(na), xP, lado0, rQ, rPerna, ld, eT, eP, sl, tp, q, perna, sinal, sStop, sQ, sTP ? 1 : 0, sPerna, gH, gL, avL, avP, avSt, avEv, atr]
 
 seg = timeframe.in_seconds()
 direto = seg <= 300 and 300 % seg == 0
 tfDentro = direto ? "1D" : seg < 300 ? "1" : "5"
-[dET, dEP, dSL, dTP, dXT, dXP, dLD, dQ, dPE, dOLD, dOET, dOEP, dOSL, dOTP, dOQ, dOPE, dSIN, dPSL, dPQ, dPTP, dSPE] = motor()
-[aET, aEP, aSL, aTP, aXT, aXP, aLD, aQ, aPE, oLD, oET, oEP, oSL, oTP, oQ, oPE, aSIN, aPSL, aPQ, aPTP, aSPE] = request.security_lower_tf(syminfo.tickerid, tfDentro, motor(), ignore_invalid_timeframe = true)
+[dET, dEP, dSL, dTP, dXT, dXP, dLD, dQ, dPE, dOLD, dOET, dOEP, dOSL, dOTP, dOQ, dOPE, dSIN, dPSL, dPQ, dPTP, dSPE, dGH, dGL, dAVL, dAVP, dAVS, dAVE, dATR] = motor()
+[aET, aEP, aSL, aTP, aXT, aXP, aLD, aQ, aPE, oLD, oET, oEP, oSL, oTP, oQ, oPE, aSIN, aPSL, aPQ, aPTP, aSPE, aGH, aGL, aAVL, aAVP, aAVS, aAVE, aATR] = request.security_lower_tf(syminfo.tickerid, tfDentro, motor(), ignore_invalid_timeframe = true)
 
 // ---------------------------------------------------------------- desenho (por hora)
 f1(x) => str.tostring(x, "#.#")
@@ -311,6 +340,46 @@ if abLD != 0
     abE := line.new(t0, e0, time_close, e0, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
     abL := label.new(t0, abLD == 1 ? math.max(e0, nz(p0, e0)) : math.min(e0, nz(p0, e0)), txtEntrada(abLD, e0, s0, p0, q0, pe0), xloc = xloc.bar_time,
          style = abLD == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(color.white, 15), textcolor = color.black, size = size.small)
+
+// linhas da trade aberta (entrada cinzenta, SL vermelho, TP verde) e do range da noite (azul = maximo, laranja = minimo)
+lE = float(na)
+lS = float(na)
+lT = float(na)
+if abLD != 0
+    lE := direto ? dOEP : array.get(oEP, nA - 1)
+    lS := direto ? dOSL : array.get(oSL, nA - 1)
+    lT := direto ? dOTP : array.get(oTP, nA - 1)
+plot(lE, "Entrada", color = #787b86, style = plot.style_linebr)
+plot(lS, "Stop loss", color = #f23645, style = plot.style_linebr)
+plot(lT, "Take profit", color = #089981, style = plot.style_linebr)
+nG = na(aGH) ? 0 : array.size(aGH)
+gHi = direto ? dGH : nG > 0 ? array.get(aGH, nG - 1) : na
+gLo = direto ? dGL : nG > 0 ? array.get(aGL, nG - 1) : na
+plot(verNoite ? gHi : na, "Maximo da noite", color = color.blue, style = plot.style_linebr)
+plot(verNoite ? gLo : na, "Minimo da noite", color = color.orange, style = plot.style_linebr)
+
+// etiqueta do sinal no fecho da vela de 5m que dispara (graficos de 1m/5m): entras a mercado na abertura da vela seguinte
+if direto and dSIN != 0
+    stS = dSPE == 3 ? close - dSIN * 0.5 * dATR : dPSL
+    tpS = close + dSIN * alvoR * math.abs(close - stS)
+    ptsS = math.abs(close - stS)
+    txtS = "SINAL " + (dSIN == 1 ? "LONG " : "SHORT ") + nomePerna(dSPE) + "\nentra na abertura da vela seguinte (~" + str.tostring(close, "#.##") + ")\n" +
+         (dPQ >= 1 ? str.tostring(dPQ) + " contratos | risco " + str.tostring(dPQ * ptsS * syminfo.pointvalue, "#") + " USD" : "nao cabe em " + str.tostring(riscoUSD, "#") + " USD") +
+         "\nSL " + str.tostring(stS, "#.##") + " (" + f1(ptsS) + " pts) | TP " + str.tostring(tpS, "#.##") + " (5R)"
+    label.new(time, dSIN == 1 ? low : high, txtS, xloc = xloc.bar_time, style = dSIN == 1 ? label.style_label_up : label.style_label_down,
+         color = dSIN == 1 ? color.new(#089981, 0) : color.new(#f23645, 0), textcolor = color.white, size = size.small)
+
+// avisos laranja (so no grafico de 1m, como no FX Replay)
+if direto and seg < 300 and avisos and barstate.isconfirmed
+    if dAVL != 0
+        rk = math.abs(close - dAVS)
+        label.new(time, close, "ATENCAO: " + (dAVL == 1 ? "LONG " : "SHORT ") + nomePerna(dAVP) + " se a vela de 5m fechar assim\nentrada ~" +
+             str.tostring(close, "#.##") + " | SL " + str.tostring(dAVS, "#.##") + " (" + f1(rk) + " pts) | TP " + str.tostring(close + dAVL * alvoR * rk, "#.##"),
+             xloc = xloc.bar_time, style = label.style_label_left, color = color.new(#ff9800, 10), textcolor = color.black, size = size.tiny)
+    if dAVE != 0
+        label.new(time, high, "ATENCAO: " + (dAVE == 1 ? "dia do emprego: as 9:30 entra no sentido do movimento desde as 8:30" : "dia de FOMC: as 14:30 entra no sentido do movimento desde as 14:00") +
+             " | SL 0.5 ATR = " + f1(0.5 * dATR) + " pts | TP 5R", xloc = xloc.bar_time, style = label.style_label_down, color = color.new(#ff9800, 10),
+             textcolor = color.black, size = size.small)
 
 // ---------------------------------------------------------------- ordens (Strategy Tester e alertas): so em graficos de 1m/5m
 f2(x) => str.tostring(x, "#.##")

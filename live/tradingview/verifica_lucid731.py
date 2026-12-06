@@ -1,4 +1,4 @@
-"""Verificacao: porta em Python do motor do lucid731.pine (barra a barra, 1m) vs trades da #731 (mix_lab). Correr na raiz do repo."""
+"""Verificacao: porta em Python do motor do lucid731.pine (barra a barra, 1m) vs trades da #745 (mix_lab; #731 com TP 5R em todas). Correr na raiz do repo."""
 import json, sys, numpy as np, pandas as pd
 sys.path.insert(0, "/home/claude/bottrading")
 from sr.data import load_fut1m
@@ -47,7 +47,7 @@ for i in range(len(m1)):
         elif not np.isnan(tp) and ((ld == 1 and h[i] >= tp) or (ld == -1 and l[i] <= tp)): xp = tp
         elif miF >= lim or miF < 570: xp = c[i]
         if xp is not None:
-            out.append((eT, ld, perna, eP, sl)); ld = 0
+            out.append((eT, ld, perna, eP, sl, xp)); ld = 0
     if mi >= 570 and mi < 960 and prev < 570:
         dH = dL = np.nan; dH, dL, mH, mL = h[i], l[i], h[i], l[i]
         feitoG = feitoM = feitoR = False; manhaOK = True; vLado = 0; vStop = np.nan; vT = None; parado = False
@@ -78,11 +78,21 @@ for i in range(len(m1)):
                 feitoR = True; st = dL - .25 if vLado == 1 else dH + .25
                 if abs(c[i] - st) <= .4 * atr: sinal, sP, sS = vLado, 4, st
     if sinal and ld == 0 and pend == 0:
-        pend, pendPerna, pendSl, pendTP = sinal, sP, sS, sTP
-ref = json.load(open("./web/bt/nq-mix/n731.json"))
+        pend, pendPerna, pendSl, pendTP = sinal, sP, sS, True   # #745: TP 5R em todas
+ref = json.load(open("./web/bt/nq-mix/n745.json"))
 rs = {(pd.Timestamp(x["entrada_t"], unit="s", tz="UTC"), 1 if x["lado"] == "long" else -1) for x in ref}
 ps = {(pd.Timestamp(e).tz_convert("UTC"), s) for e, s, *_ in out}
 cut = pd.Timestamp("2024-09-01", tz="UTC")
 rs = {x for x in rs if x[0] >= cut}; ps = {x for x in ps if x[0] >= cut}
 print("backtest", len(rs), "pine", len(ps), "iguais", len(rs & ps))
 print("so backtest", sorted(rs - ps)[:8]); print("so pine", sorted(ps - rs)[:8])
+
+# resultado em R trade a trade (entradas iguais)
+refR = {(pd.Timestamp(x["entrada_t"], unit="s", tz="UTC"), 1 if x["lado"] == "long" else -1): x["R"] for x in ref}
+dif = 0; n = 0
+for e, s_, p_, ep, slp, xp in out:
+    k = (pd.Timestamp(e).tz_convert("UTC"), s_)
+    if k in refR and k[0] >= cut:
+        n += 1; r = s_ * (xp - ep) / abs(ep - slp)
+        if abs(r - refR[k]) > 0.15: dif += 1
+print("R comparado em", n, "trades; diferentes (>0.15R):", dif)
