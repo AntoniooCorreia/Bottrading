@@ -2674,3 +2674,14 @@ contratos = floor(1% da conta / (stop em pontos x valor do ponto)); com MNQ (2 U
 - **#716 rg2l-alvo5-mnq = #714 sem as trades com stop > 250 pts** (as que nao cabem em 1 MNQ a 1%). Registado antes de correr.
 - #716: PASSA 1136 trades (so 8 de 1144 tinham stop > 250 pts), +0.173R (#714 +0.175R), t 3.49, win 40%, 2.8/semana, stop mediano 61 pts,
   pior ano -1.1%; ES +0.070R. Aplicado no TradingView: contratos pelo stop (1% de 50 000 USD), sem trade se nem 1 MNQ cabe.
+
+## Trades curtas (max 30 min) com win rate alto (Claude, chat com o Antonio, 2026-12-06 11:40)
+Pedido do Antonio: trades mais curtas (max meia hora), win rate mais alto, alvo 1:1 a 1:2; motivo: consistencia da Lucid (um dia nao
+pode valer demais) e a perda maxima de 2 000 USD. Fixos, sem grelha (o Antonio deu o intervalo 1R-2R; testo 1R e 1.5R, nao 2R porque
+o #476 ja mostrou que 2R corta a vantagem):
+- **#717 rg2l-30m-1.5r**: entrada da #473; TP 1.5R; sai ao fim de 30 min se nada bateu. Hipotese: o impulso da rutura e mais forte
+  nos primeiros minutos; um alvo curto apanha esse impulso com win rate maior.
+- **#718 rg2l-30m-1r**: igual com TP 1R (win rate ainda maior, ganho por trade menor).
+- **#719 rg-falso-30m**: rutura FALSA do range Globex (fecho de 5m fora e o seguinte de volta para dentro) -> entra contra; stop no extremo
+  do dia; TP 1R; max 30 min. Hipotese (SMC/liquidez): quem comprou a rutura fica preso e o stop deles empurra o preco de volta.
+Win rate e R/trade SEMPRE reportados. Todas fecham antes das 11:30 NY (servem a Lucid).

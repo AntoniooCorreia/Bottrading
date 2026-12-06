@@ -1599,3 +1599,59 @@ def rg2l_alvo5_mnq(m1):
 
 
 IDEIAS["rg2l-alvo5-mnq"] = rg2l_alvo5_mnq
+
+
+# ---------------- Trades curtas (max 30 min) com win rate alto (#717-#719, pedido do Antonio 2026-12-06) ----------------
+def _curta(sinais, minutos=30):
+    """Corta a duracao maxima: sai na abertura da vela 30 min depois da entrada (se o stop/alvo nao bateram antes)."""
+    return [(i, lado, e, st, al, min(j, i + minutos)) for (i, lado, e, st, al, j) in sinais]
+
+
+def rg2l_30m_15r(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _curta(_rompe(m1, gh, gl, lambda d: {1, -1}, alvo_r=1.5))
+
+
+def rg2l_30m_1r(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _curta(_rompe(m1, gh, gl, lambda d: {1, -1}, alvo_r=1.0))
+
+
+def rg_falso_30m(m1):
+    """#719: rutura falsa do range Globex (9:30-11:00): um fecho de 5m fora do range e o fecho de 5m seguinte de volta para dentro
+    -> entra CONTRA a rutura na abertura seguinte; stop no extremo do dia desde as 9:30 +-1 tick; TP 1R; maximo 30 min; 1 por dia;
+    salta se o risco > 0.4 ATR (como a #473)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    a = _atr_d(m1, T)
+    out, feito, lo, hi, fora = [], set(), {}, {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]) or not np.isfinite(gh[k]):
+            continue
+        f = fora.get(d)
+        if f == 1 and c[k] < gh[k]:           # rompeu por cima e voltou para dentro -> short
+            feito.add(d); stop = hi[d] + 0.25; r = stop - o[k + 1]
+            if 0 < r <= 0.4 * a[k]:
+                out.append((k + 1, -1, o[k + 1], stop, o[k + 1] - r, min(n - 1, k + 31)))
+        elif f == -1 and c[k] > gl[k]:        # rompeu por baixo e voltou -> long
+            feito.add(d); stop = lo[d] - 0.25; r = o[k + 1] - stop
+            if 0 < r <= 0.4 * a[k]:
+                out.append((k + 1, 1, o[k + 1], stop, o[k + 1] + r, min(n - 1, k + 31)))
+        if c[k] > gh[k]:
+            fora[d] = 1
+        elif c[k] < gl[k]:
+            fora[d] = -1
+        else:
+            fora.pop(d, None)
+    return out
+
+
+IDEIAS["rg2l-30m-1.5r"] = rg2l_30m_15r
+IDEIAS["rg2l-30m-1r"] = rg2l_30m_1r
+IDEIAS["rg-falso-30m"] = rg_falso_30m
