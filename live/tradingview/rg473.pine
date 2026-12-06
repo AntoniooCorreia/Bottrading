@@ -3,7 +3,8 @@
 // 1) Range da noite = maximo e minimo das 18:00 NY da vespera ate as 9:30.
 // 2) Entre as 9:30 e as 11:00 NY, o 1.o FECHO de 5 minutos acima do maximo -> long; abaixo do minimo -> short. So 1 tentativa por dia.
 // 3) Stop no extremo do dia desde as 9:30 +- 1 tick. Take profit a 5R (fim do quadrado verde).
-// 4) Salta se o risco > 0.4 x ATR de 14 dias (media do true range das ultimas 14 sessoes fechadas) ou se nem 1 contrato cabe no risco.
+// 4) Salta se o risco > 0.4 x ATR de 14 dias (media do true range das ultimas 14 sessoes fechadas). Todas as trades sao desenhadas;
+//    se nem 1 contrato cabe no risco em USD, a etiqueta diz "nao cabe" e a estrategia NAO envia a ordem.
 // 5) Sai as 15:55 NY (antes das 16:45 da Lucid); nos dias de fecho cedo do CME, 5 min antes do fecho.
 // Funciona em QUALQUER timeframe: as regras correm sempre em velas de 5m (ou de 1m, se o grafico for de 1m: os fechos das 9:35, 9:40...
 // sao os mesmos) e os quadrados sao desenhados por hora, por isso ficam do tamanho certo em 1m, 5m, 15m, 1h...
@@ -11,7 +12,7 @@
 strategy("#716 Rompe Globex TP 5R", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
-     max_boxes_count = 500, max_lines_count = 500, margin_long = 0, margin_short = 0)
+     max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, margin_long = 0, margin_short = 0)
 
 riscoUSD = input.float(150, "Risco por trade (USD)", step = 10)   // Lucid 50K: perda maxima 2 000 USD -> 150-200 USD por trade
 tetoAtr  = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
@@ -128,7 +129,7 @@ motor() =>
             stp = dL - syminfo.mintick
             r = close - stp
             qq = math.floor(riscoUSD / (r * syminfo.pointvalue))
-            if r <= tetoAtr * atr and qq >= 1
+            if r <= tetoAtr * atr
                 pend := 1
                 pendSl := stp
                 pendQ := qq
@@ -138,64 +139,83 @@ motor() =>
             stp = dH + syminfo.mintick
             r = stp - close
             qq = math.floor(riscoUSD / (r * syminfo.pointvalue))
-            if r <= tetoAtr * atr and qq >= 1
+            if r <= tetoAtr * atr
                 pend := -1
                 pendSl := stp
                 pendQ := qq
                 sinal := -1
-    [rET, rEP, rSL, rTP, saiu ? time_close : int(na), xP, lado0, rQ, ld, eT, eP, sl, tp, sinal, pendSl, pendQ]
+    [rET, rEP, rSL, rTP, saiu ? time_close : int(na), xP, lado0, rQ, ld, eT, eP, sl, tp, sinal, pendSl, pendQ, q]
 
 // ---------------------------------------------------------------- onde corre o motor
 // Grafico de 1m/5m (ou segundos que dividam 5 min): no proprio grafico. Outros (15m, 1h, 3m...): em velas de 5m (ou 1m) por dentro.
 seg = timeframe.in_seconds()
 direto = seg <= 300 and 300 % seg == 0
 tfDentro = direto ? "1D" : seg < 300 ? "1" : "5"   // com direto o pedido e invalido de proposito e fica vazio (ignore_invalid_timeframe)
-[dET, dEP, dSL, dTP, dXT, dXP, dLD, dQ, dOLD, dOET, dOEP, dOSL, dOTP, dSIN, dPSL, dPQ] = motor()
-[aET, aEP, aSL, aTP, aXT, aXP, aLD, aQ, oLD, oET, oEP, oSL, oTP, aSIN, aPSL, aPQ] = request.security_lower_tf(syminfo.tickerid, tfDentro, motor(), ignore_invalid_timeframe = true)
+[dET, dEP, dSL, dTP, dXT, dXP, dLD, dQ, dOLD, dOET, dOEP, dOSL, dOTP, dSIN, dPSL, dPQ, dOQ] = motor()
+[aET, aEP, aSL, aTP, aXT, aXP, aLD, aQ, oLD, oET, oEP, oSL, oTP, aSIN, aPSL, aPQ, oQ] = request.security_lower_tf(syminfo.tickerid, tfDentro, motor(), ignore_invalid_timeframe = true)
 
 // ---------------------------------------------------------------- desenho (por hora: fica do tamanho certo em qualquer timeframe)
-desenha(int t0, int t1, float ent, float stp, float alvo) =>
+f1(x) => str.tostring(x, "#.#")
+txtEntrada(int ld, float ent, float stp, float alvo, int q) =>
+    slPts = math.abs(ent - stp)
+    tpPts = math.abs(alvo - ent)
+    (ld == 1 ? "LONG " : "SHORT ") + str.tostring(ent, "#.##") + "\n" +
+     (q >= 1 ? str.tostring(q) + " contratos | risco " + str.tostring(q * slPts * syminfo.pointvalue, "#") + " USD" : "nao cabe em " + str.tostring(riscoUSD, "#") + " USD (" + f1(slPts) + " pts)") + "\n" +
+     "SL " + f1(slPts) + " pts | TP " + f1(tpPts) + " pts | RR 1:" + str.tostring(tpPts / slPts, "#.#")
+desenha(int t0, int t1, float ent, float stp, float alvo, int ld, int q, float xP) =>
     box.new(t0, math.max(ent, stp), t1, math.min(ent, stp), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
     box.new(t0, math.max(ent, alvo), t1, math.min(ent, alvo), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
     line.new(t0, ent, t1, ent, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
+    label.new(t0, ld == 1 ? math.max(ent, alvo) : math.min(ent, alvo), txtEntrada(ld, ent, stp, alvo, q), xloc = xloc.bar_time,
+         style = ld == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(color.white, 15),
+         textcolor = color.black, size = size.small)
+    rr = ld * (xP - ent) / math.abs(ent - stp)
+    label.new(t1, xP, (rr >= 0 ? "+" : "") + str.tostring(rr, "#.##") + "R (" + (rr >= 0 ? "+" : "") + f1(ld * (xP - ent)) + " pts)",
+         xloc = xloc.bar_time, style = label.style_label_left, color = rr >= 0 ? color.new(#4caf50, 0) : color.new(#787b86, 0),
+         textcolor = color.white, size = size.small)
 
 var box abSL = na
 var box abTP = na
 var line abE = na
+var label abL = na
 // trades fechadas nesta vela do grafico
 if direto
     if not na(dET)
-        desenha(dET, dXT, dEP, dSL, dTP)
+        desenha(dET, dXT, dEP, dSL, dTP, dLD, dQ, dXP)
 else if not na(aET)
     if array.size(aET) > 0
         for k = 0 to array.size(aET) - 1
             t0 = array.get(aET, k)
             if not na(t0)
-                desenha(t0, array.get(aXT, k), array.get(aEP, k), array.get(aSL, k), array.get(aTP, k))
+                desenha(t0, array.get(aXT, k), array.get(aEP, k), array.get(aSL, k), array.get(aTP, k), array.get(aLD, k), array.get(aQ, k), array.get(aXP, k))
 // trade aberta: desenha ate agora e vai crescendo
 nA = na(aET) ? 0 : array.size(aET)
 abLD = direto ? dOLD : nA > 0 ? array.get(oLD, nA - 1) : 0
 box.delete(abSL)
 box.delete(abTP)
 line.delete(abE)
+label.delete(abL)
 if abLD != 0
     t0 = direto ? dOET : array.get(oET, nA - 1)
     e0 = direto ? dOEP : array.get(oEP, nA - 1)
     s0 = direto ? dOSL : array.get(oSL, nA - 1)
     p0 = direto ? dOTP : array.get(oTP, nA - 1)
+    q0 = direto ? dOQ : array.get(oQ, nA - 1)
     abSL := box.new(t0, math.max(e0, s0), time_close, math.min(e0, s0), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
     abTP := box.new(t0, math.max(e0, p0), time_close, math.min(e0, p0), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
     abE := line.new(t0, e0, time_close, e0, xloc = xloc.bar_time, color = color.gray, style = line.style_dashed)
+    abL := label.new(t0, abLD == 1 ? math.max(e0, p0) : math.min(e0, p0), txtEntrada(abLD, e0, s0, p0, q0), xloc = xloc.bar_time,
+         style = abLD == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(color.white, 15), textcolor = color.black, size = size.small)
 
 // ---------------------------------------------------------------- ordens (Strategy Tester e alertas): so em graficos de 1m/5m
 f2(x) => str.tostring(x, "#.##")
 tk = syminfo.ticker
 if direto
-    if dSIN == 1
+    if dSIN == 1 and dPQ >= 1
         strategy.entry("Long", strategy.long, dPQ,
              alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(dPQ) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(dPSL) + '},"takeProfit":{"limitPrice":' + f2(close + alvoR * (close - dPSL)) + '}}')
         strategy.exit("Saida L", "Long", stop = dPSL, limit = close + alvoR * (close - dPSL), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
-    else if dSIN == -1
+    else if dSIN == -1 and dPQ >= 1
         strategy.entry("Short", strategy.short, dPQ,
              alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(dPQ) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(dPSL) + '},"takeProfit":{"limitPrice":' + f2(close - alvoR * (dPSL - close)) + '}}')
         strategy.exit("Saida S", "Short", stop = dPSL, limit = close - alvoR * (dPSL - close), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
