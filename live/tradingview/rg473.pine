@@ -9,7 +9,8 @@
 // com a mensagem {{strategy.order.alert_message}} (ja vem em JSON para a ponte).
 strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
-     commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1)
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
+     max_boxes_count = 500, max_labels_count = 500)
 
 qty     = input.int(1, "Contratos", minval = 1)
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
@@ -26,6 +27,7 @@ var float gL = na    // minimo Globex
 var float dH = na    // maximo desde as 9:30
 var float dL = na    // minimo desde as 9:30
 var bool feito = false
+var float pendStop = na   // stop da ordem que vai entrar na abertura seguinte
 
 // --- range Globex (18:00 -> 9:30) ---
 noite = mi >= 1080 or mi < 570
@@ -54,6 +56,7 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
         feito := true
         stp = dL - syminfo.mintick
         if close - stp <= tetoAtr * atrD
+            pendStop := stp
             strategy.entry("Long", strategy.long, qty,
                  alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
             strategy.exit("Stop L", "Long", stop = stp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
@@ -61,6 +64,7 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
         feito := true
         stp = dH + syminfo.mintick
         if stp - close <= tetoAtr * atrD
+            pendStop := stp
             strategy.entry("Short", strategy.short, qty,
                  alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
             strategy.exit("Stop S", "Short", stop = stp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
@@ -69,7 +73,52 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
 if mi == 950 and strategy.position_size != 0
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
-// --- desenho ---
-plot(janela or (mi >= 660 and mi < 960) ? gH : na, "Maximo Globex", color.new(color.teal, 0), 1, plot.style_linebr)
-plot(janela or (mi >= 660 and mi < 960) ? gL : na, "Minimo Globex", color.new(color.orange, 0), 1, plot.style_linebr)
+// --- desenho de cada trade (como a ferramenta long/short): caixa vermelha = entrada -> SL; caixa verde = entrada -> 2R ---
+// A #473 NAO tem alvo fixo: sai as 15:55 NY. O 2R verde e so referencia; o resultado real aparece na etiqueta da saida.
+var box bSL = na
+var box bTP = na
+var float entPx = na
+var float stpPx = na
+var int lado = 0
+abriu = strategy.position_size != 0 and strategy.position_size[1] == 0
+fechou = strategy.position_size == 0 and strategy.position_size[1] != 0
+if abriu
+    entPx := strategy.position_avg_price
+    stpPx := pendStop
+    lado := strategy.position_size > 0 ? 1 : -1
+    risco = math.abs(entPx - stpPx)
+    tp2 = entPx + lado * 2 * risco
+    bSL := box.new(bar_index, math.max(entPx, stpPx), bar_index + 1, math.min(entPx, stpPx),
+         border_color = color.new(color.red, 0), bgcolor = color.new(color.red, 80))
+    bTP := box.new(bar_index, math.max(entPx, tp2), bar_index + 1, math.min(entPx, tp2),
+         border_color = color.new(color.green, 0), bgcolor = color.new(color.green, 80))
+    label.new(bar_index, entPx, (lado == 1 ? "LONG" : "SHORT") + " " + f2(entPx) + "\nSL " + f2(stpPx) + " (" + f2(risco) + " pts)\n2R " + f2(tp2) + " (ref.)",
+         style = lado == 1 ? label.style_label_up : label.style_label_down, yloc = lado == 1 ? yloc.belowbar : yloc.abovebar,
+         color = lado == 1 ? color.new(color.green, 10) : color.new(color.red, 10), textcolor = color.white, size = size.small)
+if strategy.position_size != 0 and not abriu
+    box.set_right(bSL, bar_index + 1)
+    box.set_right(bTP, bar_index + 1)
+novaFechada = strategy.closedtrades > nz(strategy.closedtrades[1])
+if novaFechada and na(entPx)   // entrou e saiu na mesma vela de 5m (stop logo): desenha a partir da entrada
+    k0 = strategy.closedtrades - 1
+    entPx := strategy.closedtrades.entry_price(k0)
+    stpPx := pendStop
+    lado := strategy.closedtrades.size(k0) > 0 ? 1 : -1
+    b0 = strategy.closedtrades.entry_bar_index(k0)
+    tp2b = entPx + lado * 2 * math.abs(entPx - stpPx)
+    bSL := box.new(b0, math.max(entPx, stpPx), bar_index, math.min(entPx, stpPx), border_color = color.new(color.red, 0), bgcolor = color.new(color.red, 80))
+    bTP := box.new(b0, math.max(entPx, tp2b), bar_index, math.min(entPx, tp2b), border_color = color.new(color.green, 0), bgcolor = color.new(color.green, 80))
+if novaFechada and not na(entPx)
+    k = strategy.closedtrades - 1
+    sx = strategy.closedtrades.exit_price(k)
+    rr = lado * (sx - entPx) / math.abs(entPx - stpPx)
+    box.set_right(bSL, bar_index)
+    box.set_right(bTP, bar_index)
+    label.new(bar_index, sx, "Saida " + f2(sx) + "\n" + (rr >= 0 ? "+" : "") + str.tostring(rr, "#.##") + "R",
+         style = label.style_label_left, color = rr >= 0 ? color.new(color.green, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
+    entPx := na
+
+// --- range da noite ---
+plot(janela or (mi >= 660 and mi < 960) ? gH : na, "Maximo da noite", color.new(color.teal, 0), 1, plot.style_linebr)
+plot(janela or (mi >= 660 and mi < 960) ? gL : na, "Minimo da noite", color.new(color.orange, 0), 1, plot.style_linebr)
 bgcolor(janela ? color.new(color.blue, 93) : na, title = "Janela 9:30-11:00")
