@@ -1,5 +1,5 @@
 // #745 Lucid (Bottrading) para o FX Replay (FXR Script) = #731 com TP 5R em TODAS as trades (pedido do Antonio 2026-12-06).
-// Regras do backtest (sr/intra_ideas.py + mix_lab; o lucid731.pine ainda e a #731 sem TP nas pernas M/E/R):
+// Regras do backtest (sr/intra_ideas.py + mix_lab; o lucid731.pine tem as mesmas regras):
 // G) Rutura Globex: range da noite 18:00->9:30 NY; 1.o fecho de 5m fora dele entre 9:30 e 11:00; stop no extremo do dia desde as
 //    9:30 +-1 tick (salta se > 0.4 ATR); TP 5R.
 // M) Rutura da manha: so nos dias sem fecho de 5m fora do range Globex ate as 11:00; 1.o fecho de 5m 11:00-14:00 fora do range
@@ -7,7 +7,7 @@
 // E) Eventos: dia do emprego -> 9:30 no sentido 8:30->9:30; FOMC -> 14:30 no sentido 14:00->14:30; stop 0.5 ATR; TP 5R.
 // R) Retoma: se a G do dia bateu no stop, 1.o fecho de 5m ate as 12:00 de novo fora do range Globex do mesmo lado; TP 5R.
 // Tudo sai as 15:55 NY (5 min antes do fecho nos dias curtos do CME). Max 1 trade aberta. ATR = media do true range de 14 sessoes.
-// Usar em grafico de 1m ou 5m do NQ/US100 (noutros timeframes nao desenha). Desenha cada trade quando ABRE: caixa vermelha = SL,
+// Qualquer timeframe do NQ/US100 com o replay em 1m (velas a formar); com velas inteiras, so em 1m/5m. Desenha cada trade quando ABRE: caixa vermelha = SL,
 // verde = TP, texto com perna, contratos, pontos e resultado em R.
 
 indicator({ onMainPanel: true, format: 'inherit' });
@@ -17,7 +17,8 @@ const usdPonto = input.int('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min
 const tick = 0.25;   // tick do NQ/MNQ
 const mostrarNaoCabe = input.bool('Mostrar trades que nao cabem no risco', true);
 const atrInicial = input.int('ATR inicial em pontos enquanto aquece (0 = esperar 14 dias)', 0, { min: 0, max: 5000 });
-const avisos = input.bool('Aviso laranja antes do sinal (grafico de 1m)', true);
+const avisos = input.bool('Aviso laranja antes do sinal (1 min antes de cada fecho de 5m)', true);
+const replayIni = input.int('Timeframe do replay em minutos (1 = velas de 1m a formar)', 1, { min: 1, max: 5 });
 const mostrarEstado = input.bool('Mostrar estado (linhas da noite e caixa das 9:30)', true);
 
 const ALVO_R = 5.0, TETO_ATR = 0.4;
@@ -67,6 +68,8 @@ var s_vLado = 0; var s_vStop = NaN; var s_vT = NaN; var s_parado = false; var s_
 var s_eT = NaN; var s_eP = NaN; var s_sl = NaN; var s_tp = NaN; var s_q = 0; var s_pend = 0;
 var s_pendPerna = 0; var s_pendSl = NaN; var s_pendQ = 0; var s_pendTP = false; var s_prevMi = 0; var s_prevT = NaN;
 var s_ultT = NaN; var s_tick = false; var s_passo = 0;
+var s_barMin = NaN; var s_forma = false; var s_formaAnt = false; var s_k = 0; var s_replay = 0;
+var s_ultH = NaN; var s_ultL = NaN; var s_ultC = NaN;
 var s_erro = ''; var s_sliceT = NaN; var s_lE = NaN; var s_lSL = NaN; var s_lTP = NaN;
 const nada = (x) => x === null || x === undefined || (typeof x === 'number' && isNaN(x));   // NaN guardado pode voltar como null
 
@@ -105,21 +108,40 @@ const desenhaSaida = (t0, t1, ent, stp, alvo, ld, q, xP) => {
 };
 
 if (barIndex >= 2) try {
-// Que vela processar: se o FX Replay chama o script varias vezes na mesma vela (a vela 0 ainda se esta a formar), as regras correm
-// na vela anterior (indice 1) quando aparece uma nova; se chama uma vez por vela (vela 0 ja fechada, como no replay vela a vela e no
-// historico), correm logo na vela 0. Assim o sinal aparece no fecho da vela de 5m que dispara, a tempo de entrar na abertura seguinte.
-const t0 = ms(time(0));
-if (t0 === s_ultT) s_tick = true;
-let novaVela = t0 !== s_ultT;
-s_ultT = t0;
-const kv = s_tick ? 1 : 0;
-const T = time(kv), O = open(kv), H = high(kv), L = low(kv), C = close(kv);
-const tMs = ms(T);
-const barMin = Math.round((tMs - ms(time(kv + 1))) / 60000);
-if (barMin === 1 || barMin === 5) s_passo = barMin;
-const passo = s_passo || 0;
+// Passos do replay (funciona em QUALQUER timeframe do grafico):
+// - vela a formar (replay num timeframe menor que o grafico, ex.: grafico 15m e replay 1m): cada vez que a vela 0 muda e um passo de
+//   1 min; o script reconstroi a vela de 1m desse passo (fecho exato; maximo/minimo exatos quando o passo faz novo extremo) e corre as
+//   regras logo nesse minuto. O sinal aparece no minuto em que a vela de 5m fecha, em 1m, 5m, 15m, 30m ou 1h.
+// - vela ja fechada (replay no mesmo timeframe do grafico): cada vela nova e um passo do tamanho da vela e corre logo na vela 0.
+//   Em graficos acima de 5m com velas inteiras nao ha fechos de 5m: o script so atualiza niveis e avisa para meter o replay em 1m.
+// O modo decide-se vela a vela (a vela anterior formou-se aos poucos ou nao), sem ficar preso: uma 2.a chamada igual e ignorada.
+const t0 = ms(time(0)), O0 = open(0), H0 = high(0), L0 = low(0), C0 = close(0);
+const dif = Math.round((t0 - ms(time(1))) / 60000);
+if (dif > 0 && (nada(s_barMin) || dif < s_barMin)) s_barMin = dif;
+if (s_replay === 0) s_replay = replayIni;
+let novoPasso = false, tMs = NaN, O = NaN, H = NaN, L = NaN, C = NaN, passo = 0;
+if (t0 !== s_ultT) {
+  if (s_forma && s_k >= 1) {   // aprende o timeframe do replay com a vela que acabou de se formar
+    const r = s_barMin / (s_k + 1);
+    if (r === 1 || r === 5) s_replay = r;
+  }
+  s_formaAnt = s_forma; s_forma = false; s_k = 0;
+  passo = s_formaAnt ? s_replay : s_barMin;
+  tMs = t0; O = O0; H = H0; L = L0; C = C0; novoPasso = true;
+} else if (H0 !== s_ultH || L0 !== s_ultL || C0 !== s_ultC) {
+  if (!s_forma && !s_formaAnt) s_k = 0;
+  s_forma = true; s_k += 1; passo = s_replay;
+  tMs = t0 + s_k * s_replay * 60000;
+  O = s_ultC; C = C0;
+  H = H0 > s_ultH ? H0 : Math.max(O, C);
+  L = L0 < s_ultL ? L0 : Math.min(O, C);
+  novoPasso = true;
+}
+s_ultT = t0; s_ultH = H0; s_ultL = L0; s_ultC = C0;
+s_passo = passo || s_passo;
+const sinaisOK = passo === 1 || passo === 5;   // as regras de 5m so correm em passos de 1m ou 5m
 
-if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
+if (novoPasso && !nada(tMs) && tMs !== s_prevT && passo > 0 && passo <= 1440) {
   const ny = nyInfo(tMs);
   const mi = ny.mi, miF = (mi + (passo || 1)) % 1440, hoje = ny.dia;
   const noite = mi >= 1080 || mi < 570;
@@ -178,11 +200,11 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
   if (mostrarEstado && mi === 570) {
     rectangle.create(tMs, H, tMs + 30 * 60000, L, {
       color: '#2196f3', fillColor: 'rgba(33,150,243,0.10)',
-      text: '#731 ' + hoje + ' | vela ' + passo + 'm | velas carregadas ' + barIndex + ' | ATR ' + (s_trs.length < 14 ? (atrInicial > 0 ? atrInicial + ' (inicial, ' : 'a aquecer (') + s_trs.length + '/14 dias)' : Math.round(s_atr)) +
+      text: '#745 ' + hoje + ' | ' + (sinaisOK ? 'passos de ' + passo + 'm' : 'velas de ' + passo + 'm inteiras: mete o replay em 1m para ver sinais') + ' | velas carregadas ' + barIndex + ' | ATR ' + (s_trs.length < 14 ? (atrInicial > 0 ? atrInicial + ' (inicial, ' : 'a aquecer (') + s_trs.length + '/14 dias)' : Math.round(s_atr)) +
         ' | noite ' + (nada(s_gH) ? '-' : s_gL + '-' + s_gH) + (s_ld !== 0 ? ' | trade aberta' : ''),
     });
   }
-  const fim5 = miF % 5 === 0;
+  const fim5 = sinaisOK && miF % 5 === 0;
   let sinal = 0, sPerna = 0, sStop = NaN, sTP = false;
   const temAtr = !nada(s_atr);
   // G) rutura Globex 9:30-11:00
@@ -202,7 +224,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     else if (C < s_mL) { s_feitoM = true; const st = s_dH + tick; if (st - C <= TETO_ATR * s_atr) { sinal = -1; sPerna = 2; sStop = st; } }
   }
   // E) emprego (9:30) e FOMC (14:30)
-  if (sinal === 0 && temAtr) {
+  if (sinal === 0 && temAtr && sinaisOK) {
     if (miF === 570 && NFP.includes(hoje) && !nada(s_o830) && C !== s_o830) {
       sinal = C > s_o830 ? 1 : -1; sPerna = 3; sStop = C - sinal * 0.5 * s_atr;
     } else if (miF === 870 && FOMC.includes(hoje) && !nada(s_o1400) && C !== s_o1400) {
@@ -210,7 +232,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     }
   }
   // R) retoma da G depois do stop, ate as 12:00
-  if (s_vLado !== 0 && !s_feitoR && mi >= 570 && mi < 720 && !nada(s_vT) && tMs >= s_vT) {
+  if (sinaisOK && s_vLado !== 0 && !s_feitoR && mi >= 570 && mi < 720 && !nada(s_vT) && tMs >= s_vT) {
     if (!s_parado) {
       if ((s_vLado === 1 && L <= s_vStop) || (s_vLado === -1 && H >= s_vStop)) s_parado = true;
     } else if (sinal === 0 && fim5 && temAtr) {
@@ -222,7 +244,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
   if (sinal !== 0) sTP = true;
   // AVISO antes do sinal (grafico de 1m): a vela de 5m ainda nao fechou mas o preco ja esta fora do nivel -> mostra a trade que abre
   // se a vela de 5m fechar assim (entrada ~ preco atual, SL no extremo do dia, TP 5R).
-  if (avisos && sinal === 0 && !fim5 && s_ld === 0 && s_pend === 0 && temAtr && mi >= 570 && mi < 840) {
+  if (avisos && sinaisOK && sinal === 0 && !fim5 && s_ld === 0 && s_pend === 0 && temAtr && mi >= 570 && mi < 840) {
     let aL = 0, aNome = '';
     if (mi < 660 && !s_feitoG && !nada(s_gH) && (C > s_gH || C < s_gL)) { aL = C > s_gH ? 1 : -1; aNome = 'Rutura Globex'; }
     else if (mi >= 660 && s_manhaOK && !s_feitoM && !nada(s_mH) && (C > s_mH || C < s_mL)) { aL = C > s_mH ? 1 : -1; aNome = 'Rutura da manha'; }
@@ -239,7 +261,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
       }
     }
   }
-  if (avisos && sinal === 0 && temAtr && ((mi === 565 && NFP.includes(hoje)) || (mi === 865 && FOMC.includes(hoje)))) {
+  if (avisos && sinaisOK && sinal === 0 && temAtr && ((mi === 565 && NFP.includes(hoje)) || (mi === 865 && FOMC.includes(hoje)))) {
     rectangle.create(tMs, H, tMs + 5 * 60000, L, {
       color: '#ff9800', fillColor: 'rgba(255, 152, 0, 0.35)',
       text: 'ATENCAO: ' + (mi === 565 ? 'dia do emprego: as 9:30' : 'dia de FOMC: as 14:30') + ' entra no sentido do movimento desde ' +
@@ -251,7 +273,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     s_pend = sinal; s_pendPerna = sPerna; s_pendSl = sStop; s_pendTP = sTP;
     s_pendQ = Math.floor(riscoUSD / (Math.abs(C - sStop) * usdPonto));
     // desenha ja a posicao: a entrada e a abertura da vela seguinte (se ja comecou, open(0); se nao, o fecho desta, ~ o mesmo preco)
-    const ent = s_tick ? open(0) : C, tE = tMs + passo * 60000;
+    const ent = C, tE = tMs + passo * 60000;
     const stp = sPerna === 3 ? ent - sinal * 0.5 * s_atr : sStop;
     if (sinal * (ent - stp) > 0) {
       const miE = (mi + passo) % 1440;
@@ -266,7 +288,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
 } catch (e) {
   if (s_erro === '') {
     s_erro = String(e && e.message ? e.message : e);
-    rectangle.create(time(0), high(0), time(0), low(0), { color: '#ff0000', fillColor: 'rgba(255,0,0,0.3)', text: 'ERRO #731: ' + s_erro });
+    rectangle.create(time(0), high(0), time(0), low(0), { color: '#ff0000', fillColor: 'rgba(255,0,0,0.3)', text: 'ERRO #745: ' + s_erro });
   }
 }
 
