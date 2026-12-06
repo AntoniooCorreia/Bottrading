@@ -25,6 +25,11 @@
   (cliente live/capital.py, credenciais so no .env, deploy/ para Docker numa VM). Mesmo codigo do backtest; tests/test_nas_live.py
   garante igual ao mix_lab e sem lookahead. Diferenca: a virada do mes decide-se pelo calendario (tom_curto_live). Mudar so com o OK do Antonio.
 - Nunca mexer nas contas demo (paper_*, live/nq_paper.py, nq-paper.yml) nem no state demo_exp: so o Antonio decide o que entra na demo.
+- TUDO O QUE MUDAR NUMA ESTRATEGIA QUE CORRE AO VIVO (pedido do Antonio, 2026-12-06): (1) teste de backtest com #numero e a regra nova,
+  (2) a mesma mudanca no bot (live/nas_live.py usa o mesmo codigo de sr/: confirmar tests/test_nas_live.py; no VM: git pull +
+  docker compose -f deploy/docker-compose.nas.yml up -d --build), (3) a mesma mudanca no TradingView (live/tradingview/rg473.pine).
+- FECHO 5 MIN ANTES DO FECHO DO MERCADO (pedido do Antonio, 2026-12-06): sr/calendario.py (dias de fecho cedo do CME) + mapa_fim;
+  dias normais saem as 15:55 NY (Lucid exige tudo fechado as 16:45). #710/#711 = #473/#511 com a regra (quase iguais).
 
 # FOCO ATUAL (2026-12-03, pedido do Antonio: "eu disse que nao queria crypto... quero operar no NQ"). MANDA SOBRE TUDO O QUE SE SEGUE.
 - SO NQ (futuro do Nasdaq; o Antonio opera MNQ). Nada de ideias novas de cripto: ignora as seccoes de cripto abaixo (FOCO cripto,

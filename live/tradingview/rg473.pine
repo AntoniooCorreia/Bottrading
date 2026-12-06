@@ -77,13 +77,21 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
                  alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
             strategy.exit("Stop S", "Short", stop = stp, limit = usarTP ? close - 2 * math.abs(close - stp) : na, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
+// --- dias de fecho cedo do CME (feriados/vesperas; mesma lista que sr/calendario.py no backtest e no bot) ---
+// Pedido do Antonio (2026-12-06): fechar sempre 5 min antes do fecho do mercado. Fecho as 13:00 NY nestes dias:
+CEDO13 = "2019-01-21,2019-02-18,2019-05-27,2019-07-03,2019-07-04,2019-09-02,2019-11-28,2019-11-29,2019-12-24,2020-01-20,2020-02-17,2020-05-25,2020-07-03,2020-09-07,2020-11-26,2020-11-27,2020-12-24,2021-01-18,2021-02-15,2021-05-31,2021-07-05,2021-09-06,2021-11-25,2021-11-26,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-11-24,2022-11-25,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-03,2023-07-04,2023-09-04,2023-11-23,2023-11-24,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-03,2024-07-04,2024-09-02,2024-11-28,2024-11-29,2024-12-24,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-03,2025-07-04,2025-09-01,2025-11-27,2025-11-28,2025-12-24,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-11-26,2026-11-27,2026-12-24,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-11-25,2027-11-26,2028-01-17,2028-02-21,2028-05-29,2028-06-19,2028-07-03,2028-07-04,2028-09-04,2028-11-23,2028-11-24,2029-01-15,2029-02-19,2029-05-28,2029-06-19,2029-07-03,2029-07-04,2029-09-03,2029-11-22,2029-11-23,2029-12-24,2030-01-21,2030-02-18,2030-05-27,2030-06-19,2030-07-03,2030-07-04,2030-09-02,2030-11-28,2030-11-29,2030-12-24"
+CEDO0915 = "2021-04-02,2023-04-07,2026-04-03"
+hojeNY = str.format_time(time, "yyyy-MM-dd", tz)
+fechoHoje = str.contains(CEDO13, hojeNY) ? 780 : str.contains(CEDO0915, hojeNY) ? 555 : 9999
+limSaida = math.min(955, fechoHoje - 5)
+
 // --- saida as 15:55: a vela que comeca as 15:50 fecha as 15:55; a ordem executa na abertura seguinte ---
 // Seguranca: qualquer posicao ainda aberta depois das 15:50 NY (ou noutro dia) fecha logo. Nunca fica de um dia para o outro.
 var int diaEnt = na
 if strategy.position_size != 0 and strategy.position_size[1] == 0
     diaEnt := dayofmonth(time, tz)
 miFecho = hour(time_close, tz) * 60 + minute(time_close, tz)
-if strategy.position_size != 0 and (miFecho >= 955 or miFecho < 570 or dayofmonth(time, tz) != diaEnt)
+if strategy.position_size != 0 and (miFecho >= limSaida or miFecho < 570 or dayofmonth(time, tz) != diaEnt)
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
 // --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (2R);

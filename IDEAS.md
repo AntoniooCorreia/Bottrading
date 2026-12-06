@@ -2641,3 +2641,7 @@ sr/intraday.tempo()["fecho"] + mapa_fim: o limite de saida passa a min(hora da r
 TradingView (rg473.pine). Testes com a regra nova (parametros iguais, so a saida nos dias de fecho cedo):
 - **#710 = #473 rompe-globex-2l com fecho 5 min antes**. **#711 = #511 com fecho 5 min antes** (mesmas fontes, max 3).
 Esperado: diferenca pequena (17/1144 trades); serve para confirmar que nada depende de ficar aberto pelo feriado.
+Resultados (2019-2026, futuros MNQ):
+- #710 (#473 com fecho 5 min antes): PASSA 1144 trades, +0.184R (antes +0.185R), t 3.53 (antes 3.55), win 39%, stop 62 pts; ES +0.106R.
+- #711 (#511 com fecho 5 min antes): PASSA 3403 trades, +0.125R (antes +0.124R), t 5.25 (antes 5.19), +53.3%/ano, pior ano +15.7%,
+  pior mes -8.8%, queda -18.8%; ES +0.058R. A vantagem nao dependia de ficar aberto pelos feriados. Regra fica no motor, no bot e no TV.
