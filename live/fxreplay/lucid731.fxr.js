@@ -61,7 +61,7 @@ if (S === null) {
     vLado: 0, vStop: NaN, vT: NaN, parado: false,
     ld: 0, perna: 0, eT: NaN, eP: NaN, sl: NaN, tp: NaN, q: 0,
     pend: 0, pendPerna: 0, pendSl: NaN, pendQ: 0, pendTP: false,
-    prevMi: 0, prevT: NaN, ultT: NaN,
+    prevMi: 0, prevT: NaN, ultT: NaN, passo: 0,
   };
 }
 
