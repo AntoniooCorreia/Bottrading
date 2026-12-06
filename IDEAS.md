@@ -2776,3 +2776,8 @@ mesmo parametro):
 - **#735 #731 com TP 0.75R**.
 - **#736 #731 com metade a +0.5R e stop do resto na entrada** (o resto segue a regra normal: TP 5R na rutura Globex, 15:55 nas outras).
   Hipotese: win rate = trades que chegam a +0.5R (~60-65%) sem cortar os dias grandes.
+Resultados (2019-2026, futuros MNQ; base #731: win 41%, +0.136R, t 3.42, +26.8%/ano):
+- #734 TP 0.5R: REPROVADA 1607, win 64.6%, -0.020R, t -1.21, -4.1%/ano, pior ano -26%; ES -0.037R.
+- #735 TP 0.75R: REPROVADA 1597, win 57.5%, +0.008R, t 0.42, +1.7%/ano, pior ano -18.6%; ES -0.048R.
+- #736 metade a 0.5R + resto BE: REPROVADA 1596, win 64.7%, +0.011R, t 0.55, +2.3%/ano, pior ano -18.8%; ES -0.023R.
+Leitura: a win rate de 65% aparece, mas o lucro desaparece; a vantagem da #731 esta nas trades que andam muito (dias de tendencia).
