@@ -23,7 +23,8 @@ riscoUSD = input.float(200, "Risco por trade (USD)", step = 10)   // Lucid 50K: 
 corTP    = input.color(color.new(#089981, 75), "Cor do take profit")
 corSL    = input.color(color.new(#f23645, 75), "Cor do stop loss")
 avisos   = input.bool(true, "Aviso laranja antes do sinal (grafico de 1m)")
-verNoite = input.bool(true, "Linhas do maximo/minimo da noite")
+verNoite = input.bool(true, "Linhas do maximo/minimo da noite (9:30-16:00 NY)")
+verNaoCabe = input.bool(false, "Mostrar trades que nao cabem no risco (sem ordem)")
 tz       = "America/New_York"
 alvoR    = 5.0
 tetoAtr  = 0.4
@@ -313,16 +314,19 @@ var box abTP = na
 var line abE = na
 var label abL = na
 if direto
-    if not na(dET)
+    if not na(dET) and (verNaoCabe or dQ >= 1)
         desenha(dET, dXT, dEP, dSL, dTP, dLD, dQ, dXP, dPE)
 else if not na(aET)
     if array.size(aET) > 0
         for k = 0 to array.size(aET) - 1
             t0 = array.get(aET, k)
             if not na(t0)
-                desenha(t0, array.get(aXT, k), array.get(aEP, k), array.get(aSL, k), array.get(aTP, k), array.get(aLD, k), array.get(aQ, k), array.get(aXP, k), array.get(aPE, k))
+                if verNaoCabe or array.get(aQ, k) >= 1
+                    desenha(t0, array.get(aXT, k), array.get(aEP, k), array.get(aSL, k), array.get(aTP, k), array.get(aLD, k), array.get(aQ, k), array.get(aXP, k), array.get(aPE, k))
 nA = na(aET) ? 0 : array.size(aET)
-abLD = direto ? dOLD : nA > 0 ? array.get(oLD, nA - 1) : 0
+abLD0 = direto ? dOLD : nA > 0 ? array.get(oLD, nA - 1) : 0
+abQ0 = direto ? dOQ : nA > 0 ? array.get(oQ, nA - 1) : 0
+abLD = verNaoCabe or abQ0 >= 1 ? abLD0 : 0
 box.delete(abSL)
 box.delete(abTP)
 line.delete(abE)
@@ -355,11 +359,13 @@ plot(lT, "Take profit", color = #089981, style = plot.style_linebr)
 nG = na(aGH) ? 0 : array.size(aGH)
 gHi = direto ? dGH : nG > 0 ? array.get(aGH, nG - 1) : na
 gLo = direto ? dGL : nG > 0 ? array.get(aGL, nG - 1) : na
-plot(verNoite ? gHi : na, "Maximo da noite", color = color.blue, style = plot.style_linebr)
-plot(verNoite ? gLo : na, "Minimo da noite", color = color.orange, style = plot.style_linebr)
+miNY = hour(time, tz) * 60 + minute(time, tz)
+diaNY = miNY >= 570 and miNY < 960
+plot(verNoite and diaNY ? gHi : na, "Maximo da noite", color = color.blue, style = plot.style_linebr)
+plot(verNoite and diaNY ? gLo : na, "Minimo da noite", color = color.orange, style = plot.style_linebr)
 
 // etiqueta do sinal no fecho da vela de 5m que dispara (graficos de 1m/5m): entras a mercado na abertura da vela seguinte
-if direto and dSIN != 0
+if direto and dSIN != 0 and (verNaoCabe or dPQ >= 1)
     stS = dSPE == 3 ? close - dSIN * 0.5 * dATR : dPSL
     tpS = close + dSIN * alvoR * math.abs(close - stS)
     ptsS = math.abs(close - stS)
