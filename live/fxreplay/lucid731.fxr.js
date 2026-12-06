@@ -64,7 +64,7 @@ var s_mH = NaN; var s_mL = NaN; var s_feitoG = false; var s_feitoM = false; var 
 var s_vLado = 0; var s_vStop = NaN; var s_vT = NaN; var s_parado = false; var s_ld = 0; var s_perna = 0;
 var s_eT = NaN; var s_eP = NaN; var s_sl = NaN; var s_tp = NaN; var s_q = 0; var s_pend = 0;
 var s_pendPerna = 0; var s_pendSl = NaN; var s_pendQ = 0; var s_pendTP = false; var s_prevMi = 0; var s_prevT = NaN;
-var s_ultT = NaN; var s_passo = 0;
+var s_ultT = NaN; var s_tick = false; var s_passo = 0;
 var s_erro = '';
 const nada = (x) => x === null || x === undefined || (typeof x === 'number' && isNaN(x));   // NaN guardado pode voltar como null
 
@@ -95,14 +95,17 @@ const desenhaSaida = (t0, t1, ent, stp, ld, q, xP) => {
 };
 
 if (barIndex >= 2) try {
-// Processa so velas FECHADAS: quando aparece uma vela nova, corre as regras na anterior (indice 1). Assim o replay/tempo real,
-// em que a vela 0 ainda se esta a formar, decide igual ao backtest.
+// Que vela processar: se o FX Replay chama o script varias vezes na mesma vela (a vela 0 ainda se esta a formar), as regras correm
+// na vela anterior (indice 1) quando aparece uma nova; se chama uma vez por vela (vela 0 ja fechada, como no replay vela a vela e no
+// historico), correm logo na vela 0. Assim o sinal aparece no fecho da vela de 5m que dispara, a tempo de entrar na abertura seguinte.
 const t0 = ms(time(0));
+if (t0 === s_ultT) s_tick = true;
 let novaVela = t0 !== s_ultT;
 s_ultT = t0;
-const T = time(1), O = open(1), H = high(1), L = low(1), C = close(1);
+const kv = s_tick ? 1 : 0;
+const T = time(kv), O = open(kv), H = high(kv), L = low(kv), C = close(kv);
 const tMs = ms(T);
-const barMin = Math.round((t0 - tMs) / 60000);
+const barMin = Math.round((tMs - ms(time(kv + 1))) / 60000);
 if (barMin === 1 || barMin === 5) s_passo = barMin;
 const passo = s_passo || 0;
 
@@ -200,8 +203,8 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
   if (sinal !== 0 && s_ld === 0 && s_pend === 0) {
     s_pend = sinal; s_pendPerna = sPerna; s_pendSl = sStop; s_pendTP = sTP;
     s_pendQ = Math.floor(riscoUSD / (Math.abs(C - sStop) * usdPonto));
-    // a entrada e a abertura da vela que esta agora a comecar (open(0)): desenha ja a posicao
-    const ent = open(0), tE = t0;
+    // desenha ja a posicao: a entrada e a abertura da vela seguinte (se ja comecou, open(0); se nao, o fecho desta, ~ o mesmo preco)
+    const ent = s_tick ? open(0) : C, tE = tMs + passo * 60000;
     const stp = sPerna === 3 ? ent - sinal * 0.5 * s_atr : sStop;
     if (sinal * (ent - stp) > 0) {
       const miE = (mi + passo) % 1440;
