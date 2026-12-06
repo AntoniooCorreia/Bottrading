@@ -6,7 +6,7 @@
 // E) Eventos: dia do emprego -> 9:30 no sentido 8:30->9:30; FOMC -> 14:30 no sentido 14:00->14:30; stop 0.5 ATR; sem TP.
 // R) Retoma: se a G do dia bateu no stop, 1.o fecho de 5m ate as 12:00 de novo fora do range Globex do mesmo lado; sem TP.
 // Tudo sai as 15:55 NY (5 min antes do fecho nos dias curtos do CME). Max 1 trade aberta. ATR = media do true range de 14 sessoes.
-// Usar em grafico de 1m ou 5m do NQ/US100 (noutros timeframes nao desenha). Desenha cada trade quando fecha: caixa cinzenta = SL,
+// Usar em grafico de 1m ou 5m do NQ/US100 (noutros timeframes nao desenha). Desenha cada trade quando ABRE: caixa vermelha = SL,
 // verde = TP, texto com perna, contratos, pontos e resultado em R.
 
 indicator({ onMainPanel: true, format: 'inherit' });
@@ -68,22 +68,30 @@ var s_ultT = NaN; var s_passo = 0;
 var s_erro = '';
 const nada = (x) => x === null || x === undefined || (typeof x === 'number' && isNaN(x));   // NaN guardado pode voltar como null
 
-const desenha = (t0, t1, ent, stp, alvo, ld, q, xP, p) => {
+// Desenho como a ferramenta de posicao: assim que a trade abre, caixa vermelha (SL) e verde (TP) desde a entrada ate as 15:55
+// (fim maximo da trade). Quando fecha, uma caixa com contorno da entrada ate a saida com o resultado.
+const desenhaEntrada = (t0, tFim, ent, stp, alvo, ld, q, p) => {
   if (q < 1 && !mostrarNaoCabe) return;
   const slPts = Math.abs(ent - stp);
-  const rr = ld * (xP - ent) / slPts;
   const txt = (ld === 1 ? 'LONG ' : 'SHORT ') + NOMES[p] + ' ' + ent.toFixed(2) + ' | ' +
     (q >= 1 ? q + ' contr. risco ' + Math.round(q * slPts * usdPonto) + ' USD' : 'nao cabe em ' + riscoUSD + ' USD') +
-    ' | SL ' + f1(slPts) + ' pts' + (nada(alvo) ? ' sem TP (15:55)' : ' TP ' + f1(Math.abs(alvo - ent)) + ' pts RR 1:' + f1(Math.abs(alvo - ent) / slPts)) +
-    ' | ' + (rr >= 0 ? '+' : '') + rr.toFixed(2) + 'R (' + (rr >= 0 ? '+' : '') + f1(ld * (xP - ent)) + ' pts)';
-  rectangle.create(t0, Math.max(ent, stp), t1, Math.min(ent, stp), {
-    color: 'rgba(120, 123, 134, 0.0)', fillColor: 'rgba(120, 123, 134, 0.45)', text: txt,
+    ' | SL ' + f1(slPts) + ' pts' + (nada(alvo) ? ' | sem TP (sai 15:55)' : ' | TP ' + f1(Math.abs(alvo - ent)) + ' pts RR 1:' + f1(Math.abs(alvo - ent) / slPts));
+  rectangle.create(t0, Math.max(ent, stp), tFim, Math.min(ent, stp), {
+    color: '#f23645', fillColor: 'rgba(242, 54, 69, 0.25)', text: txt,
   });
   if (!nada(alvo)) {
-    rectangle.create(t0, Math.max(ent, alvo), t1, Math.min(ent, alvo), {
-      color: 'rgba(76, 175, 80, 0.0)', fillColor: 'rgba(76, 175, 80, 0.25)',
+    rectangle.create(t0, Math.max(ent, alvo), tFim, Math.min(ent, alvo), {
+      color: '#089981', fillColor: 'rgba(8, 153, 129, 0.25)',
     });
   }
+};
+const desenhaSaida = (t0, t1, ent, stp, ld, q, xP) => {
+  if (q < 1 && !mostrarNaoCabe) return;
+  const rr = ld * (xP - ent) / Math.abs(ent - stp);
+  rectangle.create(t0, Math.max(ent, xP), t1, Math.min(ent, xP), {
+    color: rr >= 0 ? '#089981' : '#f23645', fillColor: 'rgba(0, 0, 0, 0)',
+    text: 'Resultado ' + (rr >= 0 ? '+' : '') + rr.toFixed(2) + 'R (' + (rr >= 0 ? '+' : '') + f1(ld * (xP - ent)) + ' pts)',
+  });
 };
 
 if (barIndex >= 2) try {
@@ -135,7 +143,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if ((s_ld === 1 && L <= s_sl) || (s_ld === -1 && H >= s_sl)) xP = (s_ld === 1 && O < s_sl) || (s_ld === -1 && O > s_sl) ? O : s_sl;
     else if (!nada(s_tp) && ((s_ld === 1 && H >= s_tp) || (s_ld === -1 && L <= s_tp))) xP = (s_ld === 1 && O > s_tp) || (s_ld === -1 && O < s_tp) ? O : s_tp;
     else if (miF >= limSaida || miF < 570) xP = C;
-    if (!nada(xP)) { desenha(s_eT, tMs, s_eP, s_sl, s_tp, s_ld, s_q, xP, s_perna); s_ld = 0; }
+    if (!nada(xP)) { desenhaSaida(s_eT, tMs + passo * 60000, s_eP, s_sl, s_ld, s_q, xP); s_ld = 0; }
   }
   // dia: reinicia as 9:30
   if (mi >= 570 && mi < 960 && s_prevMi < 570) {
@@ -192,6 +200,14 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
   if (sinal !== 0 && s_ld === 0 && s_pend === 0) {
     s_pend = sinal; s_pendPerna = sPerna; s_pendSl = sStop; s_pendTP = sTP;
     s_pendQ = Math.floor(riscoUSD / (Math.abs(C - sStop) * usdPonto));
+    // a entrada e a abertura da vela que esta agora a comecar (open(0)): desenha ja a posicao
+    const ent = open(0), tE = t0;
+    const stp = sPerna === 3 ? ent - sinal * 0.5 * s_atr : sStop;
+    if (sinal * (ent - stp) > 0) {
+      const miE = (mi + passo) % 1440;
+      const alvo = sTP ? ent + sinal * ALVO_R * Math.abs(ent - stp) : NaN;
+      desenhaEntrada(tE, tE + Math.max(limSaida - miE, passo) * 60000, ent, stp, alvo, sinal, s_pendQ, sPerna);
+    }
   }
   s_prevMi = mi;
   s_prevT = tMs;
