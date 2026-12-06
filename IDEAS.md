@@ -2645,3 +2645,11 @@ Resultados (2019-2026, futuros MNQ):
 - #710 (#473 com fecho 5 min antes): PASSA 1144 trades, +0.184R (antes +0.185R), t 3.53 (antes 3.55), win 39%, stop 62 pts; ES +0.106R.
 - #711 (#511 com fecho 5 min antes): PASSA 3403 trades, +0.125R (antes +0.124R), t 5.25 (antes 5.19), +53.3%/ano, pior ano +15.7%,
   pior mes -8.8%, queda -18.8%; ES +0.058R. A vantagem nao dependia de ficar aberto pelos feriados. Regra fica no motor, no bot e no TV.
+
+## TP no fim do quadrado verde (Claude, chat com o Antonio, 2026-12-06 11:20)
+Pedido do Antonio: "quero que o fim do quadrado verde seja o take profit". TP fixo a 2R JA testado: #476 = +0.084R, t 2.20, REPROVADA
+(corta os dias de tendencia). Duas variantes com UMA mudanca cada (fixas, sem grelha), regra de fecho 5 min antes do fecho ja no motor:
+- **#712 rg2l-alvo3**: #473 com TP a 3R (o quadrado verde passa a 3R). Hipotese: a 3R o TP so corta os dias muito grandes (o ganho
+  medio das que ganham e ~1.9R), mantendo mais do lucro que o 2R.
+- **#713 rg2l-parc2**: #473 com METADE fechada no TP de 2R e stop do resto na entrada (o resto sai as 15:55). Hipotese: o quadrado verde
+  e o TP de metade da posicao; segura parte do lucro nos dias como 13-11 sem cortar os dias de tendencia. Nota: metade = 2 MNQ.

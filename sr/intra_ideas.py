@@ -1565,3 +1565,20 @@ def nwog_semana(m1):
 
 IDEIAS["nwog-rompe"] = nwog_rompe
 IDEIAS["nwog-semana"] = nwog_semana
+
+
+# ---------------- TP no fim do quadrado verde (#712-#713, pedido do Antonio 2026-12-06) ----------------
+def rg2l_alvo3(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1}, alvo_r=3.0)
+
+
+def rg2l_parc2(m1):
+    """#473 igual; a saida parcial (metade a +2R, stop do resto na entrada) e feita pelo simular (atributo parcial)."""
+    return rompe_globex_2l(m1)
+
+
+rg2l_parc2.parcial = 2.0
+IDEIAS["rg2l-alvo3"] = rg2l_alvo3
+IDEIAS["rg2l-parc2"] = rg2l_parc2

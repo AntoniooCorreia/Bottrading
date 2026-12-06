@@ -26,7 +26,7 @@ def stats(r: pd.Series) -> dict:
 
 def correr(nome: str, key: str) -> pd.DataFrame:
     m1 = load_fut1m(key, "dev", adjusted=True)
-    return simular(m1, IDEIAS[nome](m1), FUT_COST[key])
+    return simular(m1, IDEIAS[nome](m1), FUT_COST[key], parcial=getattr(IDEIAS[nome], "parcial", 0.0))
 
 
 def main():
