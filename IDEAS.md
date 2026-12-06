@@ -2630,3 +2630,14 @@ fechados ate ao fim da semana (o iman existe), mas:
 - #708 nwog-semana: REPROVADA 44 trades, -0.150R, t -0.50, win 25%, stop 44 pts (33 stops, 11 alvos); ES -0.177R.
 - #709 nao corre. Leitura: o gap fecha quase sempre, mas so depois de ir buscar o stop (o preco primeiro afasta-se do NWOG); e ha poucos
   NWOG grandes (0.3/semana): mesmo uma regra boa nunca chegaria as 100 trades.
+
+## Fechar sempre 5 min antes do fecho do mercado (Claude, chat com o Antonio, 2026-12-06 11:20)
+Pedido do Antonio (regras da Lucid: tudo fechado ate as 16:45 NY e, nos dias de fecho cedo, antes do fecho): "fechar 5 minutos antes
+do mercado fechar, independentemente de onde estiver". Achado: nos dias de fecho cedo do CME (feriados e vesperas: fecho as 13:00 NY)
+nao ha vela das 15:55 e o motor (mapa_fim) deixava a trade aberta ate a reabertura seguinte (as vezes o fim de semana inteiro):
+17 trades da #473 e 48 da #511 em 2019-2026. MUDANCA AO MOTOR: sr/calendario.py (lista fixa do CME_Equity, 110 dias 2019-2030) +
+sr/intraday.tempo()["fecho"] + mapa_fim: o limite de saida passa a min(hora da regra, fecho do dia - 5 min). Dias normais nao mudam
+(as pernas intraday ja saem as 15:55, antes das 16:40). O mesmo codigo corre no bot #D6 (live/nas_live.py) e a mesma lista vai para o
+TradingView (rg473.pine). Testes com a regra nova (parametros iguais, so a saida nos dias de fecho cedo):
+- **#710 = #473 rompe-globex-2l com fecho 5 min antes**. **#711 = #511 com fecho 5 min antes** (mesmas fontes, max 3).
+Esperado: diferenca pequena (17/1144 trades); serve para confirmar que nada depende de ficar aberto pelo feriado.

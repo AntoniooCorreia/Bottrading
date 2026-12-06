@@ -22,7 +22,11 @@ def tempo(m1: pd.DataFrame) -> dict:
     mins = np.asarray(ny.hour * 60 + ny.minute)
     dia = np.asarray(ny.normalize().tz_localize(None).asi8)
     tday = np.asarray((ny + pd.Timedelta(hours=6)).normalize().tz_localize(None).asi8)
-    return {"mins": mins, "dia": dia, "tday": tday, "dow": np.asarray(ny.dayofweek)}
+    # minuto NY em que o mercado fecha nesse dia (9999 = dia normal); pedido do Antonio 2026-12-06: sair 5 min antes do fecho
+    from sr.calendario import FECHO_CEDO
+    datas = ny.normalize().tz_localize(None)
+    fecho = np.asarray(pd.Index(datas.strftime("%Y-%m-%d")).map(lambda d: FECHO_CEDO.get(d, 9999)) if len(FECHO_CEDO) else [9999] * len(ny))
+    return {"mins": mins, "dia": dia, "tday": tday, "dow": np.asarray(ny.dayofweek), "fecho": fecho}
 
 
 def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float = 4.0, return_open: bool = False,
@@ -81,15 +85,17 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
 
 
 def mapa_fim(T: dict, ate_min: int) -> np.ndarray:
-    """Para cada vela, o indice da 1.a vela do MESMO dia NY com minuto >= ate_min (sai na abertura dessa vela)."""
+    """Para cada vela, o indice da 1.a vela do MESMO dia NY com minuto >= ate_min (sai na abertura dessa vela).
+    Nos dias de fecho cedo (sr/calendario.py) o limite passa a 5 min antes do fecho (nunca fica aberta pelo feriado/fim de semana)."""
     mins, dia = T["mins"], T["dia"]
     n = len(mins)
+    lim = np.minimum(ate_min, T["fecho"] - 5) if "fecho" in T else np.full(n, ate_min)
     res = np.full(n, n - 1)
     nxt = n - 1
     for k in range(n - 1, -1, -1):
         if k == n - 1 or dia[k] != dia[k + 1]:
             nxt = k + 1 if k + 1 < n else n - 1   # sem vela >= ate_min nesse dia: sai na 1.a vela do dia seguinte
-        if mins[k] >= ate_min:
+        if mins[k] >= lim[k]:
             nxt = k
         res[k] = nxt
     return res
