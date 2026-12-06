@@ -2691,3 +2691,7 @@ Resultados (2019-2026, futuros MNQ; base #716: +0.173R, t 3.49, win 40%):
 - #719 rutura falsa, TP 1R, 30 min: REPROVADA 908, -0.043R, t -1.53, win 48.9%; ES -0.115R (t -3.7: a rutura falsa tende a continuar).
 Leitura: em 30 minutos o preco quase nunca chega nem ao stop nem ao alvo; a vantagem da #473 esta em segurar ate a tarde. Trades curtas
 sobem a win rate so ate ~50% e matam o lucro.
+Nota (2026-12-06 11:45, simulacao da avaliacao Lucid 50K com contratos inteiros de MNQ sobre as trades da #716, sem teste novo):
+com risco fixo de 150 USD so entram as trades com stop <= 75 pts (63%); 200 USD -> stop <= 100 pts (80%). As trades de stop pequeno
+tem +0.23R vs +0.17R no total (observado agora, NAO registado antes: pode ser sorte). Passa a avaliacao (+3 000 antes de -2 000 EOD):
+150 USD 91% (~100 sinais, ~8 meses), 200 USD 77% (~6 meses), 250 USD 62%, 300 USD 47%. TradingView: risco fixo em USD (150 por defeito).
