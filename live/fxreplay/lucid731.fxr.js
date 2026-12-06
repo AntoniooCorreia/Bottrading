@@ -15,6 +15,7 @@ const riscoUSD = input.int('Risco por trade (USD)', 200, { min: 10, max: 5000 })
 const usdPonto = input.int('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min: 1, max: 100 });
 const tick = 0.25;   // tick do NQ/MNQ
 const mostrarNaoCabe = input.bool('Mostrar trades que nao cabem no risco', true);
+const atrInicial = input.int('ATR inicial em pontos enquanto aquece (0 = esperar 14 dias)', 0, { min: 0, max: 5000 });
 const mostrarEstado = input.bool('Mostrar estado (linhas da noite e caixa das 9:30)', true);
 
 const ALVO_R = 5.0, TETO_ATR = 0.4;
@@ -105,6 +106,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     s_atr = s_trs.length === 14 ? s_trs.reduce((a, b) => a + b, 0) / 14 : NaN;
     s_cAnt = s_cUlt;
   }
+  if (nada(s_atr) && atrInicial > 0) s_atr = atrInicial;   // so enquanto o ATR real ainda nao tem 14 dias
   if (nova || nada(s_sesH)) { s_sesH = H; s_sesL = L; } else { s_sesH = Math.max(s_sesH, H); s_sesL = Math.min(s_sesL, L); }
   s_cUlt = C;
   if (nova) { s_gH = H; s_gL = L; s_o830 = NaN; s_o1400 = NaN; }
@@ -143,7 +145,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
   if (mostrarEstado && mi === 570) {
     rectangle.create(tMs, H, tMs + 30 * 60000, L, {
       color: '#2196f3', fillColor: 'rgba(33,150,243,0.10)',
-      text: '#731 ' + hoje + ' | vela ' + passo + 'm | ATR ' + (nada(s_atr) ? 'a aquecer (' + s_trs.length + '/14 dias)' : Math.round(s_atr)) +
+      text: '#731 ' + hoje + ' | vela ' + passo + 'm | ATR ' + (s_trs.length < 14 ? (atrInicial > 0 ? atrInicial + ' (inicial, ' : 'a aquecer (') + s_trs.length + '/14 dias)' : Math.round(s_atr)) +
         ' | noite ' + (nada(s_gH) ? '-' : s_gL + '-' + s_gH) + (s_ld !== 0 ? ' | trade aberta' : ''),
     });
   }
