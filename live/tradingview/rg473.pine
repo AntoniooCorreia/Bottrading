@@ -15,6 +15,7 @@ strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
 
 qty     = input.int(1, "Contratos", minval = 1)
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
+usarTP  = input.bool(false, "Fechar no take profit (2R)? (o backtest da #473 NAO fecha: so stop ou 15:55)")
 tz      = "America/New_York"
 corTP   = input.color(color.new(#4caf50, 75), "Cor do take profit")
 corSL   = input.color(color.new(#787b86, 55), "Cor do stop loss")
@@ -62,7 +63,7 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
             pendStop := stp
             strategy.entry("Long", strategy.long, qty,
                  alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
-            strategy.exit("Stop L", "Long", stop = stp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+            strategy.exit("Stop L", "Long", stop = stp, limit = usarTP ? close + 2 * math.abs(close - stp) : na, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
     else if close < gL
         feito := true
         stp = dH + syminfo.mintick
@@ -70,10 +71,14 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
             pendStop := stp
             strategy.entry("Short", strategy.short, qty,
                  alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
-            strategy.exit("Stop S", "Short", stop = stp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+            strategy.exit("Stop S", "Short", stop = stp, limit = usarTP ? close - 2 * math.abs(close - stp) : na, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
 // --- saida as 15:55: a vela que comeca as 15:50 fecha as 15:55; a ordem executa na abertura seguinte ---
-if mi == 950 and strategy.position_size != 0
+// Seguranca: qualquer posicao ainda aberta depois das 15:50 NY (ou noutro dia) fecha logo. Nunca fica de um dia para o outro.
+var int diaEnt = na
+if strategy.position_size != 0 and strategy.position_size[1] == 0
+    diaEnt := dayofmonth(time, tz)
+if strategy.position_size != 0 and (mi >= 950 or mi < 570 or dayofmonth(time, tz) != diaEnt)
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
 // --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (2R);
