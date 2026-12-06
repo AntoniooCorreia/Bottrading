@@ -1,0 +1,75 @@
+//@version=6
+// #473 rompe-globex-2l (Bottrading) - mesmas regras do backtest em sr/intra_ideas.py (_globex + _rompe):
+// 1) Range Globex = maximo e minimo das 18:00 (NY) da vespera ate as 9:30.
+// 2) Entre as 9:30 e as 11:00 NY, o 1.o FECHO de 5m acima do maximo Globex -> long; abaixo do minimo -> short. So 1 tentativa por dia.
+// 3) Stop no extremo do dia desde as 9:30 (minimo para long, maximo para short) +- 1 tick. Sem alvo.
+// 4) Salta a trade se o risco for maior que 0.4 x ATR de 14 dias (dias ja fechados).
+// 5) Sai as 15:55 NY (antes das 16:45 da Lucid).
+// Usar num grafico de 5 minutos do CME_MINI:MNQ1! (ou NQ1!). Alertas: "Any alert() function call" NAO; usar o alerta da estrategia
+// com a mensagem {{strategy.order.alert_message}} (ja vem em JSON para a ponte).
+strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
+     default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1)
+
+qty     = input.int(1, "Contratos", minval = 1)
+tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
+tz      = "America/New_York"
+
+// minuto NY do INICIO de cada vela
+mi = hour(time, tz) * 60 + minute(time, tz)
+
+// ATR de 14 dias, so dias fechados (sem olhar para o futuro)
+atrD = request.security(syminfo.tickerid, "D", ta.atr(14)[1], lookahead = barmerge.lookahead_on)
+
+var float gH = na    // maximo Globex
+var float gL = na    // minimo Globex
+var float dH = na    // maximo desde as 9:30
+var float dL = na    // minimo desde as 9:30
+var bool feito = false
+
+// --- range Globex (18:00 -> 9:30) ---
+noite = mi >= 1080 or mi < 570
+if noite and not noite[1]
+    gH := high
+    gL := low
+else if noite
+    gH := math.max(gH, high)
+    gL := math.min(gL, low)
+
+// --- janela de entrada 9:30 -> 11:00 ---
+janela = mi >= 570 and mi < 660
+if janela and not janela[1]
+    dH := high
+    dL := low
+    feito := false
+else if janela
+    dH := math.max(dH, high)
+    dL := math.min(dL, low)
+
+f2(x) => str.tostring(x, "#.##")
+tk = syminfo.ticker
+
+if janela and not feito and not na(gH) and not na(atrD) and strategy.position_size == 0
+    if close > gH
+        feito := true
+        stp = dL - syminfo.mintick
+        if close - stp <= tetoAtr * atrD
+            strategy.entry("Long", strategy.long, qty,
+                 alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
+            strategy.exit("Stop L", "Long", stop = stp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    else if close < gL
+        feito := true
+        stp = dH + syminfo.mintick
+        if stp - close <= tetoAtr * atrD
+            strategy.entry("Short", strategy.short, qty,
+                 alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
+            strategy.exit("Stop S", "Short", stop = stp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+
+// --- saida as 15:55: a vela que comeca as 15:50 fecha as 15:55; a ordem executa na abertura seguinte ---
+if mi == 950 and strategy.position_size != 0
+    strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+
+// --- desenho ---
+plot(janela or (mi >= 660 and mi < 960) ? gH : na, "Maximo Globex", color.new(color.teal, 0), 1, plot.style_linebr)
+plot(janela or (mi >= 660 and mi < 960) ? gL : na, "Minimo Globex", color.new(color.orange, 0), 1, plot.style_linebr)
+bgcolor(janela ? color.new(color.blue, 93) : na, title = "Janela 9:30-11:00")
