@@ -67,7 +67,7 @@ var s_vLado = 0; var s_vStop = NaN; var s_vT = NaN; var s_parado = false; var s_
 var s_eT = NaN; var s_eP = NaN; var s_sl = NaN; var s_tp = NaN; var s_q = 0; var s_pend = 0;
 var s_pendPerna = 0; var s_pendSl = NaN; var s_pendQ = 0; var s_pendTP = false; var s_prevMi = 0; var s_prevT = NaN;
 var s_ultT = NaN; var s_tick = false; var s_passo = 0;
-var s_erro = ''; var s_lE = NaN; var s_lSL = NaN; var s_lTP = NaN;
+var s_erro = ''; var s_sliceT = NaN; var s_lE = NaN; var s_lSL = NaN; var s_lTP = NaN;
 const nada = (x) => x === null || x === undefined || (typeof x === 'number' && isNaN(x));   // NaN guardado pode voltar como null
 
 // Desenho: no sinal, caixa vermelha (SL) e verde (TP) na vela de entrada com o texto da trade + linhas de entrada/SL/TP que seguem
@@ -87,11 +87,17 @@ const desenhaEntrada = (t0, tFim, ent, stp, alvo, ld, q, p) => {
     });
   }
 };
+// Caixa da posicao a crescer: o FX Replay nao desenha caixas a frente da ultima vela, por isso a posicao e pintada em fatias de 5 min
+// (da entrada ate a vela atual), vermelha entre a entrada e o SL e verde entre a entrada e o TP.
+const fatia = (t0, t1, ent, stp, alvo, q) => {
+  if (q < 1 && !mostrarNaoCabe) return;
+  if (!(t1 > t0)) return;
+  rectangle.create(t0, Math.max(ent, stp), t1, Math.min(ent, stp), { color: 'rgba(242, 54, 69, 0)', fillColor: 'rgba(242, 54, 69, 0.25)' });
+  if (!nada(alvo)) rectangle.create(t0, Math.max(ent, alvo), t1, Math.min(ent, alvo), { color: 'rgba(8, 153, 129, 0)', fillColor: 'rgba(8, 153, 129, 0.25)' });
+};
 const desenhaSaida = (t0, t1, ent, stp, alvo, ld, q, xP) => {
   if (q < 1 && !mostrarNaoCabe) return;
   const rr = ld * (xP - ent) / Math.abs(ent - stp);
-  rectangle.create(t0, Math.max(ent, stp), t1, Math.min(ent, stp), { color: '#f23645', fillColor: 'rgba(242, 54, 69, 0.25)' });
-  if (!nada(alvo)) rectangle.create(t0, Math.max(ent, alvo), t1, Math.min(ent, alvo), { color: '#089981', fillColor: 'rgba(8, 153, 129, 0.25)' });
   rectangle.create(t0, Math.max(ent, xP), t1, Math.min(ent, xP), {
     color: rr >= 0 ? '#089981' : '#f23645', fillColor: 'rgba(0, 0, 0, 0)',
     text: 'Resultado ' + (rr >= 0 ? '+' : '') + rr.toFixed(2) + 'R (' + (rr >= 0 ? '+' : '') + f1(ld * (xP - ent)) + ' pts)',
@@ -142,6 +148,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
       s_ld = s_pend; s_perna = s_pendPerna; s_eT = tMs; s_eP = O; s_sl = s_pendSl;
       s_tp = s_pendTP ? O + s_pend * ALVO_R * r0 : NaN; s_q = s_pendQ;
       s_lE = s_eP; s_lSL = s_sl; s_lTP = s_tp;   // linhas da trade aberta (precos reais)
+      s_sliceT = tMs;
     }
     else { s_lE = NaN; s_lSL = NaN; s_lTP = NaN; }
     s_pend = 0;
@@ -152,7 +159,13 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if ((s_ld === 1 && L <= s_sl) || (s_ld === -1 && H >= s_sl)) xP = (s_ld === 1 && O < s_sl) || (s_ld === -1 && O > s_sl) ? O : s_sl;
     else if (!nada(s_tp) && ((s_ld === 1 && H >= s_tp) || (s_ld === -1 && L <= s_tp))) xP = (s_ld === 1 && O > s_tp) || (s_ld === -1 && O < s_tp) ? O : s_tp;
     else if (miF >= limSaida || miF < 570) xP = C;
-    if (!nada(xP)) { desenhaSaida(s_eT, tMs + passo * 60000, s_eP, s_sl, s_tp, s_ld, s_q, xP); s_ld = 0; s_lE = NaN; s_lSL = NaN; s_lTP = NaN; }
+    const tFimVela = tMs + passo * 60000;
+    if (!nada(xP)) {
+      fatia(s_sliceT, tFimVela, s_eP, s_sl, s_tp, s_q);
+      desenhaSaida(s_eT, tFimVela, s_eP, s_sl, s_tp, s_ld, s_q, xP); s_ld = 0; s_lE = NaN; s_lSL = NaN; s_lTP = NaN;
+    } else if (miF % 5 === 0) {   // fecho de cada bloco de 5 min: pinta a posicao ate aqui
+      fatia(s_sliceT, tFimVela, s_eP, s_sl, s_tp, s_q); s_sliceT = tFimVela;
+    }
   }
   // dia: reinicia as 9:30
   if (mi >= 570 && mi < 960 && s_prevMi < 570) {
@@ -243,7 +256,7 @@ if (novaVela && !nada(tMs) && tMs !== s_prevT && (passo === 1 || passo === 5)) {
     if (sinal * (ent - stp) > 0) {
       const miE = (mi + passo) % 1440;
       const alvo = sTP ? ent + sinal * ALVO_R * Math.abs(ent - stp) : NaN;
-      desenhaEntrada(tE, tE + passo * 60000, ent, stp, alvo, sinal, s_pendQ, sPerna);
+      desenhaEntrada(tMs, tE, ent, stp, alvo, sinal, s_pendQ, sPerna);
       s_lE = ent; s_lSL = stp; s_lTP = alvo;
     }
   }
