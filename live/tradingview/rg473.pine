@@ -20,6 +20,10 @@ tz      = "America/New_York"
 corTP   = input.color(color.new(#4caf50, 75), "Cor do take profit")
 corSL   = input.color(color.new(#787b86, 55), "Cor do stop loss")
 
+// As regras sao em velas de 5 minutos: noutro timeframe os sinais e a saida das 15:55 nao batem certo.
+if timeframe.period != "5"
+    runtime.error("A #473 so funciona no grafico de 5 minutos. Muda o grafico para 5m (podes fazer zoom out a vontade).")
+
 // minuto NY do INICIO de cada vela
 mi = hour(time, tz) * 60 + minute(time, tz)
 
@@ -78,7 +82,8 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
 var int diaEnt = na
 if strategy.position_size != 0 and strategy.position_size[1] == 0
     diaEnt := dayofmonth(time, tz)
-if strategy.position_size != 0 and (mi >= 950 or mi < 570 or dayofmonth(time, tz) != diaEnt)
+miFecho = hour(time_close, tz) * 60 + minute(time_close, tz)
+if strategy.position_size != 0 and (miFecho >= 955 or miFecho < 570 or dayofmonth(time, tz) != diaEnt)
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
 // --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (2R);
