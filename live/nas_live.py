@@ -34,8 +34,8 @@ from sr.swing import run_positions  # noqa: E402
 from sr.swing_ideas import IDEAS as SWING  # noqa: E402
 
 CONTA = 6
-FONTES = ["intra:noite-reg^teto", "swing:nq-ibs-cash-allreg-1h^teto", "intra:tom-curto^teto", "intra:rompe-globex-2l",
-          "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]   # = #511 (IDEAS.md), max 3 abertas
+FONTES = ["intra:noite-reg^teto", "swing:nq-ibs-cash-allreg-1h^teto", "intra:tom-curto^teto", "intra:rg2l-alvo5",
+          "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]   # = #715 (#511 com TP 5R na rutura Globex), max 3
 MAX_ABERTAS = 3
 TETO = 250.0                     # stop maximo em pontos (como no mix_lab)
 CUSTO = SPEC["nq"]["cost_pts"]   # spread do CFD NAS100 (2.0 pts) para o R do backtest
@@ -47,7 +47,7 @@ CACHE = os.path.join(DIR, "capital_us100_1m.csv.gz")
 STATE = os.path.join(DIR, "nas_state.json")
 AGG = {"open": "first", "high": "max", "low": "min", "close": "last"}
 NOMES = {"noite-reg": "noite 16:00-9:30 (regime)", "nq-ibs-cash-allreg-1h": "IBS 16:00", "tom-curto": "virada do mes",
-         "rompe-globex-2l": "rutura Globex", "rompe-manha-2l": "rutura da manha", "eventos-reacao": "emprego/FOMC",
+         "rompe-globex-2l": "rutura Globex", "rg2l-alvo5": "rutura Globex (TP 5R)", "rompe-manha-2l": "rutura da manha", "eventos-reacao": "emprego/FOMC",
          "rg2l-retoma": "retoma da rutura Globex"}
 PORQUE = {
     "noite-reg": "Long no fecho das 16:00 NY com o Nasdaq acima da media dos ultimos 200 fechos das 16:00; sai na abertura das 9:30.",
@@ -55,6 +55,8 @@ PORQUE = {
     "tom-curto": "Virada do mes: long as 16:00 do ultimo dia util, sai as 16:00 do 3.o dia do mes seguinte (entradas de dinheiro).",
     "rompe-globex-2l": "O preco fechou uma vela de 5m fora do maximo/minimo da sessao Globex (18:00-9:30) entre as 9:30 e as 11:00 NY: "
                        "segue a rutura; stop no extremo do dia; sai as 15:55.",
+    "rg2l-alvo5": "O preco fechou uma vela de 5m fora do maximo/minimo da sessao Globex (18:00-9:30) entre as 9:30 e as 11:00 NY: "
+                  "segue a rutura; stop no extremo do dia; take profit a 5R; senao sai as 15:55 (#714).",
     "rompe-manha-2l": "Rutura do range da manha de NY a tarde; stop no outro lado; sai as 15:55.",
     "eventos-reacao": "Dia do emprego (9:30) ou do FOMC (14:30): entra no sentido da reacao inicial; stop 0.5 ATR; sai as 15:55.",
     "rg2l-retoma": "A rutura Globex de hoje saiu no stop e o preco voltou a fechar fora do range do mesmo lado: reentra; sai as 15:55.",

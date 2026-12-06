@@ -2663,3 +2663,5 @@ Leitura: qualquer TP tira lucro a #473 (2R -55%, 3R -35%, metade a 2R -28%); a m
 - #714 TP 5R: PASSA 1144 trades, +0.175R (base #710 +0.184R), t 3.54 (base 3.53), win 40%, pior ano -1.1% (base -5.8%); 49 trades
   no alvo; ES +0.070R. Fica quase igual a #473 e melhora o pior ano: passa a ser a versao do TradingView (quadrado verde = TP 5R).
 - **#715 = #511 com a perna rompe-globex-2l trocada por rg2l-alvo5** (registado antes de correr): para o bot #D6 ter a mesma regra.
+- #715 (#511 com rg2l-alvo5): PASSA 3403 trades, +0.122R (base #711 +0.125R), t 5.26 (5.25), win 46.5%, +51.9%/ano, pior ano +20.4%
+  (antes +15.7%), pior mes -8.8%, queda -18.8%; ES +0.046R. Aplicado: bot #D6 (live/nas_live.py FONTES) e TradingView (rg473.pine = #714).

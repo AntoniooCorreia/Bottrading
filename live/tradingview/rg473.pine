@@ -1,13 +1,13 @@
 //@version=6
-// #473 rompe-globex-2l (Bottrading) - mesmas regras do backtest em sr/intra_ideas.py (_globex + _rompe):
+// #714 = #473 rompe-globex-2l com take profit a 5R (Bottrading) - mesmas regras do backtest em sr/intra_ideas.py (rg2l_alvo5):
 // 1) Range Globex = maximo e minimo das 18:00 (NY) da vespera ate as 9:30.
 // 2) Entre as 9:30 e as 11:00 NY, o 1.o FECHO de 5m acima do maximo Globex -> long; abaixo do minimo -> short. So 1 tentativa por dia.
-// 3) Stop no extremo do dia desde as 9:30 (minimo para long, maximo para short) +- 1 tick. Sem alvo.
+// 3) Stop no extremo do dia desde as 9:30 (minimo para long, maximo para short) +- 1 tick. Take profit a 5R (quadrado verde).
 // 4) Salta a trade se o risco for maior que 0.4 x ATR de 14 dias (dias ja fechados).
-// 5) Sai as 15:55 NY (antes das 16:45 da Lucid).
+// 5) Sai as 15:55 NY (antes das 16:45 da Lucid); nos dias de fecho cedo do CME, 5 min antes do fecho.
 // Usar num grafico de 5 minutos do CME_MINI:MNQ1! (ou NQ1!). Alertas: "Any alert() function call" NAO; usar o alerta da estrategia
 // com a mensagem {{strategy.order.alert_message}} (ja vem em JSON para a ponte).
-strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
+strategy("#714 Rompe Globex TP 5R", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
      max_boxes_count = 500, max_lines_count = 500,
@@ -15,7 +15,7 @@ strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
 
 qty     = input.int(1, "Contratos", minval = 1)
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
-usarTP  = input.bool(false, "Fechar no take profit (2R)? (o backtest da #473 NAO fecha: so stop ou 15:55)")
+alvoR   = 5.0   // take profit a 5R = fim do quadrado verde (#714: +0.175R, t 3.54, pior ano -1.1%; 2R e 3R reprovaram)
 tz      = "America/New_York"
 corTP   = input.color(color.new(#4caf50, 75), "Cor do take profit")
 corSL   = input.color(color.new(#787b86, 55), "Cor do stop loss")
@@ -66,16 +66,16 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
         if close - stp <= tetoAtr * atrD
             pendStop := stp
             strategy.entry("Long", strategy.long, qty,
-                 alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
-            strategy.exit("Stop L", "Long", stop = stp, limit = usarTP ? close + 2 * math.abs(close - stp) : na, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+                 alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '},"takeProfit":{"limitPrice":' + f2(close + alvoR * math.abs(close - stp)) + '}}')
+            strategy.exit("Stop L", "Long", stop = stp, limit = close + alvoR * math.abs(close - stp), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
     else if close < gL
         feito := true
         stp = dH + syminfo.mintick
         if stp - close <= tetoAtr * atrD
             pendStop := stp
             strategy.entry("Short", strategy.short, qty,
-                 alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '}}')
-            strategy.exit("Stop S", "Short", stop = stp, limit = usarTP ? close - 2 * math.abs(close - stp) : na, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+                 alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '},"takeProfit":{"limitPrice":' + f2(close - alvoR * math.abs(close - stp)) + '}}')
+            strategy.exit("Stop S", "Short", stop = stp, limit = close - alvoR * math.abs(close - stp), alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
 // --- dias de fecho cedo do CME (feriados/vesperas; mesma lista que sr/calendario.py no backtest e no bot) ---
 // Pedido do Antonio (2026-12-06): fechar sempre 5 min antes do fecho do mercado. Fecho as 13:00 NY nestes dias:
@@ -94,20 +94,25 @@ miFecho = hour(time_close, tz) * 60 + minute(time_close, tz)
 if strategy.position_size != 0 and (miFecho >= limSaida or miFecho < 570 or dayofmonth(time, tz) != diaEnt)
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
-// --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (2R);
-// quadrado cinzento = entrada -> stop loss. A #473 NAO fecha no TP: sai as 15:55 NY ou no stop (TP fixo a 2R testado no #476: pior).
+// --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (5R, ordem real);
+// quadrado cinzento = entrada -> stop loss. Sai no TP, no stop ou as 15:55 NY (5 min antes do fecho nos dias de fecho cedo).
 var box bSL = na
 var box bTP = na
 var line lEnt = na
 abriu = strategy.position_size != 0 and strategy.position_size[1] == 0
 novaFechada = strategy.closedtrades > nz(strategy.closedtrades[1])
 desenha(int b0, int b1, float ent, float stp, int ld) =>
-    tp = ent + ld * 2 * math.abs(ent - stp)
+    tp = ent + ld * alvoR * math.abs(ent - stp)
     s1 = box.new(b0, math.max(ent, stp), b1, math.min(ent, stp), border_color = color.new(color.white, 100), bgcolor = corSL)
     s2 = box.new(b0, math.max(ent, tp), b1, math.min(ent, tp), border_color = color.new(color.white, 100), bgcolor = corTP)
     s3 = line.new(b0, ent, b1, ent, color = color.new(color.gray, 0), style = line.style_dashed)
     [s1, s2, s3]
-if abriu
+if abriu   // TP exato a partir do preco de entrada real (como no backtest)
+    tpReal = strategy.position_avg_price + (strategy.position_size > 0 ? 1 : -1) * alvoR * math.abs(strategy.position_avg_price - pendStop)
+    if strategy.position_size > 0
+        strategy.exit("Stop L", "Long", stop = pendStop, limit = tpReal, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+    else
+        strategy.exit("Stop S", "Short", stop = pendStop, limit = tpReal, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
     [a1, a2, a3] = desenha(bar_index, bar_index + 1, strategy.position_avg_price, pendStop, strategy.position_size > 0 ? 1 : -1)
     bSL := a1
     bTP := a2
