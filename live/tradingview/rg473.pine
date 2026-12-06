@@ -10,11 +10,13 @@
 strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
-     max_boxes_count = 500)
+     max_boxes_count = 500, max_lines_count = 500)
 
 qty     = input.int(1, "Contratos", minval = 1)
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
 tz      = "America/New_York"
+corTP   = input.color(color.new(#4caf50, 75), "Cor do take profit")
+corSL   = input.color(color.new(#787b86, 55), "Cor do stop loss")
 
 // minuto NY do INICIO de cada vela
 mi = hour(time, tz) * 60 + minute(time, tz)
@@ -73,34 +75,40 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
 if mi == 950 and strategy.position_size != 0
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
-// --- desenho de cada trade: QUADRADO VERMELHO = da entrada ate ao stop loss; QUADRADO PRETO = da entrada ate ao take profit (2R) ---
-// A #473 NAO fecha no TP: sai as 15:55 NY ou no stop. O quadrado preto e so referencia (um TP fixo a 2R foi testado, #476, e era pior).
+// --- desenho de cada trade como a ferramenta Long/Short do TradingView: quadrado verde = entrada -> take profit (2R);
+// quadrado cinzento = entrada -> stop loss. A #473 NAO fecha no TP: sai as 15:55 NY ou no stop (TP fixo a 2R testado no #476: pior).
 var box bSL = na
 var box bTP = na
+var line lEnt = na
 abriu = strategy.position_size != 0 and strategy.position_size[1] == 0
 novaFechada = strategy.closedtrades > nz(strategy.closedtrades[1])
 desenha(int b0, int b1, float ent, float stp, int ld) =>
     tp = ent + ld * 2 * math.abs(ent - stp)
-    s1 = box.new(b0, math.max(ent, stp), b1, math.min(ent, stp), border_color = color.red, bgcolor = color.new(color.red, 75))
-    s2 = box.new(b0, math.max(ent, tp), b1, math.min(ent, tp), border_color = color.black, bgcolor = color.new(color.black, 85))
-    [s1, s2]
+    s1 = box.new(b0, math.max(ent, stp), b1, math.min(ent, stp), border_color = color.new(color.white, 100), bgcolor = corSL)
+    s2 = box.new(b0, math.max(ent, tp), b1, math.min(ent, tp), border_color = color.new(color.white, 100), bgcolor = corTP)
+    s3 = line.new(b0, ent, b1, ent, color = color.new(color.gray, 0), style = line.style_dashed)
+    [s1, s2, s3]
 if abriu
-    [a1, a2] = desenha(bar_index, bar_index + 1, strategy.position_avg_price, pendStop, strategy.position_size > 0 ? 1 : -1)
+    [a1, a2, a3] = desenha(bar_index, bar_index + 1, strategy.position_avg_price, pendStop, strategy.position_size > 0 ? 1 : -1)
     bSL := a1
     bTP := a2
+    lEnt := a3
 else if strategy.position_size != 0
     box.set_right(bSL, bar_index + 1)
     box.set_right(bTP, bar_index + 1)
+    line.set_x2(lEnt, bar_index + 1)
 if novaFechada
     k = strategy.closedtrades - 1
     b0 = strategy.closedtrades.entry_bar_index(k)
     if na(bSL) or box.get_left(bSL) != b0   // entrou e saiu na mesma vela: desenha agora
-        [c1, c2] = desenha(b0, bar_index, strategy.closedtrades.entry_price(k), pendStop, strategy.closedtrades.size(k) > 0 ? 1 : -1)
+        [c1, c2, c3] = desenha(b0, bar_index, strategy.closedtrades.entry_price(k), pendStop, strategy.closedtrades.size(k) > 0 ? 1 : -1)
         bSL := c1
         bTP := c2
+        lEnt := c3
     else
         box.set_right(bSL, bar_index)
         box.set_right(bTP, bar_index)
+        line.set_x2(lEnt, bar_index)
 
 // --- range da noite ---
 plot(janela or (mi >= 660 and mi < 960) ? gH : na, "Maximo da noite", color.new(color.teal, 0), 1, plot.style_linebr)
