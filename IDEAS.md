@@ -2672,3 +2672,5 @@ contratos = floor(1% da conta / (stop em pontos x valor do ponto)); com MNQ (2 U
 1 MNQ ate 250 pts, e com stop > 250 pts nem 1 MNQ cabe em 1% -> a trade fica de fora (nunca arriscar mais de 1%). O bot #D6 ja faz
 1% pelo stop (CFD com tamanho fracionado), por isso nao muda.
 - **#716 rg2l-alvo5-mnq = #714 sem as trades com stop > 250 pts** (as que nao cabem em 1 MNQ a 1%). Registado antes de correr.
+- #716: PASSA 1136 trades (so 8 de 1144 tinham stop > 250 pts), +0.173R (#714 +0.175R), t 3.49, win 40%, 2.8/semana, stop mediano 61 pts,
+  pior ano -1.1%; ES +0.070R. Aplicado no TradingView: contratos pelo stop (1% de 50 000 USD), sem trade se nem 1 MNQ cabe.

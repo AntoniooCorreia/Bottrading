@@ -4,6 +4,7 @@
 // 2) Entre as 9:30 e as 11:00 NY, o 1.o FECHO de 5m acima do maximo Globex -> long; abaixo do minimo -> short. So 1 tentativa por dia.
 // 3) Stop no extremo do dia desde as 9:30 (minimo para long, maximo para short) +- 1 tick. Take profit a 5R (quadrado verde).
 // 4) Salta a trade se o risco for maior que 0.4 x ATR de 14 dias (dias ja fechados).
+// 4b) Tamanho: 1% da conta pelo tamanho do stop (#716); se nem 1 contrato cabe em 1%, nao entra.
 // 5) Sai as 15:55 NY (antes das 16:45 da Lucid); nos dias de fecho cedo do CME, 5 min antes do fecho.
 // Usar num grafico de 5 minutos do CME_MINI:MNQ1! (ou NQ1!). Alertas: "Any alert() function call" NAO; usar o alerta da estrategia
 // com a mensagem {{strategy.order.alert_message}} (ja vem em JSON para a ponte).
@@ -13,7 +14,10 @@ strategy("#714 Rompe Globex TP 5R", overlay = true, initial_capital = 50000,
      max_boxes_count = 500, max_lines_count = 500,
      margin_long = 0, margin_short = 0)   // futuros: sem isto o TradingView (v6) exige 100% do valor do contrato e recusa as ordens
 
-qty     = input.int(1, "Contratos", minval = 1)
+conta   = input.float(50000, "Tamanho da conta (USD)")
+riscoPc = input.float(1.0, "Risco por trade (% da conta)", step = 0.1)
+// contratos = floor(risco em USD / (stop em pontos x valor do ponto)); MNQ = 2 USD/ponto, NQ = 20. Se nem 1 contrato cabe, nao entra.
+contratos(float stopPts) => math.floor(conta * riscoPc / 100 / (stopPts * syminfo.pointvalue))
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
 alvoR   = 5.0   // take profit a 5R = fim do quadrado verde (#714: +0.175R, t 3.54, pior ano -1.1%; 2R e 3R reprovaram)
 tz      = "America/New_York"
@@ -63,7 +67,8 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
     if close > gH
         feito := true
         stp = dL - syminfo.mintick
-        if close - stp <= tetoAtr * atrD
+        qty = contratos(close - stp)
+        if close - stp <= tetoAtr * atrD and qty >= 1
             pendStop := stp
             strategy.entry("Long", strategy.long, qty,
                  alert_message = '{"ticker":"' + tk + '","action":"buy","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '},"takeProfit":{"limitPrice":' + f2(close + alvoR * math.abs(close - stp)) + '}}')
@@ -71,7 +76,8 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
     else if close < gL
         feito := true
         stp = dH + syminfo.mintick
-        if stp - close <= tetoAtr * atrD
+        qty = contratos(stp - close)
+        if stp - close <= tetoAtr * atrD and qty >= 1
             pendStop := stp
             strategy.entry("Short", strategy.short, qty,
                  alert_message = '{"ticker":"' + tk + '","action":"sell","quantity":' + str.tostring(qty) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(stp) + '},"takeProfit":{"limitPrice":' + f2(close - alvoR * math.abs(close - stp)) + '}}')
