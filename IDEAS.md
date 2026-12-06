@@ -2660,3 +2660,6 @@ Leitura: qualquer TP tira lucro a #473 (2R -55%, 3R -35%, metade a 2R -28%); a m
 - **#714 rg2l-alvo5** (2026-12-06 11:30, registado antes de correr): o Antonio quer o TP no fim do quadrado verde e deixou-me escolher
   o nivel. 2R e 3R reprovam porque cortam os dias de tendencia; a 5R o TP so toca nos dias excecionais. AVISO: e o 3.o alvo testado
   (2R, 3R, 5R) na mesma familia -> mais desconfianca; se passar, a vantagem vem quase toda da #473 sem TP.
+- #714 TP 5R: PASSA 1144 trades, +0.175R (base #710 +0.184R), t 3.54 (base 3.53), win 40%, pior ano -1.1% (base -5.8%); 49 trades
+  no alvo; ES +0.070R. Fica quase igual a #473 e melhora o pior ano: passa a ser a versao do TradingView (quadrado verde = TP 5R).
+- **#715 = #511 com a perna rompe-globex-2l trocada por rg2l-alvo5** (registado antes de correr): para o bot #D6 ter a mesma regra.
