@@ -2609,3 +2609,18 @@ Resultados (2019-2026, futuros MNQ):
 - #705 domingo-asia-rompe: REPROVADA 270 trades, -0.003R, t -0.06, win 49%, 0.65/semana, stop 53 pts; ES -0.001R. Zero: a rutura
   da Asia ao domingo e moeda ao ar (a vantagem da #473 vem do volume da abertura de NY, que a Asia nao tem).
 - #706 nao corre (nenhuma perna passou). Domingo fica sem trades.
+
+## NWOG: capturar o New Week Opening Gap (Claude, chat com o Antonio, 2026-12-06 10:50)
+Pedido do Antonio: "ao domingo quero que procure o New Week Opening Gap e use condicoes para tentar capturar esse gap". NWOG (ICT) =
+intervalo entre o fecho de sexta (ultimo preco antes do fim de semana) e a abertura de domingo 18:00 NY. Ideia ICT: o NWOG e um iman
+que o preco tende a revisitar durante a semana. A #704 (fade cego no domingo a noite, sai 01:55) falhou; aqui o NWOG marca-se ao domingo
+e captura-se com CONDICOES na sessao de NY. Gap valido: |gap| >= 0.10 ATR diario. Alvo = fecho de sexta (gap todo fechado). Fixos:
+- **#707 nwog-rompe** (corrigido ANTES de correr: so a segunda dava 13 sinais; passa a valer em qualquer dia da semana enquanto o
+  NWOG nao tiver sido tocado desde domingo 18:00 ate as 9:30 desse dia): 9:30-11:00 NY, a #473 SO no sentido do NWOG: gap para cima -> so short quando o 1.o fecho de 5m rompe
+  o minimo da noite (domingo 18:00 -> segunda 9:30); gap para baixo -> so long no maximo. Stop no extremo do dia desde as 9:30 +-1 tick,
+  salta se risco > 0.4 ATR, alvo = fecho de sexta (salta se ja passou), sai 15:55 (cabe na Lucid). Condicao = o mercado confirma a
+  direcao do gap ao romper a noite.
+- **#708 nwog-semana**: segunda as 9:35 NY (abertura da vela seguinte ao 1.o fecho de 5m), se o NWOG ainda nao foi tocado desde
+  domingo 18:00, entra no sentido de o fechar; stop no extremo da semana (desde domingo 18:00) +-1 tick, salta se risco > 0.4 ATR;
+  alvo = fecho de sexta; sai sexta 15:55 (fica a semana; NAO serve a Lucid). Condicao = gap ainda aberto na abertura de NY.
+- **#709 = #511 + as que PASSAREM** (max 3, mesmo teto). Se nenhuma passar, nao corre.

@@ -1496,3 +1496,72 @@ def domingo_asia_rompe(m1):
 
 IDEIAS["domingo-gap"] = domingo_gap
 IDEIAS["domingo-asia-rompe"] = domingo_asia_rompe
+
+
+# ---------------- NWOG: New Week Opening Gap (#707-#708, pedido do Antonio 2026-12-06) ----------------
+def _nwog(m1, T, c, a):
+    """Lista de (i0 domingo 18:00, fecho de sexta, lado para fechar o gap, indice da proxima reabertura) para gaps >= 0.10 ATR."""
+    ds = _domingos(m1, T)
+    out = []
+    for n_, (i0, _) in enumerate(ds):
+        if i0 == 0 or not np.isfinite(a[i0]):
+            continue
+        sexta = c[i0 - 1]
+        gap = m1["open"].to_numpy()[i0] - sexta
+        if abs(gap) < 0.10 * a[i0]:
+            continue
+        prox = ds[n_ + 1][0] if n_ + 1 < len(ds) else len(c)
+        out.append((i0, sexta, -1 if gap > 0 else 1, prox))
+    return out
+
+
+def nwog_rompe(m1):
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    dia, dow, mins = T["dia"], T["dow"], T["mins"]
+    gh, gl = _globex(m1, T)
+    alvo_de, lado_de = {}, {}
+    for i0, sexta, lado, prox in _nwog(m1, T, c, a):
+        for k in np.nonzero((np.arange(len(c)) > i0) & (np.arange(len(c)) < prox) & (mins == 570) & (dow <= 4))[0] \
+                if prox - i0 < 20000 else []:
+            seg = slice(i0, k)
+            tocado = l[seg].min() <= sexta if lado == -1 else h[seg].max() >= sexta
+            if tocado:
+                break
+            lado_de[dia[k]] = lado; alvo_de[dia[k]] = sexta
+    sin = _rompe(m1, gh, gl, lambda d: {lado_de[d]} if d in lado_de else set())
+    out = []
+    for (i, lado, ent, stop, _, fim) in sin:
+        al = alvo_de[dia[i]]
+        if lado * (al - ent) > 0:
+            out.append((i, lado, ent, stop, al, fim))
+    return out
+
+
+def nwog_semana(m1):
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    mins, dow = T["mins"], T["dow"]
+    out = []
+    for i0, sexta, lado, prox in _nwog(m1, T, c, a):
+        k = i0
+        while k < prox and not (dow[k] == 0 and mins[k] == 574):   # vela 9:34 de segunda (fecho dos 1.os 5m)
+            k += 1
+        if k + 1 >= prox:
+            continue
+        hi, lo = h[i0:k + 1].max(), l[i0:k + 1].min()
+        if (lado == -1 and lo <= sexta) or (lado == 1 and hi >= sexta):   # NWOG ja tocado
+            continue
+        i = k + 1
+        stop = hi + 0.25 if lado == -1 else lo - 0.25
+        if abs(o[i] - stop) > 0.4 * a[i] or lado * (sexta - o[i]) <= 0:
+            continue
+        fim = i
+        while fim < prox and not (dow[fim] == 4 and mins[fim] >= 955):
+            fim += 1
+        out.append((i, lado, o[i], stop, sexta, min(fim, prox - 1) if prox < len(c) else fim))
+    return out
+
+
+IDEIAS["nwog-rompe"] = nwog_rompe
+IDEIAS["nwog-semana"] = nwog_semana
