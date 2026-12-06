@@ -2685,3 +2685,9 @@ o #476 ja mostrou que 2R corta a vantagem):
 - **#719 rg-falso-30m**: rutura FALSA do range Globex (fecho de 5m fora e o seguinte de volta para dentro) -> entra contra; stop no extremo
   do dia; TP 1R; max 30 min. Hipotese (SMC/liquidez): quem comprou a rutura fica preso e o stop deles empurra o preco de volta.
 Win rate e R/trade SEMPRE reportados. Todas fecham antes das 11:30 NY (servem a Lucid).
+Resultados (2019-2026, futuros MNQ; base #716: +0.173R, t 3.49, win 40%):
+- #717 TP 1.5R + max 30 min: REPROVADA 1144, +0.029R, t 1.19, win 49.5%, pior ano -14.1% (741 de 1144 sairam por tempo); ES -0.007R.
+- #718 TP 1R + max 30 min: REPROVADA 1144, +0.022R, t 0.99, win 51.9%, pior ano -13.7%; ES -0.004R.
+- #719 rutura falsa, TP 1R, 30 min: REPROVADA 908, -0.043R, t -1.53, win 48.9%; ES -0.115R (t -3.7: a rutura falsa tende a continuar).
+Leitura: em 30 minutos o preco quase nunca chega nem ao stop nem ao alvo; a vantagem da #473 esta em segurar ate a tarde. Trades curtas
+sobem a win rate so ate ~50% e matam o lucro.
