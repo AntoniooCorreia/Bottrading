@@ -2822,3 +2822,18 @@ SL e TP definidos na entrada (ordem OCO na prop firm). Um so nivel (5R, o da rut
 Resultado: #745 PASSA 1580 trades, win 41.3%, +0.143R, t 3.63, +28.3%/ano (antes +26.8%), pior ano -2.5% (antes -0.7%), pior mes -10%;
 ES +0.030R; 0 trades sem TP (antes 482), TP batidos 59 (antes 46). Aplicado (pedido do Antonio): bot #D7 (nas_live CARTEIRAS["731"]),
 lucid731.pine e FX Replay (lucid731.fxr.js, 486/486 iguais a #745 em 1m).
+
+## Lucid com trades regulares: quanto da #745 cabe em cada conta (Claude, chat com o Antonio, 2026-12-06 23:45)
+Pedido do Antonio: "uma estrategia que funcione com as regras da prop firm, com trades regulares e nao 1 por mes". Facto: com 200 USD
+de risco e 1 MNQ (2 USD/pt) so cabem stops <= 100 pts; a #745 tem stop mediano 153 pts em 2026 (25% cabem) e 187 pts desde set-2026
+(7 de 47). Os 14 testes de stop curto no NQ (#717-#729) e os ICT/reversoes falharam, por isso esta ronda NAO inventa entradas novas:
+mede a mesma #745 (entradas, stops e TP 5R iguais, max 1 aberta) com o dinheiro real de cada conta Lucid Flex (alvo, perda maxima EOD
+com tranca no saldo inicial +100, consistencia 50%, contratos inteiros = floor(risco / (stop x USD/pt)), salta se nem 1 cabe).
+Risco por trade = 10% da perda maxima (regra fixa usada desde a #716). AVISO: #746-#748 sao 3 niveis do mesmo parametro (tamanho da conta).
+- **#746 Lucid 50K NQ**: MNQ, risco 200 USD (stop <= 100 pts), alvo 3 000, perda maxima 2 000.
+- **#747 Lucid 100K NQ**: MNQ, risco 300 USD (stop <= 150 pts), alvo 6 000, perda maxima 3 000.
+- **#748 Lucid 150K NQ**: MNQ, risco 450 USD (stop <= 225 pts), alvo 9 000, perda maxima 4 500.
+- **#749 Lucid 50K MES**: a #745 no ES (micro S&P, 5 USD/pt), risco 200 USD (stop ES <= 40 pts). Fundamento: o S&P mexe ~metade
+  do NQ em dolares por contrato, por isso cabem mais trades; o ES ja confirmava a #745 (+0.030R). NOTA: o Antonio disse que nao quer ES;
+  fica so como medida.
+Reportar por conta: % de avaliacoes passadas (inicios em 2019-2025 e so 2025-2026), semanas ate passar, trades por semana em 2025-26.
