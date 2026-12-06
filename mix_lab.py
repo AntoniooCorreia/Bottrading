@@ -43,7 +43,7 @@ def trades(fonte: str, key: str, m1, B, parcial: float = 0.0) -> pd.DataFrame:
         sin = IDEIAS[nome](m1)
         if modo == "teto":
             sin = com_teto(sin, TETO[key])
-        t = simular(m1, sin, FUT_COST[key], parcial=parcial or getattr(IDEIAS[nome], "parcial", 0.0))[["t0", "t1", "R", "risco"]]
+        t = simular(m1, sin, FUT_COST[key], parcial=parcial or getattr(IDEIAS[nome], "parcial", 0.0), be=getattr(IDEIAS[nome], "be", 0.0))[["t0", "t1", "R", "risco"]]
     elif modo == "teto":
         fn, tf, st, tp, mh = nq_lab.IDEAS[nome][:5]
         tr = run_positions(B[tf], fn(B[tf]), st, SPEC[key]["cost_pts"], FUT_COST[key], tp, mh, max_risk=TETO[key])

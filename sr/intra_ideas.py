@@ -1727,3 +1727,64 @@ def rg_vela_dol(m1):
 IDEIAS["rg-vela-5r"] = rg_vela_5r
 IDEIAS["rg-vela-2r"] = rg_vela_2r
 IDEIAS["rg-vela-dol"] = rg_vela_dol
+
+
+# ---------------- Prop firms: reteste do nivel e breakeven (#723-#725, pedido do Antonio 2026-12-06) ----------------
+def _reteste(m1, alvo="5r"):
+    """Depois do 1.o fecho de 5m fora do range Globex (9:30-11:00), espera que o preco VOLTE ao nivel rompido ate as 11:30 e entra
+    ai (ordem limite no nivel; se abrir para la, entra na abertura). Stop curto do outro lado do nivel: 0.1 ATR. alvo '5r' = TP 5R;
+    'topo' = TP no extremo do movimento entre a rutura e o reteste (liquidez obvia; salta se < 1R). Sai 15:55. 1 por dia."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    out, feito = [], set()
+    n = len(c)
+    ks = np.nonzero((mins >= 570) & (mins < 660))[0]
+    for k in ks:
+        d = dia[k]
+        if d in feito or (mins[k] + 1) % 5 or not np.isfinite(a[k]) or not np.isfinite(gh[k]):
+            continue
+        lado = 1 if c[k] > gh[k] else -1 if c[k] < gl[k] else 0
+        if not lado:
+            continue
+        feito.add(d)
+        nivel = gh[k] if lado == 1 else gl[k]
+        ext = h[k] if lado == 1 else l[k]
+        j = k + 1
+        while j < n and dia[j] == d and mins[j] < 690:
+            if (lado == 1 and l[j] <= nivel) or (lado == -1 and h[j] >= nivel):
+                e = min(o[j], nivel) if lado == 1 else max(o[j], nivel)
+                stop = nivel - lado * 0.1 * a[k]
+                r = lado * (e - stop)
+                if r > 0:
+                    if alvo == "topo":
+                        al = ext
+                        if lado * (al - e) < r:
+                            break
+                    else:
+                        al = e + lado * 5.0 * r
+                    out.append((j, lado, e, stop, al, f[j]))
+                break
+            ext = max(ext, h[j]) if lado == 1 else min(ext, l[j])
+            j += 1
+    return out
+
+
+def rg_reteste_5r(m1):
+    return _reteste(m1, "5r")
+
+
+def rg_reteste_topo(m1):
+    return _reteste(m1, "topo")
+
+
+def rg2l_alvo5_be1(m1):
+    return rg2l_alvo5(m1)
+
+
+rg2l_alvo5_be1.be = 1.0
+IDEIAS["rg-reteste-5r"] = rg_reteste_5r
+IDEIAS["rg-reteste-topo"] = rg_reteste_topo
+IDEIAS["rg2l-alvo5-be1"] = rg2l_alvo5_be1

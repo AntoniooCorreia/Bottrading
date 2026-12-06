@@ -2712,3 +2712,14 @@ Resultados (2019-2026, futuros MNQ; base #714: +0.175R, t 3.54, win 40%, stop 62
 - #722 stop na vela + TP no DOL: REPROVADA 516, -0.034R, t -0.42, win 28.5%; ES -0.062R.
 Leitura: o stop atras da vela de rutura fica dentro do ruido normal da abertura de NY e e varrido 7 em cada 10 vezes; o stop no
 extremo do dia (o verdadeiro nivel protegido) e o que da a vantagem a #473. Stops mais pequenos = win rate MAIS BAIXA, nao mais alta.
+
+## Prop firms: reteste do nivel rompido e breakeven (Claude, chat com o Antonio, 2026-12-06 12:05)
+Pedido do Antonio: "vamos fazer esses testes todos... quero que esteja tradable em prop firms" (stops pequenos, trades frequentes).
+Mudanca ao motor: simular(be=) move o stop para a entrada quando o preco chega a +be*R (conservador na mesma vela); por defeito nada muda.
+- **#723 rg-reteste-5r**: depois do 1.o fecho de 5m fora do range Globex (9:30-11:00), ordem limite NO nivel rompido ate as 11:30;
+  stop 0.1 ATR do outro lado do nivel (mediana ~28 pts, cabe em 150 USD com 2 MNQ); TP 5R; sai 15:55. Hipotese (ICT/SMC): o nivel
+  partido vira suporte/resistencia e o reteste da uma entrada com stop pequeno e protegido pelo nivel.
+- **#724 rg-reteste-topo**: igual, TP no extremo do movimento entre a rutura e o reteste (liquidez obvia: o topo/fundo que ficou para
+  tras); salta se < 1R.
+- **#725 rg2l-alvo5-be1**: #714 (stop no extremo do dia, TP 5R) com stop para a entrada quando chega a +1R. Hipotese: corta perdas
+  das ruturas que andam e voltam (bom para o limite de perda das prop firms); custa algumas trades que voltavam a andar.

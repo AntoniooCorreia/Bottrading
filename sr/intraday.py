@@ -30,7 +30,9 @@ def tempo(m1: pd.DataFrame) -> dict:
 
 
 def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float = 4.0, return_open: bool = False,
-            parcial: float = 0.0) -> pd.DataFrame:
+            parcial: float = 0.0, be: float = 0.0) -> pd.DataFrame:
+    """be > 0 (#725, 2026-12-06): quando o preco chega a entrada + be*risco o stop passa para a entrada (posicao inteira).
+    Conservador: se a vela que toca o nivel tambem volta a entrada, sai a 0 nessa vela."""
     """parcial > 0 (#700, pedido do Antonio 2026-12-05): quando o preco chega a entrada + parcial*risco fecha METADE ai e o stop do
     resto passa para a entrada. Conservador: se a vela que toca o nivel parcial tambem volta a entrada, o resto sai a 0."""
     o, h, l = (m1[k].to_numpy() for k in ("open", "high", "low"))
@@ -47,8 +49,10 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
         saida, j_out, motivo = None, i_fim, "tempo"
         meia = None   # preco da metade fechada (parcial)
         nivel = ent + lado * parcial * risco if parcial > 0 else np.nan
+        nivel_be = ent + lado * be * risco if be > 0 else np.nan
+        movido = False
         for j in range(i, i_fim):
-            if meia is not None:   # metade ja fechada: stop do resto na entrada
+            if meia is not None or movido:   # metade ja fechada / breakeven: stop na entrada
                 stop = ent
             if j > i:   # abertura para la do stop/alvo
                 if (lado == 1 and o[j] <= stop) or (lado == -1 and o[j] >= stop):
@@ -64,6 +68,10 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
                     saida, j_out, motivo = ent, j, "parcial+be"; break
             if np.isfinite(alvo) and ((lado == 1 and h[j] >= alvo) or (lado == -1 and l[j] <= alvo)):
                 saida, j_out, motivo = alvo, j, "alvo"; break
+            if not movido and np.isfinite(nivel_be) and ((lado == 1 and h[j] >= nivel_be) or (lado == -1 and l[j] <= nivel_be)):
+                movido = True
+                if (lado == 1 and l[j] <= ent) or (lado == -1 and h[j] >= ent):   # na mesma vela volta a entrada
+                    saida, j_out, motivo = ent, j, "be"; break
         if saida is None and aberta:
             if return_open:
                 out.append({"t0": m1.index[i], "t1": None, "lado": lado, "ent": ent, "stop": stop, "alvo": alvo,
@@ -77,6 +85,8 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
             if motivo == "stop":
                 motivo = "parcial+be"
         else:
+            if movido and motivo == "stop":
+                motivo = "be"
             R = lado * (saida - ent) / risco - custo / risco
         out.append({"t0": m1.index[i], "t1": m1.index[j_out], "lado": lado, "ent": ent, "stop": ent - lado * risco, "alvo": alvo,
                     "saida": saida, "R": R, "risco": risco, "motivo": motivo, "meia": meia})
