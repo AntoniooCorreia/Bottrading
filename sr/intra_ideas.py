@@ -1788,3 +1788,82 @@ rg2l_alvo5_be1.be = 1.0
 IDEIAS["rg-reteste-5r"] = rg_reteste_5r
 IDEIAS["rg-reteste-topo"] = rg_reteste_topo
 IDEIAS["rg2l-alvo5-be1"] = rg2l_alvo5_be1
+
+
+# ---------------- Stop maximo de 50 pts com RR fixo (#726-#729, pedido do Antonio 2026-12-06) ----------------
+def _rg_stop50(m1, rr):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return [s for s in _rompe(m1, gh, gl, lambda d: {1, -1}, alvo_r=rr) if abs(s[2] - s[3]) <= 50.0]
+
+
+def rg_stop50_1r(m1):
+    return _rg_stop50(m1, 1.0)
+
+
+def rg_stop50_15r(m1):
+    return _rg_stop50(m1, 1.5)
+
+
+def rg_stop50_2r(m1):
+    return _rg_stop50(m1, 2.0)
+
+
+def rg_fvg5m(m1, rr=1.5, stop_max=50.0):
+    """#729: direcao da #473 (1.o fecho de 5m fora do range Globex, 9:30-11:00). Depois do sinal, o 1.o FVG de 5m no mesmo sentido
+    (long: minimo da vela 3 > maximo da vela 1) que fecha depois do sinal e ate as 11:30 -> ordem limite na borda do gap (minimo da
+    vela 3 num long) ate as 12:00; stop atras da vela 1 (+-1 tick); salta se o stop > 50 pts; TP 1.5R; sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    f = mapa_fim(T, 955)
+    n = len(c)
+    out = []
+    for (k1, lado, e0, st0, _, _) in rompe_globex_2l(m1):
+        d = dia[k1]
+        ksig = k1 - 1                      # ultima vela de 1m da vela de 5m do sinal
+        # velas de 5m do dia desde as 9:30 ate as 11:30
+        ks = [k for k in range(ksig - 5 * 30, min(n, ksig + 5 * 30)) if k >= 0 and dia[k] == d and 570 <= mins[k] < 690]
+        if not ks:
+            continue
+        v5 = {}
+        for k in ks:
+            b = (mins[k] - 570) // 5
+            if b not in v5:
+                v5[b] = [k, k, h[k], l[k]]
+            else:
+                v5[b][1] = k; v5[b][2] = max(v5[b][2], h[k]); v5[b][3] = min(v5[b][3], l[k])
+        bs = sorted(v5)
+        alvo = None
+        for x in range(2, len(bs)):
+            b1, b2, b3 = v5[bs[x - 2]], v5[bs[x - 1]], v5[bs[x]]
+            if bs[x] - bs[x - 2] != 2 or b3[1] <= ksig or mins[b3[1]] % 5 != 4:
+                continue
+            if lado == 1 and b3[3] > b1[2]:
+                ent, stop = b3[3], b1[3] - 0.25
+            elif lado == -1 and b3[2] < b1[3]:
+                ent, stop = b3[2], b1[2] + 0.25
+            else:
+                continue
+            alvo = (b3[1], ent, stop)
+            break
+        if alvo is None:
+            continue
+        kf, ent, stop = alvo
+        r = lado * (ent - stop)
+        if r <= 0 or r > stop_max:
+            continue
+        j = kf + 1
+        while j < n and dia[j] == d and mins[j] < 720:
+            if (lado == 1 and l[j] <= ent) or (lado == -1 and h[j] >= ent):
+                e = min(o[j], ent) if lado == 1 else max(o[j], ent)
+                if lado * (e - stop) > 0:
+                    out.append((j, lado, e, stop, e + lado * rr * (lado * (e - stop)), f[j]))
+                break
+            j += 1
+    return out
+
+
+IDEIAS["rg-stop50-1r"] = rg_stop50_1r
+IDEIAS["rg-stop50-1.5r"] = rg_stop50_15r
+IDEIAS["rg-stop50-2r"] = rg_stop50_2r
+IDEIAS["rg-fvg5m-1.5r"] = rg_fvg5m

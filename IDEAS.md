@@ -2728,3 +2728,14 @@ Resultados (2019-2026, futuros MNQ; base #714: +0.175R, t 3.54, win 40%, 602 de 
 - #724 reteste + TP no topo: REPROVADA 499, -0.105R, t -1.62, win 33.5%; ES -0.180R.
 - #725 #714 + breakeven a +1R: PASSA 1144, +0.151R, t 3.43, pior ano -0.2%; perdas cheias (-1R) 473 em vez de 602 (-21%), 243 saem a 0;
   win (R>0) 32% porque os BE contam como nao-ganhos; ES +0.052R. Bom para o limite de perda das prop firms: menos -1R seguidos.
+
+## Stop maximo de 50 pts com RR 1:1, 1:1.5 e 1:2 (Claude, chat com o Antonio, 2026-12-06 13:20)
+Pedido do Antonio: estrategia positiva com trades mais curtas, stop maximo 50 pts e RR 1:1 a 1:2 (contas de prop firm). Ja testado e
+reprovado neste caminho: stop na vela de rutura (#720-#722), reteste com stop curto (#723-#724), max 30 min (#717-#719), ORB (#400-#401).
+AVISO: os tres RR (1, 1.5, 2) foram pedidos pelo Antonio; correr os tres e uma pequena grelha -> o melhor dos tres esta inflacionado.
+- **#726/#727/#728 rg-stop50-{1r,1.5r,2r}**: a #473 so nos dias em que o stop (extremo do dia desde as 9:30) fica <= 50 pts, TP 1R /
+  1.5R / 2R, sai 15:55. Hipotese: quando a rutura acontece com o preco perto do extremo do dia, o mercado esta em tendencia limpa desde
+  a abertura (pouca rejeicao) e o stop curto fica protegido pelo proprio extremo.
+- **#729 rg-fvg5m-1.5r**: direcao da #473; depois do sinal, o 1.o FVG de 5m a favor (ate as 11:30) -> limite na borda do gap ate as
+  12:00, stop atras da vela 1 do FVG (salta se > 50 pts), TP 1.5R, sai 15:55. Hipotese (o setup do Antonio): entrar no recuo ao
+  desequilibrio deixado pelo deslocamento da rutura da um stop pequeno e protegido.
