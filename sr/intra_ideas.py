@@ -1582,3 +1582,12 @@ def rg2l_parc2(m1):
 rg2l_parc2.parcial = 2.0
 IDEIAS["rg2l-alvo3"] = rg2l_alvo3
 IDEIAS["rg2l-parc2"] = rg2l_parc2
+
+
+def rg2l_alvo5(m1):
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    return _rompe(m1, gh, gl, lambda d: {1, -1}, alvo_r=5.0)
+
+
+IDEIAS["rg2l-alvo5"] = rg2l_alvo5

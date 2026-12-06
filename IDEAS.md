@@ -2657,3 +2657,6 @@ Resultados (2019-2026, futuros MNQ; base #710 = #473 com fecho 5 min antes: +0.1
 - #712 TP 3R: REPROVADA 1144 trades, +0.119R, t 2.76, win 40%, pior ano -8.3% (135 no alvo); ES +0.043R.
 - #713 metade no TP 2R + resto BE: PASSA 1144 trades, +0.133R, t 3.12, win 42%, pior ano -10.2% (2019); ES +0.060R.
 Leitura: qualquer TP tira lucro a #473 (2R -55%, 3R -35%, metade a 2R -28%); a metade a 2R e a unica que ainda passa.
+- **#714 rg2l-alvo5** (2026-12-06 11:30, registado antes de correr): o Antonio quer o TP no fim do quadrado verde e deixou-me escolher
+  o nivel. 2R e 3R reprovam porque cortam os dias de tendencia; a 5R o TP so toca nos dias excecionais. AVISO: e o 3.o alvo testado
+  (2R, 3R, 5R) na mesma familia -> mais desconfianca; se passar, a vantagem vem quase toda da #473 sem TP.
