@@ -2665,3 +2665,10 @@ Leitura: qualquer TP tira lucro a #473 (2R -55%, 3R -35%, metade a 2R -28%); a m
 - **#715 = #511 com a perna rompe-globex-2l trocada por rg2l-alvo5** (registado antes de correr): para o bot #D6 ter a mesma regra.
 - #715 (#511 com rg2l-alvo5): PASSA 3403 trades, +0.122R (base #711 +0.125R), t 5.26 (5.25), win 46.5%, +51.9%/ano, pior ano +20.4%
   (antes +15.7%), pior mes -8.8%, queda -18.8%; ES +0.046R. Aplicado: bot #D6 (live/nas_live.py FONTES) e TradingView (rg473.pine = #714).
+
+## Risco de 1% pelo tamanho do stop (Claude, chat com o Antonio, 2026-12-06 11:30)
+Pedido do Antonio: "o risco e consoante o stop loss: 1% relativamente ao tamanho do stop". No TradingView o tamanho passa a ser
+contratos = floor(1% da conta / (stop em pontos x valor do ponto)); com MNQ (2 USD/ponto) e 50 000 USD: 4 MNQ com stop de 62 pts,
+1 MNQ ate 250 pts, e com stop > 250 pts nem 1 MNQ cabe em 1% -> a trade fica de fora (nunca arriscar mais de 1%). O bot #D6 ja faz
+1% pelo stop (CFD com tamanho fracionado), por isso nao muda.
+- **#716 rg2l-alvo5-mnq = #714 sem as trades com stop > 250 pts** (as que nao cabem em 1 MNQ a 1%). Registado antes de correr.

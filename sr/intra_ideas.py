@@ -1591,3 +1591,11 @@ def rg2l_alvo5(m1):
 
 
 IDEIAS["rg2l-alvo5"] = rg2l_alvo5
+
+
+def rg2l_alvo5_mnq(m1):
+    """#716: #714 so com stops que cabem em 1 MNQ a 1% de 50 000 USD (stop <= 250 pts); maiores ficam de fora (nunca > 1%)."""
+    return [s for s in rg2l_alvo5(m1) if abs(s[2] - s[3]) <= 250.0]
+
+
+IDEIAS["rg2l-alvo5-mnq"] = rg2l_alvo5_mnq
