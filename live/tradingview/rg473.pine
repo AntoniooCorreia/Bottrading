@@ -10,7 +10,7 @@
 strategy("#473 Rompe Globex 2 lados", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
-     max_boxes_count = 500, max_labels_count = 500)
+     max_lines_count = 500)
 
 qty     = input.int(1, "Contratos", minval = 1)
 tetoAtr = input.float(0.4, "Salta se o risco > x ATR diario", step = 0.05)
@@ -73,50 +73,33 @@ if janela and not feito and not na(gH) and not na(atrD) and strategy.position_si
 if mi == 950 and strategy.position_size != 0
     strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')
 
-// --- desenho de cada trade (como a ferramenta long/short): caixa vermelha = entrada -> SL; caixa verde = entrada -> 2R ---
-// A #473 NAO tem alvo fixo: sai as 15:55 NY. O 2R verde e so referencia; o resultado real aparece na etiqueta da saida.
-var box bSL = na
-var box bTP = na
-var float entPx = na
+// --- desenho simples de cada trade: linha VERMELHA = stop loss; linha PRETA = take profit de referencia a 2R ---
+// A #473 NAO fecha no TP: sai as 15:55 NY ou no stop. A linha preta e so referencia (um TP fixo a 2R foi testado, #476, e era pior).
+var line lSL = na
+var line lTP = na
 var float stpPx = na
-var int lado = 0
 abriu = strategy.position_size != 0 and strategy.position_size[1] == 0
-fechou = strategy.position_size == 0 and strategy.position_size[1] != 0
-if abriu
-    entPx := strategy.position_avg_price
-    stpPx := pendStop
-    lado := strategy.position_size > 0 ? 1 : -1
-    risco = math.abs(entPx - stpPx)
-    tp2 = entPx + lado * 2 * risco
-    bSL := box.new(bar_index, math.max(entPx, stpPx), bar_index + 1, math.min(entPx, stpPx),
-         border_color = color.new(color.red, 0), bgcolor = color.new(color.red, 80))
-    bTP := box.new(bar_index, math.max(entPx, tp2), bar_index + 1, math.min(entPx, tp2),
-         border_color = color.new(color.green, 0), bgcolor = color.new(color.green, 80))
-    label.new(bar_index, entPx, (lado == 1 ? "LONG" : "SHORT") + " " + f2(entPx) + "\nSL " + f2(stpPx) + " (" + f2(risco) + " pts)\n2R " + f2(tp2) + " (ref.)",
-         style = lado == 1 ? label.style_label_up : label.style_label_down, yloc = lado == 1 ? yloc.belowbar : yloc.abovebar,
-         color = lado == 1 ? color.new(color.green, 10) : color.new(color.red, 10), textcolor = color.white, size = size.small)
-if strategy.position_size != 0 and not abriu
-    box.set_right(bSL, bar_index + 1)
-    box.set_right(bTP, bar_index + 1)
 novaFechada = strategy.closedtrades > nz(strategy.closedtrades[1])
-if novaFechada and na(entPx)   // entrou e saiu na mesma vela de 5m (stop logo): desenha a partir da entrada
-    k0 = strategy.closedtrades - 1
-    entPx := strategy.closedtrades.entry_price(k0)
-    stpPx := pendStop
-    lado := strategy.closedtrades.size(k0) > 0 ? 1 : -1
-    b0 = strategy.closedtrades.entry_bar_index(k0)
-    tp2b = entPx + lado * 2 * math.abs(entPx - stpPx)
-    bSL := box.new(b0, math.max(entPx, stpPx), bar_index, math.min(entPx, stpPx), border_color = color.new(color.red, 0), bgcolor = color.new(color.red, 80))
-    bTP := box.new(b0, math.max(entPx, tp2b), bar_index, math.min(entPx, tp2b), border_color = color.new(color.green, 0), bgcolor = color.new(color.green, 80))
-if novaFechada and not na(entPx)
+desenha(int b0, int b1, float ent, float stp, int ld) =>
+    tp = ent + ld * 2 * math.abs(ent - stp)
+    [line.new(b0, stp, b1, stp, color = color.red, width = 2), line.new(b0, tp, b1, tp, color = color.black, width = 2)]
+if abriu
+    [a1, a2] = desenha(bar_index, bar_index + 1, strategy.position_avg_price, pendStop, strategy.position_size > 0 ? 1 : -1)
+    lSL := a1
+    lTP := a2
+else if strategy.position_size != 0
+    line.set_x2(lSL, bar_index + 1)
+    line.set_x2(lTP, bar_index + 1)
+if novaFechada
     k = strategy.closedtrades - 1
-    sx = strategy.closedtrades.exit_price(k)
-    rr = lado * (sx - entPx) / math.abs(entPx - stpPx)
-    box.set_right(bSL, bar_index)
-    box.set_right(bTP, bar_index)
-    label.new(bar_index, sx, "Saida " + f2(sx) + "\n" + (rr >= 0 ? "+" : "") + str.tostring(rr, "#.##") + "R",
-         style = label.style_label_left, color = rr >= 0 ? color.new(color.green, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
-    entPx := na
+    b0 = strategy.closedtrades.entry_bar_index(k)
+    if b0 == bar_index or na(lSL) or line.get_x1(lSL) != b0   // entrou e saiu na mesma vela
+        [c1, c2] = desenha(b0, bar_index, strategy.closedtrades.entry_price(k), pendStop, strategy.closedtrades.size(k) > 0 ? 1 : -1)
+        lSL := c1
+        lTP := c2
+    else
+        line.set_x2(lSL, bar_index)
+        line.set_x2(lTP, bar_index)
 
 // --- range da noite ---
 plot(janela or (mi >= 660 and mi < 960) ? gH : na, "Maximo da noite", color.new(color.teal, 0), 1, plot.style_linebr)
