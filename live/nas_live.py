@@ -39,7 +39,8 @@ CARTEIRAS = {
             "fontes": ["intra:noite-reg^teto", "swing:nq-ibs-cash-allreg-1h^teto", "intra:tom-curto^teto", "intra:rg2l-alvo5",
                        "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]},   # #715 (#511 com TP 5R), max 3
     "731": {"conta": 7, "sufixo": "_731", "max": 1,
-            "fontes": ["intra:rg2l-alvo5", "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]},  # #731 so intraday
+            "fontes": ["intra:rg2l-alvo5", "intra:rompe-manha-2l-tp5", "intra:eventos-reacao-tp5", "intra:rg2l-retoma-tp5"]},
+    # #745 = #731 com TP 5R em TODAS as trades (pedido do Antonio 2026-12-06: "nao quero trades sem take profit"); conta/states ficam "731"
 }
 CARTEIRA = os.environ.get("NAS_CARTEIRA", "715")
 _C = CARTEIRAS[CARTEIRA]
@@ -58,7 +59,8 @@ STATE = os.path.join(DIR, f"nas_state{SUF}.json")
 AGG = {"open": "first", "high": "max", "low": "min", "close": "last"}
 NOMES = {"noite-reg": "noite 16:00-9:30 (regime)", "nq-ibs-cash-allreg-1h": "IBS 16:00", "tom-curto": "virada do mes",
          "rompe-globex-2l": "rutura Globex", "rg2l-alvo5": "rutura Globex (TP 5R)", "rompe-manha-2l": "rutura da manha", "eventos-reacao": "emprego/FOMC",
-         "rg2l-retoma": "retoma da rutura Globex"}
+         "rg2l-retoma": "retoma da rutura Globex", "rompe-manha-2l-tp5": "rutura da manha (TP 5R)",
+         "eventos-reacao-tp5": "emprego/FOMC (TP 5R)", "rg2l-retoma-tp5": "retoma da rutura Globex (TP 5R)"}
 PORQUE = {
     "noite-reg": "Long no fecho das 16:00 NY com o Nasdaq acima da media dos ultimos 200 fechos das 16:00; sai na abertura das 9:30.",
     "nq-ibs-cash-allreg-1h": "A sessao cash fechou no fundo do seu range (IBS < 0.2) as 16:00 NY: compra a queda; sai com IBS alto ou no tempo.",
@@ -70,6 +72,11 @@ PORQUE = {
     "rompe-manha-2l": "Rutura do range da manha de NY a tarde; stop no outro lado; sai as 15:55.",
     "eventos-reacao": "Dia do emprego (9:30) ou do FOMC (14:30): entra no sentido da reacao inicial; stop 0.5 ATR; sai as 15:55.",
     "rg2l-retoma": "A rutura Globex de hoje saiu no stop e o preco voltou a fechar fora do range do mesmo lado: reentra; sai as 15:55.",
+    "rompe-manha-2l-tp5": "Rutura do range da manha de NY a tarde; stop no extremo do dia; take profit a 5R; senao sai as 15:55 (#745).",
+    "eventos-reacao-tp5": "Dia do emprego (9:30) ou do FOMC (14:30): entra no sentido da reacao inicial; stop 0.5 ATR; take profit a 5R; "
+                          "senao sai as 15:55 (#745).",
+    "rg2l-retoma-tp5": "A rutura Globex de hoje saiu no stop e o preco voltou a fechar fora do range do mesmo lado: reentra; take profit "
+                       "a 5R; senao sai as 15:55 (#745).",
 }
 
 

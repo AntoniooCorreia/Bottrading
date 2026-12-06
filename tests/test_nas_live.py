@@ -66,7 +66,7 @@ def test_sem_lookahead(dados, corte):
 
 
 def test_carteira_731_igual_ao_mix_lab(dados, monkeypatch):
-    """#D7 Lucid (NAS_CARTEIRA=731): as 4 pernas intraday, max 1 aberta, decidem igual ao mix_lab."""
+    """#D7 Lucid (NAS_CARTEIRA=731, desde 2026-12-06 = #745 com TP 5R em todas): as 4 pernas intraday, max 1 aberta, igual ao mix_lab."""
     import mix_lab, nq_lab
     import sr.data as D
     import live.nas_live as L
@@ -85,3 +85,5 @@ def test_carteira_731_igual_ao_mix_lab(dados, monkeypatch):
     fe = full[full["t1"].notna()]
     assert len(fe) > 50
     assert set(zip(fe["t0"], fe["t1"])) == set(zip(ref["t0"], ref["t1"]))
+    if c["fontes"][1].endswith("-tp5"):   # #745: todas as trades levam take profit
+        assert full["alvo"].notna().all()

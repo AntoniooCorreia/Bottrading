@@ -1,17 +1,17 @@
 //@version=6
-// #731 Lucid (Bottrading): carteira so intraday, no maximo 1 trade aberta. Mesmas regras do backtest (sr/intra_ideas.py + mix_lab):
+// #745 Lucid (Bottrading) = #731 com TP 5R em TODAS as trades (pedido do Antonio 2026-12-06): so intraday, no maximo 1 trade aberta. Mesmas regras do backtest (sr/intra_ideas.py + mix_lab):
 // G) Rutura Globex (#714): range da noite 18:00->9:30 NY; 1.o fecho de 5m fora dele entre 9:30 e 11:00; stop no extremo do dia desde as
 //    9:30 +-1 tick (salta se > 0.4 ATR); TP 5R.
 // M) Rutura da manha (#508): so nos dias sem nenhum fecho de 5m fora do range Globex ate as 11:00; 1.o fecho de 5m entre 11:00 e 14:00
-//    fora do range 9:30-11:00; stop no extremo do dia desde as 9:30 (salta se > 0.4 ATR); sem TP.
+//    fora do range 9:30-11:00; stop no extremo do dia desde as 9:30 (salta se > 0.4 ATR); TP 5R.
 // E) Eventos (#509): dia do emprego -> entra as 9:30 no sentido 8:30->9:30; dia de FOMC -> entra as 14:30 no sentido 14:00->14:30;
-//    stop 0.5 ATR; sem TP.
+//    stop 0.5 ATR; TP 5R.
 // R) Retoma (#510): se a G do dia bateu no stop, 1.o fecho de 5m ate as 12:00 de novo fora do range Globex do mesmo lado -> reentra;
-//    stop no extremo do dia desde as 9:30 (salta se > 0.4 ATR); sem TP.
+//    stop no extremo do dia desde as 9:30 (salta se > 0.4 ATR); TP 5R.
 // Todas saem as 15:55 NY (5 min antes do fecho nos dias curtos do CME). ATR = media do true range das 14 sessoes fechadas.
 // Tamanho: risco fixo em USD pelo stop; se nem 1 contrato cabe, a trade e desenhada ("nao cabe") mas nao ha ordem.
 // Funciona em qualquer timeframe (regras em velas de 1m/5m; desenho por hora). Ordens e Strategy Tester: so em graficos de 1m e 5m.
-strategy("#731 Lucid (4 pernas intraday)", overlay = true, initial_capital = 50000,
+strategy("#745 Lucid (4 pernas intraday, TP 5R em todas)", overlay = true, initial_capital = 50000,
      default_qty_type = strategy.fixed, default_qty_value = 1,
      commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
      max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, margin_long = 0, margin_short = 0)
@@ -235,6 +235,9 @@ motor() =>
                     sinal := -1
                     sPerna := 4
                     sStop := st
+    // #745 (pedido do Antonio): todas as trades com TP 5R (rutura da manha, eventos e retoma tambem)
+    if sinal != 0
+        sTP := true
     // carteira: so entra se nao houver trade aberta
     sQ = 0
     if sinal != 0 and ld == 0 and pend == 0

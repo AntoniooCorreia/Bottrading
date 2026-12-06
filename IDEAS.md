@@ -2819,3 +2819,6 @@ Pedido do Antonio: "nao quero trades sem take profit, vai sempre ter que ter 1".
 manha, os eventos e a retoma saem as 15:55. **#745 = #731 com TP 5R tambem nessas 3 pernas** (mesmas entradas e stops, continua a sair
 as 15:55 se nao bater; max 1 aberta). Hipotese: quase igual a #731 (poucas trades tardias chegam a 5R), mas cada trade passa a ter
 SL e TP definidos na entrada (ordem OCO na prop firm). Um so nivel (5R, o da rutura Globex), sem grelha.
+Resultado: #745 PASSA 1580 trades, win 41.3%, +0.143R, t 3.63, +28.3%/ano (antes +26.8%), pior ano -2.5% (antes -0.7%), pior mes -10%;
+ES +0.030R; 0 trades sem TP (antes 482), TP batidos 59 (antes 46). Aplicado (pedido do Antonio): bot #D7 (nas_live CARTEIRAS["731"]),
+lucid731.pine e FX Replay (lucid731.fxr.js, 486/486 iguais a #745 em 1m).
