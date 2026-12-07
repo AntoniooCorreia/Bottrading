@@ -2905,3 +2905,12 @@ sr/prop.py (conta de referencia Lucid Flex 50K, MNQ, 200 USD por trade): cabe no
 + trades regulares 15 + fecha no dia 10 + aguenta a perda maxima 10 + SL e TP na entrada 10. Tetos: R medio <= 0 -> max 30; reprovada
 no criterio oficial ou passa < 50% das avaliacoes -> max 49. >= 75 compativel, 50-74 com reservas, < 50 nao compativel.
 Ligado ao relatorio.py (Telegram), ranking.py (coluna "Prop" e porque no Top) e ao painel. Melhores hoje: #745 57, #716 55, #714 54.
+
+## Bot prop firm: #745 com trades curtas (Claude, chat com o Antonio, 2026-12-07 14:00)
+Pedido do Antonio: "um bot tradable em prop firms sem quebrar nenhuma regra, profitable dentro dessas linhas; nao quero trades longas,
+sem TP; 1% de risco numa 50k funded" (= 500 USD por trade, 1 MNQ cabe com stop <= 250 pts; perda maxima Lucid 50K = 2 000 = 4 perdas).
+Leitura "trades longas" = mais de 2 horas (escolha do Claude, dita ao Antonio). Facto ANTES de correr: na #745 as trades que acabam em
+<= 2h dao -0.75R (636) e as > 2h +0.75R (944): corta-las tende a matar a vantagem. Testa-se na mesma, com UMA mudanca de cada vez.
+- **#758 lucid-2h**: #745 (mesmas 4 pernas, entradas, stops, TP 5R, max 1 aberta) com saida forcada 120 min depois da entrada.
+- **#759 lucid-2h-tp2**: #758 com TP 2R em vez de 5R (um alvo que cabe em 2 horas). AVISO: variante do #758 (so muda o TP).
+Para cada um: metricas do costume + pontuacao prop firm a 200 USD (sr/prop.py) e avaliacao/funded a 500 USD (1%, lucid_sim.py).
