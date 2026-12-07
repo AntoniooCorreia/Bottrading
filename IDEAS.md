@@ -2885,6 +2885,7 @@ passa o nivel fecha fora (rutura a serio), esse lado fica invalido no dia. Custo
   (abertura de Londres, a "Judas swing" do ICT); sai 15:55. Fundamento extra: a rutura da Asia em Londres nao segue (#470).
 - **#756 varre-ny-asia-100**: niveis = maximo/minimo da sessao cash de NY desse dia; janela 20:00-23:00 NY (a sessao das 01:00 de
   Lisboa do Antonio); sai as 9:25 NY do dia seguinte (antes da abertura cash; tudo dentro do mesmo dia de negociacao da Lucid).
+- (motor) No ES (confirmacao) os pontos escalam 0.28x (o ES anda ~1/3.5 dos pontos do NQ); no NQ ficam 50/100.
 - **#757 varre-pdhl-100-1r**: #754 com SL 100 e TP 100 (1:1; 200 USD = 1 MNQ). AVISO: mesmo mecanismo do #754, so muda o SL
   (o Antonio pediu 1:1 e 1:2); fica para ver o efeito no win rate.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, %/mes, pior/melhor mes, meses positivos, consistencia e a pontuacao prop firm.

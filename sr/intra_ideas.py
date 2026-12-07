@@ -2122,3 +2122,108 @@ def recuo_globex_1(m1):
 
 
 IDEIAS.update({"recuo-globex": recuo_globex, "recuo-arranque": recuo_arranque, "recuo-tarde": recuo_tarde, "recuo-globex-1": recuo_globex_1})
+
+
+# ---------------------------------------------------------------- #754-#757 varrimentos de liquidez com SL/TP fixos em pontos (2026-12-07)
+def _nivel_cash(m1, T, ontem=True):
+    """Por vela: maximo/minimo da sessao cash 9:30-16:00 NY de ONTEM (ontem=True) ou do proprio dia NY (so valido depois das 16:00)."""
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    G = pd.DataFrame({"h": m1["high"].to_numpy()[cash], "l": m1["low"].to_numpy()[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    if ontem:
+        G = G.shift(1)
+    return pd.Series(dia).map(G["h"]).to_numpy(), pd.Series(dia).map(G["l"]).to_numpy()
+
+
+def _nivel_asia(m1, T):
+    """Por vela: maximo/minimo da Asia (18:00-2:00 NY) do mesmo dia de negociacao."""
+    mins, tday = T["mins"], T["tday"]
+    a = (mins >= 1080) | (mins < 120)
+    G = pd.DataFrame({"h": m1["high"].to_numpy()[a], "l": m1["low"].to_numpy()[a], "k": tday[a]}).groupby("k").agg(h=("h", "max"), l=("l", "min"))
+    return pd.Series(tday).map(G["h"]).to_numpy(), pd.Series(tday).map(G["l"]).to_numpy()
+
+
+def _varre(m1, T, nh, nl, ini_min, fim_min, fim_idx, sl_pts=50.0, tp_pts=100.0):
+    """Vela de 5m fechada (comeca em [ini_min, fim_min)) que passa o nivel com a wick e fecha de volta para dentro -> entra contra na
+    abertura seguinte; SL/TP fixos em pontos; a wick tem de ficar dentro do SL. 1 por dia (tday); o 1.o toque de cada lado decide."""
+    mins, tday = T["mins"], T["tday"]
+    o = m1["open"].to_numpy()
+    # ES (confirmacao): os pontos sao do NQ; no ES usa ~0.28x (o ES anda ~1/3.5 dos pontos do NQ em 2019-2026)
+    esc = 1.0 if float(np.nanmedian(m1["close"].to_numpy())) > 9000 else 0.28
+    sl_pts, tp_pts = sl_pts * esc, tp_pts * esc
+    v = _velas5(m1)
+    n = len(o)
+    out, feito, morto = [], set(), set()
+    ini = v["k"].to_numpy().astype(int) - 4   # 1.a vela de 1m de cada vela de 5m
+    for vh, vl, vc, kk, k0 in zip(v["high"].to_numpy(), v["low"].to_numpy(), v["close"].to_numpy(), v["k"].to_numpy(), ini):
+        k = int(kk)
+        if k + 1 >= n or k0 < 0:
+            continue
+        mm = mins[k0]
+        dentro = (mm >= ini_min and mm < fim_min) if ini_min < fim_min else (mm >= ini_min or mm < fim_min)
+        d = tday[k]
+        if not dentro or d in feito or tday[k + 1] != d:
+            continue
+        H, L = nh[k], nl[k]
+        if not (np.isfinite(H) and np.isfinite(L)):
+            continue
+        ent = o[k + 1]
+        sinal = None
+        if vh > H and (d, 1) not in morto:
+            if vc < H and vh + 0.25 <= ent + sl_pts:
+                sinal = (-1, ent + sl_pts, ent - tp_pts)
+            else:
+                morto.add((d, 1))
+        if sinal is None and vl < L and (d, -1) not in morto:
+            if vc > L and vl - 0.25 >= ent - sl_pts:
+                sinal = (1, ent - sl_pts, ent + tp_pts)
+            else:
+                morto.add((d, -1))
+        if sinal is None:
+            continue
+        feito.add(d)
+        out.append((k + 1, sinal[0], ent, sinal[1], sinal[2], fim_idx[k + 1]))
+    return out
+
+
+def _fim_tday(T, ate_min):
+    """Para cada vela, o indice da 1.a vela do MESMO dia de negociacao com minuto ate_min (entre 0:00 e 18:00), ou a ultima do dia."""
+    mins, tday = T["mins"], T["tday"]
+    n = len(mins)
+    res = np.full(n, n - 1)
+    nxt = n - 1
+    for k in range(n - 1, -1, -1):
+        if k == n - 1 or tday[k] != tday[k + 1]:
+            nxt = k
+        if mins[k] >= ate_min and mins[k] < 1080:
+            nxt = k
+        res[k] = nxt
+    return res
+
+
+def varre_pdhl_100(m1):
+    T = tempo(m1)
+    nh, nl = _nivel_cash(m1, T, ontem=True)
+    return _varre(m1, T, nh, nl, 570, 720, mapa_fim(T, 955))
+
+
+def varre_asia_londres_100(m1):
+    T = tempo(m1)
+    nh, nl = _nivel_asia(m1, T)
+    return _varre(m1, T, nh, nl, 120, 300, mapa_fim(T, 955))
+
+
+def varre_ny_asia_100(m1):
+    T = tempo(m1)
+    nh, nl = _nivel_cash(m1, T, ontem=False)
+    return _varre(m1, T, nh, nl, 1200, 1380, _fim_tday(T, 565))
+
+
+def varre_pdhl_100_1r(m1):
+    T = tempo(m1)
+    nh, nl = _nivel_cash(m1, T, ontem=True)
+    return _varre(m1, T, nh, nl, 570, 720, mapa_fim(T, 955), sl_pts=100.0, tp_pts=100.0)
+
+
+IDEIAS.update({"varre-pdhl-100": varre_pdhl_100, "varre-asia-londres-100": varre_asia_londres_100,
+               "varre-ny-asia-100": varre_ny_asia_100, "varre-pdhl-100-1r": varre_pdhl_100_1r})
