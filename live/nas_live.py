@@ -315,7 +315,9 @@ def linha_painel(m1, r, info: dict, saldo0: float) -> dict:
     R = info.get("R_real")
     jr = ficha(m1, r, nome)
     if not aberta and info.get("motivo"):
-        jr["aconteceu"] = f"Saiu por {info['motivo']} com {R:+.2f}R (backtest {info.get('R_bt', float('nan')):+.2f}R)."
+        rb = info.get("R_bt")   # pode ser None (trade fechada pelo broker antes de o backtest a fechar)
+        jr["aconteceu"] = f"Saiu por {info['motivo']}" + ("" if R is None else f" com {R:+.2f}R") + \
+            ("" if rb is None else f" (backtest {rb:+.2f}R)") + "."
     t0 = pd.Timestamp(info.get("t_fill") or r.t0)
     t1 = info.get("t_saida")
     return {"strategy": f"{NUM} {NOMES.get(nome, nome)}", "status": "open" if aberta else "closed",
