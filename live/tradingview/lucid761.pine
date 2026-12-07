@@ -1,0 +1,222 @@
+//@version=6
+// #761 rg-es-confirma (Bottrading, fornada prop firm 2026-12-07). Mesmas regras do backtest (sr/intra_ideas.py rg_es_confirma) e do
+// FX Replay (live/fxreplay/lucid761.fxr.js):
+// - Range da noite (Globex) 18:00 -> 9:30 NY. Entre 9:30 e 11:00, o 1.o fecho de 5m fora do range decide o dia (1 trade por dia).
+// - Stop no extremo do dia desde as 9:30 +-1 tick; salta se o stop > 0.4 ATR (14 sessoes) ou > 100 pts (200 USD = 1 MNQ, Lucid 50K).
+// - Confirmacao do ES: so entra se o ES ja fechou uma vela de 1m para la do SEU range da noite, do mesmo lado, desde as 9:30.
+// - Entra na abertura da vela seguinte; TP 5R; sai as 15:55 NY (5 min antes do fecho nos dias curtos do CME).
+// So em graficos de 1m e 5m (as regras usam fechos de 5m e os fechos de 1m do ES). Grafico limpo: so a posicao e uma etiqueta por trade.
+// Nota: aqui o limite de 100 pts decide-se no fecho da vela do sinal (e quando tens de decidir); o backtest e o FX Replay usam a
+// abertura seguinte. Em 2024-2026 isto so muda 1 trade em 106 (stop a 100.3 pts no fecho e 99.5 na abertura).
+strategy("#761 Lucid: rutura Globex com o ES a confirmar", overlay = true, initial_capital = 50000,
+     default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.62, slippage = 1,
+     max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, margin_long = 0, margin_short = 0)
+
+riscoUSD   = input.float(200, "Risco por trade (USD)", step = 10)
+maxPts     = input.float(100, "Stop maximo em pontos (Lucid 50K: 100)", step = 5)
+esSym      = input.symbol("CME_MINI:ES1!", "ES para confirmar")
+corTP      = input.color(color.new(#089981, 75), "Cor do take profit")
+corSL      = input.color(color.new(#f23645, 75), "Cor do stop loss")
+verSalta   = input.bool(false, "Mostrar sinais que saltam (stop grande ou ES nao confirma)")
+verNoite   = input.bool(false, "Linhas do range da noite (NQ)")
+tz         = "America/New_York"
+alvoR      = 5.0
+tetoAtr    = 0.4
+CEDO13   = "2019-01-21,2019-02-18,2019-05-27,2019-07-03,2019-07-04,2019-09-02,2019-11-28,2019-11-29,2019-12-24,2020-01-20,2020-02-17,2020-05-25,2020-07-03,2020-09-07,2020-11-26,2020-11-27,2020-12-24,2021-01-18,2021-02-15,2021-05-31,2021-07-05,2021-09-06,2021-11-25,2021-11-26,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-11-24,2022-11-25,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-03,2023-07-04,2023-09-04,2023-11-23,2023-11-24,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-03,2024-07-04,2024-09-02,2024-11-28,2024-11-29,2024-12-24,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-03,2025-07-04,2025-09-01,2025-11-27,2025-11-28,2025-12-24,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-11-26,2026-11-27,2026-12-24,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-11-25,2027-11-26,2028-01-17,2028-02-21,2028-05-29,2028-06-19,2028-07-03,2028-07-04,2028-09-04,2028-11-23,2028-11-24,2029-01-15,2029-02-19,2029-05-28,2029-06-19,2029-07-03,2029-07-04,2029-09-03,2029-11-22,2029-11-23,2029-12-24,2030-01-21,2030-02-18,2030-05-27,2030-06-19,2030-07-03,2030-07-04,2030-09-02,2030-11-28,2030-11-29,2030-12-24"
+CEDO0915 = "2021-04-02,2023-04-07,2026-04-03"
+
+seg = timeframe.in_seconds()
+direto = seg >= 60 and seg <= 300 and 300 % seg == 0
+
+minNY(t) => hour(t, tz) * 60 + minute(t, tz)
+
+// range da noite de um simbolo (corre no contexto do simbolo pedido)
+rangeNoite() =>
+    var float h = na
+    var float l = na
+    mi = minNY(time)
+    nova = mi >= 1080 and (nz(minNY(time[1]), 0) < 1080 or time - nz(time[1], time) > 3600000)
+    if nova
+        h := high
+        l := low
+    else if (mi >= 1080 or mi < 570) and not na(h)
+        h := math.max(h, high)
+        l := math.min(l, low)
+    [h, l]
+
+// ES: range da noite e fechos de 1m dentro de cada vela do grafico
+[esGH, esGL] = request.security(esSym, timeframe.period, rangeNoite(), lookahead = barmerge.lookahead_off)
+esC1 = request.security_lower_tf(esSym, "1", close, ignore_invalid_timeframe = true)
+esCs = request.security(esSym, timeframe.period, close, lookahead = barmerge.lookahead_off)
+esMxBar = array.size(esC1) > 0 ? array.max(esC1) : esCs
+esMnBar = array.size(esC1) > 0 ? array.min(esC1) : esCs
+
+// ---------------------------------------------------------------- motor (NQ, no grafico)
+var array<float> trs = array.new_float()
+var float atr = na
+var float sesH = na
+var float sesL = na
+var float cAnt = na
+var float cUlt = na
+var float gH = na
+var float gL = na
+var float dH = na
+var float dL = na
+var float esMx = na
+var float esMn = na
+var bool feitoG = false
+var int ld = 0
+var int eT = na
+var float eP = na
+var float sl = na
+var float tp = na
+var int q = 0
+var int pend = 0
+var float pendSl = na
+var int pendQ = 0
+
+mi  = minNY(time)
+miF = minNY(time_close)
+noite = mi >= 1080 or mi < 570
+nova = mi >= 1080 and (nz(mi[1], 0) < 1080 or time - nz(time[1], time) > 3600000)
+if nova and not na(sesH)
+    tr = na(cAnt) ? sesH - sesL : math.max(sesH - sesL, math.abs(sesH - cAnt), math.abs(sesL - cAnt))
+    array.push(trs, tr)
+    if array.size(trs) > 14
+        array.shift(trs)
+    atr := array.size(trs) == 14 ? array.avg(trs) : na
+    cAnt := cUlt
+if nova or na(sesH)
+    sesH := high
+    sesL := low
+else
+    sesH := math.max(sesH, high)
+    sesL := math.min(sesL, low)
+cUlt := close
+if nova
+    gH := high
+    gL := low
+else if noite and not na(gH)
+    gH := math.max(gH, high)
+    gL := math.min(gL, low)
+hoje = str.format_time(time, "yyyy-MM-dd", tz)
+fecho = str.contains(CEDO13, hoje) ? 780 : str.contains(CEDO0915, hoje) ? 555 : 9999
+limSaida = math.min(955, fecho - 5)
+
+// entrada pendente: abre na abertura desta vela
+entrou = false
+if pend != 0
+    r0 = pend * (open - pendSl)
+    if r0 > 0
+        ld := pend
+        eT := time
+        eP := open
+        sl := pendSl
+        tp := open + pend * alvoR * r0
+        q := pendQ
+        entrou := true
+    pend := 0
+// saidas (stop primeiro)
+saiu = false
+xP = float(na)
+lado0 = ld
+if ld != 0
+    if (ld == 1 and low <= sl) or (ld == -1 and high >= sl)
+        xP := (ld == 1 and open < sl) or (ld == -1 and open > sl) ? open : sl
+        saiu := true
+    else if (ld == 1 and high >= tp) or (ld == -1 and low <= tp)
+        xP := (ld == 1 and open > tp) or (ld == -1 and open < tp) ? open : tp
+        saiu := true
+    else if miF >= limSaida or miF < 570
+        xP := close
+        saiu := true
+// dia: reinicia as 9:30 (NQ e fechos do ES)
+if mi >= 570 and mi < 960 and nz(mi[1], 0) < 570
+    dH := high
+    dL := low
+    esMx := esMxBar
+    esMn := esMnBar
+    feitoG := false
+else if mi >= 570 and mi < 960
+    dH := math.max(dH, high)
+    dL := math.min(dL, low)
+    esMx := na(esMx) ? esMxBar : math.max(esMx, nz(esMxBar, esMx))
+    esMn := na(esMn) ? esMnBar : math.min(esMn, nz(esMnBar, esMn))
+
+// sinal: 1.o fecho de 5m fora do range da noite entre 9:30 e 11:00
+fim5 = miF % 5 == 0
+sinal = 0
+sStop = float(na)
+salta = ""
+if direto and mi >= 570 and mi < 660 and fim5 and not na(gH) and not na(atr) and not feitoG and (close > gH or close < gL)
+    feitoG := true
+    lado = close > gH ? 1 : -1
+    st = lado == 1 ? dL - syminfo.mintick : dH + syminfo.mintick
+    risco = math.abs(close - st)
+    if risco <= tetoAtr * atr
+        esOK = lado == 1 ? (not na(esGH) and esMx > esGH) : (not na(esGL) and esMn < esGL)
+        if risco > maxPts
+            salta := "SALTA: stop " + str.tostring(risco, "#.#") + " > " + str.tostring(maxPts, "#") + " pts"
+        else if not esOK
+            salta := "SALTA: o ES nao confirmou"
+        if salta == "" and ld == 0 and pend == 0
+            sinal := lado
+            sStop := st
+            pend := lado
+            pendSl := st
+            pendQ := math.floor(riscoUSD / (risco * syminfo.pointvalue))
+        else if salta != "" and verSalta
+            label.new(time, lado == 1 ? high : low, salta, xloc = xloc.bar_time, style = lado == 1 ? label.style_label_down : label.style_label_up,
+                 color = color.new(#787b86, 0), textcolor = color.white, size = size.tiny)
+
+// ---------------------------------------------------------------- desenho
+txtTrade(int lado, float ent, float stp, float alvo, int qq, float rr) =>
+    l1 = (lado == 1 ? "LONG " : "SHORT ") + "Globex + ES" + (na(rr) ? "  (aberta)" : "  " + (rr >= 0 ? "+" : "") + str.tostring(rr, "#.#") + "R")
+    l2 = (qq >= 1 ? str.tostring(qq) + " MNQ" : "nao cabe") + " | SL " + str.tostring(math.abs(ent - stp), "#") + " | TP " + str.tostring(math.abs(alvo - ent), "#") + " pts"
+    l1 + "\n" + l2
+corTxt(float rr) => na(rr) ? color.new(#2962ff, 0) : rr > 0.05 ? color.new(#089981, 0) : rr < -0.05 ? color.new(#f23645, 0) : color.new(#787b86, 0)
+etiqueta(int t0, int lado, float ent, float stp, float alvo, int qq, float rr) =>
+    label.new(t0, lado == 1 ? math.max(ent, stp, alvo) : math.min(ent, stp, alvo), txtTrade(lado, ent, stp, alvo, qq, rr), xloc = xloc.bar_time,
+         style = lado == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = corTxt(rr),
+         textcolor = color.white, size = size.small, textalign = text.align_left)
+
+var box abSL = na
+var box abTP = na
+var label abL = na
+box.delete(abSL)
+box.delete(abTP)
+label.delete(abL)
+if saiu
+    box.new(eT, math.max(eP, sl), time_close, math.min(eP, sl), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
+    box.new(eT, math.max(eP, tp), time_close, math.min(eP, tp), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
+    etiqueta(eT, lado0, eP, sl, tp, q, lado0 * (xP - eP) / math.abs(eP - sl))
+    ld := 0
+else if ld != 0
+    abSL := box.new(eT, math.max(eP, sl), time_close, math.min(eP, sl), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
+    abTP := box.new(eT, math.max(eP, tp), time_close, math.min(eP, tp), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
+    abL := etiqueta(eT, ld, eP, sl, tp, q, na)
+
+diaNY = mi >= 570 and mi < 960
+plot(verNoite and diaNY ? gH : na, "Maximo da noite", color = color.blue, style = plot.style_linebr)
+plot(verNoite and diaNY ? gL : na, "Minimo da noite", color = color.orange, style = plot.style_linebr)
+
+var label aviso = na
+if not direto and barstate.islast
+    label.delete(aviso)
+    aviso := label.new(bar_index, high, "#761: abre o grafico de 1m ou 5m (as regras usam fechos de 5m do NQ e de 1m do ES)",
+         style = label.style_label_down, color = color.new(#ff9800, 0), textcolor = color.black)
+
+// ---------------------------------------------------------------- ordens (Strategy Tester e alertas)
+f2(x) => str.tostring(x, "#.##")
+tk = syminfo.ticker
+if sinal != 0 and pendQ >= 1
+    tpAprox = close + sinal * alvoR * math.abs(close - sStop)
+    msg = '{"ticker":"' + tk + '","action":"' + (sinal == 1 ? "buy" : "sell") + '","quantity":' + str.tostring(pendQ) + ',"stopLoss":{"type":"stop","stopPrice":' + f2(sStop) + '},"takeProfit":{"limitPrice":' + f2(tpAprox) + '}}'
+    strategy.entry(sinal == 1 ? "Long" : "Short", sinal == 1 ? strategy.long : strategy.short, pendQ, alert_message = msg)
+    strategy.exit("Saida", sinal == 1 ? "Long" : "Short", stop = sStop, limit = tpAprox, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+// TP exato a partir do preco real de entrada (como o motor)
+if entrou and strategy.position_size != 0
+    strategy.exit("Saida", strategy.position_size > 0 ? "Long" : "Short", stop = sl, limit = tp, alert_message = '{"ticker":"' + tk + '","action":"exit"}')
+if strategy.position_size != 0 and ld == 0
+    strategy.close_all(comment = "15:55", alert_message = '{"ticker":"' + tk + '","action":"exit"}')

@@ -13,6 +13,10 @@
   grava-a sempre; vai para o site com o push ao GitHub). Depois de testes novos: python ranking.py + commit do ficheiro.
   Nao mudar pesos nem tetos sem o Antonio. Pedido ativo: estrategia compativel com SL curto e TP ~100 pts (1:1 a 1:2); ver #754-#757.
 
+- #761 rg-es-confirma (1.o da aba Ranking prop firm, 68/100; 2026-12-07): TradingView live/tradingview/lucid761.pine (so 1m/5m; ES real
+  via request.security) e FX Replay live/fxreplay/lucid761.fxr.js (106/106 trades iguais ao backtest 2024-07 -> 2026-12, verifica_fxr.js).
+  O FX Replay nao le o ES: a confirmacao vem de uma tabela no script; atualizar com python live/fxreplay/es_tabela_761.py.
+
 # NOITE DE TESTES SEMANAL (pedido do Antonio, 2026-12-05: "todas as sextas das 19 ate as 5 da manha testes a todo o gas")
 - Todas as sextas 19:03 -> sabado 04:40 (Lisboa) ha sessoes de agente as :03, :18 e :33 de cada hora (agendadas). Cada sessao: ate
   4 ideias com fundamento, registadas no IDEAS.md e com commit+push ANTES de correr, ate 4 testes em paralelo (& e wait), nada de grelhas.
