@@ -2491,3 +2491,71 @@ def rg_es_dol(m1):
 
 
 IDEIAS["rg-es-dol"] = rg_es_dol
+
+
+# ---------------------------------------------------------------- #771-#774 TP com sentido para a #761 (pedido do Antonio, 2026-12-07)
+def rg_es_mm(m1):
+    """#771: TP = nivel Globex rompido +- tamanho do range da noite (measured move); salta se < 1R."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    out = []
+    for (i, lado, e, st, al, j) in rg_es_confirma(m1):
+        rg = gh[i] - gl[i]
+        tp = gh[i] + rg if lado == 1 else gl[i] - rg
+        if np.isfinite(tp) and lado * (tp - e) >= abs(e - st):
+            out.append((i, lado, e, st, tp, j))
+    return out
+
+
+def _dol3(m1, T):
+    """Por vela: listas de niveis por cima (long) e por baixo (short): cash de ontem, maximo/minimo dos ultimos 3 dias cash,
+    semana passada e mes passado (so dias ja fechados)."""
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    D = pd.DataFrame({"h": m1["high"].to_numpy()[cash], "l": m1["low"].to_numpy()[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    x = D.index[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    dt = pd.to_datetime(D.index, unit=unid)
+    h3, l3 = D["h"].rolling(3).max().shift(1), D["l"].rolling(3).min().shift(1)
+    mes = dt.to_period("M")
+    M = pd.DataFrame({"h": D["h"].to_numpy(), "l": D["l"].to_numpy(), "m": mes}).groupby("m").agg(h=("h", "max"), l=("l", "min"))
+    pmh = pd.Series(mes).map(M["h"].shift(1)).to_numpy()
+    pml = pd.Series(mes).map(M["l"].shift(1)).to_numpy()
+    DD = pd.DataFrame({"h3": h3.to_numpy(), "l3": l3.to_numpy(), "pmh": pmh, "pml": pml}, index=D.index)
+    pdh, pdl, pwh, pwl = _niveis_dol(m1, T)
+    s = pd.Series(dia)
+    up = np.vstack([pdh, s.map(DD["h3"]).to_numpy(), pwh, s.map(DD["pmh"]).to_numpy()])
+    dn = np.vstack([pdl, s.map(DD["l3"]).to_numpy(), pwl, s.map(DD["pml"]).to_numpy()])
+    return up, dn
+
+
+def _com_dol3(m1, base):
+    T = tempo(m1)
+    up, dn = _dol3(m1, T)
+    out = []
+    for (i, lado, e, st, al, j) in base:
+        r = abs(e - st)
+        niv = up[:, i] if lado == 1 else dn[:, i]
+        cand = [x for x in niv if np.isfinite(x) and lado * (x - e) >= r]
+        if cand:
+            out.append((i, lado, e, st, (min(cand) if lado == 1 else max(cand)), j))
+    return out
+
+
+def rg_es_dol3(m1):
+    return _com_dol3(m1, rg_es_confirma(m1))
+
+
+def rg_es_dol3_meia(m1):
+    """#773: metade no DOL (7.o campo = saida parcial; stop do resto na entrada), resto TP 5R."""
+    return [(i, lado, e, st, e + lado * 5.0 * abs(e - st), j, dol) for (i, lado, e, st, dol, j) in rg_es_dol3(m1)]
+
+
+def rg_dol3_meia(m1):
+    """#774: #773 sem o filtro do ES (rutura Globex com stop <= 100 pts)."""
+    lim = PROP_MAX * _esc(m1)
+    base = [s for s in IDEIAS["rg2l-alvo5"](m1) if abs(s[2] - s[3]) <= lim]
+    return [(i, lado, e, st, e + lado * 5.0 * abs(e - st), j, dol) for (i, lado, e, st, dol, j) in _com_dol3(m1, base)]
+
+
+IDEIAS.update({"rg-es-mm": rg_es_mm, "rg-es-dol3": rg_es_dol3, "rg-es-dol3-meia": rg_es_dol3_meia, "rg-dol3-meia": rg_dol3_meia})

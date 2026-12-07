@@ -38,7 +38,9 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
     o, h, l = (m1[k].to_numpy() for k in ("open", "high", "low"))
     n = len(m1)
     out, livre = [], 0
-    for (i, lado, ent, stop, alvo, i_fim) in sorted(sinais, key=lambda s: s[0]):
+    for sinal in sorted(sinais, key=lambda s: s[0]):
+        (i, lado, ent, stop, alvo, i_fim) = sinal[:6]
+        niv_parcial = sinal[6] if len(sinal) > 6 else np.nan   # #773 (2026-12-07): preco da saida parcial por trade (ex.: DOL)
         if i < livre or i >= n:
             continue
         risco = abs(ent - stop)
@@ -48,7 +50,7 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
         i_fim = n if aberta else min(int(i_fim), n - 1)
         saida, j_out, motivo = None, i_fim, "tempo"
         meia = None   # preco da metade fechada (parcial)
-        nivel = ent + lado * parcial * risco if parcial > 0 else np.nan
+        nivel = niv_parcial if np.isfinite(niv_parcial) else (ent + lado * parcial * risco if parcial > 0 else np.nan)
         nivel_be = ent + lado * be * risco if be > 0 else np.nan
         movido = False
         for j in range(i, i_fim):

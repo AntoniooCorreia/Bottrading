@@ -3016,3 +3016,14 @@ e <= 0.4 ATR), so muda a saida; tudo sai as 15:55 se nao bater. Registado antes 
   Fundamento: o TP principal fica no DOL (com motivo) e o resto continua a apanhar os dias de tendencia, que e onde a #761 ganha.
   Motor: sr/intraday.simular passa a aceitar um 7.o campo no sinal = preco da saida parcial (por trade).
 - **#774 rg-dol3-meia** = #773 sem o filtro do ES (a base com mais trades: o controlo da #761 tinha 906 trades e t 3.53).
+Resultados #771-#774 (2019-2026, MNQ com custos; base #761: +0.252R, t 3.04, 449 trades):
+- #771 measured move: REPROVADA 403 (1.0/sem), win 42.4%, +0.197R, t 2.54, +9.9%/ano, pior ano -9.4% (2020); 110 no alvo (27%); ES +0.121R. Prop 49.
+- #772 DOL por tomar (ontem/3 dias/semana/mes): REPROVADA 337 (0.8/sem), win 39.8%, +0.184R, t 2.00; 54 no alvo (16%); ES +0.095R. Prop 49.
+- #773 metade no DOL + resto TP 5R: REPROVADA 337, win 40.4%, +0.221R, t 2.43, pior ano -6.0%; ES +0.078R. Prop 49.
+- #774 = #773 sem o ES: **PASSA** 683 (1.7/sem), win 40.3%, +0.198R, t 3.11, +16.9%/ano, pior ano -7.5% (2019), pior mes -6.0%, 54% meses
+  positivos (IRREGULAR); ES +0.058R. 109 trades (16%) fecham metade no DOL. Prop **70/100** (1.o do ranking prop firm; falta tempo ate
+  passar ~50 semanas, 0.9 trades/semana no ultimo ano, pior queda 19.6R). Robustez: t semanal 3.22, sem 2020 3.17, 1.a metade t 1.80,
+  2.a metade t 2.58, custos x2 t 2.70; 2022 faz +50.6% de +135%.
+Leitura: um TP com motivo so e batido em 16-27% das trades desta rutura: ou o dia e de tendencia e passa o DOL, ou volta ao stop.
+O DOL serve como saida de METADE; o lucro continua a vir das trades que correm ate as 15:55. AVISO: 4 variantes da mesma saida
+(#770-#774, 5 com o #770) -> a que passa esta escolhida entre varias; so a demo/replay prova.
