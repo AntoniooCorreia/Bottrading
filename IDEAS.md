@@ -2847,3 +2847,19 @@ Resultados (lucid_sim.py; avaliacoes a comecar em cada 2.a trade; "2025-2026 100
 Leitura: o problema das poucas trades e o tamanho minimo do contrato (1 MNQ) face a volatilidade de 2025-26, nao a estrategia. A conta
 150K (perda maxima 4 500) volta a dar ~3 trades/semana com a mesma #745 e a mesma probabilidade de passar. Falta confirmar a perda
 maxima atual do 150K na Lucid (4 500 ou 3 600).
+
+## Scalps a favor de um dia de tendencia ja confirmado (Claude, chat com o Antonio, 2026-12-07 00:15)
+Pedido do Antonio: "testes para apanhar mais scalps com uma boa win rate e um bom profit". Historico honesto: no NQ falharam os stops
+curtos na rutura da noite (#717-#729), as reversoes (vwap #402, varrimentos ICT #406/#407, rutura falsa #719) e o reteste do nivel
+(#723-#724). Familia NOVA: nao se entra na rutura, entra-se nos RECUOS a media de 5m DEPOIS de o dia mostrar direcao (a vantagem da
+#745 esta nos dias de tendencia; quem segue a tendencia acrescenta nos recuos). Mecanica comum (parametros fixos):
+- vela de 5m fechada que tocou a EMA20 de 5m (long: minimo <= EMA) e fechou do lado da tendencia acima da EMA e acima da abertura
+  (vela de rejeicao); entra na abertura seguinte; stop no extremo dessa vela -/+ 1 tick; salta se o stop > 0.1 ATR diario (cabe na
+  Lucid: ~40-70 pts em 2025-26); TP 1R; sai ao fim de 45 min ou as 15:55; ate 3 por dia, uma de cada vez.
+- **#750 recuo-globex**: direcao = 1.o fecho de 5m fora do range Globex entre 9:30 e 11:00 (a rutura da #745); recuos dai ate as 13:00.
+- **#751 recuo-arranque**: direcao = 9:30->10:00 andou >= 0.15 ATR (abertura forte); recuos 10:00-12:00.
+- **#752 recuo-tarde**: direcao = 9:30->13:30 andou >= 0.3 ATR (dia de tendencia); recuos 13:30-15:30. Fundamento: momentum
+  intraday (Gao, Han, Li e Zhou 2018: o dia tende a acabar na direcao em que esta).
+- **#753 recuo-globex-1**: #750 so com o 1.o recuo do dia (o recuo classico de maior qualidade). AVISO: mesmo mecanismo do #750 com
+  outro maximo por dia.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, %/mes, pior/melhor mes, meses positivos, stop mediano e se cabe em 200 USD.

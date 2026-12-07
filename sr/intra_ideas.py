@@ -2023,3 +2023,102 @@ IDEIAS["rg2l-cedo-tp1-gap"] = _tp1_filtro(rg2l_alvo5_cedo, "gap")
 # #745 (pedido do Antonio 2026-12-06: "nao quero trades sem take profit"): as pernas sem alvo da #731 passam a ter TP 5R (igual a rutura Globex)
 for _nome, _fn in (("rompe-manha-2l", rompe_manha_2l), ("eventos-reacao", eventos_reacao), ("rg2l-retoma", rg2l_retoma)):
     IDEIAS[_nome + "-tp5"] = _com_alvo(_fn, 5.0)
+
+
+# ---------------------------------------------------------------- #750-#753 scalps no recuo a EMA20 de 5m num dia com direcao (2026-12-07)
+def _velas5(m1):
+    """Velas de 5m (rotulo no inicio) com o indice da ultima vela de 1m de cada uma e a EMA20 do fecho de 5m."""
+    s = m1[["open", "high", "low", "close"]].copy()
+    s["k"] = np.arange(len(s))
+    v = s.resample("5min", label="left", closed="left").agg({"open": "first", "high": "max", "low": "min", "close": "last", "k": "last"}).dropna()
+    v["ema"] = v["close"].ewm(span=20, adjust=False).mean()
+    return v
+
+
+def _recuos(m1, dir_ini, fim_min, max_dia=3, teto=0.1, alvo_r=1.0, max_min=45, sair=955):
+    """dir_ini: dict dia -> (lado, indice de 1m a partir do qual vale). Recuo: vela de 5m fechada que toca a EMA20 e fecha do lado da
+    tendencia (acima da EMA e da abertura no long); entra na abertura seguinte; stop no extremo da vela -/+ 1 tick; TP alvo_r."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, sair)
+    v = _velas5(m1)
+    n = len(c)
+    out, cnt = [], {}
+    for vo, vh, vl, vc, kk, e in zip(v["open"].to_numpy(), v["high"].to_numpy(), v["low"].to_numpy(), v["close"].to_numpy(),
+                                     v["k"].to_numpy(), v["ema"].to_numpy()):
+        k = int(kk)
+        if k + 1 >= n:
+            continue
+        d = dia[k]
+        if d not in dir_ini or mins[k] >= fim_min or dia[k + 1] != d:
+            continue
+        lado, desde = dir_ini[d]
+        if k < desde or cnt.get(d, 0) >= max_dia or not np.isfinite(a[k]):
+            continue
+        ent = o[k + 1]
+        if lado == 1 and vl <= e and vc > e and vc > vo:
+            stop = vl - 0.25
+        elif lado == -1 and vh >= e and vc < e and vc < vo:
+            stop = vh + 0.25
+        else:
+            continue
+        risco = lado * (ent - stop)
+        if risco <= 0 or risco > teto * a[k]:
+            continue
+        cnt[d] = cnt.get(d, 0) + 1
+        out.append((k + 1, lado, ent, stop, ent + lado * alvo_r * risco, min(k + 1 + max_min, f[k + 1])))
+    return out
+
+
+def _dir_globex(m1):
+    """dia -> (lado, indice): 1.o fecho de 5m fora do range Globex entre 9:30 e 11:00."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    res = {}
+    for k in np.nonzero((mins >= 570) & (mins < 660) & ((mins + 1) % 5 == 0))[0]:
+        d = dia[k]
+        if d in res or not np.isfinite(gh[k]):
+            continue
+        if c[k] > gh[k]:
+            res[d] = (1, k + 1)
+        elif c[k] < gl[k]:
+            res[d] = (-1, k + 1)
+    return res
+
+
+def _dir_movimento(m1, ate_min, min_atr):
+    """dia -> (lado, indice): fecho da vela das ate_min-1 vs abertura das 9:30, se |movimento| >= min_atr x ATR."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    abre = _primeiro(mins, dia, 570)
+    res = {}
+    for k in np.nonzero(mins == ate_min - 1)[0]:
+        d = dia[k]
+        if d not in abre or not np.isfinite(a[k]):
+            continue
+        mv = c[k] - o[abre[d]]
+        if abs(mv) >= min_atr * a[k]:
+            res[d] = (1 if mv > 0 else -1, k + 1)
+    return res
+
+
+def recuo_globex(m1):
+    return _recuos(m1, _dir_globex(m1), 780)
+
+
+def recuo_arranque(m1):
+    return _recuos(m1, _dir_movimento(m1, 600, 0.15), 720)
+
+
+def recuo_tarde(m1):
+    return _recuos(m1, _dir_movimento(m1, 810, 0.3), 930)
+
+
+def recuo_globex_1(m1):
+    return _recuos(m1, _dir_globex(m1), 780, max_dia=1)
+
+
+IDEIAS.update({"recuo-globex": recuo_globex, "recuo-arranque": recuo_arranque, "recuo-tarde": recuo_tarde, "recuo-globex-1": recuo_globex_1})
