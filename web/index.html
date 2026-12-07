@@ -110,6 +110,7 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .badge.ok{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
 .badge.bad{background:color-mix(in srgb,var(--neg) 12%,transparent);color:var(--neg)}
+.v.mid,td.mid{color:var(--warn)}
 .badge.mid{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .badge.neu{background:var(--surface-2);color:var(--text-2)}
 /* calendario */
@@ -262,6 +263,7 @@ const ROUTES=[
   ["trades","Trades",'<path d="M4 6h16M4 12h16M4 18h10"/>'],
   ["indices","Índices e estratégias",'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 5"/>'],
   ["revisao","Revisão de trades",'<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
+  ["propfirm","Ranking prop firm",'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'],
   ["ranking","Ranking",'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/>'],
   ["testes","Testes",'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>'],
   ["diario","Diário do agente",'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/>',"Agente"],
@@ -929,8 +931,36 @@ function vCarteiras(){
   </div>`;
 }
 /* ---------- render ---------- */
-const VIEWS={ranking:vRanking,revisao:()=>window.vRevisao?vRevisao():"",demo:vDemo,carteiras:vCarteiras,inicio:vInicio,calendario:vCalendario,periodos:vPeriodos,trades:vTrades,indices:vIndices,testes:vTestes,diario:vDiario,plano:vPlano};
-const SUBS={ranking:"Top 1, 2 e 3 pelos teus objetivos (win rate, meses, lucro), porquê, o que falta às outras e o que o Top 1 ainda precisa",revisao:"Passa setup a setup em qualquer teste, muda de timeframe e diz o que achas de cada trade",demo:"Bots em paper trading: cripto (preços da Kraken) e NQ (#D5, preços do Yahoo). Trades simuladas, nenhuma ordem real",carteiras:"Todas as carteiras testadas, as melhores em cima, e porquê",inicio:"Resumo da carteira escolhida",calendario:"Resultado de cada dia, semana e mês",periodos:"Todos os meses e todas as semanas",trades:"Lista completa, com filtros",indices:"De onde vem o resultado",testes:"Catálogo numerado de todas as estratégias testadas",diario:"O que o agente fez",plano:"Conclusões, plano e ideias"};
+const VIEWS={propfirm:vPropFirm,ranking:vRanking,revisao:()=>window.vRevisao?vRevisao():"",demo:vDemo,carteiras:vCarteiras,inicio:vInicio,calendario:vCalendario,periodos:vPeriodos,trades:vTrades,indices:vIndices,testes:vTestes,diario:vDiario,plano:vPlano};
+const SUBS={propfirm:"Todos os testes ordenados pela compatibilidade com a prop firm (0–100), com o porquê de cada nota",ranking:"Top 1, 2 e 3 pelos teus objetivos (win rate, meses, lucro), porquê, o que falta às outras e o que o Top 1 ainda precisa",revisao:"Passa setup a setup em qualquer teste, muda de timeframe e diz o que achas de cada trade",demo:"Bots em paper trading: cripto (preços da Kraken) e NQ (#D5, preços do Yahoo). Trades simuladas, nenhuma ordem real",carteiras:"Todas as carteiras testadas, as melhores em cima, e porquê",inicio:"Resumo da carteira escolhida",calendario:"Resultado de cada dia, semana e mês",periodos:"Todos os meses e todas as semanas",trades:"Lista completa, com filtros",indices:"De onde vem o resultado",testes:"Catálogo numerado de todas as estratégias testadas",diario:"O que o agente fez",plano:"Conclusões, plano e ideias"};
+/* ---------- Ranking prop firm (pedido do Antonio, 2026-12-07): todos os testes pela nota 0-100 de sr/prop.py, com o porque ---------- */
+S.pf={so:"todos",aberto:null,todos:false};
+function vPropFirm(){
+  const R=S.data.ranking, L0=(R&&R.prop_rank)||[];
+  if(!L0.length) return `<div class="card"><div class="empty">Ainda sem notas de prop firm. Corre <code>python ranking.py --push</code>.</div></div>`;
+  const pct=v=>v==null?"–":(v>0?"+":"")+v+"%", cor=v=>v>0?"pos":v<0?"neg":"";
+  const cl=s=>s>=75?"pos":s<50?"neg":"mid", lab=s=>s>=75?"compatível":s>=50?"com reservas":"não compatível";
+  const barra=(p)=>{const f=p.max?p.pts/p.max:0; return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--line,#2a2f36);border-radius:4px;overflow:hidden"><div style="width:${Math.round(f*100)}%;height:100%;background:${f>=.8?"#2e9e5b":f>=.4?"#d4a017":"#c0392b"}"></div></div><b style="min-width:44px;text-align:right">${nf(p.pts,0)}/${p.max}</b></div>`;};
+  const cartao=(x,i)=>`<div class="card" style="border-left:4px solid ${x.prop>=75?"#2e9e5b":x.prop>=50?"#d4a017":"#c0392b"}">
+    <h3 style="margin:0 0 4px">${["🥇","🥈","🥉"][i]||""} ${esc(x.num)} <span class="sub">${esc((x.nota||"").replace(x.num,"").trim().slice(0,90))}</span></h3>
+    <div class="kpis">${kpi("Prop firm",x.prop+"/100",lab(x.prop),cl(x.prop))}${kpi("Passa a avaliação",x.passa_pct+"%",x.semanas?"~"+x.semanas+" semanas":"")}${kpi("Trades/semana agora",x.por_semana_agora,"últimos 12 meses")}${kpi("Cabem em 200 $",x.cabe_pct+"%","stop mediano "+x.stop+" pts")}${kpi("Win rate",x.win+"%",(x.r_trade>0?"+":"")+x.r_trade+"R por trade")}${kpi("% ao ano",pct(x.pct_ano),"pior mês "+pct(x.pior_mes),cor(x.pct_ano))}${kpi("Backtest",x.passa?"PASSA":"reprovado","t "+x.t+" · "+x.n+" trades",x.passa?"pos":"neg")}</div>
+    <table class="t" style="margin-top:8px"><thead><tr><th>Parte</th><th style="min-width:160px">Pontos</th><th>Porquê</th></tr></thead><tbody>
+    ${x.partes.map(p=>`<tr><td>${esc(p.nome)}</td><td>${barra(p)}</td><td>${esc(p.porque)}</td></tr>`).join("")}</tbody></table>
+    ${(x.falta||[]).length?`<p style="margin:8px 0 4px"><b>O que lhe falta:</b></p><ul style="margin:0 0 0 18px">${x.falta.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}</div>`;
+  let L=L0; if(S.pf.so==="passa") L=L.filter(x=>x.passa); if(S.pf.so==="compat") L=L.filter(x=>x.prop>=50);
+  const top=L.slice(0,3).map(cartao).join("");
+  const resto=L.slice(3), N=resto.length, V=S.pf.todos?resto:resto.slice(0,40);
+  const tab=`<div class="card"><h3 style="margin:0 0 6px">Todos os testes pela nota de prop firm</h3>
+    <div class="scroll"><table class="t"><thead><tr><th>#</th><th>Teste</th><th class="num">Prop</th><th>Nível</th><th class="num">Passa aval.</th><th class="num">Semanas</th><th class="num">Trades/sem agora</th><th class="num">Cabem 200 $</th><th class="num">Win</th><th class="num">R/trade</th><th class="num">%/ano</th><th>O que lhe falta</th></tr></thead><tbody>
+    ${V.map(x=>`<tr style="cursor:pointer" onclick="S.pf.aberto=S.pf.aberto===\'${esc(x.num)}\'?null:\'${esc(x.num)}\';render()"><td>${esc(x.num)}</td><td>${esc((x.nota||"").replace(x.num,"").trim().slice(0,60))}${x.passa?"":` <span class="neg">· reprovado</span>`}</td><td class="num ${cl(x.prop)}"><b>${x.prop}</b></td><td class="${cl(x.prop)}">${lab(x.prop)}</td><td class="num">${x.passa_pct}%</td><td class="num">${x.semanas??"–"}</td><td class="num">${x.por_semana_agora}</td><td class="num">${x.cabe_pct}%</td><td class="num">${x.win}%</td><td class="num ${cor(x.r_trade)}">${(x.r_trade>0?"+":"")+x.r_trade}</td><td class="num ${cor(x.pct_ano)}">${pct(x.pct_ano)}</td><td style="min-width:240px" class="small">${esc((x.falta||[]).slice(0,2).join(" · "))}</td></tr>
+      ${S.pf.aberto===x.num?`<tr><td colspan="12">${x.partes.map(p=>`<div style="display:grid;grid-template-columns:170px 180px 1fr;gap:8px;align-items:center;margin:2px 0"><span>${esc(p.nome)}</span>${barra(p)}<span class="small">${esc(p.porque)}</span></div>`).join("")}</td></tr>`:""}`).join("")}
+    </tbody></table></div>${N>40?`<p><a href="javascript:void 0" onclick="S.pf.todos=!S.pf.todos;render()">${S.pf.todos?"Mostrar menos":"Mostrar os "+N}</a></p>`:""}<p class="hint">Clica numa linha para ver o porquê de cada parte.</p></div>`;
+  return `<div class="card"><h3 style="margin:0 0 6px">Compatibilidade com a prop firm (0–100)</h3>
+    <p style="margin:0">Conta: ${esc(R.prop_conta||"")}</p>
+    <p class="hint" style="margin:6px 0 0">Pontos: ${esc(R.prop_pesos||"")}. ${esc(R.prop_tetos||"")} Atualizado ${esc(R.gerado||"")}.</p>
+    <div class="seg" style="margin-top:8px"><button class="${S.pf.so==="todos"?"on":""}" onclick="S.pf.so='todos';render()">Todos (${L0.length})</button><button class="${S.pf.so==="passa"?"on":""}" onclick="S.pf.so='passa';render()">Só os que passam o backtest</button><button class="${S.pf.so==="compat"?"on":""}" onclick="S.pf.so='compat';render()">Só nota ≥ 50</button></div></div>
+    ${top||`<div class="card"><div class="empty">Nenhum teste neste filtro.</div></div>`}${N||L.length>3?tab:""}`;
+}
 /* ---------- Ranking (pedido do Antonio, 2026-12-05): Top 1/2/3 pelos objetivos dele, porque, o que falta as outras ---------- */
 S.rk={todos:false,so:"passa"};
 function vRanking(){
@@ -964,10 +994,10 @@ function render(){
   renderNav();
   const lab=ROUTES.find(r=>r[0]===S.route)[1];
   document.getElementById("ttl").innerHTML=`${lab}<span class="sub">${SUBS[S.route]}</span>`;
-  document.getElementById("pfCtl").style.display=["testes","diario","plano","demo","carteiras","revisao","ranking"].includes(S.route)?"none":"";
+  document.getElementById("pfCtl").style.display=["testes","diario","plano","demo","carteiras","revisao","ranking","propfirm"].includes(S.route)?"none":"";
   if(!S.data){document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar dados…</div></div>`; return;}
   const L=portfolios(); document.getElementById("pfSel").innerHTML=L.map(p=>`<option value="${p.id}" ${p.id===(curPf()||{}).id?"selected":""}>${esc(pfName(p))}</option>`).join("");
-  if(!["testes","diario","plano","demo","carteiras","revisao","ranking"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
+  if(!["testes","diario","plano","demo","carteiras","revisao","ranking","propfirm"].includes(S.route)){const P=curPf(); if(P&&!P.trades){ensureFull(P); document.getElementById("view").innerHTML=`<div class="card"><div class="empty">A carregar a carteira ${esc(P.label||"")}…</div></div>`; return;}}
   document.getElementById("acc").value=S.acc;
   hideTip();
   if(window.btReset) btReset();

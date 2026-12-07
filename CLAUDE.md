@@ -9,6 +9,7 @@
 # PONTUACAO PROP FIRM 0-100 EM TODOS OS TESTES (pedido do Antonio, 2026-12-07)
 - Cada teste (diario, Telegram, chat, ranking) leva a nota de compatibilidade com prop firms de sr/prop.py (Lucid Flex 50K, MNQ,
   200 USD por trade) e o PORQUE de cada parte. relatorio.py e ranking.py ja a incluem; no chat da-a sempre com o porque.
+  Aba "Ranking prop firm" no painel (2026-12-07): le state ranking.prop_rank, gerado por `python ranking.py --push`.
   Nao mudar pesos nem tetos sem o Antonio. Pedido ativo: estrategia compativel com SL curto e TP ~100 pts (1:1 a 1:2); ver #754-#757.
 
 # NOITE DE TESTES SEMANAL (pedido do Antonio, 2026-12-05: "todas as sextas das 19 ate as 5 da manha testes a todo o gas")

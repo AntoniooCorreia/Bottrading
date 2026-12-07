@@ -131,7 +131,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--push", action="store_true")
     a = ap.parse_args()
-    ms = []
+    ms, props = [], []
     for p in sorted(glob.glob("results/runs/*.json")):
         try:
             run = json.load(open(p))
@@ -151,6 +151,10 @@ def main():
         p = prop_pontuacao(tr, passa_criterio=m["passa"])   # pedido do Antonio 2026-12-07: compatibilidade com prop firms 0-100 em todos os testes
         m["prop"] = p["score"]; m["prop_nivel"] = p["nivel"]
         m["prop_porque"] = [f"{x['nome']} {x['pts']:.0f}/{x['max']}: {x['porque']}" for x in p["partes"]]
+        props.append({"num": m["num"], "nota": m["nota"], "passa": m["passa"], "prop": p["score"], "nivel": p["nivel"],
+                      "partes": p["partes"], "falta": p["falta"], "passa_pct": p["passa_pct"], "semanas": p["semanas"],
+                      "por_semana_agora": p["por_semana"], "cabe_pct": p["cabe_pct"], "win": m["win"], "r_trade": m["r_trade"],
+                      "pct_ano": m["pct_ano"], "pior_mes": m["pior_mes"], "stop": m["stop"], "n": m["n"], "t": m["t"]})
         ms.append(m)
     elegiveis = sorted([m for m in ms if m["passa"] and m["stop"] <= MNQ_MAX], key=lambda m: -m["score"])
     resto = sorted([m for m in ms if m not in elegiveis[:3]], key=lambda m: -m["score"])
@@ -166,6 +170,11 @@ def main():
         "top": [{**m, "pos": i + 1, "porque": porque_top(m, i + 1)} for i, m in enumerate(top)],
         "melhorias_top1": melhorias(top[0]),
         "outros": [{**m, "falta": falta_face(m, top[0])} for m in resto],
+        # aba "Ranking prop firm" (pedido do Antonio, 2026-12-07): todos os testes pela nota de sr/prop.py, com o porque
+        "prop_rank": sorted(props, key=lambda x: (-x["prop"], -x["r_trade"])),
+        "prop_conta": "Lucid Flex 50K · MNQ · 200 USD por trade (10% da perda maxima) · alvo 3 000 · perda maxima 2 000 (fecho do dia) · tudo fechado antes das 16:45 NY",
+        "prop_pesos": "Cabe no risco 25 · passa a avaliacao 20 · tempo ate passar 10 · trades regulares 15 · fecha no dia 10 · aguenta a perda maxima 10 · SL e TP na entrada 10",
+        "prop_tetos": "Perde dinheiro (R medio <= 0) -> maximo 30. Reprovado no criterio oficial ou passa < 50% das avaliacoes -> maximo 49. >= 75 compativel; 50-74 com reservas; < 50 nao compativel.",
     }
     print(json.dumps({"top": [(x["num"], x["score"], x["win"], x["pct_ano"], x["meses_neg_3"]) for x in out["top"]],
                       "n": len(ms)}, ensure_ascii=False))
