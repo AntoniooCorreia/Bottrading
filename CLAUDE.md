@@ -6,6 +6,11 @@
 - Consequencia honesta: sem periodo fechado, a unica prova fora da amostra passa a ser a DEMO ao vivo. Mais testes = mais desconfianca.
 - prodVerdict (painel) ainda pede holdout positivo: nao mudar sem o Antonio decidir a regra nova.
 
+# PONTUACAO PROP FIRM 0-100 EM TODOS OS TESTES (pedido do Antonio, 2026-12-07)
+- Cada teste (diario, Telegram, chat, ranking) leva a nota de compatibilidade com prop firms de sr/prop.py (Lucid Flex 50K, MNQ,
+  200 USD por trade) e o PORQUE de cada parte. relatorio.py e ranking.py ja a incluem; no chat da-a sempre com o porque.
+  Nao mudar pesos nem tetos sem o Antonio. Pedido ativo: estrategia compativel com SL curto e TP ~100 pts (1:1 a 1:2); ver #754-#757.
+
 # NOITE DE TESTES SEMANAL (pedido do Antonio, 2026-12-05: "todas as sextas das 19 ate as 5 da manha testes a todo o gas")
 - Todas as sextas 19:03 -> sabado 04:40 (Lisboa) ha sessoes de agente as :03, :18 e :33 de cada hora (agendadas). Cada sessao: ate
   4 ideias com fundamento, registadas no IDEAS.md e com commit+push ANTES de correr, ate 4 testes em paralelo (& e wait), nada de grelhas.

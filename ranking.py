@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from sr import supa
+from sr.prop import pontuacao as prop_pontuacao
 
 META_WR, WR_REAL, MES_NEG_MAX, MES_POS_MIN, MNQ_MAX = 70.0, 60.0, -3.0, 3.0, 250.0
 
@@ -83,6 +84,7 @@ def porque_top(m: dict, pos: int) -> list[str]:
     b.append(f"Passa o criterio oficial: {m['n']} trades, {m['r_trade']:+.3f}R por trade, t {m['t']}, ES {m['es_r']} (t {m['es_t']}).")
     b.append(f"Pior ano {m['pior_ano']:+.1f}%, pior mes {m['pior_mes']:+.1f}%, mes mediano {m['mes_mediano']:+.1f}%; "
              f"{m['por_semana']} trades/semana, duracao mediana {m['dur_h']}h; stop mediano {m['stop']} pts (cabe em 1 MNQ).")
+    b.append(f"Prop firm (Lucid 50K, 200 USD por trade): {m.get('prop')}/100 {m.get('prop_nivel', '')}.")
     return b
 
 
@@ -146,6 +148,9 @@ def main():
             continue
         m = metricas(run, tr)
         m["score"] = pontuacao(m)
+        p = prop_pontuacao(tr, passa_criterio=m["passa"])   # pedido do Antonio 2026-12-07: compatibilidade com prop firms 0-100 em todos os testes
+        m["prop"] = p["score"]; m["prop_nivel"] = p["nivel"]
+        m["prop_porque"] = [f"{x['nome']} {x['pts']:.0f}/{x['max']}: {x['porque']}" for x in p["partes"]]
         ms.append(m)
     elegiveis = sorted([m for m in ms if m["passa"] and m["stop"] <= MNQ_MAX], key=lambda m: -m["score"])
     resto = sorted([m for m in ms if m not in elegiveis[:3]], key=lambda m: -m["score"])

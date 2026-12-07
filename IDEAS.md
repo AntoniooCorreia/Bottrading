@@ -2889,3 +2889,19 @@ passa o nivel fecha fora (rutura a serio), esse lado fica invalido no dia. Custo
 - **#757 varre-pdhl-100-1r**: #754 com SL 100 e TP 100 (1:1; 200 USD = 1 MNQ). AVISO: mesmo mecanismo do #754, so muda o SL
   (o Antonio pediu 1:1 e 1:2); fica para ver o efeito no win rate.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, %/mes, pior/melhor mes, meses positivos, consistencia e a pontuacao prop firm.
+Resultados (2019-2026, futuros MNQ com custos; todas REPROVADAS; pontuacao prop firm de sr/prop.py):
+- #754 varre-pdhl-100: 412 trades (1.0/sem), win 38.6%, -0.009R, t -0.15, pior ano -15.1%, pior mes -4.9%; ES -0.069R. Prop 30/100.
+- #755 varre-asia-londres-100: 717 (1.7/sem), win 35.1%, -0.031R, t -0.62, pior ano -22.5%, pior mes -11.2%; ES -0.090R. Prop 30/100.
+- #756 varre-ny-asia-100: 175 (0.4/sem), win 40.0%, +0.030R, t 0.31, pior ano -8.5%; ES -0.007R. Prop 48/100 (passa 11% das avaliacoes).
+- #757 varre-pdhl-100-1r (1:1): 485 (1.2/sem), win 48.2%, -0.017R, t -0.44, pior ano -15.5%; ES -0.008R. Prop 30/100.
+Leitura: o varrimento de PDH/PDL, da Asia em Londres e do range de NY a noite, com SL/TP fixos (50/100 ou 100/100), e moeda ao ar
+(~0R; a 1:2 o win rate fica a 35-40%, a 1:1 a 48%, abaixo dos ~51% para empatar com custos). Total de testes de stop curto/scalp no NQ:
+22 (#717-#729, #750-#757), 0 passaram. O "stop hunt" isolado nao chega: a vantagem que existe esta na rutura da noite com stop
+estrutural (#745), que e o que a pontuacao prop firm poe no topo (57/100, limitada pelo tamanho dos stops em 2025-26).
+
+## Pontuacao prop firm 0-100 em todos os testes (Claude, chat com o Antonio, 2026-12-07)
+Pedido do Antonio: "quero que em todos os testes exista compativel com propfirms e tenha de 0 a 100 e explique o porque".
+sr/prop.py (conta de referencia Lucid Flex 50K, MNQ, 200 USD por trade): cabe no risco 25 + passa a avaliacao 20 + tempo ate passar 10
++ trades regulares 15 + fecha no dia 10 + aguenta a perda maxima 10 + SL e TP na entrada 10. Tetos: R medio <= 0 -> max 30; reprovada
+no criterio oficial ou passa < 50% das avaliacoes -> max 49. >= 75 compativel, 50-74 com reservas, < 50 nao compativel.
+Ligado ao relatorio.py (Telegram), ranking.py (coluna "Prop" e porque no Top) e ao painel. Melhores hoje: #745 57, #716 55, #714 54.

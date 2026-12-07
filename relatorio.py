@@ -3,7 +3,7 @@ estado de cada teste com o que eu quero").
 
 Para cada teste (#num) envia UMA mensagem (diario -> Telegram) com as metricas que o Antonio quer ver sempre:
 veredicto, win rate, profit total, % medio por ano e por mes, pior e melhor mes, % de meses positivos, consistencia,
-trades por semana, stop mediano e se cabe na Lucid (1 MNQ com 150-250 USD de risco).
+trades por semana, stop mediano, se cabe na Lucid e a pontuacao prop firm 0-100 com o porque (sr/prop.py).
 Precisa do run em results/runs e das trades em web/bt/nq-mix/n<num>.json (bt_trades_export.py).
 
 Uso: python relatorio.py --nums "#730,#731" [--titulo "Testes Lucid"] [--seco]
@@ -16,6 +16,7 @@ import os
 import numpy as np
 
 from ranking import metricas
+from sr.prop import linhas as prop_linhas, pontuacao as prop_pontuacao
 from sr import supa
 
 
@@ -51,6 +52,7 @@ def linhas(r: dict, tr: list) -> tuple[str, list]:
         f"Stop mediano {m['stop']} pts | Lucid: {lucid150:.0f}% das trades cabem com 150 USD, {lucid250:.0f}% com 250 USD",
         f"S&P 500 (confirmacao): {m['es_r']}R por trade (t {m['es_t']})",
     ]
+    b += prop_linhas(prop_pontuacao(tr, passa_criterio=m["passa"]))   # pedido do Antonio 2026-12-07: 0-100 compativel com prop firms e porque
     return titulo, b
 
 
