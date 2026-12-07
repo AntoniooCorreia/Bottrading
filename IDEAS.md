@@ -2914,3 +2914,11 @@ Leitura "trades longas" = mais de 2 horas (escolha do Claude, dita ao Antonio). 
 - **#758 lucid-2h**: #745 (mesmas 4 pernas, entradas, stops, TP 5R, max 1 aberta) com saida forcada 120 min depois da entrada.
 - **#759 lucid-2h-tp2**: #758 com TP 2R em vez de 5R (um alvo que cabe em 2 horas). AVISO: variante do #758 (so muda o TP).
 Para cada um: metricas do costume + pontuacao prop firm a 200 USD (sr/prop.py) e avaliacao/funded a 500 USD (1%, lucid_sim.py).
+Resultados (2019-2026, MNQ com custos; ambos REPROVADOS):
+- #758 lucid-2h: 1606 trades (3.9/sem), win 45.3%, +0.077R, t 2.52, +15.5%/ano, pior ano -5.2%, pior mes -8.1%; ES -0.007R.
+  Por perna: so a rutura Globex aguenta o corte (+0.118R, t 3.00); manha, eventos e retoma ficam ~0. Prop 49/100 a 200 USD
+  (passa 92% mas ~38 semanas); a 500 USD passa 34%.
+- #759 lucid-2h-tp2: 1607, win 46.4%, +0.046R, t 1.78, +9.3%/ano, pior ano -14.0%; ES -0.007R. Prop 46/100; a 500 USD passa 43%.
+- #745 (referencia) a 500 USD (1% de 50K): passa so 39% das avaliacoes (sem vantagem ~10-40%): 4 perdas seguidas rebentam os 2 000.
+Leitura: cortar a 2h tira metade da vantagem (+0.143R -> +0.077R) e o TP 2R tira mais. A 1% numa 50K (500 USD = 4R ate rebentar)
+nenhuma estrategia com win rate ~40-45% sobrevive: o colchao tem de ser ~10R (200 USD na 50K, ou ~450 USD numa 150K).
