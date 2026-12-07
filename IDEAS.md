@@ -2963,3 +2963,26 @@ dia) e a confirmacao entre mercados (ES), ajustados ao formato prop firm. AVISO:
   calendario documentado), mix_lab, max 1 aberta. Hipotese: pernas em horas diferentes (manha cash, noite) dao ~3 trades/semana.
 Reportar em cada um: win rate, profit total, %/ano, %/mes, pior/melhor mes, meses positivos, consistencia, stop mediano e a nota prop firm
 0-100 com o porque (sr/prop.py).
+Resultados (2019-2026, futuros MNQ com custos; nota prop firm de sr/prop.py, Lucid 50K a 200 USD):
+- #760 smt-globex: REPROVADA 658 (1.6/sem), win 33%, -0.085R, t -1.56, pior ano -33.5%; ES -0.174R. Prop 30.
+- #761 rg-es-confirma: **PASSA** 449 (1.1/sem), win 40.1%, +0.252R, t 3.04, +14.2%/ano, pior ano -5.2% (2020), pior mes -6.1%,
+  56% meses positivos (MEDIA), stop 52 pts (76 nos ultimos 12 meses); ES +0.110R (t 1.65). Prop **68/100** (com reservas: passa 97%
+  das avaliacoes, mas ~60 semanas ate passar, 0.6 trades/semana nos ultimos 12 meses, pior queda 11.8R > 10R da perda maxima).
+  Robustez: t semanal 3.10, sem 2020 t 3.31, 1.a metade +0.233R (t 1.99), 2.a +0.271R (t 2.30), custos x2 +0.224R (t 2.70).
+  CONTROLO (feito depois, para saber o que o filtro do ES vale): a mesma perna so com stop <= 100 pts, sem o ES: 906 trades, win 38.7%,
+  +0.206R, t 3.53. O ES sobe pouco o R por trade e o win rate e corta metade das trades: a vantagem esta na rutura Globex com stop
+  curto estrutural, nao no SMT/confirmacao.
+- #762 tom-dia: REPROVADA 378, win 52.1%, +0.040R, t 0.80; ES -0.054R. Prop 49.
+- #763 tom-noite: REPROVADA 378, win 50.3%, -0.014R, t -0.30; ES -0.089R. Prop 30. (1.a corrida deu 0 trades: bug de unidades de
+  tempo entre tday e dia, corrigido antes de correr de novo; regras iguais.)
+- #764 ibs-noite: REPROVADA 233 (0.6/sem), win 55.4%, +0.118R, t 1.92, pior ano -1.8%, pior mes -2.4%; ES +0.005R. Prop 49.
+- #765 dia-pos-queda: REPROVADA 259, win 52.9%, +0.047R, t 0.77; ES -0.032R. Prop 49.
+- #766 noite-recuo: REPROVADA 723 (2.0/sem), win 59.1%, +0.037R, t 1.22, pior ano -10.9%; ES -0.003R. Prop 49.
+- #767 fecho-forte-noite: REPROVADA 462, win 53.9%, +0.066R, t 1.62, pior ano -1.4%; ES -0.010R. Prop 49.
+- #768 opex-semana: REPROVADA 330, win 45.5%, -0.121R, t -2.23; ES -0.179R. Prop 30.
+- #769 carteira prop: REPROVADA 1920 (4.7/sem), win 51.6%, +0.062R, t 2.43, +14.9%/ano, pior ano +2.9%, pior mes -8.4%, 61.5% meses
+  positivos; ES -0.014R. Prop 49 (passa 64%, pior queda 24R). A #768 (-0.121R) puxa a carteira para baixo.
+Leitura: so 1 de 10 passa e e a rutura Globex de sempre com stop <= 100 pts. Os efeitos de calendario (viragem do mes, opex) e as
+noites (IBS, recuo, fecho forte) ficam entre -0.12R e +0.12R: ~0 com win 50-59%. Proximo passo com fundamento: a perna Globex com
+stop <= 100 pts (controlo, t 3.53, 2.2/sem em 2019-26) como base prop, e atacar o que lhe tira nota: trades/semana em 2025-26 e a queda
+de 12R (ex.: paragem diaria/mensal).

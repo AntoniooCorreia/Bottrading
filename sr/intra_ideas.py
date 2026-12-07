@@ -2248,3 +2248,229 @@ def _curta_prop(nome, max_min=120, alvo_r=None):
 for _n in ("rg2l-alvo5", "rompe-manha-2l-tp5", "eventos-reacao-tp5", "rg2l-retoma-tp5"):
     IDEIAS[_n + "-2h"] = _curta_prop(_n)
     IDEIAS[_n + "-2h-tp2"] = _curta_prop(_n, alvo_r=2.0)
+
+
+# ---------------------------------------------------------------- #760-#769 fornada prop firm (pedido do Antonio, 2026-12-07)
+# Regras comuns: dentro de um dia de negociacao do CME, SL e TP na entrada, stop <= 100 pts no NQ (200 USD = 1 MNQ; ES 28 pts).
+PROP_MAX = 100.0
+_OUTRO_CACHE: dict = {}
+
+
+def _esc(m1):
+    return 1.0 if float(np.nanmedian(m1["close"].to_numpy())) > 9000 else 0.28
+
+
+def _outro(m1):
+    """O outro mercado (ES para o NQ e vice-versa) alinhado ao indice de m1 (so velas ja existentes; ffill)."""
+    from .data import load_fut1m
+    key = "es" if _esc(m1) == 1.0 else "nq"
+    k = (key, len(m1), m1.index[0], m1.index[-1])
+    if k not in _OUTRO_CACHE:
+        x = load_fut1m(key, "dev", adjusted=True)
+        _OUTRO_CACHE.clear()
+        _OUTRO_CACHE[k] = x[["open", "high", "low", "close"]].reindex(m1.index).ffill()
+    return _OUTRO_CACHE[k]
+
+
+def _cash_dias(m1, T):
+    """Por dia cash (dia NY): abertura 9:30, maximo, minimo, fecho das 16:00 (velas 9:30-15:59)."""
+    mins, dia = T["mins"], T["dia"]
+    s = (mins >= 570) & (mins < 960)
+    G = pd.DataFrame({"o": m1["open"].to_numpy()[s], "h": m1["high"].to_numpy()[s], "l": m1["low"].to_numpy()[s],
+                      "c": m1["close"].to_numpy()[s], "d": dia[s]}).groupby("d").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last"))
+    return G
+
+
+def _pf_cash_long(m1, dias_ok, k_atr=0.25, tp_r=1.0, sair=955):
+    """Long na abertura das 9:30 dos dias em dias_ok; stop min(k_atr x ATR, 100 pts); TP tp_r x R; sai sair (15:55)."""
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    lim = PROP_MAX * _esc(m1)
+    f = mapa_fim(T, sair)
+    out = []
+    for d, i in _primeiro(T["mins"], T["dia"], 570).items():
+        if d not in dias_ok or not np.isfinite(a[i]):
+            continue
+        r = min(k_atr * a[i], lim)
+        out.append((i, 1, o[i], o[i] - r, o[i] + tp_r * r, f[i]))
+    return out
+
+
+def _noite_long(m1, ok, k_atr=0.25, tp_r=1.0):
+    """Long na reabertura das 18:00 (Globex) se ok(dia cash seguinte, ultimo dia cash antes) e verdadeiro; stop min(k_atr x ATR, 100); TP tp_r x R;
+    sai as 9:25 NY do mesmo dia de negociacao."""
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    lim = PROP_MAX * _esc(m1)
+    f = _fim_tday(T, 565)
+    cash = np.array(sorted(_primeiro(T["mins"], T["dia"], 570)))
+    out = []
+    for d, i in _primeiro(T["mins"], T["dia"], 1080).items():
+        if not np.isfinite(a[i]):
+            continue
+        p = np.searchsorted(cash, d, side="right") - 1   # ultimo dia cash <= dia da reabertura
+        nxt = cash[p + 1] if p + 1 < len(cash) else None   # dia cash desta sessao (o tday vem noutra unidade de tempo)
+        if p < 0 or not ok(nxt, cash[p]):
+            continue
+        r = min(k_atr * a[i], lim)
+        out.append((i, 1, o[i], o[i] - r, o[i] + tp_r * r, f[i]))
+    return out
+
+
+def _tom_dias(m1, T):
+    ds = sorted(_primeiro(T["mins"], T["dia"], 570))
+    x = ds[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    mes = pd.to_datetime(ds, unit=unid).to_period("M")
+    ok = set()
+    for k in range(len(ds) - 1):
+        if mes[k] != mes[k + 1]:
+            ok.update(ds[max(k, 0):k + 4])   # ultimo dia do mes + 3 primeiros do seguinte
+    return ok
+
+
+def smt_globex(m1):
+    """#760: SMT. Vela de 5m (9:30-11:00) do mercado passa o nivel Globex e fecha de volta para dentro, e o outro mercado nao passou o
+    seu nivel Globex desde as 9:30 -> contra; stop no extremo do dia desde as 9:30 +-1 tick (salta > 100 pts); TP 2R; sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    X = _outro(m1)
+    xh, xl = X["high"].to_numpy(), X["low"].to_numpy()
+    xgh, xgl = _globex(X, T)
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, hi, lo, oh, ol = [], set(), {}, {}, {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        hi[d] = max(hi.get(d, -1e18), h[k]); lo[d] = min(lo.get(d, 1e18), l[k])
+        if np.isfinite(xh[k]):
+            oh[d] = max(oh.get(d, -1e18), xh[k]); ol[d] = min(ol.get(d, 1e18), xl[k])
+        if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not (np.isfinite(gh[k]) and np.isfinite(xgh[k])):
+            continue
+        v0 = k - 4
+        vh, vl = h[v0:k + 1].max(), l[v0:k + 1].min()
+        e = o[k + 1]
+        if vh > gh[k] and c[k] < gh[k] and oh.get(d, -1e18) <= xgh[k]:
+            feito.add(d); st = hi[d] + 0.25; r = st - e
+            if 0 < r <= lim:
+                out.append((k + 1, -1, e, st, e - 2 * r, f[k + 1]))
+        elif vl < gl[k] and c[k] > gl[k] and ol.get(d, 1e18) >= xgl[k]:
+            feito.add(d); st = lo[d] - 0.25; r = e - st
+            if 0 < r <= lim:
+                out.append((k + 1, 1, e, st, e + 2 * r, f[k + 1]))
+    return out
+
+
+def rg_es_confirma(m1):
+    """#761: sinais da rg2l-alvo5 (#745) so quando o outro mercado ja fechou (1m) para la do SEU nivel Globex no mesmo sentido nesse
+    dia (desde as 9:30, ate a vela do sinal); stop > 100 pts salta."""
+    T = tempo(m1)
+    X = _outro(m1)
+    xc = X["close"].to_numpy()
+    xgh, xgl = _globex(X, T)
+    mins, dia = T["mins"], T["dia"]
+    lim = PROP_MAX * _esc(m1)
+    out = []
+    for (i, lado, e, st, al, j) in IDEIAS["rg2l-alvo5"](m1):
+        if abs(e - st) > lim:
+            continue
+        k0 = i - 1
+        while k0 > 0 and dia[k0 - 1] == dia[i] and mins[k0 - 1] >= 570:
+            k0 -= 1
+        seg = slice(k0, i)
+        if lado == 1 and np.nanmax(xc[seg] - xgh[seg]) > 0:
+            out.append((i, lado, e, st, al, j))
+        elif lado == -1 and np.nanmin(xc[seg] - xgl[seg]) < 0:
+            out.append((i, lado, e, st, al, j))
+    return out
+
+
+def tom_dia(m1):
+    T = tempo(m1)
+    return _pf_cash_long(m1, _tom_dias(m1, T))
+
+
+def tom_noite(m1):
+    T = tempo(m1)
+    ok = _tom_dias(m1, T)
+    return _noite_long(m1, lambda td, dc: td in ok)
+
+
+def _ibs_noite(m1, cond):
+    T = tempo(m1)
+    G = _cash_dias(m1, T)
+    ibs = ((G["c"] - G["l"]) / (G["h"] - G["l"]).replace(0, np.nan)).to_dict()
+    reg = _regime_dias(m1, T)
+    return _noite_long(m1, lambda td, dc: dc in reg and np.isfinite(ibs.get(dc, np.nan)) and cond(ibs[dc]))
+
+
+def ibs_noite(m1):
+    return _ibs_noite(m1, lambda x: x < 0.2)
+
+
+def fecho_forte_noite(m1):
+    return _ibs_noite(m1, lambda x: x > 0.8)
+
+
+def dia_pos_queda(m1):
+    T = tempo(m1)
+    a = _atr_d(m1, T)
+    c16 = _c16(m1, T)
+    p930 = _primeiro(T["mins"], T["dia"], 570)
+    atr_d = {d: a[i] for d, i in p930.items()}
+    queda = (c16.shift(1) - c16.shift(2))          # para o dia d: fecho de ontem - fecho de anteontem
+    up = (c16 > c16.rolling(200).mean()).shift(1)  # regime de ontem
+    ok = {d for d in c16.index if np.isfinite(queda.get(d, np.nan)) and bool(up.get(d, False) == True)
+          and np.isfinite(atr_d.get(d, np.nan)) and queda[d] <= -0.5 * atr_d[d]}
+    return _pf_cash_long(m1, ok)
+
+
+def noite_recuo(m1):
+    """#766: regime de alta; noite 18:00-8:00: 1.o fecho de 5m >= 0.15 ATR abaixo da abertura das 18:00 -> long na abertura seguinte;
+    TP = abertura das 18:00; stop min(0.25 ATR, 100); sai 9:25; 1 por noite."""
+    T, o, h, l, c = _base(m1)
+    mins, tday, dia = T["mins"], T["tday"], T["dia"]
+    a = _atr_d(m1, T)
+    lim = PROP_MAX * _esc(m1)
+    f = _fim_tday(T, 565)
+    reg = _regime_dias(m1, T)
+    cash = np.array(sorted(_primeiro(mins, dia, 570)))
+    out, feito, ref = [], set(), {}
+    n = len(c)
+    for k in np.nonzero((mins >= 1080) | (mins < 480))[0]:
+        td = tday[k]
+        if mins[k] == 1080:
+            ref[td] = o[k]
+        if td in feito or td not in ref or (mins[k] + 1) % 5 or k + 1 >= n or tday[k + 1] != td or not np.isfinite(a[k]):
+            continue
+        if c[k] <= ref[td] - 0.15 * a[k]:
+            feito.add(td)
+            p = np.searchsorted(cash, dia[k] if mins[k] >= 1080 else dia[k] - 1, side="right") - 1
+            if p < 0 or cash[p] not in reg:
+                continue
+            e = o[k + 1]
+            if ref[td] - e <= 0:
+                continue
+            out.append((k + 1, 1, e, e - min(0.25 * a[k], lim), ref[td], f[k + 1]))
+    return out
+
+
+def opex_semana(m1):
+    T = tempo(m1)
+    ds = sorted(_primeiro(T["mins"], T["dia"], 570))
+    x = ds[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    dt = pd.to_datetime(ds, unit=unid)
+    prim = dt.to_period("M").to_timestamp()
+    sexta3 = prim + pd.to_timedelta((4 - prim.dayofweek) % 7 + 14, unit="D")
+    seg = sexta3 - pd.Timedelta(days=4)
+    up = _reg_ontem_set(m1, T)
+    ok = {d for d, t, a_, b_ in zip(ds, dt, seg, sexta3) if a_ <= t <= b_ and d in up}
+    return _pf_cash_long(m1, ok)
+
+
+IDEIAS.update({"smt-globex": smt_globex, "rg-es-confirma": rg_es_confirma, "tom-dia": tom_dia, "tom-noite": tom_noite,
+               "ibs-noite": ibs_noite, "dia-pos-queda": dia_pos_queda, "noite-recuo": noite_recuo,
+               "fecho-forte-noite": fecho_forte_noite, "opex-semana": opex_semana})
