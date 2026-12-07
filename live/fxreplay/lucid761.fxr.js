@@ -14,10 +14,11 @@ const riscoUSD = input.int('Risco por trade (USD)', 200, { min: 10, max: 5000 })
 const usdPonto = input.int('USD por ponto por contrato (MNQ 2, NQ 20)', 2, { min: 1, max: 100 });
 const maxPts = input.int('Stop maximo em pontos (Lucid 50K: 100)', 100, { min: 10, max: 1000 });
 const semTabela = input.bool('Dias sem tabela do ES (depois de 2026-12-01): entrar sem confirmar', false);
-const mostrarNaoCabe = input.bool('Mostrar sinais que saltam (stop grande ou ES nao confirma)', true);
+const mostrarNaoCabe = input.bool('Mostrar sinais que saltam (stop grande ou ES nao confirma)', false);
 const atrInicial = input.int('ATR inicial em pontos enquanto aquece (0 = esperar 14 dias)', 0, { min: 0, max: 5000 });
 const replayIni = input.int('Timeframe do replay em minutos (1 = velas de 1m a formar)', 1, { min: 1, max: 5 });
-const mostrarEstado = input.bool('Mostrar linhas da noite e o motivo dos dias sem trade', true);
+const mostrarEstado = input.bool('Mostrar linhas da noite e o motivo dos dias sem trade', false);
+const mostrarLinhas = input.bool('Linhas de entrada/SL/TP da trade aberta', false);
 const tick = 0.25;
 const ALVO_R = 5.0, TETO_ATR = 0.4;
 const historico = ta.sma(close, 4200);   // obriga o FX Replay a carregar ~14 sessoes para o ATR
@@ -242,6 +243,9 @@ if (mostrarEstado) {
   plot(nada(s_gH) ? NaN : s_gH, { title: 'Maximo da noite', color: color.blue });
   plot(nada(s_gL) ? NaN : s_gL, { title: 'Minimo da noite', color: color.orange });
 }
-plot(nada(s_lE) ? NaN : s_lE, { title: 'Entrada', color: '#787b86' });
-plot(nada(s_lSL) ? NaN : s_lSL, { title: 'Stop loss', color: '#f23645' });
-plot(nada(s_lTP) ? NaN : s_lTP, { title: 'Take profit', color: '#089981' });
+// grafico limpo (pedido do Antonio 2026-12-07: "quero so longs e shorts"): linhas e avisos desligados por defeito
+if (mostrarLinhas) {
+  plot(nada(s_lE) ? NaN : s_lE, { title: 'Entrada', color: '#787b86' });
+  plot(nada(s_lSL) ? NaN : s_lSL, { title: 'Stop loss', color: '#f23645' });
+  plot(nada(s_lTP) ? NaN : s_lTP, { title: 'Take profit', color: '#089981' });
+}
