@@ -2870,3 +2870,21 @@ Resultados (2019-2026, futuros MNQ com custos; todas REPROVADAS):
 - #753 recuo-globex-1: 1144 (2.8/sem), win 47.0%, -0.135R, t -4.60, stop 17.5 pts; ES -0.145R.
 Leitura: com stops de 15-18 pts o custo (~1.1 pts ida e volta) come ~0.07R por trade e o win rate a 1R fica abaixo de 50%: mesmo
 nos dias de tendencia, o recuo curto no NQ e ruido. Total de testes de scalp/stop curto no NQ: 18 (#717-#729, #750-#753), 0 passaram.
+
+## Prop firm: SL curto e TP de 100 pontos em varrimentos de liquidez (Claude, chat com o Antonio, 2026-12-07 13:30)
+Pedido do Antonio: "uma estrategia compativel com as regras (prop firm), com poucos pontos de SL e 100 pontos de TP, tipo 1:1 / 1:2".
+Geometria FIXA em pontos (nao em R): SL 50 pts e TP 100 pts (1:2) -> 200 USD de risco = 2 MNQ na Lucid 50K; cabe sempre.
+O que ja falhou e NAO se repete: stops curtos na rutura da noite (#717-#729, inclui stop <= 50 com 1/1.5/2R), recuos a EMA20 (#750-#753),
+rutura falsa do range Globex (#719), rutura da Asia em Londres (#470, -0.043R: a rutura NAO segue -> testar o contrario).
+Familia: VARRIMENTO de um nivel de liquidez obvio (o stop hunt do setup do Antonio): vela de 5m fechada que passa o nivel com a wick e
+FECHA de volta para dentro -> entra contra o varrimento na abertura seguinte. O SL (entrada -/+ 50) tem de ficar para la da wick
+(se a wick esta a mais de 50 pts da entrada, salta). 1 trade por dia (regra do Antonio); o 1.o toque decide: se a 1.a vela de 5m que
+passa o nivel fecha fora (rutura a serio), esse lado fica invalido no dia. Custos MNQ do motor (~1.1 pts ida e volta = 0.02R).
+- **#754 varre-pdhl-100**: niveis = maximo/minimo da sessao cash de ONTEM (PDH/PDL, 9:30-16:00); janela 9:30-12:00 NY; sai 15:55.
+- **#755 varre-asia-londres-100**: niveis = maximo/minimo da Asia (18:00-2:00 NY do mesmo dia de negociacao); janela 2:00-5:00 NY
+  (abertura de Londres, a "Judas swing" do ICT); sai 15:55. Fundamento extra: a rutura da Asia em Londres nao segue (#470).
+- **#756 varre-ny-asia-100**: niveis = maximo/minimo da sessao cash de NY desse dia; janela 20:00-23:00 NY (a sessao das 01:00 de
+  Lisboa do Antonio); sai as 9:25 NY do dia seguinte (antes da abertura cash; tudo dentro do mesmo dia de negociacao da Lucid).
+- **#757 varre-pdhl-100-1r**: #754 com SL 100 e TP 100 (1:1; 200 USD = 1 MNQ). AVISO: mesmo mecanismo do #754, so muda o SL
+  (o Antonio pediu 1:1 e 1:2); fica para ver o efeito no win rate.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, %/mes, pior/melhor mes, meses positivos, consistencia e a pontuacao prop firm.
