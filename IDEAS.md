@@ -3001,3 +3001,18 @@ positivos (IRREGULAR); ES -0.130R. 27 no alvo, 71 no stop, 18 as 15:55. Prop 30/
 PDH/PWH (PDL/PWL) ja tinha sido tomado antes da entrada (a rutura da noite costuma passar a liquidez de ontem) e em 87 estava a < 1R.
 Leitura: nos dias que sobram o alvo fica perto e a rutura nao chega la mais vezes que o stop; o lucro da #761 vem dos dias de
 tendencia que andam muito para la do DOL de ontem. A #761 nos scripts fica com TP 5R.
+
+## TP com sentido para a #761 (Claude, chat com o Antonio, 2026-12-07 20:00)
+Pedido do Antonio: "arranja forma de uma estrategia bater um TP que tenha sentido" (depois do #770: DOL de ontem/semana REPROVADO, ja
+tomado em 55% dos sinais). Mesmas entradas e stops da #761 (rutura Globex 9:30-11:00, ES a confirmar, stop no extremo do dia <= 100 pts
+e <= 0.4 ATR), so muda a saida; tudo sai as 15:55 se nao bater. Registado antes de correr; 4 testes, sem grelha:
+- **#771 rg-es-mm** (measured move): TP = nivel rompido +- o tamanho do range da noite (long: maximo Globex + (maximo - minimo)).
+  Salta se ficar a < 1R da entrada. Fundamento: depois de uma consolidacao, a expansao costuma andar ~o tamanho do range (projecao
+  classica de rutura de range; o range da noite e a "caixa" que o mercado construiu).
+- **#772 rg-es-dol3** (liquidez mais longe): TP = a 1.a liquidez POR TOMAR a >= 1R entre: maximo/minimo da sessao cash de ontem,
+  dos ultimos 3 dias, da semana passada e do mes passado. Salta se nenhuma. Fundamento: o #770 falhou porque o DOL de ontem ja tinha
+  sido tomado pela rutura; a liquidez seguinte (3 dias / semana / mes) e onde estao as ordens paradas que ainda nao foram apanhadas.
+- **#773 rg-es-dol3-meia**: entradas do #772; METADE fecha no DOL e o stop do resto passa para a entrada; o resto tem TP 5R (15:55).
+  Fundamento: o TP principal fica no DOL (com motivo) e o resto continua a apanhar os dias de tendencia, que e onde a #761 ganha.
+  Motor: sr/intraday.simular passa a aceitar um 7.o campo no sinal = preco da saida parcial (por trade).
+- **#774 rg-dol3-meia** = #773 sem o filtro do ES (a base com mais trades: o controlo da #761 tinha 906 trades e t 3.53).
