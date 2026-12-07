@@ -2922,3 +2922,44 @@ Resultados (2019-2026, MNQ com custos; ambos REPROVADOS):
 - #745 (referencia) a 500 USD (1% de 50K): passa so 39% das avaliacoes (sem vantagem ~10-40%): 4 perdas seguidas rebentam os 2 000.
 Leitura: cortar a 2h tira metade da vantagem (+0.143R -> +0.077R) e o TP 2R tira mais. A 1% numa 50K (500 USD = 4R ate rebentar)
 nenhuma estrategia com win rate ~40-45% sobrevive: o colchao tem de ser ~10R (200 USD na 50K, ou ~450 USD numa 150K).
+
+## Fornada de 10 testes prop firm (Claude, chat com o Antonio, 2026-12-07 19:00)
+Pedido do Antonio: "fornada de 10 testes de estrategia para propfirm; algo profitable com bom winrate e profit, que nao fuja das regras".
+Regras comuns (TODAS fixas antes de correr): tudo dentro de UM dia de negociacao do CME (18:00 -> 16:45 NY; a Lucid so obriga a fechar
+ate as 16:45, por isso a sessao Globex 18:00 -> 9:25 conta como intraday); SL e TP definidos na entrada (OCO); stop <= 100 pts no NQ
+(200 USD = 1 MNQ na Lucid 50K; no ES 28 pts): stops estruturais maiores SALTAM a trade, stops em ATR ficam min(k x ATR, 100 pts).
+O que ja falhou e NAO se repete: stops curtos na rutura da noite (#717-#729), recuos a EMA20 (#750-#753), varrimentos com SL/TP fixos
+(#754-#757), Silver Bullet/Judas, gap fill (#730), opening drive (#733), IB e rutura da tarde (#338/#339), momentum da ultima meia hora
+(#417). Esta fornada vai buscar efeitos de CALENDARIO e de FLUXO conhecidos (que ja davam sinal no NQ mas seguravam posicoes fora do
+dia) e a confirmacao entre mercados (ES), ajustados ao formato prop firm. AVISO: ~770 testes no NQ; mais testes = mais desconfianca.
+- **#760 smt-globex** (ICT SMT): 9:30-11:00, vela de 5m do NQ passa o maximo (minimo) da sessao Globex e FECHA de volta para dentro,
+  e o ES NAO passou o seu maximo (minimo) Globex desde as 9:30 -> entra contra na abertura seguinte; stop no extremo do dia desde as
+  9:30 +-1 tick (salta se > 100 pts); TP 2R; sai 15:55; 1 por dia. Fundamento: divergencia entre indices correlacionados num nivel de
+  liquidez = varrimento sem participacao do mercado inteiro (falha de confirmacao, Dow/Murphy; o SMT do ICT).
+- **#761 rg-es-confirma**: a perna rg2l-alvo5 da #745 (rutura Globex com regime, TP 5R) so quando o ES tambem ja fechou (fecho de 1m)
+  para la do SEU nivel Globex no mesmo sentido nesse dia; stop > 100 pts salta. Fundamento: rutura confirmada pelos dois indices =
+  fluxo amplo (o contrario do SMT); deve cortar falsas ruturas e subir o win rate.
+- **#762 tom-dia**: viragem do mes (ultimo dia de bolsa + 3 primeiros): long 9:30 -> 15:55, stop min(0.25 ATR, 100 pts), TP 1R.
+  Fundamento: Ariel 1987 / Lakonishok-Smidt 1988 (entradas de salarios e fundos de pensoes); a tom-curto ja era positiva (+0.31R, t 1.5)
+  mas segurava dias.
+- **#763 tom-noite**: as noites Globex que levam aos mesmos dias (18:00 -> 9:25), long, stop min(0.25 ATR, 100), TP 1R. Fundamento: o
+  mesmo fluxo, na parte da sessao onde o NQ costuma ganhar (deriva da noite).
+- **#764 ibs-noite**: dia cash fechou no quinto de baixo do range 9:30-16:00 (IBS < 0.2) com regime de alta -> long na reabertura das
+  18:00, sai 9:25, stop min(0.25 ATR, 100), TP 1R. Fundamento: o IBS baixo e a vantagem mais forte do NQ (perna da #474), mas entrava as
+  16:00 e segurava ate ao dia seguinte (nao cabe na Lucid); aqui junta-se a deriva da noite e fica dentro do dia de negociacao.
+- **#765 dia-pos-queda**: ontem o fecho das 16:00 caiu >= 0.5 ATR face ao de anteontem, regime de alta ontem -> long 9:30 -> 15:55,
+  stop min(0.25 ATR, 100), TP 1R. Fundamento: reversao de curto prazo depois de quedas grandes em tendencia de alta (as compras de
+  queda C22 eram positivas mas com stops diarios enormes).
+- **#766 noite-recuo**: regime de alta; noite Globex 18:00-8:00: o 1.o fecho de 5m >= 0.15 ATR abaixo da abertura das 18:00 -> long
+  na abertura seguinte; TP = abertura das 18:00 (volta ao valor); stop min(0.25 ATR, 100); sai 9:25; 1 por noite. Fundamento: a noite
+  tem pouca liquidez e deriva de alta: quedas sem noticia tendem a ser recuperadas (premio de fornecer liquidez; win rate alto por
+  construcao, TP ~0.6R).
+- **#767 fecho-forte-noite** (contraste do #764): IBS > 0.8 com regime -> long 18:00 -> 9:25, stop min(0.25 ATR, 100), TP 1R.
+  Fundamento: se o fecho forte continua de noite, o efeito e momentum e nao reversao; mede qual dos dois existe.
+- **#768 opex-semana**: semana (seg-sex) da expiracao mensal de opcoes (3.a sexta), regime de alta ontem -> long 9:30 -> 15:55, stop
+  min(0.25 ATR, 100), TP 1R. Fundamento: Stivers e Sun 2013 / Ni, Pearson e Poteshman 2005: retornos mais altos na semana de opex
+  (cobertura de dealers longos em gamma prende o preco e o vies e de alta).
+- **#769 carteira prop** (fixada AGORA, antes de ver as pernas): #761 + #762 + #764 + #766 + #768 (as que tem fundamento em fluxo ou
+  calendario documentado), mix_lab, max 1 aberta. Hipotese: pernas em horas diferentes (manha cash, noite) dao ~3 trades/semana.
+Reportar em cada um: win rate, profit total, %/ano, %/mes, pior/melhor mes, meses positivos, consistencia, stop mediano e a nota prop firm
+0-100 com o porque (sr/prop.py).
