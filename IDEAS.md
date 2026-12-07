@@ -3027,3 +3027,17 @@ Resultados #771-#774 (2019-2026, MNQ com custos; base #761: +0.252R, t 3.04, 449
 Leitura: um TP com motivo so e batido em 16-27% das trades desta rutura: ou o dia e de tendencia e passa o DOL, ou volta ao stop.
 O DOL serve como saida de METADE; o lucro continua a vir das trades que correm ate as 15:55. AVISO: 4 variantes da mesma saida
 (#770-#774, 5 com o #770) -> a que passa esta escolhida entre varias; so a demo/replay prova.
+
+## Passar a conta mais depressa (Claude, chat com o Antonio, 2026-12-07 21:10)
+Pedido do Antonio: "52 semanas para passar uma conta e crazy, faz mais testes". Conta: alvo 3 000 USD = 15R a 200 USD por trade.
+Semanas ate passar ~ 15R / (R por trade x trades por semana). A #774 faz ~0.2R x 1.7/sem = 0.34R/sem (0.9/sem no ultimo ano).
+So ha 3 alavancas: mais trades com vantagem, mais R por trade, ou mais risco por trade (que gasta o colchao de 10R mais depressa).
+Registado antes de correr, sem grelha de parametros de estrategia:
+- **#775 carteira prop rapida**: #774 + as outras 3 pernas intraday da #745 (rutura da manha 11:00-14:00, emprego/FOMC, retoma da
+  rutura Globex), todas so com stop <= 100 pts e TP 5R; max 1 aberta. Fundamento: as pernas ja passaram juntas (#731/#745, t 3.4-3.6)
+  e entram em horas/dias em que a #774 nao tem trade -> mais trades por semana com a mesma familia de vantagem.
+- **#776 = #775 com o TP de metade no DOL em todas as pernas** (mesma regra da #774: 1.a liquidez por tomar a >= 1R; sem DOL nao
+  entra; resto TP 5R). Fundamento: o pedido de TP com motivo aplicado a carteira inteira.
+- **#777 tamanho do risco** (simulacao da conta, nao muda a estrategia): a melhor entre #774/#775/#776 pelo criterio oficial, com
+  200, 300 e 400 USD por trade na Lucid 50K (perda maxima 2 000): % de avaliacoes passadas e semanas ate passar. AVISO: 3 niveis do
+  mesmo parametro; e uma medida de compromisso (velocidade vs. rebentar), nao uma otimizacao.
