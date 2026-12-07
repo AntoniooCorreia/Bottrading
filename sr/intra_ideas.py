@@ -2579,3 +2579,33 @@ def _p100_dol(nome):
 for _n in ("rompe-manha-2l-tp5", "eventos-reacao-tp5", "rg2l-retoma-tp5"):
     IDEIAS[_n + "-p100"] = _p100(_n)
     IDEIAS[_n + "-p100-dol"] = _p100_dol(_n)
+
+
+# ---------------------------------------------------------------- #778-#780 #776 com win rate >= 60% (pedido do Antonio, 2026-12-07)
+_PERNAS776 = ("rg-dol3-meia", "rompe-manha-2l-tp5-p100-dol", "eventos-reacao-tp5-p100-dol", "rg2l-retoma-tp5-p100-dol")
+
+
+def _meio05(nome, final, gap=False):
+    """Metade a +0.5R (stop do resto na entrada); TP do resto = DOL ('dol') ou 5R ('5r'). gap: so a favor do gap das 9:30."""
+    def f(m1):
+        sin = IDEIAS[nome](m1)
+        if gap:
+            T, o, h, l, c = _base(m1)
+            c16 = _c16(m1, T)
+            ontem = pd.Series(T["dia"]).map(c16.shift(1)).to_numpy()
+            p930 = _primeiro(T["mins"], T["dia"], 570)
+            o930 = {d: o[i] for d, i in p930.items()}
+            sin = [s for s in sin if np.isfinite(ontem[s[0]]) and T["dia"][s[0]] in o930
+                   and s[1] * (o930[T["dia"][s[0]]] - ontem[s[0]]) > 0]
+        out = []
+        for (i, lado, e, st, al5, j, dol) in sin:
+            r = abs(e - st)
+            out.append((i, lado, e, st, dol if final == "dol" else al5, j, e + lado * 0.5 * r))
+        return out
+    return f
+
+
+for _n in _PERNAS776:
+    IDEIAS[_n + "-m05dol"] = _meio05(_n, "dol")
+    IDEIAS[_n + "-m055r"] = _meio05(_n, "5r")
+    IDEIAS[_n + "-m05dol-gap"] = _meio05(_n, "dol", gap=True)

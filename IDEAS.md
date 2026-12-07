@@ -3060,3 +3060,9 @@ e stops da #776, max 1 aberta; muda so a saida (registado antes de correr, sem g
 - **#778**: metade fecha a +0.5R e o stop do resto passa para a entrada; o resto tem TP no DOL (a liquidez por tomar da #776).
 - **#779**: metade a +0.5R e resto na entrada como #778, mas o resto tem TP 5R (deixa correr os dias de tendencia).
 - **#780** = #778 so nos dias a favor do gap (abertura das 9:30 do lado da trade face ao fecho de ontem; o filtro com mais win no #739).
+Resultados #778-#780 (2019-2026, MNQ com custos; base #776: win 41.8%, +0.205R, t 3.75, +22.8%/ano):
+- #778 metade +0.5R, resto BE, TP no DOL: REPROVADA 888, win 68.2% (>= +1R: 10.6%), +0.039R, t 1.43, +4.3%/ano, pior ano -12.6%; ES -0.024R.
+- #779 metade +0.5R, resto BE, TP 5R: REPROVADA 888, win 68.2% (>= +1R: 10.6%), +0.053R, t 1.87, +5.9%/ano, pior ano -10.4%; ES -0.022R.
+- #780 = #778 a favor do gap: REPROVADA 636, win 70.9% (>= +1R: 11.0%), +0.069R, t 2.10, +5.4%/ano, pior ano -8.0%; ES +0.005R.
+Leitura: o win rate de 60-70% aparece (metade a +0.5R), mas o lucro cai 75-80% e nenhuma passa. Igual ao #734-#736: a vantagem
+desta familia esta nas trades que correm; tirar metade cedo paga o win rate com o lucro.
