@@ -3041,3 +3041,13 @@ Registado antes de correr, sem grelha de parametros de estrategia:
 - **#777 tamanho do risco** (simulacao da conta, nao muda a estrategia): a melhor entre #774/#775/#776 pelo criterio oficial, com
   200, 300 e 400 USD por trade na Lucid 50K (perda maxima 2 000): % de avaliacoes passadas e semanas ate passar. AVISO: 3 niveis do
   mesmo parametro; e uma medida de compromisso (velocidade vs. rebentar), nao uma otimizacao.
+Resultados #775-#777 (2019-2026, MNQ com custos):
+- #775 #774 + 3 pernas da #745 (stop <= 100, TP 5R), max 1: PASSA 965 (2.4/sem), win 41.6%, +0.188R, t 3.61, +22.6%/ano, pior ano
+  -11.3%, pior mes -7.8%, 58.5% meses positivos (MEDIA); ES +0.024R. Prop 71 (passa 74%, ~31 semanas). Pernas: retoma +0.314R (151),
+  eventos +0.138R (41), rutura da manha +0.012R (109).
+- #776 = #775 com metade no DOL em todas as pernas: PASSA 887 (2.2/sem), win 41.8%, +0.205R, t 3.75, +22.8%/ano, pior ano -5.4%,
+  pior mes -7.7%, 56.4% meses positivos (MEDIA); ES +0.023R. Prop 70 (passa 73%, ~32 semanas). Retoma com DOL +0.471R (117).
+- #777 tamanho do risco na Lucid 50K (passa % / semanas medianas ate passar): #774 200 USD 91%/50, 300 USD 57%/13, 400 USD 47%/7;
+  #776 200 USD 73%/32, 300 USD 69%/14, 400 USD 60%/9.
+Leitura: juntar as pernas corta o tempo ate passar de ~50 para ~32 semanas; o resto so vem do risco. Com a #776 a 300 USD por trade
+(~6.7R de colchao) passa-se em ~14 semanas e a % de passar quase nao cai (73% -> 69%). ES fraco nas carteiras (+0.02R, t 0.5).

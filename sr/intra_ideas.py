@@ -2559,3 +2559,23 @@ def rg_dol3_meia(m1):
 
 
 IDEIAS.update({"rg-es-mm": rg_es_mm, "rg-es-dol3": rg_es_dol3, "rg-es-dol3-meia": rg_es_dol3_meia, "rg-dol3-meia": rg_dol3_meia})
+
+
+# ---------------------------------------------------------------- #775-#776 carteira prop rapida (pedido do Antonio, 2026-12-07)
+def _p100(nome):
+    def f(m1):
+        lim = PROP_MAX * _esc(m1)
+        return [s for s in IDEIAS[nome](m1) if abs(s[2] - s[3]) <= lim]
+    return f
+
+
+def _p100_dol(nome):
+    def f(m1):
+        base = _p100(nome)(m1)
+        return [(i, lado, e, st, e + lado * 5.0 * abs(e - st), j, dol) for (i, lado, e, st, dol, j) in _com_dol3(m1, base)]
+    return f
+
+
+for _n in ("rompe-manha-2l-tp5", "eventos-reacao-tp5", "rg2l-retoma-tp5"):
+    IDEIAS[_n + "-p100"] = _p100(_n)
+    IDEIAS[_n + "-p100-dol"] = _p100_dol(_n)
