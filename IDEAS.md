@@ -2986,3 +2986,13 @@ Leitura: so 1 de 10 passa e e a rutura Globex de sempre com stop <= 100 pts. Os 
 noites (IBS, recuo, fecho forte) ficam entre -0.12R e +0.12R: ~0 com win 50-59%. Proximo passo com fundamento: a perna Globex com
 stop <= 100 pts (controlo, t 3.53, 2.2/sem em 2019-26) como base prop, e atacar o que lhe tira nota: trades/semana em 2025-26 e a queda
 de 12R (ex.: paragem diaria/mensal).
+
+## #770 #761 com TP no DOL (Claude, chat com o Antonio, 2026-12-07 19:45)
+Pedido do Antonio: "nao quero 1:5 fixo e fechar onde fechar; quero DOLs, os take profits tem de ter um porque de estarem la".
+Ja testado: #722 = TP no DOL mas com o stop atras da vela de rutura (-0.034R; o stop curto e que matava). Aqui o stop continua o da
+#761 (extremo do dia, o nivel protegido) e so muda o alvo.
+- **#770 rg-es-dol**: sinais da #761 (rutura Globex 9:30-11:00, ES a confirmar, stop no extremo do dia <= 100 pts e <= 0.4 ATR);
+  TP = a liquidez obvia mais proxima no sentido da trade a pelo menos 1R: long -> maximo da sessao cash de ontem (PDH) ou da semana
+  passada (PWH); short -> PDL ou PWL. Se nenhuma estiver a >= 1R (ja foram todas tomadas), nao ha trade. Sai 15:55 se nao bater.
+  Hipotese (ICT): depois de tomar a liquidez da noite, o preco procura a liquidez seguinte (o "draw on liquidity"); o alvo fica onde
+  ha ordens paradas e nao a uma distancia arbitraria. Um so nivel de regra (>= 1R), sem grelha. Base: #761 (+0.252R, t 3.04, win 40%).
