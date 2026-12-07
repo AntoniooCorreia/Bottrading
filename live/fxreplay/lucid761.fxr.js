@@ -17,7 +17,7 @@ const semTabela = input.bool('Dias sem tabela do ES (depois de 2026-12-01): entr
 const mostrarNaoCabe = input.bool('Mostrar sinais que saltam (stop grande ou ES nao confirma)', true);
 const atrInicial = input.int('ATR inicial em pontos enquanto aquece (0 = esperar 14 dias)', 0, { min: 0, max: 5000 });
 const replayIni = input.int('Timeframe do replay em minutos (1 = velas de 1m a formar)', 1, { min: 1, max: 5 });
-const mostrarEstado = input.bool('Mostrar linhas da noite', true);
+const mostrarEstado = input.bool('Mostrar linhas da noite e o motivo dos dias sem trade', true);
 const tick = 0.25;
 const ALVO_R = 5.0, TETO_ATR = 0.4;
 const historico = ta.sma(close, 4200);   // obriga o FX Replay a carregar ~14 sessoes para o ATR
@@ -197,11 +197,13 @@ if (novoPasso && !nada(tMs) && tMs !== s_prevT && passo > 0 && passo <= 1440) {
   else if (mi >= 570 && mi < 960) { s_dH = Math.max(s_dH, H); s_dL = Math.min(s_dL, L); }
   const fim5 = sinaisOK && miF % 5 === 0;
   // rutura Globex 9:30-11:00 (o 1.o fecho de 5m fora do range decide o dia)
-  if (mi >= 570 && mi < 660 && fim5 && !nada(s_gH) && !nada(s_atr) && !s_feitoG && (C > s_gH || C < s_gL)) {
+  if (mi >= 570 && mi < 660 && fim5 && !nada(s_gH) && !s_feitoG && (C > s_gH || C < s_gL)) {
     s_feitoG = true;
     const lado = C > s_gH ? 1 : -1;
     const st = lado === 1 ? s_dL - tick : s_dH + tick, risco = Math.abs(C - st);
-    if (risco <= TETO_ATR * s_atr) {
+    // ATR ainda a aquecer (o FX Replay carrega pouco historico): so conta o limite de pontos (desde 2021 o 0.4 ATR quase nunca corta
+    // um stop <= 100 pts; com ATR real o filtro e igual ao backtest)
+    if (nada(s_atr) || risco <= TETO_ATR * s_atr) {
       const es = esConfirma(hoje, lado, mi + passo - 1);
       const tE = tMs + passo * 60000, alvo = C + lado * ALVO_R * risco;
       const q = Math.floor(riscoUSD / (risco * usdPonto));
@@ -215,7 +217,16 @@ if (novoPasso && !nada(tMs) && tMs !== s_prevT && passo > 0 && passo <= 1440) {
         desenhaEntrada(tMs, tE, C, st, alvo, lado, q, '');
         s_lE = C; s_lSL = st; s_lTP = alvo;
       } else if (mostrarNaoCabe) desenhaEntrada(tMs, tE, C, st, alvo, lado, q, nota);
-    }
+    } else if (mostrarNaoCabe) desenhaEntrada(tMs, tMs + passo * 60000, C, st, C + lado * ALVO_R * risco, lado, 0,
+      'SALTA: stop ' + f1(risco) + ' > 0.4 ATR (' + f1(TETO_ATR * s_atr) + ' pts)');
+  }
+  // estado do dia (pedido do Antonio 2026-12-07: "nao tem quase trades"): as 11:00 diz porque nao houve trade
+  if (mostrarEstado && sinaisOK && miF === 660 && !s_feitoG && !nada(s_gH)) {
+    rectangle.create(tMs - 90 * 60000, s_dH, tMs + passo * 60000, s_dL, {
+      color: '#9e9e9e', fillColor: 'rgba(158, 158, 158, 0.08)',
+      text: '#761 ' + hoje + ': sem trade (nenhum fecho de 5m fora do range da noite ' + s_gL + ' - ' + s_gH + ' entre 9:30 e 11:00)' +
+        (nada(s_atr) ? ' | ATR a aquecer ' + s_trs.length + '/14' : ''),
+    });
   }
   s_prevMi = mi;
   s_prevT = tMs;
