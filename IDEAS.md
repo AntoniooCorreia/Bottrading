@@ -3066,3 +3066,6 @@ Resultados #778-#780 (2019-2026, MNQ com custos; base #776: win 41.8%, +0.205R, 
 - #780 = #778 a favor do gap: REPROVADA 636, win 70.9% (>= +1R: 11.0%), +0.069R, t 2.10, +5.4%/ano, pior ano -8.0%; ES +0.005R.
 Leitura: o win rate de 60-70% aparece (metade a +0.5R), mas o lucro cai 75-80% e nenhuma passa. Igual ao #734-#736: a vantagem
 desta familia esta nas trades que correm; tirar metade cedo paga o win rate com o lucro.
+Passar a Lucid 50K em <= 4 semanas (pedido do Antonio, 2026-12-07 21:24; simulacao, nao e teste de estrategia): % de avaliacoes que
+passam ate 4 semanas / % que rebentam: #776 200 USD 0%/26%, 300 USD 7%/29%, 500 USD 14%/50%, 750 USD 17%/63%, 1000 USD 16%/68%;
+#779 (win 68%) 300 USD 0%, 500 USD 2%, 1000 USD 10%. 15R em 4 semanas = ~3.75R por semana; a #776 faz ~0.45R por semana.
