@@ -2863,3 +2863,10 @@ curtos na rutura da noite (#717-#729), as reversoes (vwap #402, varrimentos ICT 
 - **#753 recuo-globex-1**: #750 so com o 1.o recuo do dia (o recuo classico de maior qualidade). AVISO: mesmo mecanismo do #750 com
   outro maximo por dia.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, %/mes, pior/melhor mes, meses positivos, stop mediano e se cabe em 200 USD.
+Resultados (2019-2026, futuros MNQ com custos; todas REPROVADAS):
+- #750 recuo-globex: 2202 trades (5.3/sem), win 48.4%, -0.107R, t -5.09, stop 17 pts, pior ano -46%; ES -0.145R.
+- #751 recuo-arranque: 890 (2.2/sem), win 46.2%, -0.143R, t -4.28, stop 18 pts; ES -0.181R.
+- #752 recuo-tarde: 1268 (3.1/sem), win 50.9%, -0.063R, t -2.28, stop 15 pts; so 2021-22 positivos; ES -0.220R.
+- #753 recuo-globex-1: 1144 (2.8/sem), win 47.0%, -0.135R, t -4.60, stop 17.5 pts; ES -0.145R.
+Leitura: com stops de 15-18 pts o custo (~1.1 pts ida e volta) come ~0.07R por trade e o win rate a 1R fica abaixo de 50%: mesmo
+nos dias de tendencia, o recuo curto no NQ e ruido. Total de testes de scalp/stop curto no NQ: 18 (#717-#729, #750-#753), 0 passaram.
