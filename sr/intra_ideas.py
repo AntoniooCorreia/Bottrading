@@ -2474,3 +2474,20 @@ def opex_semana(m1):
 IDEIAS.update({"smt-globex": smt_globex, "rg-es-confirma": rg_es_confirma, "tom-dia": tom_dia, "tom-noite": tom_noite,
                "ibs-noite": ibs_noite, "dia-pos-queda": dia_pos_queda, "noite-recuo": noite_recuo,
                "fecho-forte-noite": fecho_forte_noite, "opex-semana": opex_semana})
+
+
+# ---------------------------------------------------------------- #770 #761 com TP no DOL (pedido do Antonio, 2026-12-07)
+def rg_es_dol(m1):
+    """Sinais da #761; TP = DOL mais proximo no sentido a >= 1R (long: PDH/PWH; short: PDL/PWL); sem DOL a >= 1R nao ha trade."""
+    T = tempo(m1)
+    pdh, pdl, pwh, pwl = _niveis_dol(m1, T)
+    out = []
+    for (i, lado, e, st, al, j) in rg_es_confirma(m1):
+        r = abs(e - st)
+        cand = [x for x in ((pdh[i], pwh[i]) if lado == 1 else (pdl[i], pwl[i])) if np.isfinite(x) and lado * (x - e) >= r]
+        if cand:
+            out.append((i, lado, e, st, min(cand) if lado == 1 else max(cand), j))
+    return out
+
+
+IDEIAS["rg-es-dol"] = rg_es_dol

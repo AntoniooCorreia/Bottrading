@@ -2996,3 +2996,8 @@ Ja testado: #722 = TP no DOL mas com o stop atras da vela de rutura (-0.034R; o 
   passada (PWH); short -> PDL ou PWL. Se nenhuma estiver a >= 1R (ja foram todas tomadas), nao ha trade. Sai 15:55 se nao bater.
   Hipotese (ICT): depois de tomar a liquidez da noite, o preco procura a liquidez seguinte (o "draw on liquidity"); o alvo fica onde
   ha ordens paradas e nao a uma distancia arbitraria. Um so nivel de regra (>= 1R), sem grelha. Base: #761 (+0.252R, t 3.04, win 40%).
+Resultado #770 (2019-2026, MNQ com custos): REPROVADA 116 trades (0.3/sem), win 32.8%, -0.080R, t -0.56, pior ano -7.7%, 30% meses
+positivos (IRREGULAR); ES -0.130R. 27 no alvo, 71 no stop, 18 as 15:55. Prop 30/100 (sem vantagem). Dos 450 sinais da #761, em 246 o
+PDH/PWH (PDL/PWL) ja tinha sido tomado antes da entrada (a rutura da noite costuma passar a liquidez de ontem) e em 87 estava a < 1R.
+Leitura: nos dias que sobram o alvo fica perto e a rutura nao chega la mais vezes que o stop; o lucro da #761 vem dos dias de
+tendencia que andam muito para la do DOL de ontem. A #761 nos scripts fica com TP 5R.
