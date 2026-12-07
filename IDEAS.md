@@ -3088,3 +3088,11 @@ Familias novas com stop ESTRUTURAL e alvo perto mas com motivo (o que costuma da
 - **#784 es-lidera**: 9:30-11:00, o ES fecha (1m) fora do SEU range da noite e o NQ ainda nao -> entra no NQ nesse sentido na abertura
   seguinte; stop no extremo do dia do NQ; TP no DOL por tomar a >= 1R. Fundamento: lead-lag entre indices (o fluxo de indice amplo
   chega primeiro ao ES); entra antes da rutura do NQ, com melhor preco que a #774.
+Resultados #781-#784 (2019-2026, MNQ com custos; todas REPROVADAS):
+- #781 capitulacao-reg: 243 (0.6/sem), win 52.3%, -0.169R, t -3.07, pior ano -27%; ES -0.103R. A metade da queda e batida 53% das
+  vezes, mas as perdas sao maiores que os ganhos (o TP fica a ~0.7R).
+- #782 rg-reteste-dol: 739 (1.8/sem), win 35.7% (>= 1R 26.7%), +0.096R, t 1.39, pior ano -14.8%; ES +0.007R. O reteste da melhor preco
+  mas os dias que voltam ao nivel sao os mais fracos (selecao adversa): pior que entrar na rutura (#772 +0.184R).
+- #783 falsa-rutura-meio: 705 (1.7/sem), win 40.6%, -0.037R, t -0.75, pior ano -18.1%; ES -0.114R. Reversoes no NQ continuam a perder.
+- #784 es-lidera: 611 (1.5/sem), win 31.6%, +0.075R, t 0.90, pior ano -22%; ES +0.053R. Antecipar a rutura do NQ pelo ES nao paga.
+Leitura: 4 familias novas, nenhuma passa. Win rate alto (> 50%) so aparece com TP perto (#781) e ai a vantagem fica negativa.

@@ -2609,3 +2609,161 @@ for _n in _PERNAS776:
     IDEIAS[_n + "-m05dol"] = _meio05(_n, "dol")
     IDEIAS[_n + "-m055r"] = _meio05(_n, "5r")
     IDEIAS[_n + "-m05dol-gap"] = _meio05(_n, "dol", gap=True)
+
+
+# ---------------------------------------------------------------- #781-#784 win rate alto com lucro (pedido do Antonio, 2026-12-07)
+def _dol3_alvo(up, dn, i, lado, e, r, min_r=1.0):
+    niv = up[:, i] if lado == 1 else dn[:, i]
+    cand = [x for x in niv if np.isfinite(x) and lado * (x - e) >= min_r * r]
+    return (min(cand) if lado == 1 else max(cand)) if cand else np.nan
+
+
+def capitulacao_reg(m1):
+    """#781: regime de alta; queda >= 0.5 ATR desde o maximo da sessao em <= 60 min; vela de 5m fecha acima do maximo da vela de 5m
+    anterior -> long; stop no minimo da queda -1 tick (<= 100 pts); TP = metade da queda. 1 por dia, 9:45-15:00."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    up = _reg_ontem_set(m1, T)
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito = [], set()
+    sh = shk = lo = lok = None
+    d0 = None
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 900))[0]:
+        d = dia[k]
+        if d != d0:
+            d0, sh, shk, lo, lok = d, h[k], k, l[k], k
+        if h[k] > sh:
+            sh, shk, lo, lok = h[k], k, l[k], k
+        elif l[k] < lo:
+            lo, lok = l[k], k
+        if d in feito or d not in up or mins[k] < 585 or (mins[k] + 1) % 5 or k < 9 or k + 1 >= n or not np.isfinite(a[k]):
+            continue
+        queda = sh - lo
+        if queda < 0.5 * a[k] or lok - shk > 60 or lok < shk:
+            continue
+        if c[k] > h[k - 9:k - 4].max() and c[k] < sh:
+            feito.add(d)
+            e = o[k + 1]; st = lo - 0.25; tp = lo + 0.5 * queda
+            if 0 < e - st <= lim and tp > e:
+                out.append((k + 1, 1, e, st, tp, f[k + 1]))
+    return out
+
+
+def rg_reteste_dol(m1):
+    """#782: 1.o fecho de 5m fora do range Globex (9:30-11:00) -> limite no nivel rompido ate as 12:00; stop no extremo do dia
+    no momento do toque (<= 100 pts); TP no DOL por tomar a >= 1R (#772); sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    up, dn = _dol3(m1, T)
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, est = [], set(), {}
+    hi, lo = {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 720))[0]:
+        d = dia[k]
+        hi[d] = max(hi.get(d, -1e18), h[k]); lo[d] = min(lo.get(d, 1e18), l[k])
+        if d in feito:
+            continue
+        if d in est:   # a espera do reteste (a partir da vela seguinte ao sinal)
+            lado, niv, k0 = est[d]
+            if k <= k0:
+                continue
+            toca = (lado == 1 and l[k] <= niv) or (lado == -1 and h[k] >= niv)
+            if toca:
+                feito.add(d)
+                e = o[k] if lado * (o[k] - niv) < 0 else niv
+                st = (lo[d] - 0.25) if lado == 1 else (hi[d] + 0.25)
+                r = lado * (e - st)
+                if 0 < r <= lim:   # se a vela do toque tambem bate o stop, o motor fecha-a ai (sem olhar para o futuro)
+                    tp = _dol3_alvo(up, dn, k, lado, e, r)
+                    if np.isfinite(tp):
+                        out.append((k, lado, e, st, tp, f[k]))
+            continue
+        if mins[k] >= 660 or (mins[k] + 1) % 5 or not np.isfinite(gh[k]) or k + 1 >= n:
+            continue
+        if c[k] > gh[k]:
+            est[d] = (1, gh[k], k)
+        elif c[k] < gl[k]:
+            est[d] = (-1, gl[k], k)
+    return out
+
+
+def falsa_rutura_meio(m1):
+    """#783: 1.o fecho de 5m fora do range Globex (9:30-11:00) e, nos 30 min seguintes, fecho de 5m de volta para dentro -> contra;
+    stop no extremo da rutura +-1 tick (<= 100 pts); TP = meio do range da noite (salta se < 0.5R); sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, est = [], set(), {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 690))[0]:
+        d = dia[k]
+        if d in feito or (mins[k] + 1) % 5 or not np.isfinite(gh[k]) or k + 1 >= n:
+            if d in est:
+                lado, k0, ext = est[d]
+                est[d] = (lado, k0, max(ext, h[k]) if lado == 1 else min(ext, l[k]))
+            continue
+        if d in est:
+            lado, k0, ext = est[d]
+            ext = max(ext, h[k]) if lado == 1 else min(ext, l[k])
+            est[d] = (lado, k0, ext)
+            if k - k0 > 30:
+                feito.add(d); continue
+            if (lado == 1 and c[k] < gh[k]) or (lado == -1 and c[k] > gl[k]):
+                feito.add(d)
+                e = o[k + 1]; st = ext + 0.25 if lado == 1 else ext - 0.25; tp = (gh[k] + gl[k]) / 2
+                r = abs(st - e)
+                if 0 < r <= lim and -lado * (tp - e) >= 0.5 * r:
+                    out.append((k + 1, -lado, e, st, tp, f[k + 1]))
+            continue
+        if mins[k] >= 660:
+            continue
+        if c[k] > gh[k]:
+            est[d] = (1, k, h[k - 4:k + 1].max())
+        elif c[k] < gl[k]:
+            est[d] = (-1, k, l[k - 4:k + 1].min())
+    return out
+
+
+def es_lidera(m1):
+    """#784: 9:30-11:00, o outro mercado fecha (1m) fora do seu range da noite e este ainda nao fechou (5m) fora do seu -> entra
+    nesse sentido; stop no extremo do dia (<= 100 pts); TP no DOL por tomar a >= 1R; 1 por dia; sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    X = _outro(m1)
+    xc = X["close"].to_numpy()
+    xgh, xgl = _globex(X, T)
+    up, dn = _dol3(m1, T)
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, hi, lo = [], set(), {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        hi[d] = max(hi.get(d, -1e18), h[k]); lo[d] = min(lo.get(d, 1e18), l[k])
+        if d in feito or k + 1 >= n or not (np.isfinite(gh[k]) and np.isfinite(xgh[k]) and np.isfinite(xc[k])):
+            continue
+        if (mins[k] + 1) % 5 == 0 and (c[k] > gh[k] or c[k] < gl[k]):
+            feito.add(d); continue   # este mercado ja rompeu: nao ha antecipacao
+        lado = 1 if xc[k] > xgh[k] else -1 if xc[k] < xgl[k] else 0
+        if not lado:
+            continue
+        feito.add(d)
+        e = o[k + 1]; st = (lo[d] - 0.25) if lado == 1 else (hi[d] + 0.25); r = lado * (e - st)
+        if 0 < r <= lim:
+            tp = _dol3_alvo(up, dn, k + 1, lado, e, r)
+            if np.isfinite(tp):
+                out.append((k + 1, lado, e, st, tp, f[k + 1]))
+    return out
+
+
+IDEIAS.update({"capitulacao-reg": capitulacao_reg, "rg-reteste-dol": rg_reteste_dol, "falsa-rutura-meio": falsa_rutura_meio,
+               "es-lidera": es_lidera})
