@@ -31,7 +31,8 @@ for d, g in df.groupby("d", sort=True):
 ultimo = ny[-1].strftime("%y%m%d")
 p = "live/fxreplay/lucid761.fxr.js"
 js = open(p).read()
-js = re.sub(r"const ES = '[^']*';", "const ES = '" + ";".join(L) + "';", js)
+bloco = "const ES = [\n" + ",\n".join("  '" + ";".join(L[i:i + 60]) + "'" for i in range(0, len(L), 60)) + "\n].join(';');"
+js = re.sub(r"const ES = \[.*?\]\.join\(';'\);", lambda _: bloco, js, flags=re.S)   # linhas curtas: o editor do FX Replay corta linhas longas
 js = re.sub(r"const ES_ULTIMO = '\d+';", f"const ES_ULTIMO = '{ultimo}';", js)
 open(p, "w").write(js)
 print(len(L), "dias com o ES fora do range; ultimo dia", ultimo)
