@@ -3051,3 +3051,12 @@ Resultados #775-#777 (2019-2026, MNQ com custos):
   #776 200 USD 73%/32, 300 USD 69%/14, 400 USD 60%/9.
 Leitura: juntar as pernas corta o tempo ate passar de ~50 para ~32 semanas; o resto so vem do risco. Com a #776 a 300 USD por trade
 (~6.7R de colchao) passa-se em ~14 semanas e a % de passar quase nao cai (73% -> 69%). ES fraco nas carteiras (+0.02R, t 0.5).
+
+## #776 com win rate >= 60% (Claude, chat com o Antonio, 2026-12-07 21:25)
+Pedido do Antonio: "41% de winrate e horrivel, quero pelo menos 60, continua com estes". Facto antes de correr: com stop de 1R,
+win >= 60% so aparece com uma saida perto da entrada; na #731 a metade a +0.5R deu 64.7% de win mas +0.011R (#736). Aqui a base
+tem stops <= 100 pts e TP de metade no DOL (mais vantagem por trade: +0.205R), por isso pode sobrar lucro. Mesmas 4 pernas, entradas
+e stops da #776, max 1 aberta; muda so a saida (registado antes de correr, sem grelha; reportar win R>0 E win >= +1R, a regra do Antonio):
+- **#778**: metade fecha a +0.5R e o stop do resto passa para a entrada; o resto tem TP no DOL (a liquidez por tomar da #776).
+- **#779**: metade a +0.5R e resto na entrada como #778, mas o resto tem TP 5R (deixa correr os dias de tendencia).
+- **#780** = #778 so nos dias a favor do gap (abertura das 9:30 do lado da trade face ao fecho de ontem; o filtro com mais win no #739).
