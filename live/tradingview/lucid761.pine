@@ -6,6 +6,7 @@
 // - Confirmacao do ES: so entra se o ES ja fechou uma vela de 1m para la do SEU range da noite, do mesmo lado, desde as 9:30.
 // - Entra na abertura da vela seguinte; TP 5R; sai as 15:55 NY (5 min antes do fecho nos dias curtos do CME).
 // So em graficos de 1m e 5m (as regras usam fechos de 5m e os fechos de 1m do ES). Grafico limpo: so a posicao e uma etiqueta por trade.
+// No fecho da vela do sinal desenha logo a posicao com "ENTRA AGORA" e da um alerta (Criar alerta > esta estrategia > alert() calls).
 // Nota: aqui o limite de 100 pts decide-se no fecho da vela do sinal (e quando tens de decidir); o backtest e o FX Replay usam a
 // abertura seguinte. Em 2024-2026 isto so muda 1 trade em 106 (stop a 100.3 pts no fecho e 99.5 na abertura).
 strategy("#761 Lucid: rutura Globex com o ES a confirmar", overlay = true, initial_capital = 50000,
@@ -196,6 +197,21 @@ else if ld != 0
     abSL := box.new(eT, math.max(eP, sl), time_close, math.min(eP, sl), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corSL)
     abTP := box.new(eT, math.max(eP, tp), time_close, math.min(eP, tp), xloc = xloc.bar_time, border_color = color.new(color.white, 100), bgcolor = corTP)
     abL := etiqueta(eT, ld, eP, sl, tp, q, na)
+
+// sinal (pedido do Antonio 2026-12-07: "da a position tool quando for para entrar?"): no fecho da vela de 5m que dispara desenha ja a
+// posicao (SL vermelho, TP verde, a partir do fecho = ~ preco de entrada) com "ENTRA AGORA" e manda um alerta. Na vela seguinte e
+// trocada pela posicao real (entrada na abertura). O TradingView nao deixa um script criar a ferramenta Long/Short Position: sao caixas.
+if sinal != 0
+    tpS = close + sinal * alvoR * math.abs(close - sStop)
+    tFim = time_close + 30 * 60000
+    abSL := box.new(time, math.max(close, sStop), tFim, math.min(close, sStop), xloc = xloc.bar_time, border_color = color.new(#f23645, 0), bgcolor = corSL)
+    abTP := box.new(time, math.max(close, tpS), tFim, math.min(close, tpS), xloc = xloc.bar_time, border_color = color.new(#089981, 0), bgcolor = corTP)
+    txtS = "ENTRA AGORA " + (sinal == 1 ? "LONG" : "SHORT") + " ~" + str.tostring(close, "#.##") + "\n" + (pendQ >= 1 ? str.tostring(pendQ) + " MNQ" : "nao cabe") +
+         " | SL " + str.tostring(sStop, "#.##") + " (" + str.tostring(math.abs(close - sStop), "#") + " pts) | TP " + str.tostring(tpS, "#.##") + " (5R)"
+    abL := label.new(time, sinal == 1 ? math.max(close, tpS) : math.min(close, tpS), txtS, xloc = xloc.bar_time,
+         style = sinal == 1 ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(#2962ff, 0),
+         textcolor = color.white, size = size.normal, textalign = text.align_left)
+    alert("#761 " + str.replace_all(txtS, "\n", " | "), alert.freq_once_per_bar_close)
 
 diaNY = mi >= 570 and mi < 960
 plot(verNoite and diaNY ? gH : na, "Maximo da noite", color = color.blue, style = plot.style_linebr)
