@@ -3147,3 +3147,12 @@ outra com TP 5R); quando o backtest diz que a metade fechou, o stop da outra pas
 ficar abaixo do tamanho minimo, abre uma so posicao (TP 5R) e o stop vai para a entrada no DOL. Motor: simular passa a devolver o nivel
 da metade e se ja fechou (tambem nas trades abertas). tests/test_nas_live.py: bot igual ao mix_lab com o custo do CFD e o desempate
 de pernas pela ordem das FONTES (com esse desempate a #790 da 1048 trades, +0.190R, t 3.57; o mix_lab dava +0.193R, t 3.65).
+
+## ERRO CORRIGIDO 2026-12-07 23:10: a "semana passada" nunca entrava nos DOL
+sr/intra_ideas._niveis_dol lia o dia (asi8 em ms) como ns -> todas as datas caiam em 1970 e o maximo/minimo da semana passada (PWH/PWL)
+era sempre NaN. Apanhado ao comparar o script do FX Replay da #790 com o backtest. Afetados: #722, #770, #772-#780, #782, #784, #789, #790
+(os que usam DOL). Refeitos agora: #770 279 trades +0.216R t 2.04 (antes 116, -0.080R); #774 712 +0.177R t 2.90 REPROVADA (antes PASSA
+t 3.11); #776 921 +0.186R t 3.53 PASSA (antes 3.75); **#790 PASSA 1078 (2.6/sem), win 40.2%, +0.169R, t 3.29, +22.8%/ano, todos os anos
+positivos (pior 2026 +4.6%), pior mes -12.2%, 62% meses positivos; ES +0.040R; prop 73/100 (passa 72% em ~23 semanas a 200 USD; 52% em
+~11 a 300 USD)**. Os outros afetados ficam por refazer (nao estao na demo). O bot #D7 passa a usar os DOL corrigidos (mesmo codigo).
+FX Replay: live/fxreplay/lucid790.fxr.js = 235/235 trades iguais ao backtest da #790 (2024-07 -> 2026-12, desempate das pernas como o bot).

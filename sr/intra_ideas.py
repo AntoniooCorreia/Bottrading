@@ -1666,7 +1666,9 @@ def _niveis_dol(m1, T):
     D = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
     pdh = pd.Series(dia).map(D["h"].shift(1)).to_numpy()
     pdl = pd.Series(dia).map(D["l"].shift(1)).to_numpy()
-    sem = pd.to_datetime(pd.Series(D.index)).dt.to_period("W-SUN").to_numpy()
+    x = D.index[-1]   # o asi8 vem em s/ms/us/ns conforme o indice (BUG ate 2026-12-07: lido como ns -> semana passada nunca existia)
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    sem = pd.to_datetime(pd.Series(D.index), unit=unid).dt.to_period("W-SUN").to_numpy()
     W = pd.DataFrame({"h": D["h"].to_numpy(), "l": D["l"].to_numpy(), "w": sem}).groupby("w").agg(h=("h", "max"), l=("l", "min"))
     wk = pd.Series(W.index)
     prevW = dict(zip(wk.iloc[1:].to_numpy(), zip(W["h"].to_numpy()[:-1], W["l"].to_numpy()[:-1])))
