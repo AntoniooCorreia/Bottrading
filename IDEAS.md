@@ -3133,3 +3133,8 @@ Pedido do Antonio: "sim" aos dois proximos passos. Registado antes de correr.
   #787 (que perdeu t -4.4 a apostar no fecho) -> o resultado deste teste esta inflacionado; so o replay/demo prova.
 - **#790 carteira #776 + range-segunda**: as 4 pernas da #776 + #788 (rutura do range de segunda, ter-qui), max 1 aberta. Fundamento:
   o #788 e positivo no NQ e no ES (+0.17R / +0.07R) e entra em dias/horas diferentes -> mais trades sem repetir sinais.
+Resultados #789-#790 (2019-2026, MNQ com custos):
+- #789 nq-lidera: REPROVADA 397 (1.0/sem), win 41.6%, +0.146R, t 1.91, pior ano -4.5%; ES -0.167R (t -2.4: nao confirma). Prop 49.
+- #790 #776 + range-segunda: **PASSA** 1048 (2.5/sem), win 40.6%, +0.193R, t 3.65, +25.3%/ano, TODOS os anos positivos (pior +7.4%
+  em 2020), pior mes -10.9%, 62% meses positivos (MEDIA); ES +0.019R. Prop **75/100 (compativel)**, 1.a do ranking prop firm: passa 76%
+  das avaliacoes em ~22 semanas a 200 USD (300 USD: 56% em ~12; 400 USD: 47% em ~8). Falta: pior queda 16.1R > 10R da conta.

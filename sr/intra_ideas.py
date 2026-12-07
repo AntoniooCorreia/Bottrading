@@ -2932,3 +2932,47 @@ def range_segunda(m1):
 
 
 IDEIAS.update({"squeeze-15m": squeeze_15m, "climax-volume": climax_volume, "nq-es-valor": nq_es_valor, "range-segunda": range_segunda})
+
+
+# ---------------------------------------------------------------- #789 nq-lidera (pedido do Antonio, 2026-12-07)
+def nq_lidera(m1):
+    """#789: desvio do #787 com |z| >= 2 e o proprio mercado a andar desde as 9:30 no mesmo sentido -> segue; stop no extremo do dia
+    (<= 100 pts); TP no DOL por tomar a >= 1R; 1 por dia; 10:00-14:00; sai 15:55."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    X = _outro(m1)
+    xo, xc = X["open"].to_numpy(), X["close"].to_numpy()
+    a = _atr_d(m1, T); xa = _atr_d(X, T)
+    p930 = _primeiro(mins, dia, 570)
+    oN = pd.Series(dia).map({d: o[i] for d, i in p930.items()}).to_numpy()
+    oE = pd.Series(dia).map({d: xo[i] for d, i in p930.items()}).to_numpy()
+    with np.errstate(all="ignore"):
+        beta = (a / c) / (xa / xc)
+        rN = np.log(c / oN)
+        s = rN - beta * np.log(xc / oE)
+    k16 = np.nonzero(mins == 959)[0]
+    sdd = pd.Series(dia).map(pd.Series(s[k16], index=dia[k16]).rolling(60).std().shift(1)).to_numpy()
+    up, dn = _dol3(m1, T)
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, hi, lo = [], set(), {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 840))[0]:
+        d = dia[k]
+        hi[d] = max(hi.get(d, -1e18), h[k]); lo[d] = min(lo.get(d, 1e18), l[k])
+        if mins[k] < 599 or (mins[k] + 1) % 5 or d in feito or k + 1 >= n or not (np.isfinite(s[k]) and np.isfinite(sdd[k]) and sdd[k] > 0):
+            continue
+        z = s[k] / (sdd[k] * np.sqrt((mins[k] + 1 - 570) / 390))
+        if abs(z) < 2 or np.sign(rN[k]) != np.sign(z):
+            continue
+        feito.add(d)
+        lado = 1 if z > 0 else -1
+        e = o[k + 1]; st = lo[d] - 0.25 if lado == 1 else hi[d] + 0.25; r = lado * (e - st)
+        if 0 < r <= lim:
+            tp = _dol3_alvo(up, dn, k + 1, lado, e, r)
+            if np.isfinite(tp):
+                out.append((k + 1, lado, e, st, tp, f[k + 1]))
+    return out
+
+
+IDEIAS["nq-lidera"] = nq_lidera
