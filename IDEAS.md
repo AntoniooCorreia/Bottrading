@@ -3096,3 +3096,21 @@ Resultados #781-#784 (2019-2026, MNQ com custos; todas REPROVADAS):
 - #783 falsa-rutura-meio: 705 (1.7/sem), win 40.6%, -0.037R, t -0.75, pior ano -18.1%; ES -0.114R. Reversoes no NQ continuam a perder.
 - #784 es-lidera: 611 (1.5/sem), win 31.6%, +0.075R, t 0.90, pior ano -22%; ES +0.053R. Antecipar a rutura do NQ pelo ES nao paga.
 Leitura: 4 familias novas, nenhuma passa. Win rate alto (> 50%) so aparece com TP perto (#781) e ai a vantagem fica negativa.
+
+## Familias diferentes (Claude, chat com o Antonio, 2026-12-07 21:45)
+Pedido do Antonio: "tens que testar coisas diferentes, estrategias diferentes". Nada de ruturas do range da noite nem reversoes de
+nivel com stop curto. Quatro familias que nunca correram no NQ (volume, volatilidade, valor relativo NQ/ES, estrutura semanal).
+Regras comuns: intraday (sai 15:55), SL e TP na entrada, stop <= 100 pts, alvo com motivo. Registado antes de correr, sem grelha.
+- **#785 squeeze-15m** (compressao -> expansao): velas de 15m; a largura das Bollinger (20, 2) da vela anterior e a menor das ultimas
+  100 e a vela fecha fora da banda (9:30-14:00 NY) -> entra nesse sentido; stop do outro lado da caixa (max/min das 20 velas de 15m);
+  TP = altura da caixa projetada a partir da entrada (measured move). Fundamento: agrupamento de volatilidade (Crabel, Bollinger).
+- **#786 climax-volume** (absorcao, Wyckoff): vela de 5m com volume >= 3x a media dessa hora nos 20 dias anteriores e range >= 2x a
+  media das 20 velas anteriores, que faz novo minimo (maximo) do dia desde as 9:30 e fecha no terco de cima (baixo) -> contra; stop
+  atras da vela; TP = VWAP do dia (valor justo); salta se o VWAP estiver a < 1R. 9:45-15:00, 1 por dia.
+- **#787 nq-es-valor**: retorno do NQ desde as 9:30 vs o do ES escalado pela volatilidade (ATR/preco); z = desvio / (desvio-padrao
+  do fecho dos 60 dias anteriores x raiz da fracao do dia). Fecho de 5m entre 10:00 e 14:00 com |z| >= 2 -> NQ no sentido de fechar
+  o desvio; TP = preco do NQ que poe o desvio a zero com o ES de agora; stop = mesma distancia (1:1), max 100 pts. Fundamento:
+  os dois indices partilham ~90% do fluxo; desvios grandes intraday tendem a fechar (arbitragem estatistica).
+- **#788 range-segunda**: o range cash de segunda (9:30-16:00) funciona como "initial balance" da semana; de terca a quinta, o 1.o
+  fecho de 5m fora dele (9:30-15:00) -> entra nesse sentido; stop no extremo do dia (<= 100 pts); TP = nivel + altura do range de
+  segunda (measured move). 1 por semana. Fundamento: market profile (balanco semanal -> rutura e expansao).
