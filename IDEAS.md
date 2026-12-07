@@ -3069,3 +3069,22 @@ desta familia esta nas trades que correm; tirar metade cedo paga o win rate com 
 Passar a Lucid 50K em <= 4 semanas (pedido do Antonio, 2026-12-07 21:24; simulacao, nao e teste de estrategia): % de avaliacoes que
 passam ate 4 semanas / % que rebentam: #776 200 USD 0%/26%, 300 USD 7%/29%, 500 USD 14%/50%, 750 USD 17%/63%, 1000 USD 16%/68%;
 #779 (win 68%) 300 USD 0%, 500 USD 2%, 1000 USD 10%. 15R em 4 semanas = ~3.75R por semana; a #776 faz ~0.45R por semana.
+
+## Estrategias novas: win rate alto com lucro dentro das regras (Claude, chat com o Antonio, 2026-12-07 21:35)
+Pedido do Antonio: "testa outras estrategias, algo potente que passe as regras da prop firm, win rate alto com lucros tops".
+Regras comuns: intraday (sai 15:55), SL e TP na entrada, stop <= 100 pts, 1 trade por dia por ideia. O alvo tem sempre um motivo.
+Ja falhou e nao se repete: reversoes com stop curto (#402/#406/#719/#754-#757), recuos a EMA (#750-#753), calendario (#762-#768).
+Familias novas com stop ESTRUTURAL e alvo perto mas com motivo (o que costuma dar win rate alto sem matar o R):
+- **#781 capitulacao-reg**: regime de alta (NQ acima da media de 200 dias ontem); 9:45-15:00 NY, o preco caiu >= 0.5 ATR desde o
+  maximo da sessao em <= 60 min e a vela de 5m fecha acima do maximo da vela de 5m anterior (1.o sinal de reversao) -> long na
+  abertura seguinte; stop no minimo da queda -1 tick; TP = metade da queda (o "meio da perna", onde os vendedores atrasados saem).
+  Fundamento: quedas rapidas em tendencia de alta sao liquidacao/ordens a mercado; recuperam parte (reversao de curto prazo, Nagel 2012).
+- **#782 rg-reteste-dol**: a rutura da noite da #774 (1.o fecho de 5m fora do range Globex 9:30-11:00), mas entra com limite no
+  NIVEL rompido quando o preco volta la ate as 12:00; stop no extremo do dia (estrutural, nao 0.1 ATR como no #723); TP no DOL por tomar
+  a >= 1R (#772). Fundamento: o reteste do nivel rompido (old high = new support) da melhor preco com o mesmo stop -> mais R e mais win.
+- **#783 falsa-rutura-meio**: 1.o fecho de 5m fora do range Globex (9:30-11:00) e, nos 30 min seguintes, um fecho de 5m de volta
+  para dentro -> entra contra; stop no extremo da rutura falhada +-1 tick; TP = meio do range da noite (equilibrio do range); salta se
+  o TP estiver a < 0.5R. Fundamento: rutura falhada = armadilha; o preco volta ao valor do range (o #719 falhou com stop de 0.1 ATR).
+- **#784 es-lidera**: 9:30-11:00, o ES fecha (1m) fora do SEU range da noite e o NQ ainda nao -> entra no NQ nesse sentido na abertura
+  seguinte; stop no extremo do dia do NQ; TP no DOL por tomar a >= 1R. Fundamento: lead-lag entre indices (o fluxo de indice amplo
+  chega primeiro ao ES); entra antes da rutura do NQ, com melhor preco que a #774.
