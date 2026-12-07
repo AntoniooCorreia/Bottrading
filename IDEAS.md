@@ -3123,3 +3123,13 @@ Resultados #785-#788 (2019-2026, MNQ com custos; todas REPROVADAS):
   seguir o desvio em vez de o fechar.
 - #788 range-segunda: 231 (0.6/sem), win 38.1% (>= 1R 27.3%), +0.170R, t 1.32, pior ano -5.8%; ES +0.068R. Positiva nos dois
   mercados mas poucas trades para provar.
+
+## Seguir o desvio NQ/ES e #776 + range de segunda (Claude, chat com o Antonio, 2026-12-07 22:05)
+Pedido do Antonio: "sim" aos dois proximos passos. Registado antes de correr.
+- **#789 nq-lidera**: mesmo desvio do #787 (retorno desde as 9:30 do NQ vs ES escalado pela volatilidade, |z| >= 2 num fecho de 5m
+  10:00-14:00), mas SEGUE-O: so quando o proprio NQ anda desde as 9:30 no mesmo sentido do desvio (NQ a liderar em termos absolutos)
+  -> entra nesse sentido; stop no extremo do dia (<= 100 pts); TP no DOL por tomar a >= 1R (#772); 1 por dia; sai 15:55.
+  Fundamento: momentum relativo intraday entre indices (o #787 mostrou que o desvio alarga). AVISO: hipotese tirada do resultado do
+  #787 (que perdeu t -4.4 a apostar no fecho) -> o resultado deste teste esta inflacionado; so o replay/demo prova.
+- **#790 carteira #776 + range-segunda**: as 4 pernas da #776 + #788 (rutura do range de segunda, ter-qui), max 1 aberta. Fundamento:
+  o #788 e positivo no NQ e no ES (+0.17R / +0.07R) e entra em dias/horas diferentes -> mais trades sem repetir sinais.
