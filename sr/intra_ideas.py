@@ -2767,3 +2767,168 @@ def es_lidera(m1):
 
 IDEIAS.update({"capitulacao-reg": capitulacao_reg, "rg-reteste-dol": rg_reteste_dol, "falsa-rutura-meio": falsa_rutura_meio,
                "es-lidera": es_lidera})
+
+
+# ---------------------------------------------------------------- #785-#788 familias diferentes (pedido do Antonio, 2026-12-07)
+def _barras(m1, regra):
+    s = m1[["open", "high", "low", "close", "volume"]].copy()
+    s["k"] = np.arange(len(s))
+    return s.resample(regra, label="left", closed="left").agg({"open": "first", "high": "max", "low": "min", "close": "last",
+                                                               "volume": "sum", "k": "last"}).dropna()
+
+
+def squeeze_15m(m1):
+    """#785: largura das Bollinger (20,2) de 15m da vela anterior = minimo das ultimas 100 e fecho fora da banda (anterior),
+    9:30-14:00 NY -> nesse sentido; stop do outro lado da caixa das 20 velas anteriores (<= 100 pts); TP = altura da caixa."""
+    T = tempo(m1)
+    o = m1["open"].to_numpy()
+    b = _barras(m1, "15min")
+    mu = b["close"].rolling(20).mean(); sd = b["close"].rolling(20).std()
+    w = 4 * sd / mu
+    sq = (w <= w.rolling(100).min()).shift(1).fillna(False).to_numpy()
+    upr, lwr = (mu + 2 * sd).shift(1).to_numpy(), (mu - 2 * sd).shift(1).to_numpy()
+    bh, bl = b["high"].rolling(20).max().shift(1).to_numpy(), b["low"].rolling(20).min().shift(1).to_numpy()
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito = [], set()
+    n = len(o)
+    for t, (cl, kk) in enumerate(zip(b["close"].to_numpy(), b["k"].to_numpy())):
+        k = int(kk)
+        if k + 1 >= n or not sq[t] or not np.isfinite(upr[t]) or not np.isfinite(bh[t]):
+            continue
+        k0 = k - 14 if k >= 14 else k
+        mm, d = T["mins"][k0], T["dia"][k]
+        if mm < 570 or mm >= 840 or d in feito:
+            continue
+        lado = 1 if cl > upr[t] else -1 if cl < lwr[t] else 0
+        if not lado:
+            continue
+        feito.add(d)
+        e = o[k + 1]; caixa = bh[t] - bl[t]
+        st = bl[t] - 0.25 if lado == 1 else bh[t] + 0.25
+        r = lado * (e - st)
+        if 0 < r <= lim and caixa > 0:
+            out.append((k + 1, lado, e, st, e + lado * caixa, f[k + 1]))
+    return out
+
+
+def climax_volume(m1):
+    """#786: vela de 5m com volume >= 3x a media dessa hora (20 dias antes) e range >= 2x a media das 20 velas anteriores, novo
+    minimo (maximo) do dia e fecho no terco de cima (baixo) -> contra; stop atras da vela; TP = VWAP do dia (>= 1R). 9:45-15:00."""
+    T = tempo(m1)
+    o, h, l, c, v = (m1[x].to_numpy() for x in ("open", "high", "low", "close", "volume"))
+    mins, dia = T["mins"], T["dia"]
+    b = _barras(m1, "5min")
+    kk = b["k"].to_numpy().astype(int)
+    k0 = np.maximum(kk - 4, 0)
+    tod, dd = mins[k0], dia[kk]
+    vb = b["volume"].to_numpy()
+    vm = pd.DataFrame({"tod": tod, "d": dd, "v": vb}).groupby("tod")["v"].transform(lambda s: s.rolling(20).mean().shift(1)).to_numpy()
+    rg = (b["high"] - b["low"]).to_numpy()
+    rm = pd.Series(rg).rolling(20).mean().shift(1).to_numpy()
+    # VWAP do dia (velas de 1m desde as 9:30) e minimo/maximo do dia ate a vela anterior
+    cash = (mins >= 570) & (mins < 960)
+    tp_ = (h + l + c) / 3
+    pv = pd.Series(np.where(cash, tp_ * v, 0.0)).groupby(dia).cumsum().to_numpy()
+    vv = pd.Series(np.where(cash, v, 0.0)).groupby(dia).cumsum().to_numpy()
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, lo, hi = [], set(), {}, {}
+    n = len(o)
+    for t in range(len(kk)):
+        k, ks = kk[t], k0[t]
+        if not (cash[ks] and cash[k]):
+            continue
+        d = dd[t]
+        bh, bl, bc = b["high"].iat[t], b["low"].iat[t], b["close"].iat[t]
+        lo_ant, hi_ant = lo.get(d, np.inf), hi.get(d, -np.inf)
+        lo[d], hi[d] = min(lo_ant, bl), max(hi_ant, bh)
+        if d in feito or tod[t] < 585 or tod[t] >= 900 or k + 1 >= n or not (np.isfinite(vm[t]) and np.isfinite(rm[t])) or vv[k] <= 0:
+            continue
+        if vb[t] < 3 * vm[t] or rg[t] < 2 * rm[t] or rg[t] <= 0:
+            continue
+        pos = (bc - bl) / rg[t]
+        lado = 1 if (bl < lo_ant and pos >= 2 / 3) else -1 if (bh > hi_ant and pos <= 1 / 3) else 0
+        if not lado:
+            continue
+        feito.add(d)
+        e = o[k + 1]; st = bl - 0.25 if lado == 1 else bh + 0.25; r = lado * (e - st)
+        vw = pv[k] / vv[k]
+        if 0 < r <= lim and lado * (vw - e) >= r:
+            out.append((k + 1, lado, e, st, vw, f[k + 1]))
+    return out
+
+
+def nq_es_valor(m1):
+    """#787: desvio do retorno desde as 9:30 entre este mercado e o outro (escalado pela volatilidade); |z| >= 2 num fecho de 5m
+    10:00-14:00 -> no sentido de fechar o desvio; TP = preco que o fecha com o outro mercado de agora; stop = mesma distancia (<= 100)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    X = _outro(m1)
+    xo, xc = X["open"].to_numpy(), X["close"].to_numpy()
+    a = _atr_d(m1, T); xa = _atr_d(X, T)
+    p930 = _primeiro(mins, dia, 570)
+    oN = pd.Series(dia).map({d: o[i] for d, i in p930.items()}).to_numpy()
+    oE = pd.Series(dia).map({d: xo[i] for d, i in p930.items()}).to_numpy()
+    with np.errstate(all="ignore"):
+        beta = (a / c) / (xa / xc)
+        rE = np.log(xc / oE)
+        s = np.log(c / oN) - beta * rE
+    k16 = np.nonzero(mins == 959)[0]
+    sd = pd.Series(s[k16], index=dia[k16]).rolling(60).std().shift(1)
+    sdd = pd.Series(dia).map(sd).to_numpy()
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito = [], set()
+    n = len(c)
+    for k in np.nonzero((mins >= 599) & (mins < 840) & ((mins + 1) % 5 == 0))[0]:
+        d = dia[k]
+        if d in feito or k + 1 >= n or not (np.isfinite(s[k]) and np.isfinite(sdd[k]) and sdd[k] > 0):
+            continue
+        z = s[k] / (sdd[k] * np.sqrt((mins[k] + 1 - 570) / 390))
+        if abs(z) < 2:
+            continue
+        feito.add(d)
+        lado = -1 if z > 0 else 1
+        e = o[k + 1]; tp = oN[k] * np.exp(beta[k] * rE[k]); dist = lado * (tp - e)
+        if dist < 10 * _esc(m1):
+            continue
+        out.append((k + 1, lado, e, e - lado * min(dist, lim), tp, f[k + 1]))
+    return out
+
+
+def range_segunda(m1):
+    """#788: range cash de segunda; terca a quinta 9:30-15:00, 1.o fecho de 5m fora dele -> nesse sentido; stop no extremo do dia
+    (<= 100 pts); TP = nivel +- altura do range de segunda. 1 por semana."""
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    G = _cash_dias(m1, T)
+    x = G.index[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    dt = pd.to_datetime(G.index, unit=unid)
+    sem = dt.to_period("W-SUN")
+    seg = {w: (hh, ll) for w, hh, ll, dw in zip(sem, G["h"], G["l"], dt.dayofweek) if dw == 0}
+    semd = dict(zip(G.index, sem))
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    out, feito, hi, lo = [], set(), {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 900))[0]:
+        d = dia[k]
+        hi[d] = max(hi.get(d, -1e18), h[k]); lo[d] = min(lo.get(d, 1e18), l[k])
+        w = semd.get(d)
+        if dow[k] not in (1, 2, 3) or w is None or w in feito or w not in seg or (mins[k] + 1) % 5 or k + 1 >= n:
+            continue
+        H, L = seg[w]
+        lado = 1 if c[k] > H else -1 if c[k] < L else 0
+        if not lado:
+            continue
+        feito.add(w)
+        e = o[k + 1]; st = lo[d] - 0.25 if lado == 1 else hi[d] + 0.25; r = lado * (e - st)
+        tp = (H + (H - L)) if lado == 1 else (L - (H - L))
+        if 0 < r <= lim and lado * (tp - e) > 0:
+            out.append((k + 1, lado, e, st, tp, f[k + 1]))
+    return out
+
+
+IDEIAS.update({"squeeze-15m": squeeze_15m, "climax-volume": climax_volume, "nq-es-valor": nq_es_valor, "range-segunda": range_segunda})

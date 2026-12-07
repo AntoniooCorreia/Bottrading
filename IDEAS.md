@@ -3114,3 +3114,12 @@ Regras comuns: intraday (sai 15:55), SL e TP na entrada, stop <= 100 pts, alvo c
 - **#788 range-segunda**: o range cash de segunda (9:30-16:00) funciona como "initial balance" da semana; de terca a quinta, o 1.o
   fecho de 5m fora dele (9:30-15:00) -> entra nesse sentido; stop no extremo do dia (<= 100 pts); TP = nivel + altura do range de
   segunda (measured move). 1 por semana. Fundamento: market profile (balanco semanal -> rutura e expansao).
+Resultados #785-#788 (2019-2026, MNQ com custos; todas REPROVADAS):
+- #785 squeeze-15m: so 25 trades em 8 anos (compressao no minimo de 100 velas + rutura das bandas + stop <= 100 quase nunca juntos);
+  win 56%, +0.075R, t 0.46. Sem amostra para concluir.
+- #786 climax-volume: so 27 trades; win 40.7%, -0.087R. Sem amostra.
+- #787 nq-es-valor: 976 (2.4/sem), win 44.2%, -0.138R, t -4.40, pior ano -36%; ES -0.012R. Os desvios NQ/ES desde a abertura NAO
+  fecham no proprio dia: alargam (momentum relativo). Nota para o futuro (hipotese nova, tirada deste resultado = inflacionada):
+  seguir o desvio em vez de o fechar.
+- #788 range-segunda: 231 (0.6/sem), win 38.1% (>= 1R 27.3%), +0.170R, t 1.32, pior ano -5.8%; ES +0.068R. Positiva nos dois
+  mercados mas poucas trades para provar.
