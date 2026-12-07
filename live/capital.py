@@ -145,6 +145,14 @@ class Capital:
         ref = self._req("POST", "/positions", body)[0]["dealReference"]
         return self.confirmar(ref)
 
+    def alterar(self, deal_id: str, stop: float, alvo: float | None = None) -> dict:
+        """Muda o stop (e o alvo) de uma posicao aberta (#790: stop da 2.a metade para a entrada depois do TP no DOL)."""
+        body = {"guaranteedStop": False, "stopLevel": round(stop, 2)}
+        if alvo is not None:
+            body["profitLevel"] = round(alvo, 2)
+        ref = self._req("PUT", f"/positions/{deal_id}", body)[0]["dealReference"]
+        return self.confirmar(ref)
+
     def fechar(self, deal_id: str) -> dict:
         ref = self._req("DELETE", f"/positions/{deal_id}")[0].get("dealReference")
         return self.confirmar(ref) if ref else {}

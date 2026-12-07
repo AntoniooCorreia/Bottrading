@@ -3138,3 +3138,12 @@ Resultados #789-#790 (2019-2026, MNQ com custos):
 - #790 #776 + range-segunda: **PASSA** 1048 (2.5/sem), win 40.6%, +0.193R, t 3.65, +25.3%/ano, TODOS os anos positivos (pior +7.4%
   em 2020), pior mes -10.9%, 62% meses positivos (MEDIA); ES +0.019R. Prop **75/100 (compativel)**, 1.a do ranking prop firm: passa 76%
   das avaliacoes em ~22 semanas a 200 USD (300 USD: 56% em ~12; 400 USD: 47% em ~8). Falta: pior queda 16.1R > 10R da conta.
+
+## #D7 passa a correr a #790 (Claude, chat com o Antonio, 2026-12-07 22:40)
+Pedido do Antonio: "coloca entao em demo". A conta demo #D7 (Capital.com, EUR, NAS_CARTEIRA=731) deixa a #745 e corre a #790: rutura
+Globex, rutura da manha, emprego/FOMC e retoma (stop <= 100 pts, metade no DOL por tomar, stop do resto na entrada, resto TP 5R) +
+range de segunda (TP = altura do range); max 1 aberta; sai 15:55. No broker a trade abre em DUAS posicoes de metade (uma com TP no DOL,
+outra com TP 5R); quando o backtest diz que a metade fechou, o stop da outra passa para a entrada (live/capital.alterar). Se a metade
+ficar abaixo do tamanho minimo, abre uma so posicao (TP 5R) e o stop vai para a entrada no DOL. Motor: simular passa a devolver o nivel
+da metade e se ja fechou (tambem nas trades abertas). tests/test_nas_live.py: bot igual ao mix_lab com o custo do CFD e o desempate
+de pernas pela ordem das FONTES (com esse desempate a #790 da 1048 trades, +0.190R, t 3.57; o mix_lab dava +0.193R, t 3.65).

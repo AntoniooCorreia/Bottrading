@@ -77,7 +77,7 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
         if saida is None and aberta:
             if return_open:
                 out.append({"t0": m1.index[i], "t1": None, "lado": lado, "ent": ent, "stop": stop, "alvo": alvo,
-                            "saida": None, "R": None, "risco": risco, "motivo": None})
+                            "saida": None, "R": None, "risco": risco, "motivo": None, "meia": meia, "nivel": nivel})
             livre = n
             continue
         if saida is None:
@@ -91,7 +91,7 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
                 motivo = "be"
             R = lado * (saida - ent) / risco - custo / risco
         out.append({"t0": m1.index[i], "t1": m1.index[j_out], "lado": lado, "ent": ent, "stop": ent - lado * risco, "alvo": alvo,
-                    "saida": saida, "R": R, "risco": risco, "motivo": motivo, "meia": meia})
+                    "saida": saida, "R": R, "risco": risco, "motivo": motivo, "meia": meia, "nivel": nivel})
         livre = j_out + 1
     return pd.DataFrame(out)
 

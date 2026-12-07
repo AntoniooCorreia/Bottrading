@@ -66,7 +66,7 @@ def test_sem_lookahead(dados, corte):
 
 
 def test_carteira_731_igual_ao_mix_lab(dados, monkeypatch):
-    """#D7 Lucid (NAS_CARTEIRA=731, desde 2026-12-06 = #745 com TP 5R em todas): as 4 pernas intraday, max 1 aberta, igual ao mix_lab."""
+    """#D7 Lucid (NAS_CARTEIRA=731; desde 2026-12-07 = #790: 5 pernas intraday, metade no DOL): max 1 aberta, igual ao mix_lab."""
     import mix_lab, nq_lab
     import sr.data as D
     import live.nas_live as L
@@ -75,15 +75,21 @@ def test_carteira_731_igual_ao_mix_lab(dados, monkeypatch):
     monkeypatch.setattr(L, "FONTES", c["fontes"])
     monkeypatch.setattr(L, "MAX_ABERTAS", c["max"])
     full = L.decidir(m1)
+    # o bot usa o custo do CFD (2 pts): com stops curtos (#790, <= 100 pts) o filtro de risco minimo do motor ja muda trades
+    monkeypatch.setitem(mix_lab.FUT_COST, "nq", L.CUSTO)
     orig = (D.load_fut1m, mix_lab.load_fut1m, nq_lab.load_fut1m)
     D.load_fut1m = mix_lab.load_fut1m = nq_lab.load_fut1m = lambda key, period=None, adjusted=False: m1.assign(volume=0.0)
     try:
         B = nq_lab.bars("nq")
-        ref = mix_lab.juntar([mix_lab.trades(f, "nq", m1, B) for f in c["fontes"]], c["max"])
+        # pernas iguais as do mix_lab; empates de hora entre pernas (ex.: Globex e range de segunda no mesmo minuto) decidem-se pela
+        # ordem das FONTES, como no bot (o sort do mix_lab.juntar nao e estavel)
+        pernas = [mix_lab.trades(f, "nq", m1, B) for f in c["fontes"]]
+        ref = L.juntar([p.assign(fonte=f) for p, f in zip(pernas, c["fontes"])], c["max"])
     finally:
         D.load_fut1m, mix_lab.load_fut1m, nq_lab.load_fut1m = orig
     fe = full[full["t1"].notna()]
     assert len(fe) > 50
     assert set(zip(fe["t0"], fe["t1"])) == set(zip(ref["t0"], ref["t1"]))
-    if c["fontes"][1].endswith("-tp5"):   # #745: todas as trades levam take profit
-        assert full["alvo"].notna().all()
+    assert full["alvo"].notna().all()   # todas as trades levam take profit
+    if any(f.endswith("-dol") or "dol3" in f for f in c["fontes"]):   # #790: as pernas do DOL tem o nivel da metade
+        assert full["nivel"].notna().sum() > 0.5 * len(full)

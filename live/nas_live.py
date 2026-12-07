@@ -35,12 +35,15 @@ from sr.swing_ideas import IDEAS as SWING  # noqa: E402
 
 # Carteira escolhida pela variavel NAS_CARTEIRA (pedido do Antonio, 2026-12-06): "715" = #D6 (conta USD), "731" = #D7 Lucid (conta EUR)
 CARTEIRAS = {
-    "715": {"conta": 6, "sufixo": "", "max": 3,
+    "715": {"conta": 6, "sufixo": "", "max": 3, "num": "#511",
             "fontes": ["intra:noite-reg^teto", "swing:nq-ibs-cash-allreg-1h^teto", "intra:tom-curto^teto", "intra:rg2l-alvo5",
                        "intra:rompe-manha-2l", "intra:eventos-reacao", "intra:rg2l-retoma"]},   # #715 (#511 com TP 5R), max 3
-    "731": {"conta": 7, "sufixo": "_731", "max": 1,
-            "fontes": ["intra:rg2l-alvo5", "intra:rompe-manha-2l-tp5", "intra:eventos-reacao-tp5", "intra:rg2l-retoma-tp5"]},
-    # #745 = #731 com TP 5R em TODAS as trades (pedido do Antonio 2026-12-06: "nao quero trades sem take profit"); conta/states ficam "731"
+    # #D7 Lucid desde 2026-12-07 22:30 = #790 (pedido do Antonio: "coloca entao em demo"): 5 pernas intraday, stop <= 100 pts, metade no
+    # DOL por tomar (1.a liquidez a >= 1R: ontem, 3 dias, semana, mes) e o resto com TP 5R; range de segunda com TP = altura do range.
+    # Antes (2026-12-06 -> 12-07) era a #745: rg2l-alvo5 + rompe-manha-2l-tp5 + eventos-reacao-tp5 + rg2l-retoma-tp5. Conta/states ficam "731".
+    "731": {"conta": 7, "sufixo": "_731", "max": 1, "num": "#790",
+            "fontes": ["intra:rg-dol3-meia", "intra:rompe-manha-2l-tp5-p100-dol", "intra:eventos-reacao-tp5-p100-dol",
+                       "intra:rg2l-retoma-tp5-p100-dol", "intra:range-segunda"]},
 }
 CARTEIRA = os.environ.get("NAS_CARTEIRA", "715")
 _C = CARTEIRAS[CARTEIRA]
@@ -48,6 +51,7 @@ CONTA = _C["conta"]
 SUF = _C["sufixo"]
 FONTES = _C["fontes"]
 MAX_ABERTAS = _C["max"]
+NUM = _C.get("num", "#511")
 TETO = 250.0                     # stop maximo em pontos (como no mix_lab)
 CUSTO = SPEC["nq"]["cost_pts"]   # spread do CFD NAS100 (2.0 pts) para o R do backtest
 RISCO = 0.01                     # 1% do saldo por trade
@@ -60,7 +64,10 @@ AGG = {"open": "first", "high": "max", "low": "min", "close": "last"}
 NOMES = {"noite-reg": "noite 16:00-9:30 (regime)", "nq-ibs-cash-allreg-1h": "IBS 16:00", "tom-curto": "virada do mes",
          "rompe-globex-2l": "rutura Globex", "rg2l-alvo5": "rutura Globex (TP 5R)", "rompe-manha-2l": "rutura da manha", "eventos-reacao": "emprego/FOMC",
          "rg2l-retoma": "retoma da rutura Globex", "rompe-manha-2l-tp5": "rutura da manha (TP 5R)",
-         "eventos-reacao-tp5": "emprego/FOMC (TP 5R)", "rg2l-retoma-tp5": "retoma da rutura Globex (TP 5R)"}
+         "eventos-reacao-tp5": "emprego/FOMC (TP 5R)", "rg2l-retoma-tp5": "retoma da rutura Globex (TP 5R)",
+         "rg-dol3-meia": "rutura Globex (metade no DOL)", "rompe-manha-2l-tp5-p100-dol": "rutura da manha (metade no DOL)",
+         "eventos-reacao-tp5-p100-dol": "emprego/FOMC (metade no DOL)", "rg2l-retoma-tp5-p100-dol": "retoma Globex (metade no DOL)",
+         "range-segunda": "range de segunda"}
 PORQUE = {
     "noite-reg": "Long no fecho das 16:00 NY com o Nasdaq acima da media dos ultimos 200 fechos das 16:00; sai na abertura das 9:30.",
     "nq-ibs-cash-allreg-1h": "A sessao cash fechou no fundo do seu range (IBS < 0.2) as 16:00 NY: compra a queda; sai com IBS alto ou no tempo.",
@@ -77,6 +84,17 @@ PORQUE = {
                           "senao sai as 15:55 (#745).",
     "rg2l-retoma-tp5": "A rutura Globex de hoje saiu no stop e o preco voltou a fechar fora do range do mesmo lado: reentra; take profit "
                        "a 5R; senao sai as 15:55 (#745).",
+    "rg-dol3-meia": "O preco fechou uma vela de 5m fora do maximo/minimo da sessao Globex (18:00-9:30) entre as 9:30 e as 11:00 NY: segue a "
+                    "rutura; stop no extremo do dia (<= 100 pts); metade fecha na 1.a liquidez por tomar a >= 1R (maximo/minimo de ontem, "
+                    "3 dias, semana ou mes) e o stop do resto passa para a entrada; resto TP 5R; sai 15:55 (#790).",
+    "rompe-manha-2l-tp5-p100-dol": "Dia sem rutura Globex ate as 11:00: rutura do range 9:30-11:00 entre as 11:00 e as 14:00; stop no extremo "
+                                   "do dia (<= 100 pts); metade no DOL, resto TP 5R; sai 15:55 (#790).",
+    "eventos-reacao-tp5-p100-dol": "Dia do emprego (9:30) ou do FOMC (14:30): segue a reacao inicial; stop 0.5 ATR (<= 100 pts); metade no "
+                                   "DOL, resto TP 5R; sai 15:55 (#790).",
+    "rg2l-retoma-tp5-p100-dol": "A rutura Globex de hoje bateu no stop e o preco voltou a fechar fora do range do mesmo lado: reentra; stop "
+                                "no extremo do dia (<= 100 pts); metade no DOL, resto TP 5R; sai 15:55 (#790).",
+    "range-segunda": "Terca a quinta: 1.o fecho de 5m fora do range cash de segunda (9:30-15:00); stop no extremo do dia (<= 100 pts); "
+                     "TP = altura do range de segunda projetada; sai 15:55 (#790).",
 }
 
 
@@ -134,7 +152,7 @@ def perna(fonte: str, m1: pd.DataFrame, B: dict) -> pd.DataFrame:
     """Trades de uma perna (abertas com t1 = NaT). Colunas: t0, t1, lado, ent, stop, alvo, R, risco, motivo, fonte."""
     tipo, nome = fonte.split(":")
     nome, _, modo = nome.partition("^")
-    cols = ["t0", "t1", "lado", "ent", "stop", "alvo", "R", "risco", "motivo"]
+    cols = ["t0", "t1", "lado", "ent", "stop", "alvo", "R", "risco", "motivo", "nivel", "meia"]
     if tipo == "intra":
         sin = tom_curto_live(m1) if nome == "tom-curto" else IDEIAS[nome](m1)
         if modo == "teto":
@@ -142,6 +160,9 @@ def perna(fonte: str, m1: pd.DataFrame, B: dict) -> pd.DataFrame:
         t = simular(m1, sin, CUSTO, return_open=True)
         if t.empty:
             return pd.DataFrame(columns=cols + ["fonte"])
+        for k in ("nivel", "meia"):
+            if k not in t:
+                t[k] = np.nan
         t = t[cols].copy()
         t["t1"] = pd.to_datetime(t["t1"], utc=True)
         # saida "tempo" na ultima vela = o fim ainda nao chegou (mapa_fim aponta para a ultima vela quando falta o minuto de saida)
@@ -160,10 +181,10 @@ def perna(fonte: str, m1: pd.DataFrame, B: dict) -> pd.DataFrame:
             pos = pos.reindex(b.index).ffill()
         tr, cur = run_positions(b, pos, st, CUSTO, CUSTO, tp, mh, max_risk=TETO if modo == "teto" else 0.0, return_open=True)
         utc = lambda x: pd.Timestamp(x).tz_localize("UTC") if pd.Timestamp(x).tzinfo is None else pd.Timestamp(x).tz_convert("UTC")
-        rows = [(utc(x.time), utc(x.exit), int(x.dir), x.entry_px, x.stop_px, np.nan, float(x.R_fut), x.risk_pts, "sinal/stop")
+        rows = [(utc(x.time), utc(x.exit), int(x.dir), x.entry_px, x.stop_px, np.nan, float(x.R_fut), x.risk_pts, "sinal/stop", np.nan, np.nan)
                 for x in tr.itertuples()]
         if cur is not None:
-            rows.append((utc(cur["t"]), pd.NaT, int(cur["d"]), cur["entry"], cur["stop0"], np.nan, np.nan, cur["risk"], None))
+            rows.append((utc(cur["t"]), pd.NaT, int(cur["d"]), cur["entry"], cur["stop0"], np.nan, np.nan, cur["risk"], None, np.nan, np.nan))
         t = pd.DataFrame(rows, columns=cols)
     t["t0"] = pd.to_datetime(t["t0"], utc=True); t["t1"] = pd.to_datetime(t["t1"], utc=True)
     return t.assign(fonte=fonte)
@@ -278,9 +299,14 @@ def ficha(m1: pd.DataFrame, r, nome: str) -> dict:
         ctx = Contexto(m1); ficha.ctx, ficha.key = ctx, m1
     est, _ = ctx.estrutura(int(pd.Timestamp(r.t0).timestamp()), int(r.lado), float(r.ent), 0.0)
     return {"porque": PORQUE.get(nome, nome) + f" Stop {float(r.risco):.1f} pontos, risco 1% da conta.",
-            "estrutura": est, "modelo": f"#511, perna {NOMES.get(nome, nome)} (mesmo codigo do backtest, precos do CFD US100 da Capital.com).",
-            "obs": "Na #511 em NAS100 (#703, 2019-2026, custos de CFD): +0.083R por trade, win 45%, +36%/ano; a perna mais forte e a "
-                   "rutura Globex. Financiamento overnight conta nas pernas que dormem."}
+            "estrutura": est, "modelo": f"{NUM}, perna {NOMES.get(nome, nome)} (mesmo codigo do backtest, precos do CFD US100 da Capital.com).",
+            "obs": OBS.get(NUM, "")}
+
+
+OBS = {"#511": "Na #511 em NAS100 (#703, 2019-2026, custos de CFD): +0.083R por trade, win 45%, +36%/ano; a perna mais forte e a "
+              "rutura Globex. Financiamento overnight conta nas pernas que dormem.",
+       "#790": "Na #790 (futuros MNQ 2019-2026): win 40.6%, +0.193R por trade, +25.3%/ano, todos os anos positivos, pior mes -10.9%; "
+               "prop firm 75/100. Win rate baixo: sequencias de 8-10 perdas sao normais."}
 
 
 def linha_painel(m1, r, info: dict, saldo0: float) -> dict:
@@ -292,7 +318,7 @@ def linha_painel(m1, r, info: dict, saldo0: float) -> dict:
         jr["aconteceu"] = f"Saiu por {info['motivo']} com {R:+.2f}R (backtest {info.get('R_bt', float('nan')):+.2f}R)."
     t0 = pd.Timestamp(info.get("t_fill") or r.t0)
     t1 = info.get("t_saida")
-    return {"strategy": f"#511 {NOMES.get(nome, nome)}", "status": "open" if aberta else "closed",
+    return {"strategy": f"{NUM} {NOMES.get(nome, nome)}", "status": "open" if aberta else "closed",
             "entry_time": t0.isoformat(), "entry_price": round(float(info.get("fill", r.ent)), 2), "stop": round(float(r.stop), 2),
             "tp": None if pd.isna(r.alvo) else round(float(r.alvo), 2), "side": int(r.lado), "qty": info.get("size", 0),
             "fee_eur": 0, "exit_time": t1 or "", "exit_price": info.get("px_saida", ""),
@@ -322,6 +348,15 @@ def tamanho(cap, conta: dict, mkt: dict, risco_pts: float) -> tuple[float, str]:
     if size < mn:
         return 0.0, f"size {size:.4f} abaixo do minimo {mn} (saldo {conta['saldo']:.0f} {conta['moeda']}, stop {risco_pts:.0f} pts)"
     return round(float(size), 6), ""
+
+
+def _meio(mkt: dict, size: float) -> float:
+    """Metade do size arredondada ao passo do broker; 0 se a metade ficar abaixo do minimo (abre-se entao uma so posicao)."""
+    reg = mkt.get("dealingRules", {})
+    mn = float((reg.get("minDealSize") or {}).get("value", 0.01))
+    step = float((reg.get("minSizeIncrement") or {}).get("value", mn))
+    meio = np.floor(size / 2 / step) * step
+    return round(float(meio), 6) if meio >= mn else 0.0
 
 
 def ciclo(cap, epic: str, seco: bool) -> None:
@@ -359,13 +394,26 @@ def ciclo(cap, epic: str, seco: bool) -> None:
                 elif seco:
                     info.update(estado="perdida", motivo=f"modo seco: abriria {size} a mercado")
                 else:
-                    c = cap.abrir(epic, int(r.lado), size, float(r.stop), None if pd.isna(r.alvo) else float(r.alvo))
-                    if c.get("dealStatus") != "ACCEPTED":
-                        info.update(estado="perdida", motivo=f"recusada: {c.get('reason') or c.get('status')}")
+                    alvo = None if pd.isna(r.alvo) else float(r.alvo)
+                    niv = float(r.nivel) if pd.notna(r.nivel) else None
+                    meio = _meio(mkt, size) if niv is not None else 0.0
+                    # #790: com saida parcial no DOL abre DUAS posicoes de metade: uma com TP no DOL, outra com TP final (stop igual)
+                    pedidos = [(meio, niv), (meio, alvo)] if meio > 0 else [(size, alvo)]
+                    deals, fill, erro = [], None, None
+                    for sz, tp in pedidos:
+                        c = cap.abrir(epic, int(r.lado), sz, float(r.stop), tp)
+                        if c.get("dealStatus") != "ACCEPTED":
+                            erro = f"recusada: {c.get('reason') or c.get('status')}"
+                            break
+                        deals.append((c.get("affectedDeals") or [{}])[0].get("dealId") or c.get("dealId"))
+                        fill = float(c.get("level", r.ent)) if fill is None else fill
+                    if not deals:
+                        info.update(estado="perdida", motivo=erro)
                     else:
-                        did = (c.get("affectedDeals") or [{}])[0].get("dealId") or c.get("dealId")
-                        info.update(estado="aberta", deal_id=did, size=size, fill=float(c.get("level", r.ent)),
-                                    t_fill=agora.isoformat())
+                        info.update(estado="aberta", deal_id=deals[-1], deals=deals, size=size, fill=fill, t_fill=agora.isoformat(),
+                                    parcial=niv is not None, be_feito=False, nivel=niv)   # sem metade minima: 1 posicao, BE no DOL
+                        if erro:
+                            info["aviso"] = f"so abriu {len(deals)} de {len(pedidos)} posicoes ({erro})"
                         eventos.append(("abriu", r, info))
             st["trades"][k] = info
             if info["estado"] == "perdida":
@@ -373,19 +421,34 @@ def ciclo(cap, epic: str, seco: bool) -> None:
             continue
         if info["estado"] != "aberta":
             continue
-        did = info.get("deal_id")
-        if did not in no_broker:   # o broker fechou (stop/alvo no servidor)
+        deals = info.get("deals") or [info.get("deal_id")]
+        vivos = [d for d in deals if d in no_broker]
+        # #790: a metade do DOL ja fechou no backtest -> o stop da outra metade passa para a entrada (uma vez)
+        if aberta_bt and info.get("parcial") and not info.get("be_feito") and pd.notna(r.meia) and vivos and not seco:
+            try:
+                cap.alterar(deals[-1], float(info["fill"]), None if pd.isna(r.alvo) else float(r.alvo))
+                info["be_feito"] = True
+                eventos.append(("be", r, info))
+            except Exception as e:
+                info["aviso"] = f"nao consegui mover o stop para a entrada: {str(e)[:120]}"
+        if not vivos:              # o broker fechou tudo (stop/alvo no servidor)
             px = float(r.stop)
-            info.update(estado="fechada", motivo="stop no broker", px_saida=px, t_saida=agora.isoformat())
-        elif not aberta_bt:        # o backtest fechou (tempo, sinal): fecha a mercado
-            c = cap.fechar(did) if not seco else {}
-            px = float(c.get("level", m1["close"].iloc[-1]))
+            info.update(estado="fechada", motivo="stop/alvo no broker", px_saida=px, t_saida=agora.isoformat())
+        elif not aberta_bt:        # o backtest fechou (tempo, sinal): fecha a mercado o que ainda esta aberto
+            px = float(m1["close"].iloc[-1])
+            for d in vivos:
+                c = cap.fechar(d) if not seco else {}
+                px = float(c.get("level", px))
             info.update(estado="fechada", motivo=r.motivo or "saida do backtest", px_saida=px, t_saida=agora.isoformat())
         else:
             continue
         info["R_bt"] = None if pd.isna(r.R) else float(r.R)
         risco = abs(float(info["fill"]) - float(r.stop)) or float(r.risco)
-        info["R_real"] = int(r.lado) * (px - float(info["fill"])) / risco
+        if info.get("parcial") and info["R_bt"] is not None:
+            # duas metades: o resultado real e o do backtest corrigido pela diferenca de preco de entrada
+            info["R_real"] = info["R_bt"] * float(r.risco) / risco + int(r.lado) * (float(r.ent) - float(info["fill"])) / risco
+        else:
+            info["R_real"] = int(r.lado) * (px - float(info["fill"])) / risco
         eventos.append(("fechou", r, info))
     gravar_estado(st)
     # painel + Telegram
@@ -400,6 +463,8 @@ def ciclo(cap, epic: str, seco: bool) -> None:
         if tipo == "abriu":
             supa.log_event("demo", f"#D{CONTA} NAS100: {lado} {nome} a {info['fill']:.2f}",
                            [f"Stop {float(r.stop):.2f} ({float(r.risco):.0f} pts), size {info['size']} = 1% da conta", PORQUE.get(nome, "")])
+        elif tipo == "be":
+            supa.log_event("demo", f"#D{CONTA} NAS100: metade no DOL ({nome}); stop do resto na entrada", [f"Entrada {info['fill']:.2f}"])
         elif tipo == "fechou":
             supa.log_event("demo", f"#D{CONTA} NAS100: fechou {nome} {info['R_real']:+.2f}R", [f"Motivo: {info['motivo']}"])
         else:
