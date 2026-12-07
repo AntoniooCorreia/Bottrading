@@ -2227,3 +2227,24 @@ def varre_pdhl_100_1r(m1):
 
 IDEIAS.update({"varre-pdhl-100": varre_pdhl_100, "varre-asia-londres-100": varre_asia_londres_100,
                "varre-ny-asia-100": varre_ny_asia_100, "varre-pdhl-100-1r": varre_pdhl_100_1r})
+
+
+# ---------------------------------------------------------------- #758-#759 bot prop firm: pernas da #745 com saida maxima de 2h (2026-12-07)
+def _curta(nome, max_min=120, alvo_r=None):
+    base = IDEIAS[nome]
+
+    def f(m1):
+        out = []
+        for (i, lado, ent, stop, alvo, i_fim) in base(m1):
+            if alvo_r is not None:
+                alvo = ent + lado * alvo_r * abs(ent - stop)
+            out.append((i, lado, ent, stop, alvo, min(i_fim, i + max_min)))
+        return out
+    f.parcial = getattr(base, "parcial", 0.0)
+    f.be = getattr(base, "be", 0.0)
+    return f
+
+
+for _n in ("rg2l-alvo5", "rompe-manha-2l-tp5", "eventos-reacao-tp5", "rg2l-retoma-tp5"):
+    IDEIAS[_n + "-2h"] = _curta(_n)
+    IDEIAS[_n + "-2h-tp2"] = _curta(_n, alvo_r=2.0)
