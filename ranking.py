@@ -180,6 +180,10 @@ def main():
                       "n": len(ms)}, ensure_ascii=False))
     with open("results/ranking.json", "w") as fh:
         json.dump(out, fh, ensure_ascii=False)
+    # aba "Ranking prop firm" (2026-12-07): copia estatica no site (Vercel), para a aba funcionar mesmo sem --push
+    pf = {k: out[k] for k in ("gerado", "prop_rank", "prop_conta", "prop_pesos", "prop_tetos")}
+    with open("web/bt/prop_rank.json", "w") as fh:
+        json.dump(pf, fh, ensure_ascii=False, separators=(",", ":"))
     if a.push:
         print("painel:", supa.set_state("ranking", out))
 

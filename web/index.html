@@ -936,8 +936,11 @@ const SUBS={propfirm:"Todos os testes ordenados pela compatibilidade com a prop 
 /* ---------- Ranking prop firm (pedido do Antonio, 2026-12-07): todos os testes pela nota 0-100 de sr/prop.py, com o porque ---------- */
 S.pf={so:"todos",aberto:null,todos:false};
 function vPropFirm(){
-  const R=S.data.ranking, L0=(R&&R.prop_rank)||[];
-  if(!L0.length) return `<div class="card"><div class="empty">Ainda sem notas de prop firm. Corre <code>python ranking.py --push</code>.</div></div>`;
+  // fonte: o state "ranking" (ranking.py --push) ou a copia estatica bt/prop_rank.json (vai com cada push ao GitHub); usa a mais recente
+  if(S.pfFile===undefined){S.pfFile=null; fetch("bt/prop_rank.json?v="+Date.now()).then(x=>x.ok?x.json():null).then(j=>{S.pfFile=j||false; render();}).catch(()=>{S.pfFile=false; render();});}
+  const st=S.data.ranking&&S.data.ranking.prop_rank?S.data.ranking:null, fi=S.pfFile||null;
+  const R=(st&&fi)?((st.gerado||"")>=(fi.gerado||"")?st:fi):(st||fi), L0=(R&&R.prop_rank)||[];
+  if(!L0.length) return `<div class="card"><div class="empty">${S.pfFile===null?"A carregar as notas…":"Ainda sem notas de prop firm. Corre <code>python ranking.py</code> e faz push."}</div></div>`;
   const pct=v=>v==null?"–":(v>0?"+":"")+v+"%", cor=v=>v>0?"pos":v<0?"neg":"";
   const cl=s=>s>=75?"pos":s<50?"neg":"mid", lab=s=>s>=75?"compatível":s>=50?"com reservas":"não compatível";
   const barra=(p)=>{const f=p.max?p.pts/p.max:0; return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--line,#2a2f36);border-radius:4px;overflow:hidden"><div style="width:${Math.round(f*100)}%;height:100%;background:${f>=.8?"#2e9e5b":f>=.4?"#d4a017":"#c0392b"}"></div></div><b style="min-width:44px;text-align:right">${nf(p.pts,0)}/${p.max}</b></div>`;};
