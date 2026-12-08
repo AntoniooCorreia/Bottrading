@@ -172,7 +172,7 @@ function btSection(r) {
       ${kpi("Resultado", rr(cur.R, 2), (btBE(cur) ? "saiu em break-even · " : cur.be ? "stop passou para BE e depois " + (cur.R > 0 ? "bateu o TP · " : "saiu · ") : "") + "saída " + nf(cur.saida, 2) + " às " + btHora(cur.saida_t), cls(cur.R))}
     </div>` : "";
   const J = cur && cur.journal;
-  const jcard = J ? `<div style="border:1px solid var(--border);border-left:4px solid ${cur.R > 0 ? "var(--pos)" : "var(--neg)"};border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--surface-2)">
+  const jcard = J ? `<div class="tone" style="--tone:${cur.R > 0 ? "var(--pos)" : "var(--neg)"};border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--surface-2)">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>📓 Journal da trade</b><span class="badge ${J.nota === "A" ? "ok" : J.nota === "B" ? "mid" : "bad"}">Nota ${esc(J.nota)}</span><span class="small muted">${esc(J.pilares)}</span><span class="badge">${esc(J.causa)}</span></div>
       <p style="margin:6px 0 2px"><b>Porque entrou:</b> ${esc(J.porque)}</p>
       <p style="margin:2px 0"><b>O que aconteceu:</b> ${esc(J.aconteceu)}</p>
@@ -292,7 +292,7 @@ function btShow(s) {
       ${(tt => kpi("Tempo aberta", rvDur(tt), s.open ? "desde a entrada" : "da entrada à saída") + (b => kpi("Break-even", b.v, b.sub))(rvBE(tt)))(
         {t0: s.ts0, t1: s.ts1, be: s.be, beT: s.beT, entry: s.entry, sl: s.sl, tp: s.tp, exit: s.exit, R: s.R, mercado: s.coin, key: "modal"})}
     </div>
-    ${s.journal ? `<div style="border:1px solid var(--border);border-left:4px solid ${s.R > 0 ? "var(--pos)" : "var(--neg)"};border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface-2)">
+    ${s.journal ? `<div class="tone" style="--tone:${s.R > 0 ? "var(--pos)" : "var(--neg)"};border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface-2)">
       <b>📓 Journal</b>${s.journal.nota ? ` <span class="badge">Nota ${esc(s.journal.nota)}</span>` : ""}${s.journal.causa ? ` <span class="badge">${esc(s.journal.causa)}</span>` : ""}
       <p style="margin:4px 0 2px"><b>Porque entrou:</b> ${esc(s.journal.porque || "")}</p>${s.journal.aconteceu ? `<p style="margin:2px 0"><b>O que aconteceu:</b> ${esc(s.journal.aconteceu)}</p>` : ""}${s.journal.licao ? `<p style="margin:2px 0"><b>Lição:</b> ${esc(s.journal.licao)}</p>` : ""}${s.journal.estrutura ? `<p style="margin:2px 0"><b>🧭 Estrutura do mercado:</b> ${esc(s.journal.estrutura)}</p>` : ""}${s.journal.modelo ? `<p style="margin:2px 0"><b>⚙️ Entry model:</b> ${esc(s.journal.modelo)}</p>` : ""}${s.journal.obs ? `<p style="margin:2px 0"><b>🧠 Observação do Claude:</b> ${esc(s.journal.obs)}</p>` : ""}</div>` : ""}
     <div id="btmchart" style="height:min(520px,60vh);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px"><div class="empty">A carregar as velas…</div></div>
@@ -456,7 +456,7 @@ function vRevisao() {
   const tags = new Set(N.tags || S.rv.draft && S.rv.draft.key === (t && t.key) && S.rv.draft.tags || []);
   const D = S.rv.draft && t && S.rv.draft.key === t.key ? S.rv.draft : {key: t && t.key, tinha_entrado: N.tinha_entrado || "", nota: N.nota || "", tags: [...(N.tags || [])], porque: N.porque || "", opiniao: N.opiniao || ""};
   S.rv.draft = D;
-  const form = t ? `<div class="card" style="border-left:4px solid var(--accent)"><h2>📝 A tua opinião sobre esta trade</h2>
+  const form = t ? `<div class="card tone" style="--tone:var(--accent)"><h2>📝 A tua opinião sobre esta trade</h2>
       <p class="hint">O agente lê isto e junta à mecânica: procura o que as trades em que "tinhas entrado" têm em comum, transforma em regras e testa-as no backtest.</p>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:6px 0">
         <span>Tinhas entrado? <span class="seg">${["sim", "talvez", "nao"].map(v => chip(v, D.tinha_entrado, "rvSet.bind(null,'tinha_entrado')")).join("")}</span></span>

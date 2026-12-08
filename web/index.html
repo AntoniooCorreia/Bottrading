@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bottrading · Painel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   /* paleta (pedido do Antonio, 2026-12-08): azul-noite #14213D, creme #f4ede0, coral #ff6b5b */
@@ -45,7 +45,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--text);font:14px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
-h1,h2,h3,.brand,.cal-title,.kpi .v{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto}
+h1,h2,h3,.brand,.cal-title,.kpi .v,nav a,.btn,.seg button{font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif}
 button,select,input{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
 aside{position:sticky;top:0;height:100vh;background:var(--side);color:var(--side-text);padding:22px 14px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
@@ -61,7 +61,8 @@ nav .grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:va
 nav .grp:first-child{padding-top:4px}
 .mob-nav .sep{flex:none;width:1px;background:var(--border);margin:4px 4px}
 .pfc{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
-.pfc.ok{border-left:4px solid var(--pos)}.pfc.mid{border-left:4px solid var(--warn)}.pfc.bad{border-left:4px solid var(--neg)}
+.pfc{position:relative;overflow:hidden}.pfc.ok{--tone:var(--pos)}.pfc.mid{--tone:var(--warn)}.pfc.bad{--tone:var(--neg)}
+.pfc.ok::before,.pfc.mid::before,.pfc.bad::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--tone),transparent 70%)}
 .pfc .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pfc .rk{font-weight:700;color:var(--text-3);min-width:26px}
 .pfc .nm{font-weight:650;font-size:15px}
@@ -76,7 +77,7 @@ nav .grp:first-child{padding-top:4px}
 main{min-width:0;padding:30px 36px 70px;max-width:1500px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .top h1{font-size:30px;font-weight:600;margin:0;letter-spacing:-.02em;flex:1;min-width:180px;line-height:1.15}
-.top .sub{font:400 13px/1.4 "Inter",system-ui,sans-serif;color:var(--text-2);display:block;margin-top:6px;letter-spacing:0}
+.top .sub{font:400 13.5px/1.45 "Inter",system-ui,sans-serif;color:var(--text-2);display:block;margin-top:6px;letter-spacing:0}
 .ctl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
 select,input[type=number]{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:13px;max-width:100%}
 select:focus,input:focus{outline:2px solid color-mix(in srgb,var(--coral) 45%,transparent);outline-offset:1px}
@@ -215,6 +216,46 @@ li.done .box{background:var(--pos);color:#fff;border-color:var(--pos)}
   .kpi .v{font-size:20px}
   .hide-sm{display:none}
 }
+
+/* ---------- linhas e formas modernas (pedido do Antonio, 2026-12-08) ---------- */
+:root{--r:22px;--r-sm:14px;--ring:color-mix(in srgb,var(--text) 7%,transparent)}
+body{background:
+  radial-gradient(900px 520px at 100% -10%,color-mix(in srgb,var(--coral) 13%,transparent),transparent 60%),
+  radial-gradient(700px 480px at 30% 110%,color-mix(in srgb,var(--navy) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.app{grid-template-columns:268px 1fr}
+aside{margin:14px 0 14px 14px;height:calc(100vh - 28px);top:14px;border-radius:28px;padding:22px 14px;box-shadow:0 20px 50px -20px rgba(20,33,61,.45)}
+nav a{border-radius:14px;padding:9px 12px;font-weight:500;letter-spacing:-.005em}
+nav a.on{background:linear-gradient(90deg,color-mix(in srgb,var(--coral) 26%,transparent),color-mix(in srgb,var(--coral) 6%,transparent))}
+nav a.on::before{display:none}
+nav a svg{stroke-width:1.6}
+.brand{font-weight:800;letter-spacing:-.03em}
+.brand .logo{border-radius:12px;background:linear-gradient(135deg,var(--coral),#ff9a7a);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--coral) 80%,transparent)}
+.side-foot{border-top:0}
+.side-foot select{border-radius:12px}
+main{padding:34px 40px 80px}
+.top h1{font-weight:800;letter-spacing:-.035em}
+.card,.kpi,.status,.pfc,.mini,.day{border:0;box-shadow:0 0 0 1px var(--ring),0 12px 32px -20px rgba(20,33,61,.28)}
+.card{border-radius:var(--r);padding:22px 24px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px)}
+.card.tone,.tone{position:relative;overflow:hidden}
+.card.tone::before,.tone::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--tone),transparent 75%)}
+.card .kpi{box-shadow:none;background:var(--surface-2);border-radius:var(--r-sm)}
+.kpi{border-radius:18px}
+.kpi .v{font-weight:700;letter-spacing:-.03em}
+.status{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--surface) 75%,transparent)}
+table.t{border-collapse:separate;border-spacing:0 3px}
+table.t th{border-bottom:0;padding:6px 12px}
+table.t td{border-bottom:0;padding:10px 12px}
+table.t tr td:first-child{border-radius:12px 0 0 12px}table.t tr td:last-child{border-radius:0 12px 12px 0}
+table.t tbody tr:hover td{background:var(--surface-2)}
+table.t tr.sel td{background:var(--accent-soft)}
+.badge{border-radius:999px;padding:3px 10px;font-weight:600}
+.btn,.seg,.seg button,select,input[type=number]{border-radius:999px}
+select,input[type=number]{padding:7px 14px;border:0;box-shadow:0 0 0 1px var(--ring);background:var(--surface)}
+.bar-in,.card .bar-in{border-radius:999px}
+.day{border-radius:14px}.mini{border-radius:16px}
+.chips button{border:0;box-shadow:0 0 0 1px var(--ring)}
+.tip{border:0;border-radius:12px;box-shadow:0 0 0 1px var(--ring),0 14px 30px -12px rgba(20,33,61,.35)}
+@media(max-width:900px){aside{display:none}.app{grid-template-columns:1fr}.mob-nav{margin:10px;border-radius:999px;top:10px;padding:6px}main{padding:18px 14px 50px}}
 </style>
 </head>
 <body>
@@ -935,12 +976,12 @@ function vCarteiras(){
       (ok.length?`<br>✅ Cumpre: ${esc(ok.join(", "))}.`:"")+(ko.length?`<br>❌ Falta: ${esc(ko.join("; "))}.`:"");};
   const PV=L.map(x=>({x,v:prodVerdict(x.p)})), pc_=k=>PV.filter(y=>y.v.k===k).length;
   const ordem={go:0,cand:1,obs:2,no:3}, prod=PV.filter(y=>y.v.k!=="no").sort((a,b)=>ordem[a.v.k]-ordem[b.v.k]||(b.x.sc??0)-(a.x.sc??0));
-  const prodCard=`<div class="card" style="border-left:4px solid var(--pos)"><h2>🚀 Vale a pena pôr em produção?</h2>
+  const prodCard=`<div class="card tone" style="--tone:var(--pos)"><h2>🚀 Vale a pena pôr em produção?</h2>
     <p class="hint">Veredicto automático para cada teste, sempre com as mesmas regras: 🟢 pôr em produção = passa o critério oficial, 2017–18 e o holdout, pior ano acima de −10% e pelo menos 1 trade/semana · 🟡 candidata = passa o critério mas falta validar fora da amostra · 🟠 em observação = positiva mas sem prova estatística · 🔴 não vale a pena. O painel guarda sozinho só os 30 melhores testes (os outros vão para o arquivo).</p>
     <div class="kpis sm">${kpi("🟢 Pôr em produção",pc_("go"),"validadas de ponta a ponta",pc_("go")?"pos":"")}${kpi("🟡 Candidatas",pc_("cand"),"falta 2017–18 ou holdout")}${kpi("🟠 Em observação",pc_("obs"),"positivas, sem prova")}${kpi("🔴 Não vale a pena",pc_("no"),"ficam só como referência")}</div>
     ${prod.length?prod.slice(0,12).map(({x,v})=>`<div class="pfc ${v.k==="go"?"ok":"mid"}" style="margin-top:8px"><div class="hd"><span class="rk">${v.ic}</span><a class="nm" href="#trades" onclick="setPf('${esc(x.p.id)}')">${esc(tag(x.p))}</a><span class="badge ${v.k==="go"?"ok":"neu"}">${esc(v.t)}</span><span class="small muted" style="margin-left:auto">${nf((x.p.trades_ano||0)/52,1)} trades/semana · ${pc(x.p.media)}/ano</span></div>
       <div class="small muted" style="margin:2px 0 4px">${esc(x.p.nota||(x.p.ideas||[]).join(" + "))}</div><div class="small">Porquê: ${esc(v.why)}. <b>Próximo passo:</b> ${esc(v.next)}.</div></div>`).join(""):`<div class="empty">Nenhum teste vale a pena pôr em produção por agora.</div>`}</div>`;
-  return `${prodCard}${top5.length?`<div class="card" style="border-left:4px solid var(--accent)"><h2>🏆 Os 5 melhores testes de backtesting e porquê</h2><p class="hint">Pontuação = média do lugar em <b>win rate</b>, <b>% total acumulado</b> e <b>melhor ano</b> entre os ${N} testes cripto de 2019–2024 (100 = o melhor nos três). O 1.º é a base que o agente tenta melhorar. Melhor pontuação não é aprovação: para isso tem de passar o critério oficial, o 2017–18 e o holdout.</p>
+  return `${prodCard}${top5.length?`<div class="card tone" style="--tone:var(--accent)"><h2>🏆 Os 5 melhores testes de backtesting e porquê</h2><p class="hint">Pontuação = média do lugar em <b>win rate</b>, <b>% total acumulado</b> e <b>melhor ano</b> entre os ${N} testes cripto de 2019–2024 (100 = o melhor nos três). O 1.º é a base que o agente tenta melhorar. Melhor pontuação não é aprovação: para isso tem de passar o critério oficial, o 2017–18 e o holdout.</p>
     ${top5.map((x,i)=>`<div class="pfc ${({aprovada:"ok",quase:"mid",reprovada:"bad"})[x.e.st]}" style="margin-top:10px"><div class="hd"><span class="rk">${["🥇","🥈","🥉","4.º","5.º"][i]}</span><a class="nm" href="#inicio" onclick="setPf('${esc(x.p.id)}')">${esc(tag(x.p))}</a><span class="badge neu">${x.sc} pts</span><span class="small muted" style="margin-left:auto">${esc(x.p.criado||"")}</span></div>
       <div class="small muted" style="margin:2px 0 4px">${esc(x.p.nota||(x.p.ideas||[]).join(" + "))}</div><div class="small">${porque(x)}</div></div>`).join("")}</div>`:""}<div class="kpis">${kpi("Testes no painel (#BK)",L.length,podadas?`só os 30 melhores · ${podadas} reprovados retirados`:"cada teste é uma carteira")}${kpi("Aprovadas",cnt("aprovada"),"cumprem todos os objetivos",cnt("aprovada")?"pos":"")}${kpi("Quase",cnt("quase"),"falham 1 ou 2 objetivos")}${kpi("Reprovadas",cnt("reprovada"),"falham objetivos ou a validação",cnt("reprovada")?"neg":"")}</div>
   <div class="card"><div class="card-head"><div><h2>Ranking de carteiras</h2><p class="hint">Ordena por pontuação (win rate + total acumulado + melhor ano) ou pelos objetivos. Objetivos: estratégias validadas, pre 2017–18 ≥ 0, holdout positivo, ≥ +14%/ano, pior ano > −10%, pior mês > −5%, win rate ≥ 50%, 2–3 trades/semana. ⚪ = ainda não medido. Toca no nome para abrir a carteira no resto do painel.</p></div>
@@ -965,8 +1006,8 @@ function vPropFirm(){
   if(!L0.length) return `<div class="card"><div class="empty">${S.pfFile===null?"A carregar as notas…":"Ainda sem notas de prop firm. Corre <code>python ranking.py</code> e faz push."}</div></div>`;
   const pct=v=>v==null?"–":(v>0?"+":"")+v+"%", cor=v=>v>0?"pos":v<0?"neg":"";
   const cl=s=>s>=75?"pos":s<50?"neg":"mid", lab=s=>s>=75?"compatível":s>=50?"com reservas":"não compatível";
-  const barra=(p)=>{const f=p.max?p.pts/p.max:0; return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden"><div style="width:${Math.round(f*100)}%;height:100%;background:${f>=.8?"var(--pos)":f>=.4?"var(--warn)":"var(--neg)"}"></div></div><b style="min-width:44px;text-align:right">${nf(p.pts,0)}/${p.max}</b></div>`;};
-  const cartao=(x,i)=>`<div class="card" style="border-left:4px solid ${x.prop>=75?"var(--pos)":x.prop>=50?"var(--warn)":"var(--neg)"}">
+  const barra=(p)=>{const f=p.max?p.pts/p.max:0; return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden"><div style="width:${Math.round(f*100)}%;height:100%;border-radius:999px;background:${f>=.8?"var(--pos)":f>=.4?"var(--warn)":"var(--neg)"}"></div></div><b style="min-width:44px;text-align:right">${nf(p.pts,0)}/${p.max}</b></div>`;};
+  const cartao=(x,i)=>`<div class="card tone" style="--tone:${x.prop>=75?"var(--pos)":x.prop>=50?"var(--warn)":"var(--neg)"}">
     <h3 style="margin:0 0 4px">${["🥇","🥈","🥉"][i]||""} ${esc(x.num)} <span class="sub">${esc((x.nota||"").replace(x.num,"").trim().slice(0,90))}</span></h3>
     <div class="kpis">${kpi("Prop firm",x.prop+"/100",lab(x.prop),cl(x.prop))}${kpi("Passa a avaliação",x.passa_pct+"%",x.semanas?"~"+x.semanas+" semanas":"")}${kpi("Trades/semana agora",x.por_semana_agora,"últimos 12 meses")}${kpi("Cabem em 200 $",x.cabe_pct+"%","stop mediano "+x.stop+" pts")}${kpi("Win rate",x.win+"%",(x.r_trade>0?"+":"")+x.r_trade+"R por trade")}${kpi("% ao ano",pct(x.pct_ano),"pior mês "+pct(x.pior_mes),cor(x.pct_ano))}${kpi("Backtest",x.passa?"PASSA":"reprovado","t "+x.t+" · "+x.n+" trades",x.passa?"pos":"neg")}</div>
     <table class="t" style="margin-top:8px"><thead><tr><th>Parte</th><th style="min-width:160px">Pontos</th><th>Porquê</th></tr></thead><tbody>
@@ -995,7 +1036,7 @@ function vRanking(){
   const med=["🥇","🥈","🥉"];
   const go=n=>{const r=(S.data.runs||[]).find(x=>x.params&&x.params.num===n); return r?`<a href="#testes" onclick="S.tests.sel='${esc(r.variant)}';S.tests.per='dev'">ver no Testes →</a>`:"";};
   const obj=R.objetivos||{};
-  const top=R.top.map((t,i)=>`<div class="card" style="border-left:4px solid ${i===0?"var(--coral)":i===1?"var(--navy)":"var(--text-3)"}">
+  const top=R.top.map((t,i)=>`<div class="card tone" style="--tone:${i===0?"var(--coral)":i===1?"var(--navy)":"var(--text-3)"}">
     <h3 style="margin:0 0 4px">${med[i]} Top ${i+1} · ${esc(t.num)} <span class="sub">${esc((t.nota||"").replace(t.num,"").trim())}</span></h3>
     <div class="kpis">${kpi("Pontuação",t.score+"/100")}${kpi("Win rate",t.win+"%","meta "+obj.win_meta+"%",t.win>=obj.win_real?"pos":"")}${kpi("% ao ano",pct(t.pct_ano),"pior ano "+pct(t.pior_ano),cor(t.pct_ano))}
       ${kpi("Meses ≥ +3%",t.meses_pos_3+"%","mês mediano "+pct(t.mes_mediano))}${kpi("Meses < −3%",t.meses_neg_3+"%","pior mês "+pct(t.pior_mes),t.meses_neg_3>0?"neg":"pos")}
