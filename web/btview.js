@@ -72,15 +72,16 @@ class BtDraw {
 /* desenha uma trade. bars ja em hora local; sp: {up, tf, e1, e2, x, entry, sl, tp, be, exit, R, Rtxt, zones, marks, from, minMove} */
 function btChart(el, bars, sp, old) {
   if (old) old.remove();
-  const dark = btDark(), tx = dark ? "#d1d4dc" : "#131722", gr = dark ? "#2a2e39" : "#f0f3fa";
+  const dark = btDark(), tx = dark ? "#f4ede0" : "#14213D", gr = dark ? "#1f3054" : "#ebe2d2";   // paleta do painel (2026-12-08)
+  const UP = dark ? "#4fc3a1" : "#2a8c74", DN = "#ff6b5b", EN = dark ? "#f4ede0" : "#14213D";
   const ch = LightweightCharts.createChart(el, {autoSize: true,
-    layout: {background: {color: dark ? "#131722" : "#ffffff"}, textColor: tx, fontSize: 11},
+    layout: {background: {color: dark ? "#14213D" : "#fbf8f2"}, textColor: tx, fontSize: 11, fontFamily: "Inter, system-ui, sans-serif"},
     grid: {vertLines: {color: gr}, horzLines: {color: gr}},
     timeScale: {timeVisible: sp.tf < 86400, secondsVisible: false, rightOffset: 8, borderColor: gr},
     rightPriceScale: {borderColor: gr}, crosshair: {mode: 0}});
   const ref = Math.abs(sp.entry), prec = ref >= 10 ? 2 : ref >= 1 ? 4 : 6;
-  const se = ch.addCandlestickSeries({upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a",
-    wickDownColor: "#ef5350", priceFormat: {type: "price", precision: prec, minMove: sp.minMove || Math.pow(10, -prec)}});
+  const se = ch.addCandlestickSeries({upColor: UP, downColor: DN, borderVisible: false, wickUpColor: UP,
+    wickDownColor: DN, priceFormat: {type: "price", precision: prec, minMove: sp.minMove || Math.pow(10, -prec)}});
   se.setData(bars);
   const d = new BtDraw();
   se.attachPrimitive(d);
@@ -92,15 +93,15 @@ function btChart(el, bars, sp, old) {
   else if ((sp.exit - sp.entry) * (up ? 1 : -1) > 0) items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.exit, fill: "rgba(38,166,154,.14)", stroke: "rgba(38,166,154,.6)", label: "sem alvo fixo (sai pelo sinal ou pelo tempo)", top: up});
   items.push({t1: sp.e1, t2: sp.e2, p1: sp.entry, p2: sp.sl, fill: "rgba(239,83,80,.22)", stroke: "rgba(239,83,80,.9)", label: "SL " + btPx(sp.sl), top: !up});
   // BE = o stop passa para a ENTRADA (a zeros), nunca para lucro. A linha marca o GATILHO: quando o preco la chega, o SL vai para a entrada.
-  if (sp.be != null && Math.abs(sp.be - sp.entry) > 1e-9) items.push({line: true, t1: sp.e1, t2: sp.e2, p1: sp.be, p2: sp.be, stroke: "#2962ff", label: "gatilho BE " + btPx(sp.be) + " (SL → entrada)", top: true});
+  if (sp.be != null && Math.abs(sp.be - sp.entry) > 1e-9) items.push({line: true, t1: sp.e1, t2: sp.e2, p1: sp.be, p2: sp.be, stroke: EN, label: "gatilho BE " + btPx(sp.be) + " (SL → entrada)", top: true});
   if (sp.x > sp.e1) items.push({line: true, t1: sp.e1, t2: sp.x, p1: sp.entry, p2: sp.exit, stroke: sp.R > 0 ? "rgba(38,166,154,.9)" : "rgba(239,83,80,.9)"});
   d.set(items);
-  se.createPriceLine({price: sp.entry, color: "#2962ff", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: up ? "Long" : "Short"});
-  if (sp.tp != null) se.createPriceLine({price: sp.tp, color: "#26a69a", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "TP"});
-  se.createPriceLine({price: sp.sl, color: "#ef5350", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "SL"});
+  se.createPriceLine({price: sp.entry, color: EN, lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: up ? "Long" : "Short"});
+  if (sp.tp != null) se.createPriceLine({price: sp.tp, color: UP, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "TP"});
+  se.createPriceLine({price: sp.sl, color: DN, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "SL"});
   const mk = (sp.marks || []).concat([
-    {time: sp.e1, position: up ? "belowBar" : "aboveBar", color: "#2962ff", shape: up ? "arrowUp" : "arrowDown", text: (up ? "LONG " : "SHORT ") + btPx(sp.entry)},
-    {time: sp.x, position: up ? "aboveBar" : "belowBar", color: sp.R > 0 ? "#26a69a" : "#ef5350", shape: "square", text: "saída " + sp.Rtxt}]);
+    {time: sp.e1, position: up ? "belowBar" : "aboveBar", color: EN, shape: up ? "arrowUp" : "arrowDown", text: (up ? "LONG " : "SHORT ") + btPx(sp.entry)},
+    {time: sp.x, position: up ? "aboveBar" : "belowBar", color: sp.R > 0 ? UP : DN, shape: "square", text: "saída " + sp.Rtxt}]);
   const seen = {};
   se.setMarkers(mk.sort((a, b) => a.time - b.time).filter(m => {
     const k = m.time + m.position;
@@ -465,7 +466,7 @@ function vRevisao() {
       <label class="small">O que farias diferente / o que viste que o bot não vê<textarea id="rvOp" rows="2" style="width:100%;font:inherit;margin-top:4px" oninput="S.rv.draft.opiniao=this.value">${esc(D.opiniao)}</textarea></label>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
         ${rvTok() ? "" : `<input id="rvTok" placeholder="código para gravar (só a 1.ª vez)" style="padding:8px;border:1px solid var(--border);border-radius:8px;min-width:240px">`}
-        <button class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent)" onclick="rvSave()">Guardar e seguinte ›</button>
+        <button class="btn primary" onclick="rvSave()">Guardar e seguinte ›</button>
         <span class="small muted" id="rvMsg">${N.atualizado_em ? "guardada a " + new Date(N.atualizado_em).toLocaleString("pt-PT", {dateStyle: "short", timeStyle: "short"}) : "ainda sem opinião"}</span></div></div>` : "";
   const per = 20, pg = Math.floor(S.rv.sel / per), vis = L.slice(pg * per, pg * per + per);
   return `<div class="card"><div class="card-head"><div style="min-width:0;flex:1"><h2>Revisão de trades</h2><p class="hint">Escolhe o teste, passa setup a setup (← →), muda de timeframe e diz o que achas de cada trade. ${L0.length} trades · ${nNotas} com a tua opinião.</p>${sel}</div>
