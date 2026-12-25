@@ -3344,3 +3344,39 @@ def rg2l_alvo_atr(m1):
 
 
 IDEIAS.update({"rg2l-aceita": rg2l_aceita, "rg2l-alvo-atr": rg2l_alvo_atr})
+
+
+def noite_reg_trava(m1):
+    """#815 (2026-12-25): = noite-reg; a +0.5R (+0.25 ATR) o stop passa para entrada + 0.2R."""
+    return noite_reg(m1)
+
+
+noite_reg_trava.be = 0.5
+noite_reg_trava.trava = 0.2
+
+
+def tom_curto_trava(m1):
+    """#816 (2026-12-25): = tom-curto; a +1R o stop passa para entrada + 0.5R (trava do #807)."""
+    return tom_curto(m1)
+
+
+tom_curto_trava.be = 1.0
+tom_curto_trava.trava = 0.5
+
+
+def rg2l_tend20(m1):
+    """#818 (2026-12-25): = #473 rompe-globex-2l so a favor do momento de 1 mes (fecho 16:00 de ontem vs 20 sessoes antes)."""
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    mom = (c16.shift(1) - c16.shift(21)).to_dict()   # so fechos ja conhecidos antes das 9:30
+    out = []
+    for s in rompe_globex_2l(m1):
+        v = mom.get(T["dia"][s[0]])
+        if v is None or not np.isfinite(v) or v == 0:
+            continue
+        if (s[1] == 1 and v > 0) or (s[1] == -1 and v < 0):
+            out.append(s)
+    return out
+
+
+IDEIAS.update({"noite-reg-trava": noite_reg_trava, "tom-curto-trava": tom_curto_trava, "rg2l-tend20": rg2l_tend20})

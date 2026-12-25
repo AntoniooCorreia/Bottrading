@@ -3389,3 +3389,18 @@ Esta sessao leva a trava as outras pernas intra da #474 e testa UM filtro de sen
   do regime de 200 dias (#740 no #737) e do sentido da noite (#614).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~819 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #815-#818 (2019-2026, futuros MNQ com custos; bases: noite-reg 1125, win 54.9%, +0.060R, t 2.65; tom-curto 94, win 35.1%,
++0.312R, t 1.53; #473 1144, win 39%, +0.185R, t 3.55; #809 win 52.1%, t 5.21, +43%/ano; #474 win 46.7%, t 5.19, +49%/ano):
+- #815 noite-reg-trava: REPROVADA 1125 (2.8/sem), win 62.3%, +0.031R, t 1.60, stop 136 pts, pior ano -4.4%; saidas: tempo 627, trava 300,
+  stop 198; ES -0.001R. Prop 25/100. A trava sobe o win 7 pontos e corta metade do R.
+- #816 tom-curto-trava: REPROVADA por trades (94 < 100): win 62.8%, +0.383R, t 2.34, stop 138 pts, pior ano -3.9% (antes -8.7%); ES +0.229R
+  (win 58.5%). Prop 10/100. Unica perna onde a trava sobe win rate E R.
+- #817 #600-trava + #807: PASSA 2891 (7.0/sem), win 56.0%, +0.108R, t 4.90, +38.9%/ano (79% da #474), pior ano +12.9% (2024), pior mes
+  -7.8%, 68% meses positivos, queda -16.2R; ES +0.040R (t 1.93). Robustez: t semanal 4.94, sem 2020 t 4.13, 2019-22 t 4.55 / 2023-26
+  t 2.45, custos x2 t 4.25, alta t 4.25 / baixa t 2.25; stops medianos 62-204 pts (max 441, da rutura sem teto). Prop 36/100.
+  1.o no Ranking do Antonio (70.6, a frente da #810/#809) pelo win rate, mas o lucro fica abaixo do da #809.
+- #818 rg2l-tend20: REPROVADA 580 (1.4/sem), win 39.5%, +0.174R, t 2.37, stop 60 pts, pior ano -2.1%; long +0.214R (win 42%), short
+  +0.068R (33%); ES +0.083R. Prop 35/100.
+Leitura: a trava so serve onde o ganho chega cedo e o resto do tempo e ruido (virada do mes); na noite o lucro vem das noites que
+continuam ate a abertura e travar +0.2R tira-as. Proximo passo com fundamento: #809 com a trava SO na virada do mes (noite-reg sem
+trava); a estimativa e win ~53% com o lucro da #809. O momento de 1 mes nao filtra as ruturas da noite. Nada muda na demo sem o OK do Antonio.
