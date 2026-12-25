@@ -3658,3 +3658,50 @@ def fecho_londres(m1):
 
 
 IDEIAS.update({"asia-vwap2": asia_vwap2, "fecho-londres": fecho_londres})
+
+
+# ---------------------------------------------------------------- #838/#840 (noite de testes 25-12-2026, sessao 23:03)
+def rg2l_par_trava(m1):
+    """#838 (2026-12-25): = #606 rg2l-par (rutura Globex so com o outro indice a confirmar); a +1R o stop passa para entrada + 0.5R."""
+    return rg2l_par(m1)
+
+
+rg2l_par_trava.be = 1.0
+rg2l_par_trava.trava = 0.5
+
+
+def rebalanco_mes_trava(m1):
+    """#840 (2026-12-25): rebalanceamento de fim de mes (Harvey, Mazzoleni e Melone 2025). No fecho das 16:00 do 5.o dia de bolsa
+    antes do ultimo dia do mes: mexida do mes (vs fecho das 16:00 do ultimo dia do mes anterior) >= +1 ATR diario -> short na
+    abertura das 16:00; <= -1 ATR -> long. Sai na abertura das 16:00 do ultimo dia do mes. Stop 0.5 ATR; trava do #807."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    p16 = _primeiro(mins, dia, 960)
+    chaves = sorted(p16)
+    if not chaves:
+        return []
+    x = chaves[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    mes = pd.to_datetime(chaves, unit=unid).to_period("M")
+    ultimos = [k for k in range(len(chaves) - 1) if mes[k] != mes[k + 1]]   # indices (em chaves) do ultimo dia de cada mes
+    out = []
+    for u_ant, u in zip(ultimos[:-1], ultimos[1:]):
+        k = u - 5
+        if k <= u_ant:
+            continue
+        i, j, i_ant = p16[chaves[k]], p16[chaves[u]], p16[chaves[u_ant]]
+        if i < 1 or i_ant < 1 or mins[i - 1] != 959 or mins[i_ant - 1] != 959 or not np.isfinite(a[i]) or a[i] <= 0:
+            continue
+        mex = c[i - 1] - c[i_ant - 1]   # fecho das 16:00 (vela das 15:59) desse dia vs o do ultimo dia do mes anterior
+        if abs(mex) < a[i]:
+            continue
+        lado = -1 if mex > 0 else 1
+        e = o[i]
+        out.append((i, lado, e, e - lado * 0.5 * a[i], NAN, j))
+    return out
+
+
+rebalanco_mes_trava.be = 1.0
+rebalanco_mes_trava.trava = 0.5
+IDEIAS.update({"rg2l-par-trava": rg2l_par_trava, "rebalanco-mes-trava": rebalanco_mes_trava})
