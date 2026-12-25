@@ -3669,3 +3669,20 @@ filtros de falsas ruturas novos (grep no IDEAS.md: nenhum existe; o #504 opex-di
   intra:rg2l-trava-londres; max 3. Fixadas antes de ver as pernas. Compara com a #819 (win 53.0%, t 5.32, +43.1%/ano).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~849 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #846-#849 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #807: 1144, win 52.9%, ~+0.143R;
+#819: win 53.0%, t 5.32, +43.1%/ano):
+- #846 rg2l-trava-opex: PASSA 1101 (2.7/sem), win 52.6%, +0.135R, t 3.22, pior ano +7.0%, pior mes -6.8%, stop 62 pts; long +0.155R
+  (54%), short +0.107R (51%); ES +0.025R (t 0.59). Robustez: t semanal 3.46, sem 2020 3.27, 2019-22 2.56 / 2023-26 1.98, custos x2 2.66,
+  alta t 2.84 / baixa t 1.64. Prop 43. Pior que o #807: sem a 3.a sexta o win nao sobe (o pinning nao se ve na manha do NQ).
+- #847 rg2l-trava-londres: PASSA 912 (2.2/sem), win 53.5%, +0.162R, t 3.39, todos os anos positivos (pior +3.5%), pior mes -4.7%, stop
+  58 pts; long +0.180R (55%), short +0.136R (52%); ES +0.047R (t 0.99). Robustez: t semanal 3.62, sem 2020 3.45, 2019-22 2.51 / 2023-26
+  2.28, custos x2 2.88, alta t 2.88 / baixa t 1.94. Prop 43. Melhor R/trade que o #807, mas -20% das trades e menos R total (148 vs 164).
+- #848 #819 com #846: PASSA 2848 (6.9/sem), win 52.9%, +0.116R, t 5.15, +41.3%/ano (84% da #474), pior ano +19.8%, pior mes -11.4%,
+  queda -18R, stop mediano 116 pts (max 441, 0.3% > 250); ES +0.047R (t 2.18). Robustez: t semanal 5.34, sem 2020 4.36, 2019-22 4.56 /
+  2023-26 2.78, custos x2 4.52, alta t 4.55 / baixa t 2.24. Prop 37.
+- #849 #819 com #847: PASSA 2659 (6.4/sem), win 53.2%, +0.124R, t 5.29, +41.1%/ano (84% da #474), pior ano +12.6%, pior mes -11.0%,
+  queda -21R, stop mediano 120 pts (max 441, 0.2% > 250); ES +0.056R (t 2.50). Robustez: t semanal 5.47, sem 2020 4.48, 2019-22 4.57 /
+  2023-26 2.98, custos x2 4.70, alta t 4.59 / baixa t 2.46. Prop 37.
+Leitura: os dois filtros de dias nao sobem o win da rutura com trava (52.6% / 53.5% vs 52.9%); o de Londres melhora o R/trade mas corta
+trades e a carteira fica igual a #819 (t 5.29 vs 5.32). Nenhuma chega a 60% de win. A #819 continua a melhor por t. Nada muda na demo
+sem o OK do Antonio.

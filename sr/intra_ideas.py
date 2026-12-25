@@ -3705,3 +3705,39 @@ def rebalanco_mes_trava(m1):
 rebalanco_mes_trava.be = 1.0
 rebalanco_mes_trava.trava = 0.5
 IDEIAS.update({"rg2l-par-trava": rg2l_par_trava, "rebalanco-mes-trava": rebalanco_mes_trava})
+
+
+# ---------------------------------------------------------------- #846/#847 (2026-12-25 23:33): filtros de dias na rutura com trava
+def rg2l_trava_opex(m1):
+    """#846: = #807 rg2l-trava sem trades na 3.a sexta-feira do mes (vencimento mensal de opcoes; pinning, Golez e Jackwerth 2012)."""
+    ny = m1.index.tz_convert("America/New_York")
+    dom, dow = np.asarray(ny.day), np.asarray(ny.dayofweek)
+    return [s for s in rompe_globex_2l(m1) if not (dow[s[0]] == 4 and 15 <= dom[s[0]] <= 21)]
+
+
+rg2l_trava_opex.be = 1.0
+rg2l_trava_opex.trava = 0.5
+
+
+def rg2l_trava_londres(m1):
+    """#847: = #807 rg2l-trava so no sentido da sessao europeia: fecho da vela das 9:29 NY - abertura da vela das 3:00 NY do mesmo dia
+    (long se > 0, short se < 0). So usa dados ate as 9:29 (a entrada mais cedo e as 9:35)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    p3 = _primeiro(mins, dia, 180)
+    k929 = np.nonzero(mins == 569)[0]
+    f929 = {dia[k]: c[k] for k in k929}
+    mex = {d: f929[d] - o[i] for d, i in p3.items() if d in f929}
+    out = []
+    for s in rompe_globex_2l(m1):
+        v = mex.get(dia[s[0]])
+        if v is None or not np.isfinite(v) or v == 0:
+            continue
+        if (s[1] == 1 and v > 0) or (s[1] == -1 and v < 0):
+            out.append(s)
+    return out
+
+
+rg2l_trava_londres.be = 1.0
+rg2l_trava_londres.trava = 0.5
+IDEIAS.update({"rg2l-trava-opex": rg2l_trava_opex, "rg2l-trava-londres": rg2l_trava_londres})
