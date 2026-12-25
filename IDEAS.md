@@ -3665,3 +3665,23 @@ Resultados #842-#845 (2019-2026, futuros MNQ com custos; #807: win 52.9%, +0.143
 Leitura: na rutura, a trava cedo compra win rate com quase todo o lucro (as ruturas boas recuam ate +0.2R antes de andar). Sair ao
 meio-dia das ruturas paradas em lucro e a unica mudanca de saida desta noite que sobe o win (+4 pontos na perna, +1.5 na carteira) sem
 baixar o R; mas a carteira continua a 54.5%. Os 60% com >= 70% do lucro continuam por atingir. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 23:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. A rutura com trava (#807 rg2l-trava, win 52.9%)
+e a perna que mais pesa na #819. As sessoes 23:03/23:18 atacam a entrada com o ES e a saida; esta ataca QUE DIAS se opera, com dois
+filtros de falsas ruturas novos (grep no IDEAS.md: nenhum existe; o #504 opex-dia era uma compra, nao um filtro), sem parametro novo:
+- **#846 rg2l-trava-opex** = #807 rg2l-trava sem trades na 3.a sexta-feira do mes (vencimento mensal de opcoes; dias 15-21 que sao
+  sexta). Fundamento: no dia do vencimento os market makers com gama longa vendem as subidas e compram as descidas para se manterem
+  cobertos e o indice fica "preso" perto dos strikes grandes (Ni, Pearson e Poteshman 2005; Golez e Jackwerth 2012, "Pinning in the
+  S&P 500 futures", J. Financial Economics): as ruturas desses dias falham mais. Contra: so ~5% dos dias; efeito pequeno.
+- **#847 rg2l-trava-londres** = #807 rg2l-trava so no sentido da sessao europeia: mexida de Londres = fecho da vela das 9:29 NY -
+  abertura da vela das 3:00 NY (abertura do cash europeu). Long so se mexida > 0, short so se < 0 (0 = sem trade). Fundamento: a
+  descoberta de preco fora de horas vem sobretudo das horas europeias (Barclay e Hendershott 2003: a negociacao fora de horas e
+  informada apesar do pouco volume); uma rutura do range Globex que segue o fluxo europeu tem informacao por tras, uma contra ele e
+  mais vezes uma corrida as ordens de stop que volta para dentro. Diferente do #796 (fecho de ontem) e do #739 (gap das 9:30).
+- **#848 carteira #819 com rg2l-trava-opex** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-opex; max 3.
+- **#849 carteira #819 com rg2l-trava-londres** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-londres; max 3. Fixadas antes de ver as pernas. Compara com a #819 (win 53.0%, t 5.32, +43.1%/ano).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~849 testes no NQ; mais testes = mais desconfianca; so a demo prova.
