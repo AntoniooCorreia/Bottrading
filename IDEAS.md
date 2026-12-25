@@ -3279,3 +3279,23 @@ sessao muda a SAIDA da unica perna intraday que passa sozinha (#473 rompe-globex
 - **#806 carteira #600 + #804** = #474 com o #473 trocado pelo #804 (mesma forma, max 3).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~805 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+
+## Noite de testes 25-12-2026, sessao 20:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474 e pior ano > 0, em 1 MNQ. Caminho que o CLAUDE.md manda e que
+ainda falta: as saidas do #473. Ja testado: BE a +1R (#725: as que voltam saem a 0 = nao contam como ganho, win 32%), metade a +1R
+(#700: win 53% mas -35% do lucro, e precisa de 2 MNQ), metade a +0.5R (#736/#779: win 64% mas lucro -75%). Falta a TRAVA de lucro
+na posicao INTEIRA: quando o preco chega a +1R, o stop passa para entrada + 0.5R (nao para a entrada). Fundamento: no #473 muitas
+ruturas andam +1R e voltam ao stop (diagnostico do #700); com a trava essas passam de -1R a +0.5R (ganho que conta para o win rate)
+sem cortar o tamanho das que seguem ate 15:55 (o que a parcial fazia). E a regra de "proteger o lucro depois de 1R" das prop firms,
+cabe em 1 MNQ (uma so posicao) e nao muda as entradas. Parametros fixos: gatilho +1R, trava +0.5R (o meio, sem grelha).
+Motor: sr/intraday.simular ganha trava= (por defeito 0 = BE na entrada como antes; nada muda nos testes antigos nem nos bots);
+conservador como o BE: se a vela que toca +1R tambem toca a trava, sai na trava nessa vela.
+- **#807 rg2l-trava** = #473 rompe-globex-2l (rutura do range Globex 9:30-11:00, fecho de 5m, stop no extremo desde as 9:30, teto
+  0.4 ATR, sai 15:55) + trava: a +1R o stop vai para entrada + 0.5R.
+- **#808 rompe-manha-2l-trava** = #508 rompe-manha-2l (dias sem rutura Globex ate as 11:00; rutura do range 9:30-11:00 entre 11:00 e
+  14:00) + a mesma trava. Mesmo fundamento, outra hora do dia (2.a perna intraday da #511).
+- **#809 carteira #600 + #807** = #474 com o #473 trocado pelo #807 (noite-reg^teto + nq-ibs-cash-allreg-1h^teto + tom-curto^teto +
+  rg2l-trava; max 3). Mede win rate e R/ano face a #474 (win 46.7%, +0.136R, t 5.19, +49%/ano, pior ano +11%).
+- **#810 carteira #600 + #807 + #808** (max 3): a #809 com a 2.a perna intraday (como a #511 junta rompe-manha-2l a #474).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~810 testes no NQ; mais testes = mais desconfianca; so a demo prova.
