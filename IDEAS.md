@@ -3313,3 +3313,18 @@ Resultados #803-#806 (2019-2026, futuros MNQ com custos; base #473: 1144, win 39
 Leitura: o alvo medido (altura da noite) sobe o win do #473 so de 39% para 44% e corta quase metade do R (os dias de tendencia sao os que
 pagam); cortar aos 60 min as ruturas paradas baixa o win (33%) e o R: as ruturas paradas ainda recuperam em media. Fica a #474.
 (Correcao: no --log teste do #803 escrevi "win de ~31%" para o #473; o certo e 39%.)
+Resultados #807-#810 (2019-2026, futuros MNQ com custos; base #473: 1144 trades, win 39%, +0.185R, t 3.55; #474: win 46.7%, +0.136R,
+t 5.19, +49%/ano, pior ano +11.1%, pior mes -9.8%, queda -20R):
+- #807 rg2l-trava: PASSA 1144 (2.8/sem), win 52.9%, +0.143R, t 3.46, +20.5%/ano, pior ano +7.1%, pior mes -6.8%, queda -15.5R, stop
+  mediano 62 pts; saidas: 473 stop, 352 trava (+0.5R), 319 tempo; ES +0.030R (t 0.73). Robustez: t semanal 3.73, sem 2020 t 3.52,
+  1.a metade t 2.65 / 2.a t 2.24, custos x2 t 2.90, alta t 3.17 / baixa t 1.59. Prop 44/100. Win +14 pontos por -23% de R por trade.
+- #808 rompe-manha-2l-trava: REPROVADA 179 (0.43/sem), win 53.6%, +0.037R, t 0.63, stop 85 pts; ES -0.055R. Prop 19.
+- #809 #600 + #807: PASSA 2891 (7.0/sem), win 52.1%, +0.119R, t 5.21, +43.0%/ano (88% da #474), pior ano +17.7% (2024), pior mes -8.9%,
+  70% meses positivos, queda -20.7R, stop mediano 115 pts (todas <= 250); ES +0.047R (t 2.14). Robustez: t semanal 5.10, sem 2020 t 4.33,
+  1.a metade t 4.72 / 2.a t 2.65, custos x2 t 4.58, alta t 4.68 / baixa t 2.13. Prop 34/100 (45% das trades seguram a noite).
+- #810 #600 + #807 + #808: PASSA 3070 (7.4/sem), win 52.2%, +0.114R, t 5.24, +43.8%/ano, pior ano +26.4% (2026), pior mes -9.1%, 74% meses
+  positivos, queda -17.4R; ES +0.037R (t 1.83). Robustez: t semanal 5.13, sem 2020 t 4.42, metades t 4.58 / 2.85, custos x2 t 4.58,
+  alta t 4.71 / baixa t 2.13. Prop 38/100. O ganho sobre a #809 vem de uma perna sem vantagem propria (t 0.63): nao conta.
+Leitura: a trava (+1R -> stop em +0.5R) e a 1.a mudanca de saida que sobe o win rate da #474 (+5 pontos) sem baixar o t e com pior
+ano melhor; custa ~6%/ano. Win rate 52%, ainda longe dos 60%. A favor: cabe em 1 MNQ (uma posicao), e simples de por no bot/TradingView.
+Contra: o #807 sozinho perde robustez com custos x2 (t 2.90) e na 2.a metade (t 2.24). Nada muda na demo sem o OK do Antonio.

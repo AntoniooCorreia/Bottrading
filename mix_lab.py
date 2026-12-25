@@ -46,7 +46,7 @@ def trades(fonte: str, key: str, m1, B, parcial: float = 0.0) -> pd.DataFrame:
         if not sin:   # perna sem sinais (ex.: #797, filtro corta tudo): carteira sem trades dessa perna
             return pd.DataFrame({"t0": pd.Series(dtype="datetime64[ns, UTC]"), "t1": pd.Series(dtype="datetime64[ns, UTC]"),
                                  "R": pd.Series(dtype=float), "risco": pd.Series(dtype=float), "fonte": pd.Series(dtype=str)})
-        t = simular(m1, sin, FUT_COST[key], parcial=parcial or getattr(IDEIAS[nome], "parcial", 0.0), be=getattr(IDEIAS[nome], "be", 0.0))[["t0", "t1", "R", "risco"]]
+        t = simular(m1, sin, FUT_COST[key], parcial=parcial or getattr(IDEIAS[nome], "parcial", 0.0), be=getattr(IDEIAS[nome], "be", 0.0), trava=getattr(IDEIAS[nome], "trava", 0.0))[["t0", "t1", "R", "risco"]]
     elif modo == "teto":
         fn, tf, st, tp, mh = nq_lab.IDEAS[nome][:5]
         tr = run_positions(B[tf], fn(B[tf]), st, SPEC[key]["cost_pts"], FUT_COST[key], tp, mh, max_risk=TETO[key])

@@ -1223,6 +1223,25 @@ def rg2l_sai_dentro(m1):
     return out
 
 
+def rg2l_trava(m1):
+    """#807 (2026-12-25): = #473 rompe-globex-2l; a +1R o stop passa para entrada + 0.5R (trava de lucro na posicao inteira)."""
+    return rompe_globex_2l(m1)
+
+
+rg2l_trava.be = 1.0
+rg2l_trava.trava = 0.5
+
+
+def rompe_manha_2l_trava(m1):
+    """#808 (2026-12-25): = #508 rompe-manha-2l; a +1R o stop passa para entrada + 0.5R."""
+    return rompe_manha_2l(m1)
+
+
+rompe_manha_2l_trava.be = 1.0
+rompe_manha_2l_trava.trava = 0.5
+IDEIAS.update({"rg2l-trava": rg2l_trava, "rompe-manha-2l-trava": rompe_manha_2l_trava})
+
+
 IDEIAS.update({"globex-falha": globex_falha, "rg2l-reteste": rg2l_reteste, "rg2l-sai-dentro": rg2l_sai_dentro})
 
 

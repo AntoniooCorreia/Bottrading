@@ -47,3 +47,17 @@ def test_teto_do_stop():
     pd.testing.assert_frame_equal(a, z)
     t = run_positions(b, pos, 3.0, 0.5, 0.5, max_risk=10.0)
     assert (t["risk_pts"] <= 10.0 + 1e-9).all()
+
+
+def test_trava_do_lucro():
+    """#807: com be=1 e trava=0.5, a trade que chega a +1R e volta sai a +0.5R; trava=0 fica igual ao BE antigo."""
+    idx = pd.date_range("2024-01-02 15:00", periods=6, freq="1min", tz="UTC")
+    o = [100, 100, 105, 111, 108, 101]
+    h = [100.5, 106, 111, 111.5, 108.5, 101.5]
+    l = [99.5, 99.8, 104, 107, 104, 100.5]
+    m = pd.DataFrame({"open": o, "high": h, "low": l, "close": o, "volume": 1}, index=idx)
+    s = [(1, 1, 100.0, 90.0, float("nan"), 5)]   # risco 10: gatilho 110, trava 105
+    t = simular(m, s, 0.0, be=1.0, trava=0.5)
+    assert abs(t["R"].iloc[0] - 0.5) < 1e-9 and t["motivo"].iloc[0] == "be"
+    b = simular(m, s, 0.0, be=1.0)
+    assert abs(b["R"].iloc[0] - 0.1) < 1e-9   # sem trava sai no tempo (o minimo 104 nao toca a entrada 100)

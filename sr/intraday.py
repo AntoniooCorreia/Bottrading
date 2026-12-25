@@ -30,7 +30,9 @@ def tempo(m1: pd.DataFrame) -> dict:
 
 
 def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float = 4.0, return_open: bool = False,
-            parcial: float = 0.0, be: float = 0.0) -> pd.DataFrame:
+            parcial: float = 0.0, be: float = 0.0, trava: float = 0.0) -> pd.DataFrame:
+    """trava (#807, 2026-12-25): com be > 0, o stop passa para entrada + trava*risco em vez da entrada (0 = BE como antes).
+    Conservador: se a vela que toca o gatilho tambem toca a trava, sai na trava nessa vela."""
     """be > 0 (#725, 2026-12-06): quando o preco chega a entrada + be*risco o stop passa para a entrada (posicao inteira).
     Conservador: se a vela que toca o nivel tambem volta a entrada, sai a 0 nessa vela."""
     """parcial > 0 (#700, pedido do Antonio 2026-12-05): quando o preco chega a entrada + parcial*risco fecha METADE ai e o stop do
@@ -54,8 +56,10 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
         nivel_be = ent + lado * be * risco if be > 0 else np.nan
         movido = False
         for j in range(i, i_fim):
-            if meia is not None or movido:   # metade ja fechada / breakeven: stop na entrada
+            if meia is not None:   # metade ja fechada: stop na entrada
                 stop = ent
+            elif movido:   # breakeven / trava: stop na entrada (+ trava)
+                stop = ent + lado * trava * risco
             if j > i:   # abertura para la do stop/alvo
                 if (lado == 1 and o[j] <= stop) or (lado == -1 and o[j] >= stop):
                     saida, j_out, motivo = o[j], j, "stop"; break
@@ -72,8 +76,9 @@ def simular(m1: pd.DataFrame, sinais: list, custo: float, min_risk_cost: float =
                 saida, j_out, motivo = alvo, j, "alvo"; break
             if not movido and np.isfinite(nivel_be) and ((lado == 1 and h[j] >= nivel_be) or (lado == -1 and l[j] <= nivel_be)):
                 movido = True
-                if (lado == 1 and l[j] <= ent) or (lado == -1 and h[j] >= ent):   # na mesma vela volta a entrada
-                    saida, j_out, motivo = ent, j, "be"; break
+                lock = ent + lado * trava * risco
+                if (lado == 1 and l[j] <= lock) or (lado == -1 and h[j] >= lock):   # na mesma vela volta a entrada (+ trava)
+                    saida, j_out, motivo = lock, j, "be"; break
         if saida is None and aberta:
             if return_open:
                 out.append({"t0": m1.index[i], "t1": None, "lado": lado, "ent": ent, "stop": stop, "alvo": alvo,

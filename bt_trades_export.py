@@ -41,7 +41,7 @@ def trades_fonte(f: str, m1, B, parcial: float = 0.0) -> pd.DataFrame:
         if not sin:   # perna sem sinais (ex.: #797): sem trades dessa perna
             return pd.DataFrame({c: pd.Series(dtype="datetime64[ns, UTC]") for c in ("t0", "t1")} |
                                 {c: pd.Series(dtype=float) for c in ("lado", "ent", "stop", "alvo", "saida", "R", "risco")}).assign(fonte=f)
-        t = simular(m1, sin, FUT_COST["nq"], parcial=parcial or getattr(IDEIAS[nome], "parcial", 0.0), be=getattr(IDEIAS[nome], "be", 0.0))
+        t = simular(m1, sin, FUT_COST["nq"], parcial=parcial or getattr(IDEIAS[nome], "parcial", 0.0), be=getattr(IDEIAS[nome], "be", 0.0), trava=getattr(IDEIAS[nome], "trava", 0.0))
         d = pd.DataFrame({"t0": utc(t["t0"]), "t1": utc(t["t1"]), "lado": t["lado"], "ent": t["ent"], "stop": t["stop"],
                           "alvo": t["alvo"], "saida": t["saida"], "R": t["R"], "risco": t["risco"]})
     elif tipo == "cont":
