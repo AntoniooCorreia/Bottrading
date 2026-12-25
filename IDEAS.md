@@ -3478,3 +3478,23 @@ Leitura: a #819 e a melhor carteira por t e pior ano (win 53%, 88% do lucro da #
 graca na virada do mes. Na reversao do IBS o ressalto grande chega ao fim de ~1 dia e travar a +1R corta-o. Proximo passo com fundamento:
 estudar se as reentradas do #321 depois de um stop sao uma vantagem real (regra explicita "volta a entrar se o sinal continua") ou um
 artefacto do motor. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 22:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. A sessao 21:33 concluiu que o que
+prende o win rate das carteiras e a perna IBS (47.5%) e a noite (55%). Esta sessao ataca as duas, sem grelha (parametros dos testes
+ja medidos: #420, #321, #807, #815, #816, #823):
+- **#826 noite-reg-ibs50** = noite-reg (#420: long 16:00 com NQ acima da media de 200 fechos das 16:00, stop 0.5 ATR diario, sai na
+  abertura das 9:30) SO nos dias em que o IBS da sessao cash de hoje (fecho das 15:59 face ao range 9:30-15:59) < 0.5. Fundamento:
+  o efeito IBS (fecho baixo no range do dia -> retorno do dia seguinte maior; Pagonidis 2014) e a deriva da noite (os indices
+  ganham quase tudo fora da sessao cash; Cliff, Cooper e Gulen 2008; Kelly e Clark 2011) somam-se: fechar na metade de baixo do
+  dia = vendedores intraday esgotados que a noite repoe. Menos trades (~metade), mais win rate. Contra: sobrepoe-se a perna IBS
+  (IBS < 0.2) da carteira; dias de fecho forte (IBS > 0.5) podem ter a melhor deriva (momentum da noite, Lou, Polk e Skouras 2019).
+- **#827 carteira #819 com noite-reg-ibs50** = intra:noite-reg-ibs50^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava; max 3.
+- **#828 carteira #817 com rg2l-largo-trava** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-largo-trava; max 3. Junta as pernas de win rate mais alto ja medidas (#815 62%, #816 63%,
+  #823 56%); mede o teto de win rate com a IBS la dentro.
+- **#829 carteira #817 sem a perna IBS** = intra:noite-reg-trava^teto + intra:tom-curto-trava^teto + intra:rg2l-trava; max 3.
+  Mede quanto lucro a IBS (47.5% de win) traz contra quanto win rate tira (a afirmacao da sessao 21:33).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~829 testes no NQ; mais testes = mais desconfianca; so a demo prova.
