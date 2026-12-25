@@ -252,3 +252,4 @@ Leitura honesta (10 linhas):
   **#474 = #600 + #473: t 5.19, +49%/ano, 7 trades/sem, todos os anos >= +11%, pior mes -9.8%, pior queda -20%, ES t 2.8; custos
   x2 t 4.65; 2.a metade t 2.7.** A melhor carteira ate hoje (vies de selecao: ~200 ideias NQ testadas; so a demo prova).
   Modelos ICT de reversao (Silver Bullet, Judas, varrimentos) e a ultima hora/abertura em queda: negativos.
+- 25-12-2026 19:03 (agente, noite de testes): #791 ism-10h, #792 choque-830, #793 choque-londres, #794 balanco-meio (stop <= 50 pts, 1:1 ou TP no meio): todas REPROVADAS (-0.17R a -0.01R, win 38-53%). Stops curtos fora da rutura Globex: 0 de 26.

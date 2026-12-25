@@ -3179,3 +3179,11 @@ Diebold e Vega 2003/2007) e o fluxo de ordens da reacao continua alguns minutos 
   extremos atraem quem da liquidez; diferente do #783 (rutura falhada do range Globex) e do #402 (VWAP).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~795 testes no NQ; mais testes = mais desconfianca.
+Resultados #791-#794 (2019-2026, futuros MNQ com custos; todas REPROVADAS; nota prop firm 30/100 em todas = teto de quem tem R medio <= 0):
+- #791 ism-10h: 46 trades (0.1/sem), win 45.7%, -0.165R, t -1.16, stop 29 pts; ES -0.086R. Poucos dias com vela decisiva e stop <= 50.
+- #792 choque-830: 217 (0.5/sem), win 49.8%, -0.012R, t -0.22, stop 23 pts, pior ano -10.8%; ES -0.023R.
+- #793 choque-londres: 348 (0.9/sem), win 52.6%, -0.007R, t -0.14, stop 18 pts; ES -0.133R (t -2.57).
+- #794 balanco-meio: 638 (1.6/sem), win 37.6%, -0.030R, t -0.58, stop 27 pts, pior ano -14.8%, queda -47.8R; ES -0.128R (t -2.79).
+Leitura: a vela de choque dos dados (8:30/10:00) e da abertura europeia nao continua: com 1:1 o win rate fica a ~50% e o custo leva o
+resto. A reversao a media com stop fixo de 0.1 ATR nos dias de balanco perde (stop apanhado 58%). Total de testes de stop curto/scalp
+no NQ: 26 (#717-#729, #750-#757, #791-#794), 0 passaram. A unica vantagem intraday continua a rutura Globex com stop estrutural.

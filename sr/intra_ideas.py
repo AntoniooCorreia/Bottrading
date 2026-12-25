@@ -2978,3 +2978,116 @@ def nq_lidera(m1):
 
 
 IDEIAS["nq-lidera"] = nq_lidera
+
+
+# ---------------------------------------------------------------- #791-#794 noite de testes 25-12-2026 (agente 19:03)
+def _unid(x):
+    return "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+
+
+def _choque25(m1, ini, sair, dias_ok=None, fator=None, max_pts=50.0, tp_r=1.0):
+    """Vela de 5m [ini, ini+5) decisiva (corpo >= 50% do range) -> a favor na abertura seguinte; stop no extremo oposto -/+ 1 tick
+    (salta se > max_pts, escalado no ES); TP tp_r x R; sai no minuto sair do mesmo dia NY. fator: range da vela >= fator x a media dos
+    ranges das 12 velas de 5m anteriores (ini-60 a ini-1). dias_ok: so esses dias (dia NY)."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    f = mapa_fim(T, sair)
+    lim = max_pts * _esc(m1)
+    n = len(c)
+    out = []
+    for d, k0 in _primeiro(mins, dia, ini).items():
+        if dias_ok is not None and d not in dias_ok:
+            continue
+        k5 = k0 + 5
+        if k5 >= n or dia[k5] != d or mins[k0 + 4] != ini + 4 or mins[k5] > ini + 6:
+            continue
+        hh, ll = h[k0:k5].max(), l[k0:k5].min()
+        rg = hh - ll
+        corpo = c[k0 + 4] - o[k0]
+        if rg <= 0 or abs(corpo) < 0.5 * rg:
+            continue
+        if fator is not None:
+            a0 = max(k0 - 80, 0)
+            sel = np.arange(a0, k0)
+            sel = sel[(dia[sel] == d) & (mins[sel] >= ini - 60) & (mins[sel] < ini)]
+            if len(sel) < 50:
+                continue
+            blocos = pd.DataFrame({"b": mins[sel] // 5, "h": h[sel], "l": l[sel]}).groupby("b").agg(h=("h", "max"), l=("l", "min"))
+            if len(blocos) < 10 or rg < fator * float((blocos["h"] - blocos["l"]).mean()):
+                continue
+        lado = 1 if corpo > 0 else -1
+        e = o[k5]
+        st = ll - 0.25 if lado == 1 else hh + 0.25
+        r = lado * (e - st)
+        if 0 < r <= lim and f[k5] > k5:
+            out.append((k5, lado, e, st, e + lado * tp_r * r, f[k5]))
+    return out
+
+
+def ism_10h(m1):
+    """#791: dias do ISM (1.o e 3.o dia de bolsa do mes), vela de choque 10:00-10:04; sai 11:00."""
+    T = tempo(m1)
+    ds = sorted(_primeiro(T["mins"], T["dia"], 570))
+    mes = pd.to_datetime(ds, unit=_unid(ds[-1])).to_period("M")
+    ok, cont = set(), {}
+    for d, m in zip(ds, mes):
+        cont[m] = cont.get(m, 0) + 1
+        if cont[m] in (1, 3):
+            ok.add(d)
+    return _choque25(m1, 600, 660, dias_ok=ok)
+
+
+def choque_830(m1):
+    """#792: vela 8:30-8:34 com range >= 2x a media das 12 velas de 5m anteriores e corpo >= 50%; sai 9:25."""
+    T = tempo(m1)
+    semana = {d for d, i in _primeiro(T["mins"], T["dia"], 510).items() if T["dow"][i] < 5}
+    return _choque25(m1, 510, 565, dias_ok=semana, fator=2.0)
+
+
+def choque_londres(m1):
+    """#793: vela 3:00-3:04 NY (abertura europeia) com range >= 2x a media das 12 velas de 5m anteriores e corpo >= 50%; sai 5:00."""
+    T = tempo(m1)
+    semana = {d for d, i in _primeiro(T["mins"], T["dia"], 180).items() if T["dow"][i] < 5}
+    return _choque25(m1, 180, 300, dias_ok=semana, fator=2.0)
+
+
+def balanco_meio(m1):
+    """#794: range 9:30-11:29 < 0.5 ATR; 11:30-14:59 1.o toque no maximo/minimo da manha -> limite no nivel, contra; stop nivel +- 0.1 ATR
+    (<= 50 pts); TP = meio do range da manha (>= 1R); sai 15:55; 1 por dia."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    lim = 50.0 * _esc(m1)
+    from .intraday import rng_sessao
+    manha = rng_sessao(m1, T, 570, 690)
+    out = []
+    feito = set()
+    for k in np.nonzero((mins >= 690) & (mins < 900))[0]:
+        d = dia[k]
+        if d in feito or d not in manha.index or not np.isfinite(a[k]):
+            continue
+        H, L = float(manha.at[d, "h"]), float(manha.at[d, "l"])
+        if H - L >= 0.5 * a[k]:
+            feito.add(d)
+            continue
+        toca_h, toca_l = h[k] >= H, l[k] <= L
+        if not (toca_h or toca_l):
+            continue
+        feito.add(d)
+        if toca_h and toca_l:
+            continue
+        lado = -1 if toca_h else 1
+        e = H if toca_h else L
+        if lado * (o[k] - e) < 0:   # abriu para la do nivel: o limite enche na abertura
+            e = o[k]
+        r = min(0.1 * a[k], 1e9)
+        st = (H + r) if lado == -1 else (L - r)
+        rr = lado * (e - st)
+        tp = (H + L) / 2
+        if 0 < rr <= lim and lado * (tp - e) >= rr:
+            out.append((k, lado, e, st, tp, f[k]))
+    return out
+
+
+IDEIAS.update({"ism-10h": ism_10h, "choque-830": choque_830, "choque-londres": choque_londres, "balanco-meio": balanco_meio})
