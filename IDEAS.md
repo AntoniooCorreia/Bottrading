@@ -3187,3 +3187,23 @@ Resultados #791-#794 (2019-2026, futuros MNQ com custos; todas REPROVADAS; nota 
 Leitura: a vela de choque dos dados (8:30/10:00) e da abertura europeia nao continua: com 1:1 o win rate fica a ~50% e o custo leva o
 resto. A reversao a media com stop fixo de 0.1 ATR nos dias de balanco perde (stop apanhado 58%). Total de testes de stop curto/scalp
 no NQ: 26 (#717-#729, #750-#757, #791-#794), 0 passaram. A unica vantagem intraday continua a rutura Globex com stop estrutural.
+
+## Noite de testes 25-12-2026, sessao 19:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Leitura de partida: 26 testes de stop curto fora da rutura Globex falharam (#717-#729, #750-#757, #791-#794); a unica vantagem
+intraday que passa e cabe na Lucid e a #790 (a que corre na #D7: 1048 trades, win 40.6%, +0.193R, t 3.65, prop 75/100). Esta sessao
+faz UMA mudanca a #790 por teste (as 5 pernas, mesmas entradas/stops/TP, max 1 aberta), cada uma com fundamento proprio e fixada agora:
+- **#795 = #790 sem entradas antes das 9:45 NY** (sinais com entrada < 9:45 sao saltados; o resto igual). Fundamento: os primeiros 15
+  min da sessao cash sao o leilao de abertura (Dalton: open-auction / open-test-drive), com spreads largos e rotacao nos dois sentidos;
+  as ruturas que aparecem logo a abertura sao as mais vezes falsas. Corta stops apanhados sem tocar nas ruturas da manha.
+- **#796 = #790 a favor do fecho de ontem**: long so se o fecho das 16:00 de ontem ficou na metade de cima do range cash de ontem
+  (IBS de ontem >= 0.5), short so se < 0.5. Fundamento: onde o mercado fecha mostra quem ganhou o dia (posicionamento institucional
+  no fecho); a rutura de hoje no mesmo sentido e continuacao, contra e luta com o inventario de ontem. Diferente do gap (#739) e
+  do regime de 200 dias (#740).
+- **#797 = #790 com teto do stop tambem a 0.25 ATR diario** (alem dos 100 pts): salta sinais cujo stop (extremo do dia) fica a mais
+  de 0.25 ATR de 14 dias. Fundamento: stop grande face a volatilidade = a entrada chega depois de o preco ja ter andado muito desde o
+  extremo do dia (rutura esticada, pior relacao risco/alvo); o teto em pontos ignora se o dia e calmo ou agitado.
+- **#798 = #790 com max 2 trades abertas** (a Lucid deixa; mix_lab --max 2). Fundamento: as pernas entram a horas diferentes
+  (rutura da noite 9:30-11:00, da manha 11:00-14:00, eventos, retoma, range de segunda); com max 1 perdem-se sinais validos quando
+  ha uma trade aberta. Mede quanto lucro e quanto risco (pior mes, queda) traz a 2.a posicao.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~800 testes no NQ e 4 variantes da mesma carteira; mais testes = mais desconfianca; so a demo prova.
