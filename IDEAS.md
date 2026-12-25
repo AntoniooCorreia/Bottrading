@@ -3366,3 +3366,26 @@ Leitura: esperar o 2.o fecho fora do range da noite nao filtra as ruturas falsas
 fora ja e a melhor entrada (como no #795). O alvo no range medio do dia sobe o win do #473 de 39% para 45% mas corta o R para menos de
 metade (igual ao #803): os dias de tendencia que passam do ATR sao os que pagam. Fica a #474. Alvos/filtros no #473 que sobem o win rate
 cortam o lucro na mesma proporcao.
+
+## Noite de testes 25-12-2026, sessao 21:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474, pior ano > 0, em 1 MNQ. A trava de lucro (#807: a +1R o stop vai
+para +0.5R) foi a 1.a saida que subiu o win rate da #474 (+5 pontos) sem baixar o t (#809). So foi aplicada a rutura Globex; as pernas
+da noite (noite-reg, 16:00 -> 9:30, stop 0.5 ATR, sem alvo) e da virada do mes (tom-curto, 4 dias, stop 0.5 ATR) ficaram sem ela.
+Esta sessao leva a trava as outras pernas intra da #474 e testa UM filtro de sentido novo no #473 (grep no IDEAS.md: nenhum dos 4 existe).
+- **#815 noite-reg-trava** = noite-reg (#420) com trava: quando a noite chega a +0.5R (+0.25 ATR diario) o stop passa para entrada
+  + 0.2R (be 0.5, trava 0.2). Resto igual (stop 0.5 ATR, sai na abertura das 9:30). Fundamento: a deriva da noite acumula-se devagar
+  (Kelly e Clark 2011; Cliff, Cooper e Gulen 2008) e o que a apaga e sobretudo o choque das 8:30 (dados) e o pre-abertura; guardar
+  parte do ganho depois de +0.25 ATR troca algumas perdas por ganhos pequenos (sobe o win rate). Gatilho mais curto que o #807 porque
+  numa noite +1R (= 0.5 ATR) quase nunca chega.
+- **#816 tom-curto-trava** = tom-curto (#438: ultimo dia do mes 16:00 -> 3.o dia do mes seguinte, stop 0.5 ATR) com a trava do #807
+  (be 1.0, trava 0.5). Fundamento: a virada do mes e um fluxo de dinheiro (salarios/fundos, Ogden 1990) concentrado nos primeiros
+  dias; quando ja deu +1R em 4 dias de posse o resto e ruido e devolver tudo custa -1R.
+- **#817 carteira #600-trava + #807** = #809 com as pernas #815 e #816 no lugar de noite-reg e tom-curto (intra:noite-reg-trava^teto,
+  swing:nq-ibs-cash-allreg-1h^teto, intra:tom-curto-trava^teto, intra:rg2l-trava; max 3). Compara com a #809 (win 52.1%, t 5.21,
+  +43%/ano) e a #474 (win 46.7%, t 5.19, +49%/ano). Fixada antes de ver as pernas.
+- **#818 rg2l-tend20** = #473 rompe-globex-2l so no sentido do momento de 1 mes: long so se o fecho das 16:00 de ontem > o fecho das
+  16:00 de 20 sessoes antes; short so se for menor. Resto igual. Fundamento: momento de serie temporal (Moskowitz, Ooi e Pedersen
+  2012) tambem a 1 mes; as ruturas a favor do mes devem seguir mais vezes (sobe o win rate) e as contra devem falhar mais. Diferente
+  do regime de 200 dias (#740 no #737) e do sentido da noite (#614).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~819 testes no NQ; mais testes = mais desconfianca; so a demo prova.
