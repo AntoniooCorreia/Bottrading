@@ -3612,6 +3612,21 @@ caíram) e isso pesa nos indices antes da virada do mes. Sem dados de obrigacoes
   +38.9%/ano). Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~841 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #838-#841 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #819: win 53.0%, t 5.32, +43.1%/ano):
+- #838 rg2l-par-trava: PASSA por pouco 740 (1.8/sem), win 53.0%, +0.154R, t 3.02, +14.3%/ano, pior ano -0.8% (2020), pior mes -6.5%,
+  stop 70 pts; saidas stop 298, tempo 237, trava 205; long +0.168R (win 56%), short +0.132R (47%); ES +0.078R (t 1.66). Prop 39.
+  Face ao #807 (sem o ES): win igual (52.9%) e -35% das trades: com a trava, o filtro do ES nao separa as falsas ruturas.
+- #839 #819 com rg2l-par-trava: PASSA mas PIOR que a #819: 2487 (6.0/sem), win 53.0%, +0.119R, t 5.07, +36.9%/ano (75% da #474), pior ano
+  +16.1%, pior mes -8.9%, 73% meses positivos, queda -17.5R, stop mediano 125 pts (max 330); ES +0.067R (t 3.00). Robustez: t semanal
+  4.90, sem 2020 t 4.25, 2019-22 t 4.36 / 2023-26 t 2.88, custos x2 t 4.55, alta t 4.30 / baixa t 2.68. Prop 31.
+- #840 rebalanco-mes-trava: REPROVADA 79 (0.2/sem), win 49.4%, +0.026R, t 0.12, pior ano -4.8%, quase tudo de 2020; short +0.097R, long
+  -0.119R; ES +0.078R (t 0.24). Prop 10. Sem dados de obrigacoes, a mexida do mes nao chega para ver o rebalanceamento.
+- #841 #817 com rg2l-par-trava + #840: PASSA mas PIOR que a #817: 2566 (6.2/sem), win 56.3%, +0.103R, t 4.44, +33.0%/ano (67% da #474),
+  pior ano +11.3%, pior mes -8.2%, 65% meses positivos, queda -20.8R; ES +0.059R (t 2.57). Robustez: t semanal 4.40, sem 2020 t 3.48,
+  2019-22 t 4.27 / 2023-26 t 2.02, custos x2 t 3.92, alta t 3.74 / baixa t 2.40. Prop 28.
+Leitura: as duas linhas novas falham o objetivo. O filtro do ES na rutura com trava corta trades sem subir o win; o rebalanceamento de
+fim de mes nao tem vantagem no NQ. A #819 continua a melhor por t e a #817 a de win mais alto com lucro >= 70% da #474 (79%). Nada muda
+na demo sem o OK do Antonio.
 
 ## Noite de testes 25-12-2026, sessao 23:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
 Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. A sessao 23:03 mediu que a rutura (rg2l-trava,
