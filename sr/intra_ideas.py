@@ -3380,3 +3380,29 @@ def rg2l_tend20(m1):
 
 
 IDEIAS.update({"noite-reg-trava": noite_reg_trava, "tom-curto-trava": tom_curto_trava, "rg2l-tend20": rg2l_tend20})
+
+
+def noite_reg_825(m1):
+    """#822 (2026-12-25): = noite-reg; sai na abertura da vela das 8:25 NY do dia da saida (antes dos dados das 8:30)."""
+    T = tempo(m1)
+    mins, dia = T["mins"], T["dia"]
+    p825 = _primeiro(mins, dia, 505)
+    out = []
+    for (i, lado, e, st, al, j) in noite_reg(m1):
+        if j >= len(mins):
+            out.append((i, lado, e, st, al, j))
+            continue
+        k = p825.get(dia[j])
+        if k is not None and i < k < j:
+            out.append((i, lado, e, st, al, k))
+    return out
+
+
+def rg2l_largo_trava(m1):
+    """#823 (2026-12-25): = #478 rg2l-largo; a +1R o stop passa para entrada + 0.5R (trava do #807)."""
+    return rg2l_largo(m1)
+
+
+rg2l_largo_trava.be = 1.0
+rg2l_largo_trava.trava = 0.5
+IDEIAS.update({"noite-reg-825": noite_reg_825, "rg2l-largo-trava": rg2l_largo_trava})

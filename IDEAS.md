@@ -3445,3 +3445,20 @@ intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^
   + intra:rg2l-largo-trava; max 3.
 Parametros fixos (os do #420, #478 e #807), sem grelha. Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop
 mediano, ES, nota prop firm. Robustez completa se passar. AVISO: ~825 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #822-#825 (2019-2026, futuros MNQ com custos; bases: noite-reg 1125, win 54.9%, +0.060R, t 2.65; #478 441, win 40%,
++0.325R, t 3.28; #809 win 52.1%, t 5.21, +43%/ano; #474 win 46.7%, t 5.19, +49%/ano):
+- #822 noite-reg-825: REPROVADA 1125 (2.8/sem), win 55.3%, +0.046R, t 2.21, stop 136 pts, pior ano -3.7%; ES +0.004R. Prop 26/100.
+  Sair antes das 8:30 nao sobe o win rate e tira lucro: a hora 8:25-9:30 ainda rende a favor.
+- #823 rg2l-largo-trava: PASSA 441 (1.1/sem), win 55.6%, +0.245R, t 3.25, stop 64 pts (max 441), pior ano -1.8% (2025), pior mes -5.6%;
+  saidas: stop 179, trava 147, tempo 115; ES +0.125R (t 1.74). Robustez: t semanal 3.31, sem 2020 t 3.28, 2019-22 t 2.07 / 2023-26
+  t 2.50, custos x2 t 2.96, alta t 3.22 / baixa t 0.92 (fraca em baixa). Prop 41/100. Filtro e trava somam-se (win +15 pts).
+- #824 #819 com noite-reg-825: PASSA 2891 (7.0/sem), win 53.1%, +0.114R, t 5.12, +41.1%/ano (84% da #474), pior ano +17.6%, pior mes
+  -9.2%, 71% meses positivos; ES +0.043R. Robustez: t semanal 5.16, sem 2020 t 4.33, 2019-22 t 4.56 / 2023-26 t 2.75, custos x2 t 4.48,
+  alta t 4.51 / baixa t 2.46; stop mediano 115 pts (max 441). Prop 38/100. 2.o no Ranking (68.8), mas nao bate a #809.
+- #825 #819 com rg2l-largo-trava: PASSA 2188 (5.3/sem), win 53.6%, +0.132R, t 5.21, +36.1%/ano (74% da #474), pior ano +18.8%, pior
+  mes -8.4%, 77% meses positivos, queda -16.5R; ES +0.074R (t 3.10). Robustez: t semanal 5.01, sem 2020 t 4.27, 2019-22 t 4.44 /
+  2023-26 t 3.04, custos x2 t 4.77, alta t 4.79 / baixa t 2.15; stop mediano 135 pts (max 441). Prop 28/100.
+Leitura: nenhuma chega aos 60% de win. O que prende o win rate da carteira e a perna IBS (47.5%) e a noite (55%); as ruturas ja estao
+em 53-56% com a trava. A #825 e a mais equilibrada (lucro >= 70% da #474, pior ano +18.8%, ES t 3.1) com menos trades. Proximo passo
+com fundamento: carteira com a perna IBS da #820 (se passar) + rg2l-largo-trava; ou uma perna de reversao intraday com win >= 65% para
+substituir a IBS. Nada muda na demo sem o OK do Antonio.
