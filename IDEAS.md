@@ -3264,3 +3264,17 @@ sessao muda a SAIDA da unica perna intraday que passa sozinha (#473 rompe-globex
 - **#806 carteira #600 + #804** = #474 com o #473 trocado pelo #804 (mesma forma, max 3).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~805 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #803-#806 (2019-2026, futuros MNQ com custos; base #473: 1144, win 39%, +0.185R, t 3.55; #474: win 46.7%, +0.136R, t 5.19, +49%/ano):
+- #803 rg2l-alvo-altura: REPROVADA 1143 (2.8/sem), win 43.8%, +0.105R, t 2.55, stop 62 pts, +15%/ano, pior ano -10.9% (2019); saidas:
+  stop 572, alvo 335, tempo 236; ES +0.054R (t 1.14). Prop 49/100.
+- #804 rg2l-60min-falha: PASSA mas PIOR que o #473: 1144, win 33.0%, +0.161R, t 3.20, stop 62 pts, +23%/ano, pior ano -3.0%, pior mes
+  -9.5%; 664 saidas no tempo; ES +0.116R (t 2.08). Robustez: t semanal 3.55, sem 2020 t 3.21, 2019-22 t 2.38 / 2023-26 t 2.15, custos x2
+  t 2.74, regime alta t 2.96 / baixa t 1.32. Prop 45/100.
+- #805 #600 + #803: PASSA mas PIOR que a #474: 2890 (7.0/sem), win 48.5%, +0.104R, t 4.55, +37.5%/ano, pior ano +6.4%, pior mes -9.4%,
+  67% meses positivos; ES +0.056R t 2.36. Prop 35/100.
+- #806 #600 + #804: PASSA mas PIOR que a #474: 2891, win 44.2%, +0.126R, t 4.94, +45.5%/ano, todos os anos >= +14.3%, pior mes -9.8%;
+  ES +0.081R t 3.05. Robustez: t semanal 4.79, sem 2020 t 4.12, 2019-22 t 4.20 / 2023-26 t 2.85, custos x2 t 4.38, regime alta t 4.48 /
+  baixa t 2.17. Prop 34/100.
+Leitura: o alvo medido (altura da noite) sobe o win do #473 so de 39% para 44% e corta quase metade do R (os dias de tendencia sao os que
+pagam); cortar aos 60 min as ruturas paradas baixa o win (33%) e o R: as ruturas paradas ainda recuperam em media. Fica a #474.
+(Correcao: no --log teste do #803 escrevi "win de ~31%" para o #473; o certo e 39%.)
