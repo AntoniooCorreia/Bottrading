@@ -3445,3 +3445,19 @@ intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^
   + intra:rg2l-largo-trava; max 3.
 Parametros fixos (os do #420, #478 e #807), sem grelha. Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop
 mediano, ES, nota prop firm. Robustez completa se passar. AVISO: ~825 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #819-#821 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #809: win 52.1%, t 5.21, +43%/ano):
+- #819 #809 com trava so na virada do mes: PASSA 2891 (7.0/sem), win 53.0%, +0.119R, t 5.32 (o mais alto do NQ), +43.1%/ano (88% da
+  #474), +3.6%/mes, pior ano +19.8% (2024), pior mes -8.9%, melhor mes +19.8%, 71% meses positivos, queda -16.2R; ES +0.049R (t 2.27).
+  Robustez: t semanal 5.33, sem 2020 t 4.52, 2019-22 t 4.57 / 2023-26 t 3.02, custos x2 t 4.68, alta t 4.72 / baixa t 2.47; stops
+  medianos 62 (rutura) / 136 (noite) / 138 (virada) / 204 (IBS) pts, max 441. Prop 38/100. 2.o no Ranking (69.2; #817 70.6).
+- #820 ibs-cash-trava: REPROVADA 332 (0.8/sem), win 58.7%, +0.100R, t 1.76, stop 211 pts, pior ano -2.7%; saidas stop 133, tempo 132,
+  trava 67; ES +0.106R (t 1.93). Prop 9. Controlo (mesma funcao sem trava, ^teto): 324, win 48.8%, +0.124R, t 1.73. NOTA: o #321
+  (motor de swing) tem 528 trades porque volta a entrar na vela de 1h seguinte depois de um stop enquanto o sinal continua ligado;
+  com 1 trade por sinal ficam ~324 e o t cai de 2.41 para 1.73. A vantagem da perna IBS da #474 depende em parte dessas reentradas.
+- #821 #819 com a perna IBS da #820: PASSA mas PIOR que a #819: 2698 (6.5/sem), win 54.5%, +0.108R, t 4.91, +36.4%/ano (74% da #474),
+  pior ano +19.0%, pior mes -8.4%, 62.5% meses positivos, queda -21.8R; ES +0.041R. Robustez: t semanal 4.82, sem 2020 t 4.27, 2019-22
+  t 4.13 / 2023-26 t 2.83, custos x2 t 4.24, alta t 4.49 / baixa t 2.02. Prop 38.
+Leitura: a #819 e a melhor carteira por t e pior ano (win 53%, 88% do lucro da #474), mas o win continua longe dos 60%. A trava so e de
+graca na virada do mes. Na reversao do IBS o ressalto grande chega ao fim de ~1 dia e travar a +1R corta-o. Proximo passo com fundamento:
+estudar se as reentradas do #321 depois de um stop sao uma vantagem real (regra explicita "volta a entrar se o sinal continua") ou um
+artefacto do motor. Nada muda na demo sem o OK do Antonio.

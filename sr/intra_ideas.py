@@ -3380,3 +3380,62 @@ def rg2l_tend20(m1):
 
 
 IDEIAS.update({"noite-reg-trava": noite_reg_trava, "tom-curto-trava": tom_curto_trava, "rg2l-tend20": rg2l_tend20})
+
+
+# ---------------------------------------------------------------- #820 perna IBS da #474 no motor de 1m, com a trava do #807
+def _ibs_cash_sinais(m1):
+    """#820 (2026-12-25): IBS da sessao cash 9:30-16:00 no fecho das 15:59 NY < 0.2 -> long na abertura das 16:00; stop 3 ATR(14)
+    de 1h (velas de 1h ja fechadas, media simples do true range como sr/swing.atr); sai na abertura das 16:00 do 1.o dia seguinte
+    com IBS > 0.7 ou no 5.o dia de bolsa seguinte. So usa dados ate ao fecho das 15:59 do dia do sinal."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    df = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]})
+    g = df.groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    k59 = np.nonzero(mins == 959)[0]
+    p16 = _primeiro(mins, dia, 960)
+    # ATR de 1h: velas de 1h (horas UTC; a vela que acaba as 16:00 NY ja fechou no fecho das 15:59)
+    b = m1[["high", "low", "close"]].resample("1h", label="left", closed="left").agg({"high": "max", "low": "min", "close": "last"}).dropna()
+    tr = pd.concat([b["high"] - b["low"], (b["high"] - b["close"].shift()).abs(), (b["low"] - b["close"].shift()).abs()], axis=1).max(axis=1)
+    a1h = tr.rolling(14).mean()
+    hora = m1.index[k59].floor("h")
+    atr_k = a1h.reindex(hora).to_numpy()
+    dias, ibs, atr_d = [], [], []
+    for n_, k in enumerate(k59):
+        d = dia[k]
+        if d not in g.index or d not in p16:
+            continue
+        rg = g.at[d, "h"] - g.at[d, "l"]
+        if not rg > 0:
+            continue
+        dias.append(d); ibs.append((c[k] - g.at[d, "l"]) / rg); atr_d.append(atr_k[n_])
+    out = []
+    for q in range(len(dias)):
+        if not (ibs[q] < 0.2 and np.isfinite(atr_d[q])):
+            continue
+        i = p16[dias[q]]
+        fim = None
+        for r in range(q + 1, min(q + 6, len(dias))):
+            if ibs[r] > 0.7 or r == q + 5:
+                fim = p16[dias[r]]; break
+        if fim is None:
+            fim = len(m1)   # ainda aberta no fim dos dados
+        out.append((i, 1, o[i], o[i] - 3.0 * atr_d[q], NAN, fim))
+    return out
+
+
+def ibs_cash_trava(m1):
+    """#820: perna IBS (#321) no motor de 1m; a +1R o stop passa para entrada + 0.5R (trava do #807)."""
+    return _ibs_cash_sinais(m1)
+
+
+ibs_cash_trava.be = 1.0
+ibs_cash_trava.trava = 0.5
+
+
+def ibs_cash_intra(m1):
+    """Controlo do #820: os mesmos sinais sem trava (para comparar com o #321 do motor de swing)."""
+    return _ibs_cash_sinais(m1)
+
+
+IDEIAS.update({"ibs-cash-trava": ibs_cash_trava, "ibs-cash-intra": ibs_cash_intra})
