@@ -3232,3 +3232,13 @@ abertura da vela das 16:00 do 1.o dia em que a regra de saida se cumpre (fecho d
   sobem o win rate da carteira sem baixar o R/ano.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~800 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #799-#802 (2019-2026, futuros MNQ com custos; base #474: win 46.7%, +0.136R, t 5.19, +49%/ano, pior ano +11%, queda -20R):
+- #799 rsi2-16h-sma5-reg: REPROVADA 56 (0.14/sem; 2019 aquece a media de 200), win 33.9%, +0.089R, t 0.41, stop 138 pts; ES +0.056R. Prop 9.
+- #800 ibs-16h-maxontem: REPROVADA 240 (0.58/sem), win 34.2%, -0.014R, t -0.14, stop 140 pts, pior ano -13.7%; ES +0.059R. Prop 0.
+- #801 ib-meio-reg: REPROVADA 168 (0.41/sem), win 51.8%, -0.001R, t -0.01, stop 53 pts; ES -0.147R (t -2.29). Prop 30.
+- #802 #474 + #799 + #800: PASSA o criterio mas PIOR que a #474: 3146 (7.6/sem), win 45.4%, +0.123R, t 4.88, +48.5%/ano, pior ano +2.5%,
+  pior mes -11.9%, queda -30R; ES +0.076R t 2.90. Robustez: t semanal 4.54, sem 2020 t 3.98, metades t 4.08 / 2.82, custos x2 t 4.33,
+  regime alta t 4.34 / baixa t 2.29. Prop 32. Fica a #474.
+Leitura: as compras de queda de Connors so tem win rate alto com stops largos; com 0.5 ATR diario (o que cabe em 1 MNQ) 2/3 das trades
+saem no stop e o win cai para ~34%. O meio do IB num dia forte (1:1, stop 53 pts) da 52% de win e 0R. Stops curtos fora da rutura
+Globex: 0 de 27.
