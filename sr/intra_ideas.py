@@ -3136,3 +3136,104 @@ for _n in _PERNAS790:
     IDEIAS[_n + "-x945"] = _f790_945(_n)
     IDEIAS[_n + "-xibs"] = _f790_ibs(_n)
     IDEIAS[_n + "-xatr25"] = _f790_atr(_n)
+# ---------------------------------------------------------------- #799-#801 (noite de testes 25-12-2026, sessao 19:33)
+def _fecho16_saida(m1, entra, sai, max_d=5, stop_atr=0.5):
+    """Sinal no fecho das 16:00 (vela 15:59) -> long na abertura da vela das 16:00 desse dia; sai na abertura das 16:00 do 1.o dia
+    seguinte com sai(k_dia_entrada, k_dia) verdadeiro, ou no max_d-esimo dia; stop stop_atr x ATR diario; sem alvo.
+    entra(k)/sai(k0, k): k = posicao na lista de dias com fecho das 16:00 (so dados ate esse fecho)."""
+    T, o, h, l, c = _base(m1)
+    a = _atr_d(m1, T)
+    p16 = _primeiro(T["mins"], T["dia"], 960)
+    c16 = _c16(m1, T)
+    ds = [d for d in c16.index if d in p16]
+    out = []
+    k = 0
+    n = len(ds)
+    while k < n:
+        i = p16[ds[k]]
+        if not entra(ds, k) or not np.isfinite(a[i]):
+            k += 1
+            continue
+        fim, kk = None, None
+        for j in range(k + 1, min(k + max_d, n - 1) + 1):
+            if sai(ds, k, j) or j == k + max_d:
+                fim, kk = p16[ds[j]], j
+                break
+        if fim is None:   # demo: saida ainda nao chegou -> fica aberta
+            out.append((i, 1, o[i], o[i] - stop_atr * a[i], NAN, len(o)))
+            break
+        out.append((i, 1, o[i], o[i] - stop_atr * a[i], NAN, fim))
+        k = kk   # 1 de cada vez: o proximo sinal so depois da saida (pode entrar no mesmo fecho da saida)
+    return out
+
+
+def _rsi2(x):
+    d = x.diff()
+    up = d.clip(lower=0).ewm(alpha=0.5, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=0.5, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+
+
+def rsi2_16h_sma5_reg(m1):
+    """#799: RSI(2) dos fechos das 16:00 < 10 e fecho > media 200 -> long 16:00; sai no 1.o fecho > media 5; max 5 dias; stop 0.5 ATR."""
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    p16 = _primeiro(T["mins"], T["dia"], 960)
+    c16 = c16[[d in p16 for d in c16.index]]
+    r2 = _rsi2(c16).to_numpy()
+    s200 = c16.rolling(200).mean().to_numpy()
+    s5 = c16.rolling(5).mean().to_numpy()
+    v = c16.to_numpy()
+    return _fecho16_saida(m1, lambda ds, k: r2[k] < 10 and v[k] > s200[k], lambda ds, k0, k: v[k] > s5[k])
+
+
+def ibs_16h_maxontem(m1):
+    """#800: IBS cash (9:30-16:00) < 0.2 -> long 16:00; sai no 1.o fecho das 16:00 acima do maximo cash do dia anterior; max 5 dias."""
+    T = tempo(m1)
+    from .intraday import rng_sessao
+    cash = rng_sessao(m1, T, 570, 960)
+    c16 = _c16(m1, T)
+    p16 = _primeiro(T["mins"], T["dia"], 960)
+    c16 = c16[[d in p16 and d in cash.index for d in c16.index]]
+    H = cash["h"].reindex(c16.index).to_numpy()
+    L = cash["l"].reindex(c16.index).to_numpy()
+    v = c16.to_numpy()
+    rg = H - L
+    ibs = np.where(rg > 0, (v - L) / np.where(rg > 0, rg, 1), np.nan)
+    return _fecho16_saida(m1, lambda ds, k: ibs[k] < 0.2, lambda ds, k0, k: v[k] > H[k - 1])
+
+
+def ib_meio_reg(m1):
+    """#801: regime de alta (ontem); IB 9:30-10:29 com fecho das 10:29 no quarto de cima; 10:30-12:59 1.o toque no meio do IB ->
+    long com limite no meio; stop minimo do IB - 1 tick (<= 100 pts); TP maximo do IB; sai 15:55; 1 por dia."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    f = mapa_fim(T, 955)
+    lim = PROP_MAX * _esc(m1)
+    from .intraday import rng_sessao
+    ib = rng_sessao(m1, T, 570, 630)
+    c16 = _c16(m1, T)
+    up = (c16 > c16.rolling(200).mean()).shift(1)
+    reg = set(up.index[up.fillna(False).astype(bool).to_numpy()])
+    out, feito = [], set()
+    for k in np.nonzero((mins >= 630) & (mins < 780))[0]:
+        d = dia[k]
+        if d in feito or d not in reg or d not in ib.index:
+            continue
+        H, L, i1 = float(ib.at[d, "h"]), float(ib.at[d, "l"]), int(ib.at[d, "i1"])
+        if mins[i1] != 629 or H <= L or c[i1] < L + 0.75 * (H - L):
+            feito.add(d)
+            continue
+        M = (H + L) / 2
+        if l[k] > M:
+            continue
+        feito.add(d)
+        e = min(M, o[k])
+        st = L - 0.25
+        r = e - st
+        if 0 < r <= lim and H - e > 0 and f[k] > k:
+            out.append((k, 1, e, st, H, f[k]))
+    return out
+
+
+IDEIAS.update({"rsi2-16h-sma5-reg": rsi2_16h_sma5_reg, "ibs-16h-maxontem": ibs_16h_maxontem, "ib-meio-reg": ib_meio_reg})

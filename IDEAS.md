@@ -3222,3 +3222,60 @@ Resultados #795-#798 (2019-2026, futuros MNQ com custos, max 1 salvo #798; base 
 Leitura: nenhum filtro com fundamento melhora a #790; a 2.a posicao da mais lucro com a mesma qualidade por trade e mais risco junto.
 Win rate continua ~40% (longe dos 60%). Nao muda nada na demo (#D7 so com o OK do Antonio). Motor: mix_lab/bt_trades_export aceitam
 uma perna sem sinais (antes rebentava).
+
+## Noite de testes 25-12-2026, sessao 19:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474, tudo em 1 MNQ. A sessao 19:18 esta a mexer na #790 (intraday);
+esta ataca o win rate pelo lado das pernas de fecho das 16:00 da #474 (noite/IBS/virada do mes, win ~55%): compras de queda curtas
+com saidas de Connors (que dao win rate alto) e stop que cabe em 1 MNQ, mais uma perna intraday de recuo estrutural com 1:1.
+Comum a #799/#800: sinal no fecho das 16:00 (fecho da vela das 15:59), entrada na abertura da vela das 16:00 desse dia; saida na
+abertura da vela das 16:00 do 1.o dia em que a regra de saida se cumpre (fecho das 16:00), maximo 5 dias de bolsa (sai na 16:00 do
+5.o); stop 0.5 ATR diario (14 dias; o mix usa ^teto = no maximo 250 pts no NQ / 100 no ES); sem alvo; long; 1 de cada vez.
+- **#799 rsi2-16h-sma5-reg** (Connors e Alvarez 2009, "Short Term Trading Strategies That Work"): RSI(2) da serie dos fechos das 16:00
+  < 10 E fecho das 16:00 acima da media dos ultimos 200 fechos das 16:00 -> long; sai no 1.o fecho das 16:00 acima da media dos
+  ultimos 5 fechos das 16:00. Fundamento: reversao de curto prazo em tendencia de alta (liquidez paga a quem compra o panico); a
+  saida na media de 5 e a que da o win rate alto nos estudos de Connors. Diferente do #43 (indices CFD, stop 3 ATR de 1h, outra era).
+- **#800 ibs-16h-maxontem**: IBS da sessao cash (9:30-16:00) < 0.2, sem regime (como o #321) -> long; sai no 1.o fecho das 16:00
+  acima do MAXIMO da sessao cash do dia anterior a esse fecho (regra de Connors "close above yesterday's high"). Fundamento: o
+  fecho no fundo do range e liquidacao de curto prazo; sair logo que o preco recupera o maximo de ontem prende o ressalto sem esperar
+  pelo IBS alto (o #321 sai com IBS > 0.7, o que pode sair num dia ainda abaixo do preco de entrada).
+- **#801 ib-meio-reg** (intraday, Dalton "Mind over Markets": num dia de iniciativa compradora, o meio do Initial Balance e
+  defendido): regime de alta (fecho das 16:00 de ontem acima da media de 200); IB = 9:30-10:29; o fecho das 10:29 esta no quarto de
+  cima do IB; entre 10:30 e 12:59, 1.o toque no meio do IB -> long com limite no meio (se a vela abre abaixo, entra na abertura);
+  stop = minimo do IB - 1 tick (salta se > 100 pts; ES 28); TP = maximo do IB (~1:1); sai 15:55; 1 por dia.
+  Diferente dos recuos a EMA (#750-#753: nivel dinamico, stop fixo) e do #338 (rutura do IB).
+- **#802 carteira #474 + #799 + #800** (mix_lab, max 3 como a #474; fixada antes de ver as pernas): mede se as pernas de Connors
+  sobem o win rate da carteira sem baixar o R/ano.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~800 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #799-#802 (2019-2026, futuros MNQ com custos; base #474: win 46.7%, +0.136R, t 5.19, +49%/ano, pior ano +11%, queda -20R):
+- #799 rsi2-16h-sma5-reg: REPROVADA 56 (0.14/sem; 2019 aquece a media de 200), win 33.9%, +0.089R, t 0.41, stop 138 pts; ES +0.056R. Prop 9.
+- #800 ibs-16h-maxontem: REPROVADA 240 (0.58/sem), win 34.2%, -0.014R, t -0.14, stop 140 pts, pior ano -13.7%; ES +0.059R. Prop 0.
+- #801 ib-meio-reg: REPROVADA 168 (0.41/sem), win 51.8%, -0.001R, t -0.01, stop 53 pts; ES -0.147R (t -2.29). Prop 30.
+- #802 #474 + #799 + #800: PASSA o criterio mas PIOR que a #474: 3146 (7.6/sem), win 45.4%, +0.123R, t 4.88, +48.5%/ano, pior ano +2.5%,
+  pior mes -11.9%, queda -30R; ES +0.076R t 2.90. Robustez: t semanal 4.54, sem 2020 t 3.98, metades t 4.08 / 2.82, custos x2 t 4.33,
+  regime alta t 4.34 / baixa t 2.29. Prop 32. Fica a #474.
+Leitura: as compras de queda de Connors so tem win rate alto com stops largos; com 0.5 ATR diario (o que cabe em 1 MNQ) 2/3 das trades
+saem no stop e o win cai para ~34%. O meio do IB num dia forte (1:1, stop 53 pts) da 52% de win e 0R. Stops curtos fora da rutura
+Globex: 0 de 27.
+
+## Noite de testes 25-12-2026, sessao 20:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate alto (>= 60%) com R/ano >= 70% do da #474 e pior ano > 0, em 1 MNQ e intraday para a Lucid. As
+sessoes desta noite ja mexeram em pernas novas de stop curto (#791-#794, #801) e nas compras de queda (#799/#800): nada passou. Esta
+sessao muda a SAIDA da unica perna intraday que passa sozinha (#473 rompe-globex-2l: +0.185R, t 3.55, win baixo porque segura ate
+15:55 sem alvo), cada teste com UMA mudanca e fundamento proprio, e mede o efeito na carteira #474 (troca so o #473).
+- **#803 rg2l-alvo-altura** = #473 com TP = projecao da altura do range Globex a partir do nivel rompido (long: maximo Globex +
+  (maximo - minimo Globex); short ao contrario); se o TP ja ficar do lado de dentro da entrada, salta o sinal. Resto igual (stop no
+  extremo desde as 9:30, teto 0.4 ATR, sai 15:55 se nao bater). Fundamento: "measured move" dos padroes de rectangulo/consolidacao
+  (Edwards e Magee; Bulkowski): a expansao depois de uma consolidacao tende a percorrer a altura da consolidacao. O alvo vem da
+  estrutura do proprio dia (diferente dos alvos em R #612-#716 e dos DOL #770-#790): em dias de noite estreita o alvo fica perto
+  (win rate alto), em noites largas fica longe.
+- **#804 rg2l-60min-falha** = #473 com saida no tempo para a rutura parada: 60 minutos depois da entrada, se o fecho da vela de 1m
+  desse minuto NAO estiver do lado da trade (long: fecho <= entrada; short: fecho >= entrada), sai na abertura da vela seguinte;
+  senao segue ate 15:55/stop. Fundamento: uma rutura verdadeira tem seguimento rapido (leilao de iniciativa, Dalton "Mind over
+  Markets"); uma rutura que passada 1 hora ainda nao saiu do sitio e um leilao falhado e o risco fica todo por cima. Diferente de
+  #344 (sai no regresso ao range) e dos limites de 2h (#7xx -2h: saem sempre, ganhem ou percam).
+- **#805 carteira #600 + #803** = #474 com o #473 trocado pelo #803 (noite-reg^teto + nq-ibs-cash-allreg-1h^teto + tom-curto^teto +
+  rg2l-alvo-altura; max 3 como a #474). Mede win rate e R/ano da carteira.
+- **#806 carteira #600 + #804** = #474 com o #473 trocado pelo #804 (mesma forma, max 3).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~805 testes no NQ; mais testes = mais desconfianca; so a demo prova.
