@@ -3328,3 +3328,26 @@ t 5.19, +49%/ano, pior ano +11.1%, pior mes -9.8%, queda -20R):
 Leitura: a trava (+1R -> stop em +0.5R) e a 1.a mudanca de saida que sobe o win rate da #474 (+5 pontos) sem baixar o t e com pior
 ano melhor; custa ~6%/ano. Win rate 52%, ainda longe dos 60%. A favor: cabe em 1 MNQ (uma posicao), e simples de por no bot/TradingView.
 Contra: o #807 sozinho perde robustez com custos x2 (t 2.90) e na 2.a metade (t 2.24). Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 20:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474, pior ano > 0, em 1 MNQ e intraday para a Lucid. A sessao 20:03
+mudou o alvo (altura da noite) e o tempo (60 min) do #473; a 20:18 testa a trava de lucro. Esta sessao faz UMA mudanca diferente
+ao #473 rompe-globex-2l por teste (entrada ou alvo) e mede o efeito na #474 (troca so o #473). Nada disto foi testado antes
+(grep no IDEAS.md: nem confirmacao por 2 fechos, nem alvo no range medio do dia).
+- **#811 rg2l-aceita** = #473 com ACEITACAO: o 1.o fecho de 5m (9:30-11:00) fora do range Globex nao entra logo; entra so se o fecho
+  de 5m SEGUINTE (tambem antes das 11:00) ficar do mesmo lado do nivel (long: > maximo Globex; short: < minimo Globex), na abertura
+  da vela seguinte a esse 2.o fecho. Se o 2.o fecho volta para dentro do range, nao ha trade nesse dia (1 tentativa por dia, como o
+  #473). Stop no extremo desde as 9:30 +-1 tick, teto 0.4 ATR, sai 15:55 (igual). Fundamento: teoria do leilao (Steidlmayer/Dalton,
+  "Mind over Markets"): um preco fora do valor so e ACEITE quando o mercado fica la tempo; um fecho isolado fora do nivel que volta
+  logo e rejeicao (stop-run). Deve cortar as ruturas falsas que dao -1R (sobe o win rate) a custo de entrar 5 min mais tarde.
+- **#812 rg2l-alvo-atr** = #473 com TP no range medio do dia: long TP = minimo do dia de negociacao (desde as 18:00) + 1.0 ATR diario
+  de 14 dias; short TP = maximo do dia desde as 18:00 - 1.0 ATR (os extremos conhecidos no momento da entrada; fixo depois). Se o TP
+  nao fica alem da entrada, salta o sinal. Resto igual (sai 15:55 se nao bater). Fundamento: o range diario medio (ATR) e o
+  "orcamento" de movimento do dia (Crabel 1990; uso classico do ADR como alvo): quando o dia ja cobriu o seu range medio a
+  probabilidade de continuar cai e o preco tende a rodar. O alvo vem da volatilidade (diferente da altura da noite #803, dos R fixos
+  #476/#712/#714 e dos DOL #770-#790). O ATR e o do mesmo dia de 18:00 a 18:00, por isso o extremo conta desde as 18:00.
+- **#813 carteira #600 + #811** = #474 com o #473 trocado pelo #811 (intra:noite-reg^teto, swing:nq-ibs-cash-allreg-1h^teto,
+  intra:tom-curto^teto, intra:rg2l-aceita; max 3).
+- **#814 carteira #600 + #812** = #474 com o #473 trocado pelo #812 (mesma forma, max 3).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~815 testes no NQ; mais testes = mais desconfianca; so a demo prova.
