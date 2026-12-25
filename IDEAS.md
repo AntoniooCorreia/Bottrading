@@ -3207,3 +3207,18 @@ faz UMA mudanca a #790 por teste (as 5 pernas, mesmas entradas/stops/TP, max 1 a
   ha uma trade aberta. Mede quanto lucro e quanto risco (pior mes, queda) traz a 2.a posicao.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~800 testes no NQ e 4 variantes da mesma carteira; mais testes = mais desconfianca; so a demo prova.
+Resultados #795-#798 (2019-2026, futuros MNQ com custos, max 1 salvo #798; base #790: 1048 trades, win 40.6%, +0.193R, t 3.65, +25.3%/ano):
+- #795 sem 9:30-9:45: REPROVADA 554 (1.4/sem), win 45.3%, +0.152R, t 2.63, +10.5%/ano, pior ano +3.5%, pior mes -7.0%; ES +0.049R
+  (t 1.09). A perna da rutura Globex cai de 712 para 310 trades e de +0.177R para +0.122R: as ruturas da 1.a quarta de hora sao as melhores.
+- #796 a favor do IBS de ontem: REPROVADA 516 (1.3/sem), win 40.3%, +0.192R, t 2.43, +12.4%/ano, pior ano -7.0% (2020); ES +0.122R.
+  Mesmo R por trade com metade das trades: o fecho de ontem nao separa as ruturas boas.
+- #797 teto 0.25 ATR: PASSA 725 (1.8/sem), win 37.7%, +0.212R, t 3.04, +19.2%/ano, pior ano -6.9% (2019), pior mes -12.2%, queda -21.4R,
+  stop mediano 44 pts; ES +0.050R (t 0.80). Robustez: t semanal 3.12, sem 2020 t 3.26, 1.a metade t 1.69 / 2.a t 2.60, custos x2 t 2.76,
+  alta t 2.75 / baixa t 1.42. Pior que a #790 (t mais baixo, menos lucro); a perna de eventos fica sem trades (stops > 0.25 ATR).
+- #798 max 2 abertas: PASSA 1166 (2.8/sem), win 41.3%, +0.190R, t 3.87, +27.8%/ano, todos os anos positivos (pior 2026 +4.9%), pior mes
+  -13.2%, queda -19.6R, stop mediano 53 pts (cabe em 1 MNQ; com 2 abertas ate 2% de risco ao mesmo tempo); ES +0.051R (t 1.24).
+  Robustez: t semanal 3.94, sem 2020 t 3.99, 1.a metade t 2.34 / 2.a t 3.12, custos x2 t 3.58, alta t 3.22 / baixa t 2.20.
+  Face a #790: +2.5%/ano e t 3.65 -> 3.87, mas pior mes -10.9% -> -13.2% e queda 16.1R -> 19.6R (pior para o limite de perda da Lucid).
+Leitura: nenhum filtro com fundamento melhora a #790; a 2.a posicao da mais lucro com a mesma qualidade por trade e mais risco junto.
+Win rate continua ~40% (longe dos 60%). Nao muda nada na demo (#D7 so com o OK do Antonio). Motor: mix_lab/bt_trades_export aceitam
+uma perna sem sinais (antes rebentava).

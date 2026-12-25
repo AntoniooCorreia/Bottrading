@@ -253,3 +253,4 @@ Leitura honesta (10 linhas):
   x2 t 4.65; 2.a metade t 2.7.** A melhor carteira ate hoje (vies de selecao: ~200 ideias NQ testadas; so a demo prova).
   Modelos ICT de reversao (Silver Bullet, Judas, varrimentos) e a ultima hora/abertura em queda: negativos.
 - 25-12-2026 19:03 (agente, noite de testes): #791 ism-10h, #792 choque-830, #793 choque-londres, #794 balanco-meio (stop <= 50 pts, 1:1 ou TP no meio): todas REPROVADAS (-0.17R a -0.01R, win 38-53%). Stops curtos fora da rutura Globex: 0 de 26.
+- 25-12-2026 19:18 (agente, noite de testes): variantes da #790 (#D7): #795 sem 9:30-9:45 e #796 IBS de ontem REPROVADAS; #797 teto 0.25 ATR PASSA (t 3.04, pior que a base); #798 max 2 abertas PASSA t 3.87, +27.8%/ano, todos os anos positivos, mas pior mes -13.2% e queda 19.6R (vs 16.1R). Win rate ~40%.

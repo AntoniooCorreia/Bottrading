@@ -3091,3 +3091,48 @@ def balanco_meio(m1):
 
 
 IDEIAS.update({"ism-10h": ism_10h, "choque-830": choque_830, "choque-londres": choque_londres, "balanco-meio": balanco_meio})
+
+
+# ---------------------------------------------------------------- #795-#797 variantes da #790 (noite de testes 2026-12-25 19:18)
+_PERNAS790 = ("rg-dol3-meia", "rompe-manha-2l-tp5-p100-dol", "eventos-reacao-tp5-p100-dol", "rg2l-retoma-tp5-p100-dol",
+              "range-segunda")
+
+
+def _f790_945(nome):
+    """#795: salta sinais com entrada antes das 9:45 NY."""
+    def f(m1):
+        T = tempo(m1)
+        return [s for s in IDEIAS[nome](m1) if T["mins"][s[0]] >= 585]
+    return f
+
+
+def _f790_ibs(nome):
+    """#796: long so se o IBS cash de ontem >= 0.5; short so se < 0.5 (ontem = ultimo dia cash antes do dia do sinal)."""
+    def f(m1):
+        T = tempo(m1)
+        G = _cash_dias(m1, T)
+        rng = (G["h"] - G["l"]).replace(0, np.nan)
+        ibs = ((G["c"] - G["l"]) / rng).shift(1)
+        ib = pd.Series(T["dia"]).map(ibs).to_numpy()
+        out = []
+        for s in IDEIAS[nome](m1):
+            v = ib[s[0]]
+            if np.isfinite(v) and ((s[1] == 1 and v >= 0.5) or (s[1] == -1 and v < 0.5)):
+                out.append(s)
+        return out
+    return f
+
+
+def _f790_atr(nome, k=0.25):
+    """#797: salta sinais cujo stop fica a mais de k x ATR diario de 14 dias da entrada."""
+    def f(m1):
+        T = tempo(m1)
+        a = _atr_d(m1, T)
+        return [s for s in IDEIAS[nome](m1) if np.isfinite(a[s[0]]) and abs(s[2] - s[3]) <= k * a[s[0]]]
+    return f
+
+
+for _n in _PERNAS790:
+    IDEIAS[_n + "-x945"] = _f790_945(_n)
+    IDEIAS[_n + "-xibs"] = _f790_ibs(_n)
+    IDEIAS[_n + "-xatr25"] = _f790_atr(_n)
