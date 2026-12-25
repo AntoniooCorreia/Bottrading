@@ -3404,3 +3404,24 @@ Resultados #815-#818 (2019-2026, futuros MNQ com custos; bases: noite-reg 1125, 
 Leitura: a trava so serve onde o ganho chega cedo e o resto do tempo e ruido (virada do mes); na noite o lucro vem das noites que
 continuam ate a abertura e travar +0.2R tira-as. Proximo passo com fundamento: #809 com a trava SO na virada do mes (noite-reg sem
 trava); a estimativa e win ~53% com o lucro da #809. O momento de 1 mes nao filtra as ruturas da noite. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 21:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474, pior ano > 0, em 1 MNQ. Leitura da sessao 21:03: a trava (+1R ->
+stop em +0.5R) so ajuda onde o ganho chega cedo (virada do mes, #816: win 35% -> 63% E mais R; rutura Globex #807) e estraga a noite
+(#815). Medido agora (sem correr teste novo, so a perna da #809): a perna IBS (swing:nq-ibs-cash-allreg-1h^teto) e a de win mais baixo
+da carteira: 528 trades, win 47.5%, +0.150R, t 2.41, perdedoras com mediana -1.01R (o stop inteiro), vencedoras +1.19R, ~23 h de posse.
+- **#819 carteira #809 com trava so na virada do mes** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava; max 3. (O proximo passo escrito pela sessao 21:03.) Fundamento: guarda a trava onde
+  ela sobe win E R (#816, #807) e deixa a noite como na #474. Compara com #809 (win 52.1%, t 5.21, +43%/ano) e #817 (win 56%, +38.9%/ano).
+- **#820 ibs-cash-trava** (perna nova no motor intraday, funcao nova ibs_cash_trava): no fecho da vela de 1m das 15:59 NY, IBS da
+  sessao cash 9:30-16:00 = (fecho - minimo) / (maximo - minimo) < 0.2 -> long na abertura da vela das 16:00. Stop = entrada - 3 x
+  ATR(14) das velas de 1h (media simples do true range, como sr/swing.atr; velas de 1h ja fechadas ate as 16:00). Sai na abertura da
+  vela das 16:00 do 1.o dia seguinte com IBS cash > 0.7, ou no 5.o dia de bolsa seguinte (~115 velas de 1h, como o #321). Trava do
+  #807 (be 1.0, trava 0.5). Em carteira com ^teto (stop <= 250 pts). Fundamento: o fecho no fundo do range do dia e liquidacao de
+  curto prazo que reverte (Connors/Alvarez; #321); as perdas da perna sao quase todas o stop inteiro, e uma reversao que ja deu +1R
+  (~3 ATR de 1h) ja pagou o ressalto: devolver tudo ate -1R e o que baixa o win rate. Controlo (reportado ao lado, nao e ideia nova):
+  a mesma funcao sem trava, para ver se a versao de 1m reproduz o #321.
+- **#821 carteira #819 com a perna IBS trocada pela #820** = intra:noite-reg^teto + intra:ibs-cash-trava^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava; max 3. Fixada antes de ver as pernas.
+Parametros fixos (os da #321 e do #807), sem grelha. Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano,
+ES, nota prop firm. Robustez completa se passar. AVISO: ~822 testes no NQ; mais testes = mais desconfianca; so a demo prova.
