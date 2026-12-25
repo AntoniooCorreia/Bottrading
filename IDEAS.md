@@ -3156,3 +3156,26 @@ t 3.11); #776 921 +0.186R t 3.53 PASSA (antes 3.75); **#790 PASSA 1078 (2.6/sem)
 positivos (pior 2026 +4.6%), pior mes -12.2%, 62% meses positivos; ES +0.040R; prop 73/100 (passa 72% em ~23 semanas a 200 USD; 52% em
 ~11 a 300 USD)**. Os outros afetados ficam por refazer (nao estao na demo). O bot #D7 passa a usar os DOL corrigidos (mesmo codigo).
 FX Replay: live/fxreplay/lucid790.fxr.js = 235/235 trades iguais ao backtest da #790 (2024-07 -> 2026-12, desempate das pernas como o bot).
+
+## Noite de testes 25-12-2026, sessao 19:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate alto com lucro; pedido de 2026-12-06: stop <= 50 pts, RR 1:1 a 1:2, trades curtas, FORA da rutura
+Globex (dados das 8:30 e 10:00, abertura de Londres, reversao a media com stop fixo de 0.1 ATR). Ja falhou e nao se repete: varrimentos
+com SL/TP fixos (#754-#757), recuos a EMA (#750-#753), ruturas/varrimentos de Londres (#470/#755), eventos so emprego/FOMC (#509).
+Mecanica comum de #791-#793 ("vela de choque"): a vela de 5m do momento do dado (ou da abertura) e decisiva = corpo >= 50% do range;
+entra a favor na abertura da vela seguinte; stop no extremo oposto dessa vela -/+ 1 tick; salta se o stop > 50 pts (ES: 14); TP 1R
+(1:1, o pedido de win rate); 1 por dia. Fundamento: os futuros de indice reagem aos dados macro em minutos (Andersen, Bollerslev,
+Diebold e Vega 2003/2007) e o fluxo de ordens da reacao continua alguns minutos (quem cobre/reposiciona chega depois da 1.a vela).
+- **#791 ism-10h**: dias do ISM (indice dos gestores de compras), que sai as 10:00 NY: ISM industria = 1.o dia de bolsa do mes,
+  ISM servicos = 3.o dia de bolsa do mes (calendario fixo do ISM). Vela 10:00-10:04; sai as 11:00 se nao bater.
+- **#792 choque-830**: qualquer dia de semana com a vela 8:30-8:34 (hora dos dados dos EUA: emprego, CPI, pedidos de subsidio...)
+  com range >= 2x a media do range das 12 velas de 5m anteriores (7:30-8:29) = houve noticia; sai as 9:25 (antes da abertura cash;
+  dentro do dia de negociacao da Lucid).
+- **#793 choque-londres**: vela 3:00-3:04 NY (abertura do cash europeu) com range >= 2x a media das 12 velas de 5m anteriores
+  (2:00-2:59); sai as 5:00 NY.
+- **#794 balanco-meio** (reversao a media com stop fixo de 0.1 ATR, pedido do Antonio): dias de balanco = range 9:30-11:30 < 0.5 ATR
+  diario (sem tendencia de manha). Entre 11:30 e 15:00, 1.o toque no maximo (minimo) da manha -> ordem limite NO nivel, contra
+  (short no maximo, long no minimo); stop = nivel +- 0.1 ATR (salta se > 50 pts); TP = meio do range da manha (salta se a < 1R); sai
+  15:55; 1 por dia. Fundamento: market profile (Steidlmayer/Dalton) - num dia de balanco o preco roda dentro do "initial balance" e os
+  extremos atraem quem da liquidez; diferente do #783 (rutura falhada do range Globex) e do #402 (VWAP).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~795 testes no NQ; mais testes = mais desconfianca.
