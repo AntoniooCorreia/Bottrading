@@ -3425,3 +3425,23 @@ da carteira: 528 trades, win 47.5%, +0.150R, t 2.41, perdedoras com mediana -1.0
   intra:tom-curto-trava^teto + intra:rg2l-trava; max 3. Fixada antes de ver as pernas.
 Parametros fixos (os da #321 e do #807), sem grelha. Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano,
 ES, nota prop firm. Robustez completa se passar. AVISO: ~822 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+
+## Noite de testes 25-12-2026, sessao 21:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474, pior ano > 0, em 1 MNQ. Base da noite: #819 (registada as 21:18 =
+intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto + intra:rg2l-trava; max 3). Duas mudancas novas
+(grep no IDEAS.md: nenhuma existe), cada uma sozinha na perna e depois na carteira #819, fixadas antes de ver as pernas:
+- **#822 noite-reg-825** = noite-reg (#420: long 16:00 com NQ acima da media de 200 fechos, stop 0.5 ATR diario, sai na abertura das
+  9:30) com saida na abertura da vela das 8:25 NY (antes dos dados das 8:30). Resto igual. Fundamento: a deriva da noite acumula-se
+  nas horas da Europa e o que a apaga e o choque das 8:30 (emprego, CPI, pedidos de subsidio; Andersen et al. 2003) e o pre-abertura;
+  sair antes troca 1h05 de variancia sem deriva conhecida por menos stops tocados (sobe o win rate). Contra: Savor e Wilson (2013)
+  acham premio nos dias de dados macro, e Boyarchenko et al. (2026) dizem que a deriva da noite enfraqueceu desde 2021.
+- **#823 rg2l-largo-trava** = #478 rg2l-largo (#473 so nos dias com range Globex 18:00-9:30 MAIOR que a mediana dos 20 dias
+  anteriores; +0.325R, t 3.28, win 40%) com a trava do #807 (a +1R o stop passa para entrada + 0.5R). Fundamento: junta as duas
+  melhorias independentes do #473 ja medidas (o filtro de range sobe o R por trade, a trava sobe o win rate 39% -> 53% no #807);
+  menos trades mas mais limpas.
+- **#824 carteira #819 com noite-reg-825** = intra:noite-reg-825^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto
+  + intra:rg2l-trava; max 3.
+- **#825 carteira #819 com rg2l-largo-trava** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto
+  + intra:rg2l-largo-trava; max 3.
+Parametros fixos (os do #420, #478 e #807), sem grelha. Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop
+mediano, ES, nota prop firm. Robustez completa se passar. AVISO: ~825 testes no NQ; mais testes = mais desconfianca; so a demo prova.
