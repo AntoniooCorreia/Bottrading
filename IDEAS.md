@@ -3498,3 +3498,27 @@ ja medidos: #420, #321, #807, #815, #816, #823):
   Mede quanto lucro a IBS (47.5% de win) traz contra quanto win rate tira (a afirmacao da sessao 21:33).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~829 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+
+## Noite de testes 25-12-2026, sessao 22:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. Base da noite: #819 (win 53.0%, t 5.32,
++43.1%/ano). Duas linhas novas (grep no IDEAS.md: nenhuma existe), parametros fixos, sem grelha:
+(a) o proximo passo escrito pela sessao 21:18: a perna IBS da #474 (#321, motor de swing) tem 528 trades porque volta a entrar depois
+de um stop enquanto o sinal esta ligado; no motor de 1m com 1 trade por sinal (#820 controlo) ficam 324 e o t cai de 2.41 para 1.73.
+Torna-se a reentrada uma REGRA explicita e verificavel (cabe no bot/TradingView) para ver se a vantagem e real.
+(b) efeito vespera de feriado (Lakonishok e Smidt 1988; Ariel 1990; Kim e Park 1994): o dia de bolsa antes de um feriado dos EUA rende
+varias vezes o dia medio (fecho de posicoes curtas e otimismo antes do feriado); win rate alto nos estudos.
+- **#830 ibs-cash-reentra** = sinais do #820 (IBS cash 9:30-16:00 no fecho das 15:59 < 0.2 -> long na abertura das 16:00; stop 3 ATR(14)
+  de 1h; sai na abertura das 16:00 do 1.o dia seguinte com IBS > 0.7 ou no 5.o dia) SEM trava, mais a regra de reentrada: se a trade
+  saiu no stop e o sinal ainda esta ligado (a saida do sinal original ainda nao chegou), volta a entrar na abertura das 16:00 de cada
+  dia seguinte ate essa saida (1 posicao de cada vez; stop novo = 3 ATR de 1h desse fecho; mesma saida). Fundamento: Connors/Alvarez
+  ("se continua sobrevendido, volta a comprar"); uma reversao que falhou por um dia pode ainda reverter dentro da janela de 5 dias.
+- **#831 carteira #819 com a perna IBS trocada pela #830** = intra:noite-reg^teto + intra:ibs-cash-reentra^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava; max 3. Compara com a #819 e a #821 (IBS com trava, sem reentrada).
+- **#832 vespera-feriado** = long na abertura da vela das 16:00 do dia de bolsa ANTES da vespera; a vespera = ultimo dia de bolsa antes
+  de um feriado da NYSE (Ano Novo, MLK, Presidents, Sexta-feira Santa, Memorial, Juneteenth desde 2022, 4 de Julho, Labor, Thanksgiving,
+  Natal; com a regra do dia util mais proximo). Sai 5 min antes do fecho da vespera (15:55 ou 12:55 nos fechos cedo, mapa_fim). Stop
+  0.5 ATR diario (como noite-reg/tom-curto). So long, sem regime. ~9-10 por ano (~75 trades: nao chega aos 100 sozinho; e perna de carteira).
+- **#833 carteira #819 + #832** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava + intra:vespera-feriado^teto; max 3. Fixada antes de ver a perna.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~833 testes no NQ; mais testes = mais desconfianca; so a demo prova.
