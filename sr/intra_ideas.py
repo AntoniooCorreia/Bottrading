@@ -3464,3 +3464,98 @@ def rg2l_largo_trava(m1):
 rg2l_largo_trava.be = 1.0
 rg2l_largo_trava.trava = 0.5
 IDEIAS.update({"noite-reg-825": noite_reg_825, "rg2l-largo-trava": rg2l_largo_trava})
+
+
+# ---------------------------------------------------------------- #830 perna IBS com reentrada explicita depois de um stop
+def ibs_cash_reentra(m1):
+    """#830 (2026-12-25): sinais do #820 (sem trava) + reentrada: se a trade sai no stop e a saida do sinal ainda nao chegou, volta a
+    entrar na abertura das 16:00 de cada dia de bolsa seguinte ate essa saida (stop novo 3 ATR de 1h desse fecho). O simulador so
+    aceita uma posicao de cada vez, por isso a reentrada so acontece se a anterior ja fechou (no stop). Um dia com sinal novo (IBS < 0.2)
+    usa o seu proprio sinal. So dados ate ao fecho das 15:59 de cada dia de entrada."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    cash = (mins >= 570) & (mins < 960)
+    df = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]})
+    g = df.groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    k59 = np.nonzero(mins == 959)[0]
+    p16 = _primeiro(mins, dia, 960)
+    b = m1[["high", "low", "close"]].resample("1h", label="left", closed="left").agg({"high": "max", "low": "min", "close": "last"}).dropna()
+    tr = pd.concat([b["high"] - b["low"], (b["high"] - b["close"].shift()).abs(), (b["low"] - b["close"].shift()).abs()], axis=1).max(axis=1)
+    a1h = tr.rolling(14).mean()
+    atr_k = a1h.reindex(m1.index[k59].floor("h")).to_numpy()
+    dias, ibs, atr_d = [], [], []
+    for n_, k in enumerate(k59):
+        d = dia[k]
+        if d not in g.index or d not in p16:
+            continue
+        rg = g.at[d, "h"] - g.at[d, "l"]
+        if not rg > 0:
+            continue
+        dias.append(d); ibs.append((c[k] - g.at[d, "l"]) / rg); atr_d.append(atr_k[n_])
+    out = []
+    for q in range(len(dias)):
+        if not (ibs[q] < 0.2 and np.isfinite(atr_d[q])):
+            continue
+        rfim = None
+        for r in range(q + 1, min(q + 6, len(dias))):
+            if ibs[r] > 0.7 or r == q + 5:
+                rfim = r; break
+        fim = p16[dias[rfim]] if rfim is not None else len(m1)
+        i = p16[dias[q]]
+        out.append((i, 1, o[i], o[i] - 3.0 * atr_d[q], NAN, fim))
+        ult = rfim if rfim is not None else len(dias)
+        for r in range(q + 1, ult):   # reentradas candidatas (so entram se a posicao anterior ja saiu)
+            if ibs[r] < 0.2 or not np.isfinite(atr_d[r]):
+                continue   # dia com sinal proprio (ou sem ATR): nao duplica
+            i2 = p16[dias[r]]
+            out.append((i2, 1, o[i2], o[i2] - 3.0 * atr_d[r], NAN, fim))
+    return out
+
+
+# ---------------------------------------------------------------- #832 vespera de feriado (Lakonishok e Smidt 1988; Ariel 1990)
+def _feriados_nyse(ini="2018-01-01", fim="2027-12-31"):
+    from pandas.tseries.holiday import (AbstractHolidayCalendar, GoodFriday, Holiday, USLaborDay, USMartinLutherKingJr,
+                                        USMemorialDay, USPresidentsDay, USThanksgivingDay, nearest_workday)
+
+    class _NYSE(AbstractHolidayCalendar):
+        rules = [Holiday("AnoNovo", month=1, day=1, observance=nearest_workday), USMartinLutherKingJr, USPresidentsDay, GoodFriday,
+                 USMemorialDay, Holiday("Juneteenth", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+                 Holiday("Julho4", month=7, day=4, observance=nearest_workday), USLaborDay, USThanksgivingDay,
+                 Holiday("Natal", month=12, day=25, observance=nearest_workday)]
+    fer = _NYSE().holidays(ini, fim)
+    return set(d for d in fer if not (d.month == 12 and d.day == 31))   # Ano Novo num sabado: a NYSE nao fecha a 31-12
+
+
+def vespera_feriado(m1):
+    """#832 (2026-12-25): long na abertura das 16:00 do dia de bolsa antes da vespera; sai 5 min antes do fecho da vespera (ultimo
+    dia de bolsa antes de um feriado da NYSE); stop 0.5 ATR diario. O calendario de feriados e fixo (regras publicas), sem lookahead."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    p930, p16 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 960)
+    fimv = mapa_fim(T, 955)
+    chaves = sorted(p930)
+    x = chaves[-1]
+    unid = "s" if x < 10 ** 11 else "ms" if x < 10 ** 14 else "us" if x < 10 ** 17 else "ns"
+    datas = pd.to_datetime(chaves, unit=unid)
+    fer = _feriados_nyse()
+    bolsa = [(k, d) for k, d in zip(chaves, datas) if d not in fer and d.dayofweek < 5]
+    out = []
+    for n_ in range(1, len(bolsa)):
+        kv, dv = bolsa[n_]
+        prox = dv + pd.Timedelta(days=1)
+        while prox.dayofweek >= 5:
+            prox += pd.Timedelta(days=1)
+        if prox not in fer:
+            continue
+        ka = bolsa[n_ - 1][0]
+        if ka not in p16:
+            continue
+        i = p16[ka]
+        j = int(fimv[p930[kv]])
+        if np.isfinite(a[i]) and j > i:
+            out.append((i, 1, o[i], o[i] - 0.5 * a[i], NAN, j))
+    return out
+
+
+IDEIAS.update({"ibs-cash-reentra": ibs_cash_reentra, "vespera-feriado": vespera_feriado})

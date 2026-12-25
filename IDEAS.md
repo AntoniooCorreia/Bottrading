@@ -3522,3 +3522,16 @@ varias vezes o dia medio (fecho de posicoes curtas e otimismo antes do feriado);
   intra:rg2l-trava + intra:vespera-feriado^teto; max 3. Fixada antes de ver a perna.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~833 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #830-#833 (2019-2026, futuros MNQ com custos; #819: win 53.0%, +0.119R, t 5.32, +43.1%/ano; #474: win 46.7%, t 5.19, +49%/ano):
+- #830 ibs-cash-reentra: REPROVADA 373 (0.9/sem), win 52.3%, +0.116R, t 1.93, stop 211 pts, pior ano -5.2% (2026); saidas tempo 205,
+  stop 168; ES +0.127R (t 2.14). Prop 8. A reentrada no dia seguinte sobe o t do controlo do #820 (1.73) para 1.93, abaixo do #321 (2.41):
+  a vantagem do #321 vem de reentrar na vela de 1h seguinte, nao de uma regra diaria.
+- #831 #819 com a perna #830: PASSA mas PIOR que a #819: 2757 (6.7/sem), win 53.4%, +0.113R, t 5.05, +38.8%/ano, pior ano +17.6%, pior mes
+  -11.3%, 66% meses positivos, queda -22.2R; ES +0.047R. Robustez: t semanal 4.98, sem 2020 t 4.32, 2019-22 t 4.25 / 2023-26 t 2.93,
+  custos x2 t 4.40, alta t 4.64 / baixa t 2.05. Prop 34.
+- #832 vespera-feriado: REPROVADA 73 (< 100), win 53.4%, +0.089R, t 0.75, stop 142 pts, pior ano -1.7%; ES +0.076R. Prop 10.
+- #833 #819 + #832: PASSA 2964 (7.2/sem), win 53.0%, +0.119R, t 5.39, +44.1%/ano (90% da #474), pior ano +22.2%, pior mes -8.9%, 69% meses
+  positivos, queda -17.5R, stop mediano 116 pts (max 441); ES +0.050R (t 2.38). Robustez: t semanal 5.27, sem 2020 t 4.59, 2019-22 t 4.61 /
+  2023-26 t 3.08, custos x2 t 4.75, alta t 4.87 / baixa t 2.38. Prop 38. Melhora a #819 por pouco, mas com uma perna sem prova (t 0.87).
+Leitura: nada chega aos 60% de win. A perna IBS do motor de swing (reentrada de hora a hora) nao se consegue trocar por regras diarias
+sem perder t. A vespera de feriado e positiva mas fraca: so entra como perna marginal. Base continua a #819. Nada muda na demo sem o OK do Antonio.
