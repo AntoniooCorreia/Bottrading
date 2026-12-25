@@ -3551,3 +3551,27 @@ Resultados #830-#833 (2019-2026, futuros MNQ com custos; #819: win 53.0%, +0.119
   2023-26 t 3.08, custos x2 t 4.75, alta t 4.87 / baixa t 2.38. Prop 38. Melhora a #819 por pouco, mas com uma perna sem prova (t 0.87).
 Leitura: nada chega aos 60% de win. A perna IBS do motor de swing (reentrada de hora a hora) nao se consegue trocar por regras diarias
 sem perder t. A vespera de feriado e positiva mas fraca: so entra como perna marginal. Base continua a #819. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 22:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. A sessao 22:03 concluiu que as travas/filtros
+nas pernas atuais param em ~57-58% de win (#828/#829) e que e preciso uma perna NOVA. Duas pernas novas (grep no IDEAS.md: nada na
+sessao asiatica com VWAP nem no fecho de Londres), parametros fixos, sem grelha:
+- **#834 asia-vwap2** = reversao a VWAP na sessao asiatica. VWAP e desvio padrao ponderados pelo volume desde as 18:00 NY (abertura
+  Globex, dia de negociacao). Em cada fecho de 1m entre as 20:00 e as 01:59 NY: fecho < VWAP - 2 desvios -> long na abertura da vela
+  seguinte; fecho > VWAP + 2 desvios -> short. Alvo = VWAP da vela do sinal; stop = entrada -/+ 1.5 x (distancia ate a VWAP) (como
+  o #402); sai no maximo na abertura das 02:55 NY (antes de Londres). 1 trade por lado por noite. Fundamento: movimentos com pouco
+  volume sao procura de liquidez e revertem; com volume e noticias sao informacao e continuam (Campbell, Grossman e Wang 1993;
+  Llorente et al. 2002). O #402 (mesma regra no cash 10:00-15:00, muito volume e dados) deu win 58% e -0.010R; na Asia do NQ ha pouco
+  volume e nenhum dado dos EUA, por isso a reversao deve ser mais limpa (win >= 60%, R > 0). Contra: custos pesam mais em stops curtos.
+- **#835 fecho-londres** = reversao no fecho de Londres. Dias de semana; mexida da manha = fecho da vela das 11:29 - abertura das 9:30.
+  Se |mexida| >= 0.5 ATR diario (14 dias ja fechados): contra a manha na abertura das 11:30 NY (short se subiu, long se desceu);
+  stop = extremo da manha 9:30-11:29 (maximo no short, minimo no long); alvo = meio da mexida (abertura 9:30 + mexida/2); sai 15:55.
+  Fundamento: as 11:30 NY fecham as mesas europeias (16:30 Londres) e acaba o fluxo que alimentou a manha; manhas esticadas recuam
+  para o meio na hora de almoco de NY (padrao "London close reversal" muito usado em ICT/SMC). Contra: momento intraday (Gao, Han,
+  Li e Zhou 2018) e as ruturas da carteira seguem a manha.
+- **#836 carteira #828 + #834** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-largo-trava + intra:asia-vwap2^teto; max 3. Base de win mais alto (#828: win 57.5%, +31.9%/ano).
+- **#837 carteira #819 + #834 + #835** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava + intra:asia-vwap2^teto + intra:fecho-londres^teto; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~837 testes no NQ; mais testes = mais desconfianca; so a demo prova.
