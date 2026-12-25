@@ -3586,3 +3586,29 @@ Resultados #834-#837 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136
 Leitura: duas pernas de reversao novas, as duas negativas no NQ e no ES; juntas a carteira, so a estragam. A reversao intraday do NQ
 (cash #402, Asia #834, fecho de Londres #835) nao paga com regras de VWAP/meio; o win rate alto da reversao vem sempre com R <= 0.
 A #819 continua a melhor por t e a #827 a 1.a do Ranking. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 23:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. Medido na #819 (sem teste novo, so as trades ja
+no painel): a rutura (rg2l-trava) e a perna maior (1144 trades, win 52.9%, 164R de 345R) e a noite (1125, win 54.8%, 69R); o win da
+carteira so sobe a serio se a rutura subir. Duas linhas novas (grep no IDEAS.md: nenhuma existe), parametros fixos, sem grelha:
+(a) filtro de falsas ruturas com o outro indice NA RUTURA COM TRAVA: o #606 rg2l-par (a rutura do NQ so conta se o ES ja fechou fora
+do SEU range Globex no mesmo sentido) PASSOU sozinho com todos os anos positivos e win 41.9% (vs 39% do #473), mas nunca foi juntado a
+trava do #807 nem as carteiras da noite. Fundamento: uma rutura sem o S&P e muitas vezes so fluxo do NQ (falsa); com os dois a romper,
+mais ruturas chegam a +1R e a trava transforma-as em ganhos (win sobe) - a mesma ideia do #761 (1.o do Ranking prop firm).
+(b) perna nova de fluxo de calendario: rebalanceamento de fim de mes (Harvey, Mazzoleni e Melone 2025, "The Unintended Consequences of
+Rebalancing"): fundos de pensoes e fundos 60/40 vendem acoes nos ultimos dias de um mes em que as acoes subiram muito (e compram quando
+caíram) e isso pesa nos indices antes da virada do mes. Sem dados de obrigacoes no repo: usa-se so a subida do NQ no mes.
+- **#838 rg2l-par-trava** = #606 rg2l-par (rutura Globex 9:30-11:00 com fecho de 5m, so se o ES ja fechou fora do seu range Globex no
+  mesmo sentido; stop no extremo desde as 9:30, teto 0.4 ATR, sai 15:55) + trava do #807 (a +1R o stop passa para entrada + 0.5R).
+- **#839 carteira #819 com rg2l-par-trava** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-par-trava; max 3. Compara com a #819 (win 53.0%, t 5.32, +43.1%/ano).
+- **#840 rebalanco-mes-trava**: no fecho das 16:00 do 5.o dia de bolsa antes do ultimo dia do mes (dias com vela das 16:00), mexida do
+  mes = fecho das 16:00 desse dia - fecho das 16:00 do ultimo dia do mes anterior. Se mexida >= +1 ATR diario (14 dias ja fechados) ->
+  SHORT na abertura da vela das 16:00; se <= -1 ATR -> LONG. Sai na abertura da vela das 16:00 do ultimo dia do mes (quando a virada
+  do mes, tom-curto, comeca: as duas pernas nao se sobrepoem). Stop 0.5 ATR diario (como tom-curto); trava do #807 (be 1.0, trava 0.5).
+  ~6-8 por ano (< 100 sozinha: e perna de carteira).
+- **#841 carteira #817 com rg2l-par-trava + rebalanco-mes-trava** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-par-trava + intra:rebalanco-mes-trava^teto; max 3. Base de win mais alto (#817: win 56.0%,
+  +38.9%/ano). Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~841 testes no NQ; mais testes = mais desconfianca; so a demo prova.
