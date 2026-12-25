@@ -3658,3 +3658,46 @@ def fecho_londres(m1):
 
 
 IDEIAS.update({"asia-vwap2": asia_vwap2, "fecho-londres": fecho_londres})
+
+
+# ---------------------------------------------------------------- #842/#844 saidas da rutura (noite de testes 25-12-2026, 23:18)
+def rg2l_trava_cedo(m1):
+    """#842: = #473 rompe-globex-2l; a +0.5R o stop passa para entrada + 0.2R (trava do #815)."""
+    return rompe_globex_2l(m1)
+
+
+rg2l_trava_cedo.be = 0.5
+rg2l_trava_cedo.trava = 0.2
+
+
+def rg2l_trava_meiodia(m1):
+    """#844: = #807 rg2l-trava; na vela das 12:00 NY, se a trade continua aberta (stop nunca tocado), nunca chegou a +1R (trava
+    desligada) e o fecho das 11:59 esta em lucro, sai na abertura das 12:00. So velas ja fechadas ate as 11:59."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    n = len(c)
+    out = []
+    for (i, lado, e, st, al, fim) in rompe_globex_2l(m1):
+        r = abs(e - st)
+        j = i
+        while j < n and j < fim and dia[j] == dia[i] and mins[j] < 720:
+            j += 1
+        # j = 1.a vela >= 12:00 do mesmo dia (ou o fim); a decisao usa so as velas [i, j)
+        if r <= 0 or j >= n or j >= fim or dia[j] != dia[i] or mins[j] != 720 or j - 1 < i:
+            out.append((i, lado, e, st, al, fim))
+            continue
+        if lado == 1:
+            parou = l[i:j].min() <= st
+            travou = h[i:j].max() >= e + r
+        else:
+            parou = h[i:j].max() >= st
+            travou = l[i:j].min() <= e - r
+        if not parou and not travou and (c[j - 1] - e) * lado > 0:
+            fim = j
+        out.append((i, lado, e, st, al, fim))
+    return out
+
+
+rg2l_trava_meiodia.be = 1.0
+rg2l_trava_meiodia.trava = 0.5
+IDEIAS.update({"rg2l-trava-cedo": rg2l_trava_cedo, "rg2l-trava-meiodia": rg2l_trava_meiodia})

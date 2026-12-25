@@ -3634,3 +3634,19 @@ ENTRADA (ES a confirmar); esta sessao ataca a SAIDA da rutura, com duas regras n
   intra:rg2l-trava-meiodia; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~845 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #842-#845 (2019-2026, futuros MNQ com custos; #807: win 52.9%, +0.143R, t 3.46; #819: win 53.0%, +0.119R, t 5.32, +43.1%/ano;
+#474: win 46.7%, +0.136R, t 5.19, +49%/ano):
+- #842 rg2l-trava-cedo: REPROVADA 1144 (2.8/sem), win 66.8%, +0.018R, t 0.60, stop 62 pts, pior ano -16.7% (2025), queda -37.1R; saidas
+  trava 617, stop 343, tempo 184; long +0.073R, short -0.059R; ES -0.048R (win 65.5%). Prop 22. O win sobe 14 pontos e o lucro morre.
+- #843 #819 com #842: PASSA mas PIOR 2891 (7.0/sem), win 58.5%, +0.070R, t 3.60, +25.2%/ano (51% da #474), pior ano -2.9% (2024), pior
+  mes -9.9%, 61.5% meses positivos, queda -28.1R; ES +0.019R (t 0.98). Robustez: t semanal 3.35, sem 2020 t 2.78, 2019-22 t 3.76 /
+  2023-26 t 1.46, custos x2 t 2.86, alta t 3.06 / baixa t 1.74; stop mediano 115 pts. Prop 27.
+- #844 rg2l-trava-meiodia: PASSA 1144 (2.8/sem), win 56.8%, +0.137R, t 3.41, stop 62 pts (max 441; > 250 em 0.7%), todos os anos positivos
+  (pior +4.2% em 2020), pior mes -6.5%, queda -16.0R; saidas stop 454, tempo 361, trava 329; ES +0.030R (t 0.76). Robustez: t semanal 3.64,
+  sem 2020 t 3.52, 2019-22 t 2.67 / 2023-26 t 2.15, custos x2 t 2.83, alta t 3.12 / baixa t 1.53. Prop 42/100.
+- #845 #819 com #844: PASSA 2891 (7.0/sem), win 54.5%, +0.117R, t 5.28, +42.3%/ano (86% da #474), todos os anos >= +17.9%, pior mes -9.4%,
+  melhor +19.8%, 70.8% meses positivos, queda -16.9R; ES +0.049R (t 2.32). Robustez: t semanal 5.26, sem 2020 t 4.52, 2019-22 t 4.64 /
+  2023-26 t 2.91, custos x2 t 4.64, alta t 4.71 / baixa t 2.23; stop mediano 115 pts (max 441). Prop 36. 3.o no Ranking (69.6).
+Leitura: na rutura, a trava cedo compra win rate com quase todo o lucro (as ruturas boas recuam ate +0.2R antes de andar). Sair ao
+meio-dia das ruturas paradas em lucro e a unica mudanca de saida desta noite que sobe o win (+4 pontos na perna, +1.5 na carteira) sem
+baixar o R; mas a carteira continua a 54.5%. Os 60% com >= 70% do lucro continuam por atingir. Nada muda na demo sem o OK do Antonio.
