@@ -3454,11 +3454,27 @@ Resultados #822-#825 (2019-2026, futuros MNQ com custos; bases: noite-reg 1125, 
   t 2.50, custos x2 t 2.96, alta t 3.22 / baixa t 0.92 (fraca em baixa). Prop 41/100. Filtro e trava somam-se (win +15 pts).
 - #824 #819 com noite-reg-825: PASSA 2891 (7.0/sem), win 53.1%, +0.114R, t 5.12, +41.1%/ano (84% da #474), pior ano +17.6%, pior mes
   -9.2%, 71% meses positivos; ES +0.043R. Robustez: t semanal 5.16, sem 2020 t 4.33, 2019-22 t 4.56 / 2023-26 t 2.75, custos x2 t 4.48,
-  alta t 4.51 / baixa t 2.46; stop mediano 115 pts (max 441). Prop 38/100. 2.o no Ranking (68.8), mas nao bate a #809.
+  alta t 4.51 / baixa t 2.46; stop mediano 115 pts (max 441). Prop 38/100. 2.o no Ranking (68.8), mas nao bate a #819 (win 53.0%, t 5.32, +43.1%/ano).
 - #825 #819 com rg2l-largo-trava: PASSA 2188 (5.3/sem), win 53.6%, +0.132R, t 5.21, +36.1%/ano (74% da #474), pior ano +18.8%, pior
   mes -8.4%, 77% meses positivos, queda -16.5R; ES +0.074R (t 3.10). Robustez: t semanal 5.01, sem 2020 t 4.27, 2019-22 t 4.44 /
   2023-26 t 3.04, custos x2 t 4.77, alta t 4.79 / baixa t 2.15; stop mediano 135 pts (max 441). Prop 28/100.
 Leitura: nenhuma chega aos 60% de win. O que prende o win rate da carteira e a perna IBS (47.5%) e a noite (55%); as ruturas ja estao
-em 53-56% com a trava. A #825 e a mais equilibrada (lucro >= 70% da #474, pior ano +18.8%, ES t 3.1) com menos trades. Proximo passo
-com fundamento: carteira com a perna IBS da #820 (se passar) + rg2l-largo-trava; ou uma perna de reversao intraday com win >= 65% para
-substituir a IBS. Nada muda na demo sem o OK do Antonio.
+em 53-56% com a trava. A #825 e a mais equilibrada (lucro >= 70% da #474, pior ano +18.8%, ES t 3.1) com menos trades. Comparada com a #819
+(sessao 21:18): +0.013R por trade e pior ano melhor, mas -7 pontos de %/ano. A IBS com trava (#820) ja reprovou; proximo passo com
+fundamento: uma perna de reversao intraday com win >= 65% e stop pequeno para substituir a IBS. Nada muda na demo sem o OK do Antonio.
+Resultados #819-#821 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #809: win 52.1%, t 5.21, +43%/ano):
+- #819 #809 com trava so na virada do mes: PASSA 2891 (7.0/sem), win 53.0%, +0.119R, t 5.32 (o mais alto do NQ), +43.1%/ano (88% da
+  #474), +3.6%/mes, pior ano +19.8% (2024), pior mes -8.9%, melhor mes +19.8%, 71% meses positivos, queda -16.2R; ES +0.049R (t 2.27).
+  Robustez: t semanal 5.33, sem 2020 t 4.52, 2019-22 t 4.57 / 2023-26 t 3.02, custos x2 t 4.68, alta t 4.72 / baixa t 2.47; stops
+  medianos 62 (rutura) / 136 (noite) / 138 (virada) / 204 (IBS) pts, max 441. Prop 38/100. 2.o no Ranking (69.2; #817 70.6).
+- #820 ibs-cash-trava: REPROVADA 332 (0.8/sem), win 58.7%, +0.100R, t 1.76, stop 211 pts, pior ano -2.7%; saidas stop 133, tempo 132,
+  trava 67; ES +0.106R (t 1.93). Prop 9. Controlo (mesma funcao sem trava, ^teto): 324, win 48.8%, +0.124R, t 1.73. NOTA: o #321
+  (motor de swing) tem 528 trades porque volta a entrar na vela de 1h seguinte depois de um stop enquanto o sinal continua ligado;
+  com 1 trade por sinal ficam ~324 e o t cai de 2.41 para 1.73. A vantagem da perna IBS da #474 depende em parte dessas reentradas.
+- #821 #819 com a perna IBS da #820: PASSA mas PIOR que a #819: 2698 (6.5/sem), win 54.5%, +0.108R, t 4.91, +36.4%/ano (74% da #474),
+  pior ano +19.0%, pior mes -8.4%, 62.5% meses positivos, queda -21.8R; ES +0.041R. Robustez: t semanal 4.82, sem 2020 t 4.27, 2019-22
+  t 4.13 / 2023-26 t 2.83, custos x2 t 4.24, alta t 4.49 / baixa t 2.02. Prop 38.
+Leitura: a #819 e a melhor carteira por t e pior ano (win 53%, 88% do lucro da #474), mas o win continua longe dos 60%. A trava so e de
+graca na virada do mes. Na reversao do IBS o ressalto grande chega ao fim de ~1 dia e travar a +1R corta-o. Proximo passo com fundamento:
+estudar se as reentradas do #321 depois de um stop sao uma vantagem real (regra explicita "volta a entrar se o sinal continua") ou um
+artefacto do motor. Nada muda na demo sem o OK do Antonio.
