@@ -3237,3 +3237,37 @@ def ib_meio_reg(m1):
 
 
 IDEIAS.update({"rsi2-16h-sma5-reg": rsi2_16h_sma5_reg, "ibs-16h-maxontem": ibs_16h_maxontem, "ib-meio-reg": ib_meio_reg})
+
+
+# ---------------------------------------------------------------- #803-#804 (noite de testes 25-12-2026, sessao 20:03)
+def rg2l_alvo_altura(m1):
+    """#803: #473 com TP = nivel rompido +- altura do range Globex (measured move); salta se o TP nao fica alem da entrada."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    out = []
+    for (i, lado, e, st, al, fim) in _rompe(m1, gh, gl, lambda d: {1, -1}):
+        H, L = gh[i - 1], gl[i - 1]
+        alt = H - L
+        tp = H + alt if lado == 1 else L - alt
+        if alt > 0 and (tp - e) * lado > 0:
+            out.append((i, lado, e, st, tp, fim))
+    return out
+
+
+def rg2l_60min_falha(m1):
+    """#804: #473; 60 min depois da entrada, se o fecho desse minuto nao esta do lado da trade, sai na abertura seguinte."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    c = m1["close"].to_numpy()
+    dia = T["dia"]
+    n = len(c)
+    out = []
+    for (i, lado, e, st, al, fim) in _rompe(m1, gh, gl, lambda d: {1, -1}):
+        j = i + 59   # vela do 60.o minuto desde a entrada (abertura da vela i)
+        if j + 1 < n and j + 1 < fim and dia[j] == dia[i] and (c[j] - e) * lado <= 0:
+            fim = j + 1
+        out.append((i, lado, e, st, al, fim))
+    return out
+
+
+IDEIAS.update({"rg2l-alvo-altura": rg2l_alvo_altura, "rg2l-60min-falha": rg2l_60min_falha})
