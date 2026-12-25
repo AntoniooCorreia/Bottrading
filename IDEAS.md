@@ -3207,3 +3207,28 @@ faz UMA mudanca a #790 por teste (as 5 pernas, mesmas entradas/stops/TP, max 1 a
   ha uma trade aberta. Mede quanto lucro e quanto risco (pior mes, queda) traz a 2.a posicao.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~800 testes no NQ e 4 variantes da mesma carteira; mais testes = mais desconfianca; so a demo prova.
+
+## Noite de testes 25-12-2026, sessao 19:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com R/ano >= 70% do da #474, tudo em 1 MNQ. A sessao 19:18 esta a mexer na #790 (intraday);
+esta ataca o win rate pelo lado das pernas de fecho das 16:00 da #474 (noite/IBS/virada do mes, win ~55%): compras de queda curtas
+com saidas de Connors (que dao win rate alto) e stop que cabe em 1 MNQ, mais uma perna intraday de recuo estrutural com 1:1.
+Comum a #799/#800: sinal no fecho das 16:00 (fecho da vela das 15:59), entrada na abertura da vela das 16:00 desse dia; saida na
+abertura da vela das 16:00 do 1.o dia em que a regra de saida se cumpre (fecho das 16:00), maximo 5 dias de bolsa (sai na 16:00 do
+5.o); stop 0.5 ATR diario (14 dias; o mix usa ^teto = no maximo 250 pts no NQ / 100 no ES); sem alvo; long; 1 de cada vez.
+- **#799 rsi2-16h-sma5-reg** (Connors e Alvarez 2009, "Short Term Trading Strategies That Work"): RSI(2) da serie dos fechos das 16:00
+  < 10 E fecho das 16:00 acima da media dos ultimos 200 fechos das 16:00 -> long; sai no 1.o fecho das 16:00 acima da media dos
+  ultimos 5 fechos das 16:00. Fundamento: reversao de curto prazo em tendencia de alta (liquidez paga a quem compra o panico); a
+  saida na media de 5 e a que da o win rate alto nos estudos de Connors. Diferente do #43 (indices CFD, stop 3 ATR de 1h, outra era).
+- **#800 ibs-16h-maxontem**: IBS da sessao cash (9:30-16:00) < 0.2, sem regime (como o #321) -> long; sai no 1.o fecho das 16:00
+  acima do MAXIMO da sessao cash do dia anterior a esse fecho (regra de Connors "close above yesterday's high"). Fundamento: o
+  fecho no fundo do range e liquidacao de curto prazo; sair logo que o preco recupera o maximo de ontem prende o ressalto sem esperar
+  pelo IBS alto (o #321 sai com IBS > 0.7, o que pode sair num dia ainda abaixo do preco de entrada).
+- **#801 ib-meio-reg** (intraday, Dalton "Mind over Markets": num dia de iniciativa compradora, o meio do Initial Balance e
+  defendido): regime de alta (fecho das 16:00 de ontem acima da media de 200); IB = 9:30-10:29; o fecho das 10:29 esta no quarto de
+  cima do IB; entre 10:30 e 12:59, 1.o toque no meio do IB -> long com limite no meio (se a vela abre abaixo, entra na abertura);
+  stop = minimo do IB - 1 tick (salta se > 100 pts; ES 28); TP = maximo do IB (~1:1); sai 15:55; 1 por dia.
+  Diferente dos recuos a EMA (#750-#753: nivel dinamico, stop fixo) e do #338 (rutura do IB).
+- **#802 carteira #474 + #799 + #800** (mix_lab, max 3 como a #474; fixada antes de ver as pernas): mede se as pernas de Connors
+  sobem o win rate da carteira sem baixar o R/ano.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
+AVISO: ~800 testes no NQ; mais testes = mais desconfianca; so a demo prova.
