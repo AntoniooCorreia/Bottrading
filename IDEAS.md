@@ -3627,3 +3627,25 @@ Resultados #838-#841 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136
 Leitura: as duas linhas novas falham o objetivo. O filtro do ES na rutura com trava corta trades sem subir o win; o rebalanceamento de
 fim de mes nao tem vantagem no NQ. A #819 continua a melhor por t e a #817 a de win mais alto com lucro >= 70% da #474 (79%). Nada muda
 na demo sem o OK do Antonio.
+
+## Noite de testes 25-12-2026, sessao 23:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. A sessao 23:03 mediu que a rutura (rg2l-trava,
+1144 trades, win 52.9%) e a perna que mais pesa na carteira #819: o win da carteira so sobe se o win da rutura subir. A 23:03 ataca a
+ENTRADA (ES a confirmar); esta sessao ataca a SAIDA da rutura, com duas regras novas (grep no IDEAS.md: nenhuma existe), sem grelha
+(a 1.a reusa os numeros da trava da noite #815, nao ha parametro novo):
+- **#842 rg2l-trava-cedo** = #473 rompe-globex-2l com a trava do #815 em vez da do #807: a +0.5R o stop passa para entrada + 0.2R
+  (a #807 usa +1R -> +0.5R). Fundamento: uma rutura falsa costuma dar primeiro algum seguimento (as ordens de stop por cima do
+  maximo Globex disparam e empurram) e so depois volta para dentro do range (falha de aceitacao, Dalton); a regra "proteger depois
+  de meio R" das prop firms transforma essas em ganhos pequenos. Win deve subir bem; o custo sao as ruturas boas que recuam ate
+  +0.2R antes de seguir ate as 15:55. Mede-se se o R/trade aguenta.
+- **#843 carteira #819 com rg2l-trava-cedo** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-cedo; max 3.
+- **#844 rg2l-trava-meiodia** = #807 rg2l-trava (trava +1R -> +0.5R) + saida do almoco: na vela das 12:00 NY, se a trade ainda esta
+  aberta, a trava ainda nao ligou (nunca chegou a +1R) e o fecho das 11:59 esta em lucro, sai na abertura das 12:00. Se esta em perda
+  ou ja travada, segue igual (stop/trava/15:55). Fundamento: o momento intraday concentra-se na 1.a e na ultima meia hora (Gao, Han,
+  Li e Zhou 2018); a hora de almoco de NY (12:00-13:30) tem pouco volume e o preco tende a voltar ao valor da manha; uma rutura que
+  em 1-2h nao andou 1R esta parada e o lucro pequeno que tem costuma desaparecer. Diferente do #804 (60 min, so sai em perda: PIOR).
+- **#845 carteira #819 com rg2l-trava-meiodia** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-meiodia; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~845 testes no NQ; mais testes = mais desconfianca; so a demo prova.
