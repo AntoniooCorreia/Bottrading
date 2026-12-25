@@ -3290,3 +3290,57 @@ def rg2l_60min_falha(m1):
 
 
 IDEIAS.update({"rg2l-alvo-altura": rg2l_alvo_altura, "rg2l-60min-falha": rg2l_60min_falha})
+
+
+# ---------------------------------------------------------------- #811-#812 (noite de testes 25-12-2026, sessao 20:33)
+def rg2l_aceita(m1):
+    """#811: #473 com aceitacao: o fecho de 5m seguinte ao 1.o fecho fora do range Globex (antes das 11:00) tem de ficar do mesmo
+    lado; entra na abertura seguinte. Se volta para dentro, nao ha trade nesse dia. Stop no extremo desde as 9:30, teto 0.4 ATR."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    gh, gl = _globex(m1, T)
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, 955)
+    out, feito, lo, hi, pend = [], set(), {}, {}, {}
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        if d in feito or (mins[k] + 1) % 5 or k + 1 >= n or not np.isfinite(a[k]):
+            continue
+        if d in pend:   # 2.o fecho de 5m depois do 1.o fora do range
+            lado = pend.pop(d); feito.add(d)
+            if lado == 1 and c[k] > gh[k]:
+                stop = lo[d] - 0.25
+                if o[k + 1] - stop <= 0.4 * a[k]:
+                    out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+            elif lado == -1 and c[k] < gl[k]:
+                stop = hi[d] + 0.25
+                if stop - o[k + 1] <= 0.4 * a[k]:
+                    out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
+            continue
+        if np.isfinite(gh[k]) and c[k] > gh[k]:
+            pend[d] = 1
+        elif np.isfinite(gl[k]) and c[k] < gl[k]:
+            pend[d] = -1
+    return out
+
+
+def rg2l_alvo_atr(m1):
+    """#812: #473 com TP = minimo do dia de negociacao (desde as 18:00) + 1 ATR diario (long) / maximo - 1 ATR (short), com os
+    extremos ate a vela do sinal; salta se o TP nao fica alem da entrada."""
+    T = tempo(m1)
+    gh, gl = _globex(m1, T)
+    a = _atr_d(m1, T)
+    g = pd.Series(T["tday"])
+    lo = pd.Series(m1["low"].to_numpy()).groupby(g).cummin().to_numpy()
+    hi = pd.Series(m1["high"].to_numpy()).groupby(g).cummax().to_numpy()
+    out = []
+    for (i, lado, e, st, al, fim) in _rompe(m1, gh, gl, lambda d: {1, -1}):
+        tp = lo[i - 1] + a[i - 1] if lado == 1 else hi[i - 1] - a[i - 1]
+        if np.isfinite(tp) and (tp - e) * lado > 0:
+            out.append((i, lado, e, st, tp, fim))
+    return out
+
+
+IDEIAS.update({"rg2l-aceita": rg2l_aceita, "rg2l-alvo-atr": rg2l_alvo_atr})

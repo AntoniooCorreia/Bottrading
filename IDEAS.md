@@ -3351,3 +3351,18 @@ ao #473 rompe-globex-2l por teste (entrada ou alvo) e mede o efeito na #474 (tro
 - **#814 carteira #600 + #812** = #474 com o #473 trocado pelo #812 (mesma forma, max 3).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES e nota prop firm. Robustez completa se passar.
 AVISO: ~815 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #811-#814 (2019-2026, futuros MNQ com custos; base #473: 1144, win 39%, +0.185R, t 3.55; #474: win 46.7%, +0.136R, t 5.19, +49%/ano):
+- #811 rg2l-aceita: REPROVADA 766 (1.9/sem), win 41.4%, +0.170R, t 2.82, stop 68 pts, pior ano -27.4% (2019), pior mes -7.5%, queda -31R;
+  long +0.197R (win 44%), short +0.130R (37%); ES +0.091R (t 1.45). Prop 38/100.
+- #812 rg2l-alvo-atr: REPROVADA 1083 (2.6/sem), win 44.9%, +0.085R, t 2.03, stop 61 pts, pior ano -9.7% (2019), pior mes -10.0%; saidas:
+  stop 520, alvo 287, tempo 276; ES +0.032R (t 0.71). Prop 48/100.
+- #813 #600 + #811: PASSA mas PIOR que a #474: 2513 (6.1/sem), win 48.5%, +0.124R, t 4.75, +38.8%/ano, pior ano -10.1% (2019), pior mes
+  -10.7%, 66% meses positivos, queda -30R; ES +0.068R t 2.65. Robustez: t semanal 4.49, sem 2020 t 3.77, 2019-22 t 3.91 / 2023-26 t 2.84,
+  custos x2 t 4.28, regime alta t 4.73 / baixa t 1.41; stops medianos 68-204 pts (cabem em 1 MNQ). Prop 28/100.
+- #814 #600 + #812: PASSA mas PIOR que a #474: 2830 (6.9/sem), win 49.0%, +0.096R, t 4.21, +34.0%/ano, pior ano +7.6%, pior mes -9.7%,
+  62% meses positivos, queda -27.5R; ES +0.048R t 2.11. Robustez: t semanal 3.90, sem 2020 t 3.31, 2019-22 t 3.65 / 2023-26 t 2.35, custos
+  x2 t 3.59, regime alta t 4.08 / baixa t 1.44; stops medianos 61-204 pts. Prop 34/100.
+Leitura: esperar o 2.o fecho fora do range da noite nao filtra as ruturas falsas (win +2 pontos, -1/3 das trades, 2019 afunda): a 1.a vela
+fora ja e a melhor entrada (como no #795). O alvo no range medio do dia sobe o win do #473 de 39% para 45% mas corta o R para menos de
+metade (igual ao #803): os dias de tendencia que passam do ATR sao os que pagam. Fica a #474. Alvos/filtros no #473 que sobem o win rate
+cortam o lucro na mesma proporcao.
