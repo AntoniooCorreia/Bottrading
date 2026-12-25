@@ -3559,3 +3559,28 @@ def vespera_feriado(m1):
 
 
 IDEIAS.update({"ibs-cash-reentra": ibs_cash_reentra, "vespera-feriado": vespera_feriado})
+def _ibs_cash_dia(m1, T):
+    """IBS da sessao cash de cada dia: (fecho das 15:59 - minimo 9:30-15:59) / (maximo - minimo). So dados ate ao fecho das 15:59."""
+    mins, dia = T["mins"], T["dia"]
+    h, l, c = m1["high"].to_numpy(), m1["low"].to_numpy(), m1["close"].to_numpy()
+    cash = (mins >= 570) & (mins < 960)
+    g = pd.DataFrame({"h": h[cash], "l": l[cash], "d": dia[cash]}).groupby("d").agg(h=("h", "max"), l=("l", "min"))
+    k59 = np.nonzero(mins == 959)[0]
+    out = {}
+    for k in k59:
+        d = dia[k]
+        if d in g.index:
+            rg = g.at[d, "h"] - g.at[d, "l"]
+            if rg > 0:
+                out[d] = (c[k] - g.at[d, "l"]) / rg
+    return out
+
+
+def noite_reg_ibs50(m1):
+    """#826 (2026-12-25): = noite-reg so nos dias com IBS da sessao cash de hoje < 0.5 (fecho na metade de baixo do dia)."""
+    T = tempo(m1)
+    ibs = _ibs_cash_dia(m1, T)
+    return [s for s in noite_reg(m1) if ibs.get(T["dia"][s[0]], 1.0) < 0.5]
+
+
+IDEIAS.update({"noite-reg-ibs50": noite_reg_ibs50})

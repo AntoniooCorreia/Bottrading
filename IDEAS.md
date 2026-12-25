@@ -3498,6 +3498,22 @@ ja medidos: #420, #321, #807, #815, #816, #823):
   Mede quanto lucro a IBS (47.5% de win) traz contra quanto win rate tira (a afirmacao da sessao 21:33).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~829 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #826-#829 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #817: win 56.0%, +38.9%/ano):
+- #826 noite-reg-ibs50: REPROVADA 445 (1.1/sem), win 54.8%, +0.057R, t 1.51, stop 138 pts, pior ano -3.3% (2019); ES +0.034R. Prop 8.
+  O IBS de hoje nao separa as noites (a noite-reg inteira: win 54.9%, +0.060R).
+- #827 #819 com noite-reg-ibs50: PASSA 2211 (5.4/sem), win 52.4%, +0.137R, t 4.90, +38.0%/ano (78% da #474), pior ano +16.0%, pior
+  mes -7.0%, melhor +19.8%, 70% meses positivos, queda -18.7R; ES +0.062R (t 2.27). Robustez: t semanal 4.96, sem 2020 t 4.30,
+  2019-22 t 4.17 / 2023-26 t 2.80, custos x2 t 4.33, alta t 4.20 / baixa t 2.34; stop mediano 103 pts (max 441). Prop 37/100.
+  1.o no Ranking (71.4; #817 70.6, #819 69.2).
+- #828 #817 com rg2l-largo-trava: PASSA 2188 (5.3/sem), win 57.5%, +0.117R, t 4.73, +31.9%/ano (65% da #474), pior ano +13.6%, pior
+  mes -8.6%, 72.6% meses positivos, queda -17.3R; ES +0.063R (t 2.73). Robustez: t semanal 4.56, sem 2020 t 3.82, 2019-22 t 4.43 /
+  2023-26 t 2.40, custos x2 t 4.29, alta t 4.26 / baixa t 1.83; stop mediano 135 pts. Prop 28/100.
+- #829 #817 sem a IBS: PASSA 2363 (5.7/sem), win 57.9%, +0.098R, t 4.26, +29.0%/ano (59% da #474), pior ano +11.8%, pior mes -8.2%,
+  65% meses positivos, queda -16.7R; ES +0.023R (t 1.02). Robustez: t semanal 4.42, sem 2020 t 3.82, 2019-22 t 3.95 / 2023-26 t 2.12,
+  custos x2 t 3.58, alta t 3.83 / baixa t 2.01; stop mediano 101 pts. Prop 36/100.
+Leitura: a afirmacao da sessao 21:33 nao se confirma: tirar a IBS so sobe o win 2 pontos (56.0 -> 57.9%) e custa ~10%/ano e o ES
+(t 2.6 -> 1.0). O teto de win rate destas pernas com lucro fica em ~57-58% (#828/#829), e ai o lucro cai para 59-65% da #474. Os 60%
+com >= 70% do lucro continuam por atingir; precisam de uma perna NOVA (nao de outra trava/filtro nas mesmas). Nada muda na demo.
 
 ## Noite de testes 25-12-2026, sessao 22:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
 Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474, pior ano > 0, 1 MNQ. Base da noite: #819 (win 53.0%, t 5.32,
