@@ -3562,3 +3562,14 @@ sessao asiatica com VWAP nem no fecho de Londres), parametros fixos, sem grelha:
   intra:rg2l-trava + intra:asia-vwap2^teto + intra:fecho-londres^teto; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~837 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #834-#837 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #819: win 53.0%, t 5.32, +43.1%/ano):
+- #834 asia-vwap2: REPROVADA 2256 (5.5/sem), win 56.6%, -0.060R, t -3.72, stop 30 pts, pior ano -46.8%, queda -149R; saidas alvo 1141,
+  stop 741, tempo 374; long -0.041R (win 58%), short -0.077R (55%); ES -0.099R (t -5.93). Prop 30. Na Asia os excessos de 2 desvios
+  nao revertem: a hipotese do pouco volume (Campbell, Grossman e Wang) nao se ve no NQ.
+- #835 fecho-londres: REPROVADA 297 (0.7/sem), win 24.9%, -0.181R, t -1.45, stop 27 pts; long -0.309R, short +0.009R; ES -0.116R. Prop 30.
+  A manha esticada continua depois das 11:30 (momento intraday), nao recua para o meio.
+- #836 #828 + #834: REPROVADA 4430 (10.7/sem), win 57.0%, +0.027R, t 1.84, +15.0%/ano, pior ano -18.0%, pior mes -13.9%; ES -0.016R. Prop 40.
+- #837 #819 + #834 + #835: REPROVADA 5426 (13.1/sem), win 52.9%, +0.029R, t 1.87, +19.5%/ano, pior ano -20.9%, pior mes -12.9%; ES -0.018R. Prop 46.
+Leitura: duas pernas de reversao novas, as duas negativas no NQ e no ES; juntas a carteira, so a estragam. A reversao intraday do NQ
+(cash #402, Asia #834, fecho de Londres #835) nao paga com regras de VWAP/meio; o win rate alto da reversao vem sempre com R <= 0.
+A #819 continua a melhor por t e a #827 a 1.a do Ranking. Nada muda na demo sem o OK do Antonio.

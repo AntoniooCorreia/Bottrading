@@ -3491,3 +3491,77 @@ def noite_reg_ibs50(m1):
 
 
 IDEIAS.update({"noite-reg-ibs50": noite_reg_ibs50})
+
+
+# ---------------------------------------------------------------- #834 VWAP na sessao asiatica (2026-12-25)
+def asia_vwap2(m1):
+    """#834: VWAP e desvio ponderados pelo volume desde as 18:00 NY (dia de negociacao). Fecho de 1m entre 20:00 e 01:59 NY a
+    mais de 2 desvios da VWAP -> contra na abertura da vela seguinte; alvo VWAP do sinal; stop 1.5 x a distancia; sai as 02:55.
+    1 trade por lado por noite. So velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, tday = T["mins"], T["tday"]
+    v = m1["volume"].to_numpy().astype(float)
+    tp = (h + l + c) / 3
+    df = pd.DataFrame({"k": tday, "pv": tp * v, "v": v, "p2v": tp * tp * v})
+    g = df.groupby("k")
+    cpv, cv, cp2 = g["pv"].cumsum().to_numpy(), g["v"].cumsum().to_numpy(), g["p2v"].cumsum().to_numpy()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        vw = cpv / cv
+        sd = np.sqrt(np.maximum(cp2 / cv - vw * vw, 0))
+    ks = np.nonzero((mins >= 175) & (mins < 570))[0]
+    fim = {}
+    for k in ks:
+        fim.setdefault(tday[k], k)
+    janela = (mins >= 1200) | (mins < 120)
+    out, feito = [], set()
+    n = len(c)
+    for j in np.nonzero(janela)[0]:
+        if j + 1 >= n or tday[j + 1] != tday[j] or not np.isfinite(sd[j]) or sd[j] <= 0:
+            continue
+        jf = fim.get(tday[j])
+        if jf is None or jf <= j + 1:
+            continue
+        for lado in (1, -1):
+            if (tday[j], lado) in feito:
+                continue
+            if (lado == 1 and c[j] < vw[j] - 2 * sd[j]) or (lado == -1 and c[j] > vw[j] + 2 * sd[j]):
+                ent = o[j + 1]
+                dist = lado * (vw[j] - ent)
+                if dist <= 0:
+                    continue
+                out.append((j + 1, lado, ent, ent - lado * 1.5 * dist, vw[j], jf))
+                feito.add((tday[j], lado))
+    return out
+
+
+# ---------------------------------------------------------------- #835 reversao no fecho de Londres (2026-12-25)
+def fecho_londres(m1):
+    """#835: mexida 9:30 -> fecho das 11:29 >= 0.5 ATR diario -> contra na abertura das 11:30; stop no extremo da manha;
+    alvo no meio da mexida; sai 15:55. So dias de semana e velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, dia, dow = T["mins"], T["dia"], T["dow"]
+    a = _atr_d(m1, T)
+    fim = mapa_fim(T, 955)
+    p930, p1130 = _primeiro(mins, dia, 570), _primeiro(mins, dia, 690)
+    out = []
+    for d, i0 in p930.items():
+        i1 = p1130.get(d)
+        if i1 is None or i1 <= i0 + 1 or dow[i1] >= 5 or not np.isfinite(a[i1]) or a[i1] <= 0:
+            continue
+        k = i1 - 1
+        if mins[k] != 689:
+            continue
+        mex = c[k] - o[i0]
+        if abs(mex) < 0.5 * a[i1]:
+            continue
+        lado = -1 if mex > 0 else 1
+        ent = o[i1]
+        stop = h[i0:i1].max() if lado == -1 else l[i0:i1].min()
+        alvo = o[i0] + mex / 2
+        if lado * (ent - stop) <= 0 or lado * (alvo - ent) <= 0:
+            continue
+        out.append((i1, lado, ent, stop, alvo, fim[i1]))
+    return out
+
+
+IDEIAS.update({"asia-vwap2": asia_vwap2, "fecho-londres": fecho_londres})
