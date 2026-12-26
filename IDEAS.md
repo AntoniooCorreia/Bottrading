@@ -4214,3 +4214,17 @@ parametro novo, sem grelha) e na perna de rutura que o Antonio aceita para a pro
   (R/trade pode cair abaixo dos 70% da #474).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~895 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #893-#895 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #879: 2206, win 64.0%, +0.124R,
+t 5.12, +34.2%/ano, pior ano +13.9%, pior mes -8.4%; robustez da #879 refeita com o mesmo calculo: semanal 4.83, sem 2020 4.37,
+2019-22 4.85 / 2023-26 2.53, custos x2 4.61, alta 4.60 / baixa 2.37):
+- #893 #879 com a rutura #761: PASSA 2073 (5.0/sem), win 60.3%, +0.135R, t 5.06, **+35.0%/ano (71% da #474)**, +2.94%/mes, pior ano
+  +17.1% (2026), pior mes -7.3%, melhor +18.3%, 66.3% meses positivos (media), queda -16.7R, stop mediano 127 pts (0% > 250); ES +0.074R
+  (t 2.92). Robustez: semanal 4.71, sem 2020 4.28, 2019-22 4.64 / 2023-26 2.61, custos x2 4.59, alta 4.65 / baixa 2.19. Prop 32 (22% com
+  SL+TP). Ranking 71.5 = 2.o. Cumpre o alvo realista (win >= 60%, lucro >= 70% da #474, pior ano > 0), mas no limite dos dois.
+- #894 #879 com paragem mensal -3R: PASSA mas PIOR 1745, win 64.9%, +0.103R, t 4.08, +22.5%/ano, pior ano +2.1%, pior mes -4.4%;
+  2023-26 t 1.11, baixa 1.43; ES +0.037R. Prop 27. A paragem corta mais recuperacoes do que perdas.
+- #895 #879 com parcial a +1R: PASSA mas PIOR 2206, win 64.0% (igual), +0.109R, t 5.01, +30.1%/ano, pior ano +11.7%, pior mes -8.4%;
+  2023-26 2.44, baixa 2.11; ES +0.055R. Prop 28. Com trava/fpc nas pernas, a parcial so corta os ganhos grandes.
+Leitura: as regras de risco (paragem mensal, parcial) nao ajudam a #879; trocar a rutura com trava pela com TP 5R (#761) troca 3.7
+pontos de win por +0.8%/ano e um pior ano/mes melhor. A #879 (win) e a #893 (lucro, todas as ruturas com TP) sao as duas candidatas.
+Nada muda na demo sem o OK do Antonio.
