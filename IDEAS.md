@@ -4125,3 +4125,21 @@ Leitura: o regime do ES nao acrescenta nada a perna da noite (NQ e ES estao no m
 noite nao paga). A confirmacao do ES ajuda onde ha divergencia real no dia (rutura #876, IBS #877), nao no regime de 200 dias. A #879
 continua a base. Nota: o prop firm conta 0.5 trades/semana nos ultimos 12 meses (a noite e a IBS saltam quase tudo com o teto de
 250 pts com o ATR diario do NQ ~900+ pts). Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 03:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #879 (win 64.0%, +34.2%/ano,
+69.8% da #474: falta um pouco de lucro). A 03:03 mexe no regime da noite; esta sessao nao mexe em saidas nem em filtros ja vistos:
+uma perna NOVA de entrada (mais trades com a mesma vantagem = mais lucro), com as saidas ja fixadas no #854, sem parametro novo:
+- **#888 rg-es-lidera** (o ES rompe primeiro, o NQ ainda nao): 9:30-11:00 NY, no 1.o fecho de 5m em que o ES fecha acima do SEU
+  maximo Globex (18:00-9:30) enquanto o NQ ainda nao teve nenhum fecho de 5m acima do seu e fecha ainda dentro -> long NQ na abertura
+  seguinte; espelho em short com os minimos. 1 trade por dia. Stop no extremo do NQ desde as 9:30 +-1 tick; salta se o risco > 0.4 ATR
+  diario (= #473). Saidas iguais ao #854: a +1R o stop passa para +0.5R; as 12:00 sai se em lucro sem trava; se em perda as 12:00 sai
+  no 1.o fecho de 5m >= +0.2R; 15:55. Fundamento: descoberta de preco entre futuros de indices dos EUA (Hasbrouck 2003: o E-mini S&P
+  lidera a formacao do preco; Kawaller, Koch e Koch 1987 lead-lag futuros/acoes): uma rutura do mercado largo (ES) e fluxo do mercado
+  inteiro e o NQ (beta ~1.2) tende a seguir; entrar antes de o NQ romper apanha a mesma rutura confirmada do #876 mais cedo e os dias
+  em que o NQ so segue mais tarde. Contra: o stop fica mais longe (o NQ ainda esta dentro do range) e nos dias em que o NQ nao segue
+  (tecnologia fraca) e uma divergencia contra nos.
+- **#889 carteira #879 + #888** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-es-1h^teto + intra:tom-curto-trava^teto
+  + intra:rg2l-trava-meiodia-fpc-es + intra:rg-es-lidera; max 3. Fixada antes de ver a perna. Compara com a #879 (lucro: >= 70% da #474?).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~889 testes no NQ; mais testes = mais desconfianca; so a demo prova.
