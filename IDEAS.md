@@ -3998,3 +3998,27 @@ custos x2 4.09, alta 4.03 / baixa 2.51):
 Leitura: confirma o #445 com as saidas novas: em regime de baixa a noite do NQ nao paga (-0.04R), e juntar a perna PIORA justamente o
 regime de baixa da carteira (t 2.51 -> 1.90). O win sobe 0.5 pontos mas a custa de lucro e de t. Em baixa, ficar de fora da noite e o
 certo. A #868 continua a base. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 02:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #868 (win 61.6%, +37.2%/ano,
+76% da #474; pernas: noite 1125 win 71.6%, rutura #854 1144 win 58.2%, IBS #321 528 win 47.5%, virada 94 win 62.8%). As ultimas 5
+sessoes mexeram nas SAIDAS das mesmas pernas (inflaciona o dev). Esta sessao nao mexe em saidas: usa a CONFIRMACAO DO ES (o outro
+mercado, que o projeto ja usa como detetor de sorte) como filtro de ENTRADA nas duas pernas de win mais baixo, com regras ja fixadas
+(a do #761; IBS < 0.2 igual a do #321). Sem parametro novo, sem grelha:
+- **#876 rg2l-trava-meiodia-fpc-es** = #854 rg2l-trava-meiodia-fpc com UMA mudanca: so entra se o ES ja fechou (fecho de 1m) para la
+  do SEU maximo (long) / minimo (short) da sessao Globex 18:00-9:30 desse dia, desde as 9:30 ate a vela do sinal (= regra do #761).
+  Fundamento: uma rutura so do NQ e muitas vezes noticia de uma acao grande (fluxo idiossincratico que se devolve); uma rutura dos dois
+  indices e fluxo do mercado inteiro (divergencia SMT; o #761 passou com esta regra na rutura com TP 5R: +0.252R, t 3.04). Intraday,
+  fecha as 15:55: serve a Lucid. Contra: corta trades (~40%) e o t pode cair abaixo de 3 so por isso.
+- **#877 nq-ibs-cash-allreg-es-1h** = #321 nq-ibs-cash-allreg-1h (long no fecho das 16:00 com IBS cash < 0.2, sai no fecho das 16:00
+  com IBS > 0.7 ou 115 velas, stop 3 ATR de 1h) com UMA mudanca: so entra se o IBS cash do ES no mesmo dia tambem for < 0.2.
+  Fundamento: a reversao de curto prazo dos indices vem de pressao de liquidez no mercado inteiro (Nagel 2012, "Evaporating Liquidity":
+  os retornos de reversao sao o premio de quem da liquidez, maior quando todos vendem); um fecho fraco so do NQ e informacao da
+  tecnologia (noticias tem continuacao: Chan 2003) e nao deve reverter tao bem. Contra: NQ e ES tem correlacao ~0.9, o filtro corta
+  pouco; e a IBS so do NQ ja e negativa em 2024 (pior ano).
+- **#878 carteira #868 com a rutura #876** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-es; max 3. Compara com a #868.
+- **#879 carteira #868 com #876 e #877** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-es-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-es; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~879 testes no NQ; o filtro ES ja foi visto a funcionar no #761 (nao e cego); mais testes = mais desconfianca; so a demo prova.
