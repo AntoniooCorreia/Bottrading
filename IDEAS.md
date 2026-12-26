@@ -3702,3 +3702,24 @@ Resultados #846-#849 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136
 Leitura: os dois filtros de dias nao sobem o win da rutura com trava (52.6% / 53.5% vs 52.9%); o de Londres melhora o R/trade mas corta
 trades e a carteira fica igual a #819 (t 5.29 vs 5.32). Nenhuma chega a 60% de win. A #819 continua a melhor por t. Nada muda na demo
 sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 00:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. A sessao 23:18 achou a unica mudanca
+de saida da rutura que sobe o win sem baixar o R (#844 rg2l-trava-meiodia: win 52.9 -> 56.8%, +0.137R) e a 23:33 o unico filtro que
+sobe o R/trade da rutura (#847 rg2l-trava-londres: +0.162R, todos os anos positivos). Mas so foram juntados a #819 (a base de t mais
+alto e win 53%), nunca a base de win mais alto (#817: win 56.0%, +38.9%/ano, 79% da #474), nem um ao outro. Sem parametro novo
+(tudo ja fixado nos #807/#844/#847/#817), sem grelha:
+- **#850 carteira #817 com rg2l-trava-meiodia** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia; max 3. Fundamento: a perna que mais pesa na #817 e a rutura (~40% das
+  trades); com +4 pontos de win nela e o mesmo R, a carteira deve passar de 56% para ~57.5% sem perder lucro (fica >= 70% da #474).
+- **#851 rg2l-trava-londres-meiodia** = #844 rg2l-trava-meiodia so no sentido da sessao europeia (regra do #847: long so se fecho das
+  9:29 NY > abertura das 3:00 NY, short so se <; 0 = sem trade). Uma mudanca face ao #844. Fundamento: as duas regras atacam coisas
+  diferentes (Londres corta ruturas contra o fluxo informado da Europa, Barclay e Hendershott 2003; o meio-dia fecha ruturas paradas
+  na hora de almoco de NY, Gao, Han, Li e Zhou 2018), por isso devem somar: win ~57% e R/trade ~+0.16R. Contra: ~-20% das trades.
+- **#852 carteira #817 com rg2l-trava-londres-meiodia** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-londres-meiodia; max 3.
+- **#853 carteira #819 com rg2l-trava-londres-meiodia** = intra:noite-reg^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-londres-meiodia; max 3. Compara com a #845 (#819 + #844: win 54.5%, t 5.28, +42.3%/ano)
+  e a #849 (#819 + #847: win 53.2%, t 5.29). Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~853 testes no NQ; mais testes = mais desconfianca; e combinar pernas ja escolhidas pelo resultado infla o dev; so a demo prova.
