@@ -4237,3 +4237,58 @@ def rg_es_lidera(m1):
 rg_es_lidera.be = 1.0
 rg_es_lidera.trava = 0.5
 IDEIAS.update({"rg-es-lidera": rg_es_lidera})
+
+
+# ---------------- NQ 2026-12-26 sessao 03:33 (agente, registada em IDEAS.md antes de correr): #890/#891 ----------------
+
+def _rg2l_es_50_890(m1, tp_r):
+    """Sinais do #473 rompe-globex-2l confirmados pelo ES (regra do #876) e com stop <= 50 pts (escala do ES 0.28); TP fixo tp_r R,
+    stop fixo, sai 15:55."""
+    lim = 50.0 * _esc(m1)
+    out = []
+    for (i, lado, e, st, al, j) in _filtro_outro_globex(m1, rompe_globex_2l(m1)):
+        r = abs(e - st)
+        if r <= 0 or r > lim:
+            continue
+        out.append((i, lado, e, st, e + lado * tp_r * r, j))
+    return out
+
+
+def rg2l_es_50_tp15(m1):
+    """#890 (2026-12-26): rutura Globex confirmada pelo ES, stop <= 50 pts, TP 1.5R."""
+    return _rg2l_es_50_890(m1, 1.5)
+
+
+def rg2l_es_50_tp1(m1):
+    """#891 (2026-12-26): = #890 com TP 1R."""
+    return _rg2l_es_50_890(m1, 1.0)
+
+
+IDEIAS.update({"rg2l-es-50-tp15": rg2l_es_50_tp15, "rg2l-es-50-tp1": rg2l_es_50_tp1})
+
+
+def rompe_tarde_2l_es(m1):
+    """#892 (2026-12-26): = #513 rompe-tarde-2l so quando o ES ja fechou (1m) para la do SEU range 9:30-14:30 no mesmo sentido desde
+    as 14:30 ate a vela antes da entrada. So velas ja fechadas."""
+    T = tempo(m1)
+    X = _outro(m1)
+    xc = X["close"].to_numpy()
+    xh = _max_janela(X, T, 570, 870, 870)
+    xl = _min_janela(X, T, 570, 870, 870)
+    mins, dia = T["mins"], T["dia"]
+    out = []
+    for (i, lado, e, st, al, j) in rompe_tarde_2l(m1):
+        k0 = i - 1
+        while k0 > 0 and dia[k0 - 1] == dia[i] and mins[k0 - 1] >= 870:
+            k0 -= 1
+        if i - k0 <= 0:
+            continue
+        seg = slice(k0, i)
+        if lado == 1 and np.nanmax(xc[seg] - xh[seg]) > 0:
+            out.append((i, lado, e, st, al, j))
+        elif lado == -1 and np.nanmin(xc[seg] - xl[seg]) < 0:
+            out.append((i, lado, e, st, al, j))
+    return out
+
+
+IDEIAS.update({"rompe-tarde-2l-es": rompe_tarde_2l_es})

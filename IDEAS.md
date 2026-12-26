@@ -4180,3 +4180,17 @@ desconfianca; so a demo prova.
   preco na ultima hora); essa cobertura esta sobretudo nas opcoes do S&P (SPX/ES), por isso um movimento da ultima hora so do NQ, sem o
   ES, nao e esse fluxo. A mesma logica de confirmacao do #876. Stop pequeno (~35 pts no #513), fecha no dia: serve a Lucid.
   Contra: o #513 era -0.003R (t -0.04) e o ES -0.084R; o filtro teria de acrescentar muito mais do que no #876.
+Resultados #890-#892 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #726-#728 sem ES: 437 trades,
++0.047/+0.036/+0.018R; #513: 625, -0.003R):
+- #890 rg2l-es-50-tp15: REPROVADA 217 (0.57/sem), win 45.6%, +0.069R, t 0.85, stop mediano 33 pts (cabe em 1 MNQ), +1.9%/ano, pior ano
+  -7.8% (2020), pior mes -5.3%, 40% meses positivos (irregular), queda -11.5R; saidas stop 108, alvo 85, tempo 24; long 146 +0.184R
+  (51%), short 71 -0.168R (34%); ES -0.041R/383 (t -0.67). Prop 49.
+- #891 rg2l-es-50-tp1: REPROVADA 217, win 54.4%, +0.050R, t 0.75, stop mediano 33 pts, +1.3%/ano, pior ano -10.3% (2020), pior mes -3.2%,
+  41% meses positivos (irregular), queda -13.0R; long +0.104R (57.5%), short -0.062R (47.9%); ES -0.041R (t -0.8). Prop 46.
+- #892 rompe-tarde-2l-es: REPROVADA 415 (1.0/sem), win 42.2%, +0.044R, t 0.66, stop mediano 37 pts, +2.3%/ano, pior ano -21.9% (2025),
+  pior mes -6.1%, queda -28.2R; saidas tempo 258, stop 157; ES -0.048R/354. Prop 39. O filtro so corta 1/3 (NQ e ES rompem juntos
+  na ultima hora) e sobe -0.003R -> +0.044R: sem vantagem.
+Leitura: o ES melhora o formato prop curto (+0.036R -> +0.069R com TP 1.5R; +0.047R -> +0.050R com TP 1R), mas fica longe do t 3: com
+stop <= 50 pts e TP fixo a rutura Globex nao tem vantagem, mesmo confirmada. Os longs pagam e os shorts nao; NAO filtrar por isso
+(seria escolher pelo resultado). O formato prop pedido (stop <= 50, RR 1:1-1:2) continua sem estrategia; a #761 (stop <= 100, TP 5R)
+e a #879 continuam as referencias. Nada muda na demo sem o OK do Antonio.
