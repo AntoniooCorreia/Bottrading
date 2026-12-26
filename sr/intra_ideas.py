@@ -3918,3 +3918,75 @@ def noite_reg_trava_fpc(m1):
 noite_reg_trava_fpc.be = 0.5
 noite_reg_trava_fpc.trava = 0.2
 IDEIAS.update({"rg2l-trava-meiodia-fpc": rg2l_trava_meiodia_fpc, "noite-reg-trava-fpc": noite_reg_trava_fpc})
+
+
+def noite_reg_trava_fpc_abertura(m1):
+    """#866 (2026-12-26): = #855 noite-reg-trava-fpc; se na abertura das 9:30 (saida normal) a trade continua aberta, nunca tocou o
+    stop, nunca chegou a +0.5R e o fecho das 9:29 esta em perda, sai na abertura da vela seguinte ao 1.o fecho de 5m entre 9:30 e
+    10:59 com lucro >= +0.2R, ou na abertura das 11:00 se nao chegar la. So usa velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    n = len(c)
+    out = []
+    for s in noite_reg_trava_fpc(m1):
+        (i, lado, e, st, al, fim) = s[:6]
+        fim = int(fim)
+        r = abs(e - st)
+        if r <= 0 or fim >= n or fim - 1 <= i or mins[fim] != 570:
+            out.append(s)
+            continue
+        parou = l[i:fim].min() <= st
+        travou = h[i:fim].max() >= e + 0.5 * r
+        if parou or travou or c[fim - 1] >= e:
+            out.append(s)
+            continue
+        novo = fim
+        for k in range(fim, n - 1):
+            if dia[k] != dia[fim] or mins[k] >= 660:
+                novo = k
+                break
+            if mins[k] % 5 == 4 and c[k] - e >= 0.2 * r:
+                novo = k + 1
+                break
+        out.append((i, lado, e, st, al, novo) + tuple(s[6:]))
+    return out
+
+
+noite_reg_trava_fpc_abertura.be = 0.5
+noite_reg_trava_fpc_abertura.trava = 0.2
+
+
+def tom_curto_trava_fpc(m1):
+    """#867 (2026-12-26): = #816 tom-curto-trava; no fecho das 16:00 do 1.o dia de bolsa depois da entrada, se a trade continua
+    aberta, sem trava (+1R) e o fecho das 15:59 esta em perda, sai na abertura da vela seguinte ao 1.o fecho de 5m depois disso
+    com lucro >= +0.2R; senao segue igual. So usa velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    n = len(c)
+    out = []
+    for s in tom_curto_trava(m1):
+        (i, lado, e, st, al, fim) = s[:6]
+        r = abs(e - st)
+        fim_n = min(int(fim), n)
+        hk = np.nonzero((mins[i:fim_n] == 960) & (dia[i:fim_n] != dia[i]))[0]
+        if r <= 0 or len(hk) == 0:
+            out.append(s)
+            continue
+        j = i + int(hk[0])
+        parou = l[i:j].min() <= st
+        travou = h[i:j].max() >= e + 1.0 * r
+        if parou or travou or c[j - 1] >= e:
+            out.append(s)
+            continue
+        novo = fim
+        for k in range(j, fim_n - 1):
+            if mins[k] % 5 == 4 and c[k] - e >= 0.2 * r:
+                novo = k + 1
+                break
+        out.append((i, lado, e, st, al, novo) + tuple(s[6:]))
+    return out
+
+
+tom_curto_trava_fpc.be = 1.0
+tom_curto_trava_fpc.trava = 0.5
+IDEIAS.update({"noite-reg-trava-fpc-abertura": noite_reg_trava_fpc_abertura, "tom-curto-trava-fpc": tom_curto_trava_fpc})

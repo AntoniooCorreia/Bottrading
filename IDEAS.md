@@ -3881,3 +3881,22 @@ com lucro >= +0.2R depois de a trade falhar o impulso"; sem parametro novo de lu
   intra:tom-curto-trava-fpc^teto + intra:rg2l-trava-meiodia-fpc; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~869 testes no NQ; mais testes = mais desconfianca; mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
+Resultados #866-#869 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #855: 1125, win 64.7%, +0.034R;
+#816: 94, win 62.8%, +0.383R; #857: win 59.0%, +0.104R, t 4.85, +37.7%/ano, pior ano +13.6%):
+- #866 noite-reg-trava-fpc-abertura: REPROVADA 1125 (2.8/sem), win 71.5%, +0.032R, t 1.58, stop 136 pts, pior ano -5.0% (2022), pior mes
+  -6.4%, queda -10.9R; saidas tempo 597, trava 274, stop 254; ES +0.010R (t 0.54, win 71.2%). Prop 0. Perna: +6.8 pontos de win face ao
+  #855 com o mesmo R (as noites em perda as 9:30 recuperam +0.2R ate as 11:00 muitas vezes). Robustez fraca sozinha (2023-26 t 0.19).
+- #867 tom-curto-trava-fpc: REPROVADA por trades 94 (< 100), win 63.8%, +0.371R, t 2.28, pior ano -3.9% (2025); ES +0.266R. Prop 10. +1 ponto
+  de win, -0.012R: quase igual ao #816.
+- #868 #857 com #866: PASSA 2891 (7.0/sem), win 61.6%, +0.103R, t 4.75, +37.2%/ano (76% da #474), +3.1%/mes, TODOS os anos >= +18.0%
+  (2025; antes +13.6%), pior mes -9.4%, melhor +17.4%, 70.8% meses positivos (consistencia media), queda -16.3R (antes -20.4R), stop
+  mediano 115 pts (max 441, 0.3% > 250: cabe em 1 MNQ); ES +0.049R (t 2.40, win 62.6%). Robustez (mesmo calculo para a #857 entre
+  parenteses): t semanal 5.03 (5.11), sem 2020 4.06 (4.19), 2019-22 4.46 / 2023-26 2.34 (4.47 / 2.46), custos x2 4.10 (4.19), alta 4.06 /
+  baixa 2.47 (4.16 / 2.50). Prop 35 (nao compativel: noite e IBS seguram posicoes). Ranking 70.1 (4.o). Pernas: noite 1125 win 71.6%,
+  rutura 1144 win 58.2%, IBS 528 win 47.5%, virada 94 win 62.8%.
+- #869 #857 com #866 e #867: PASSA 2891, win 61.6%, +0.103R, t 4.74, +37.0%/ano, pior ano +18.0%, pior mes -9.4%; igual a #868 (a virada
+  do mes pesa pouco). Ranking 70.1.
+Leitura: PRIMEIRA carteira a cumprir o objetivo realista do CLAUDE.md: win >= 60% (61.6%) com lucro >= 70% da #474 (76%), pior ano > 0
+(+18%), 1 MNQ. Mas e a 4.a mudanca seguida de saidas nas mesmas pernas (trava, meio-dia, 1.o ganho, 1.o ganho apos 9:30), escolhidas
+com o resultado do dev: o win esta inflacionado e a 2.a metade (2023-26 t 2.34) e o regime de baixa (t 2.47) continuam fracos. A perna
+da noite sozinha e +0.03R (t 1.58): o win alto vem de saidas pequenas. So a demo prova. Nada muda na demo sem o OK do Antonio.
