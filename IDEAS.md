@@ -4155,3 +4155,21 @@ t 5.12, +34.2%/ano, pior ano +13.9%; #876: 582, win 58.9%, +0.184R):
 Leitura: o lead-lag ES -> NQ nao existe a esta escala (fechos de 5m): quando o ES rompe e o NQ ainda nao, o NQ nao segue mais vezes
 do que devolve. A vantagem do #876 vem de os DOIS mercados romperem (confirmacao), nao de o ES liderar. A #879 continua a candidata
 mais robusta. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 03:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Pedido ativo do Antonio (CLAUDE.md, 2026-12-06/07): estrategia para prop firm com STOP <= 50 pts e RR 1:1 a 1:2, trades curtas, com
+take profit. Na rutura Globex isto ja falhou SEM filtro (#726-#728: stop <= 50 com TP 1/1.5/2R, 437 trades, +0.047/+0.036/+0.018R,
+t <= 1.02). Desde entao a confirmacao do ES (#761, #876) mostrou ser o filtro de ENTRADA que tira as ruturas so do NQ (as piores:
++0.05R por trade no #876). Hipotese: as falsas ruturas que matavam o formato curto eram sobretudo as nao confirmadas pelo mercado
+largo; com o ES o formato pedido pode ficar positivo. Sem parametro novo (stop <= 50 e os TP sao os do pedido / #726-#727; a regra do
+ES e a do #761/#876), duas formas fixadas antes de correr (os dois extremos que o Antonio aceita nao; 1R = o do #726, 1.5R = o meio):
+- **#890 rg2l-es-50-tp15** = sinais do #473 rompe-globex-2l (1.o fecho de 5m fora do range Globex 18:00-9:30 entre 9:30 e 11:00, os
+  dois lados, stop no extremo desde as 9:30 +-1 tick, salta se > 0.4 ATR diario) + filtro do ES do #876 (o ES ja fechou para la do
+  SEU nivel Globex no mesmo sentido desde as 9:30) + so trades com stop <= 50 pts; TP fixo 1.5R, stop fixo (sem trava), sai 15:55
+  (fecha sempre no dia: serve a Lucid). Fundamento: falha de confirmacao entre indices (Dow/Murphy; lead-lag Hasbrouck 2003) aplicada
+  ao formato prop; o #876 mostrou +39% de R por trade com o filtro. Contra: corta ~metade das 437 trades (~220) e precisa de ~+0.25R
+  por trade para t >= 3; o #727 deu so +0.036R.
+- **#891 rg2l-es-50-tp1** = #890 com TP 1R (o do #726; win rate mais alto, que e o que o Antonio quer).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~891 testes no NQ; o filtro do ES ja foi visto a funcionar (#761, #876): o resultado nao e cego; mais testes = mais
+desconfianca; so a demo prova.
