@@ -4005,3 +4005,54 @@ def rg2l_trava_meiodia_fpc_tp2(m1):
 rg2l_trava_meiodia_fpc_tp2.be = 1.0
 rg2l_trava_meiodia_fpc_tp2.trava = 0.5
 IDEIAS.update({"rg2l-trava-meiodia-fpc-tp2": rg2l_trava_meiodia_fpc_tp2})
+# ---------------------------------------------------------------- #874 noite em regime de baixa com as saidas da #866 (26-12-2026, 02:03)
+def noite_baixa_874(m1):
+    """#874: = noite (long 16:00 seg-qui, stop 0.5 ATR diario, sai 9:30) so nos dias com o fecho das 16:00 ABAIXO da media dos 200
+    fechos das 16:00 (o contrario do noite-reg)."""
+    T = tempo(m1)
+    c16 = _c16(m1, T)
+    mm = c16.rolling(200).mean()
+    ok = set(c16.index[((c16 < mm) & mm.notna()).to_numpy()])
+    return [s for s in noite(m1) if T["dia"][s[0]] in ok]
+
+
+def _fpc_abertura_874(sinais, m1):
+    """Mesma regra da #866 aplicada a uma lista de sinais da noite: se na abertura das 9:30 (saida normal) a trade continua aberta,
+    nunca tocou o stop, nunca chegou a +0.5R e o fecho das 9:29 esta em perda, sai na abertura da vela seguinte ao 1.o fecho de 5m
+    entre 9:30 e 10:59 com lucro >= +0.2R, ou na abertura das 11:00. So usa velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    n = len(c)
+    out = []
+    for s in sinais:
+        (i, lado, e, st, al, fim) = s[:6]
+        fim = int(fim)
+        r = abs(e - st)
+        if r <= 0 or fim >= n or fim - 1 <= i or mins[fim] != 570:
+            out.append(s)
+            continue
+        parou = l[i:fim].min() <= st
+        travou = h[i:fim].max() >= e + 0.5 * r
+        if parou or travou or c[fim - 1] >= e:
+            out.append(s)
+            continue
+        novo = fim
+        for k in range(fim, n - 1):
+            if dia[k] != dia[fim] or mins[k] >= 660:
+                novo = k
+                break
+            if mins[k] % 5 == 4 and c[k] - e >= 0.2 * r:
+                novo = k + 1
+                break
+        out.append((i, lado, e, st, al, novo) + tuple(s[6:]))
+    return out
+
+
+def noite_baixa_trava_fpc_abertura(m1):
+    """#874 (2026-12-26): = #866 noite-reg-trava-fpc-abertura com o regime ao contrario (NQ abaixo da media de 200 fechos das 16:00)."""
+    return _fpc_abertura_874(_fpc_depois(noite_baixa_874(m1), m1, 180, 0.5, 0.2), m1)
+
+
+noite_baixa_trava_fpc_abertura.be = 0.5
+noite_baixa_trava_fpc_abertura.trava = 0.2
+IDEIAS.update({"noite-baixa-trava-fpc-abertura": noite_baixa_trava_fpc_abertura})

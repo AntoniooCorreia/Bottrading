@@ -3986,3 +3986,15 @@ ja falhou com a saida simples das 9:30 (#445 noite-bear-dip -0.032R), mas nunca 
   Compara com a #868 (sobretudo o t no regime de baixa e na 2.a metade). Fixada antes de ver a perna.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~875 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #874-#875 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #868: win 61.6%, +0.103R, t 4.75,
++37.2%/ano, pior ano +18.0%; robustez da #868 refeita com o mesmo calculo: semanal 4.79, sem 2020 4.04, 2019-22 4.45 / 2023-26 2.35,
+custos x2 4.09, alta 4.03 / baixa 2.51):
+- #874 noite-baixa-trava-fpc-abertura: REPROVADA 295 (0.7/sem), win 66.8%, -0.043R, t -1.05, -2.1%/ano, pior ano -7.2% (2022), pior mes
+  -3.5%, queda -15.4R, stop mediano 200 pts (a volatilidade da noite em baixa e maior); saidas tempo 150, stop 78, trava 67; ES -0.040R
+  (t -1.0). Prop 10. As saidas de win alto sobem o win (66.8%), mas os stops de 0.5 ATR em baixa pagam mais do que os pequenos ganhos.
+- #875 #868 + #874: PASSA mas PIOR 3185 (7.7/sem), win 62.1%, +0.089R, t 4.46, +35.6%/ano (73% da #474), pior ano +13.9% (2025), pior mes
+  -11.3%, melhor +17.4%, 71.9% meses positivos (media), queda -19.0R, stop mediano 124 pts (max 441, 0.3% > 250); ES +0.040R (t 2.12).
+  Robustez: semanal 4.59, sem 2020 3.75, 2019-22 4.15 / 2023-26 2.22, custos x2 3.79, alta 4.10 / baixa 1.90. Prop 35. Ranking 68.5.
+Leitura: confirma o #445 com as saidas novas: em regime de baixa a noite do NQ nao paga (-0.04R), e juntar a perna PIORA justamente o
+regime de baixa da carteira (t 2.51 -> 1.90). O win sobe 0.5 pontos mas a custa de lucro e de t. Em baixa, ficar de fora da noite e o
+certo. A #868 continua a base. Nada muda na demo sem o OK do Antonio.
