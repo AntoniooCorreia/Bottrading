@@ -4121,3 +4121,42 @@ def rg2l_trava_meiodia_fpc_es(m1):
 rg2l_trava_meiodia_fpc_es.be = 1.0
 rg2l_trava_meiodia_fpc_es.trava = 0.5
 IDEIAS.update({"rg2l-trava-meiodia-fpc-es": rg2l_trava_meiodia_fpc_es})
+
+
+# ---------------- NQ 2026-12-26 sessao 03:03 (agente, registada em IDEAS.md antes de correr): #884/#886 ----------------
+
+def _dias_reg_outro_884(m1):
+    """Dias em que o OUTRO mercado (ES para o NQ) fechou as 16:00 acima da media dos seus 200 fechos das 16:00 (incluido o do dia,
+    ja conhecido na entrada das 16:00; a mesma regra do noite-reg)."""
+    T = tempo(m1)
+    X = _outro(m1)
+    c16 = _c16(X, T)
+    mm = c16.rolling(200).mean()
+    return set(c16.index[((c16 > mm) & mm.notna()).to_numpy()])
+
+
+def noite_reg_trava_fpc_abertura_esreg(m1):
+    """#884 (2026-12-26): = #866 noite-reg-trava-fpc-abertura so quando o ES tambem esta em regime de alta (fecho das 16:00 acima da
+    media de 200 fechos das 16:00)."""
+    ok = _dias_reg_outro_884(m1)
+    T = tempo(m1)
+    return [s for s in noite_reg_trava_fpc_abertura(m1) if T["dia"][s[0]] in ok]
+
+
+noite_reg_trava_fpc_abertura_esreg.be = 0.5
+noite_reg_trava_fpc_abertura_esreg.trava = 0.2
+
+
+def noite_esreg_trava_fpc_abertura(m1):
+    """#886 (2026-12-26): = #866 com o regime medido no ES em vez do NQ (noite long 16:00 seg-qui, stop 0.5 ATR diario, sai 9:30,
+    trava, saidas fpc das 3:00 e da abertura iguais)."""
+    ok = _dias_reg_outro_884(m1)
+    T = tempo(m1)
+    base = [s for s in noite(m1) if T["dia"][s[0]] in ok]
+    return _fpc_abertura_874(_fpc_depois(base, m1, 180, 0.5, 0.2), m1)
+
+
+noite_esreg_trava_fpc_abertura.be = 0.5
+noite_esreg_trava_fpc_abertura.trava = 0.2
+IDEIAS.update({"noite-reg-trava-fpc-abertura-esreg": noite_reg_trava_fpc_abertura_esreg,
+               "noite-esreg-trava-fpc-abertura": noite_esreg_trava_fpc_abertura})

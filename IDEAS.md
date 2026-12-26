@@ -4109,3 +4109,19 @@ regime do proprio NQ (fecho das 16:00 acima da media de 200 fechos das 16:00). U
 - **#887 carteira #879 com a noite #886** = intra:noite-esreg-trava-fpc-abertura^teto + o resto da #879; max 3.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~887 testes no NQ; o ES ja foi visto a ajudar na #879 (a hipotese nao e cega); mais testes = mais desconfianca; so a demo prova.
+Resultados #884-#887 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #866: 1125, win 71.5%, +0.032R;
+#879: 2206, win 64.0%, +0.124R, t 5.12, +34.2%/ano, pior ano +13.9%):
+- #884 noite-reg-trava-fpc-abertura-esreg: REPROVADA 1075 (2.6/sem), win 71.5%, +0.032R, t 1.55, stop mediano 135 pts, pior ano -5.0%
+  (2022), pior mes -6.4%; ES +0.011R (t 0.54). Prop 0. = #866: o ES em regime so corta 50 noites.
+- #886 noite-esreg-trava-fpc-abertura: REPROVADA 1113 (2.7/sem), win 71.3%, +0.031R, t 1.52, stop mediano 137 pts, pior ano -6.2% (2022);
+  ES +0.010R. Prop 0. = #866: as noites extra (NQ abaixo da media, ES acima) nao pagam.
+- #885 #879 com #884: PASSA 2156 (5.2/sem), win 63.9%, +0.126R, t 5.12, +34.0%/ano (69% da #474), pior ano +14.5%, pior mes -8.4%, 75%
+  meses positivos (media), queda -13.7R, stop mediano 126 pts (0.3% > 250); ES +0.060R (t 2.72). Robustez: semanal 5.40, sem 2020 4.40,
+  2019-22 4.85 / 2023-26 2.52, custos x2 4.61, alta 4.09 / baixa 2.61. Prop 29. = #879.
+- #887 #879 com #886: PASSA 2194 (5.3/sem), win 63.9%, +0.124R, t 5.11, +34.1%/ano (70% da #474), pior ano +13.9%, pior mes -8.4%, queda
+  -13.7R, stop mediano 127 pts; ES +0.059R (t 2.70). Robustez: semanal 5.39, sem 2020 4.40, 2019-22 4.81 / 2023-26 2.56, custos x2 4.61,
+  alta 4.07 / baixa 2.64. Prop 28. Ranking 71.6 = 1.o (empata com a #879 71.4; diferenca sem significado). = #879.
+Leitura: o regime do ES nao acrescenta nada a perna da noite (NQ e ES estao no mesmo regime quase sempre; nos poucos dias diferentes a
+noite nao paga). A confirmacao do ES ajuda onde ha divergencia real no dia (rutura #876, IBS #877), nao no regime de 200 dias. A #879
+continua a base. Nota: o prop firm conta 0.5 trades/semana nos ultimos 12 meses (a noite e a IBS saltam quase tudo com o teto de
+250 pts com o ATR diario do NQ ~900+ pts). Nada muda na demo sem o OK do Antonio.
