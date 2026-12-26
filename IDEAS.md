@@ -4214,3 +4214,19 @@ parametro novo, sem grelha) e na perna de rutura que o Antonio aceita para a pro
   (R/trade pode cair abaixo dos 70% da #474).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~895 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+
+## Noite de testes 26-12-2026, sessao 04:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Pedido ativo do Antonio (CLAUDE.md, 2026-12-07): "estrategia compativel com SL curto e TP ~100 pts (1:1 a 1:2)". Ja falhou: stop
+<= 50 com TP 1/1.5/2R (#726-#728, #890/#891: a rutura com stop de 33 pts nao chega a t 1). Nunca foi testado o TP FIXO em PONTOS que
+o Antonio escreveu (~100 pts) sobre a #761 (1.a do ranking prop: rutura Globex 9:30-11:00 confirmada pelo ES, stop no extremo do dia
+<= 100 pts e <= 0.4 ATR, TP 5R; win 40%, +0.252R, t 3.04). Os #890/#891 cortavam as trades com stop 50-100 pts, que sao as dos dias
+com mais espaco. Sem parametro novo: 100 pts e 1:2 sao os numeros do pedido.
+- **#896 rg-es-tp100**: sinais e stop da #761; TP = 100 pts da entrada (escala do ES 0.28), mas nunca mais de 2R (stop < 50 pts ->
+  TP 2R, para o RR ficar no 1:1 a 1:2 pedido); stop fixo; sai 15:55 (fecha no dia: Lucid). Fundamento: a rutura confirmada pelos dois
+  indices e fluxo amplo (Hasbrouck 2003); 100 pts e ~1 range medio de 1h do NQ, alcancavel no dia de tendencia. Contra: o #872 (TP 2R
+  na rutura #854) cortou 55% da vantagem: o lucro da #761 vem da cauda (5R).
+- **#897 rg-es-tp100-trava** = #896 com a trava do #807 (a +1R o stop passa para entrada + 0.5R). Fundamento: a trava subiu o win
+  rate em todas as pernas onde entrou (#807: 39% -> 53%) e o Antonio quer win rate alto no formato prop. Contra: com TP <= 2R a trava
+  corta trades que iam ao alvo.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~897 testes no NQ; o formato prop curto ja falhou 15+ vezes; mais testes = mais desconfianca; so a demo prova.
