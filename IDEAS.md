@@ -3770,6 +3770,23 @@ cobrir os custos e contar como vitoria). Parametros fixos, sem grelha:
   intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~857 testes no NQ; mais testes = mais desconfianca; e mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
+Resultados #854-#857 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #844: 1144, win 56.8%, +0.137R,
+t 3.41; #815: win 62.3%, +0.031R, t 1.60; #850: win 57.6%, +0.105R, t 4.86, +38.1%/ano):
+- #854 rg2l-trava-meiodia-fpc: PASSA 1144 (2.8/sem), win 58.2%, +0.132R, t 3.29, stop 62 pts, pior ano -1.8% (2020), pior mes -6.5%,
+  queda -16.4R; saidas stop 449, tempo 375, trava 320; long +0.131R (59.4%), short +0.133R (56.5%); ES +0.040R (t 1.03). Robustez: t
+  semanal 3.51, sem 2020 3.53, 2019-22 2.48 / 2023-26 2.17, custos x2 2.71, alta 2.99 / baixa 1.41. Prop 42. +1.4 pontos de win, -0.005R.
+- #855 noite-reg-trava-fpc: REPROVADA 1125 (2.8/sem), win 64.7%, +0.034R, t 1.79, stop 136 pts, pior ano -4.5% (2022); ES +0.001R.
+  Prop 22. +2.4 pontos de win face ao #815 com o mesmo R (perna, nao estrategia).
+- #856 #817 com #854: PASSA 2891 (7.0/sem), win 58.1%, +0.103R, t 4.78, +37.3%/ano (76% da #474), todos os anos >= +13.6%, pior mes
+  -9.3%, 68.8% meses positivos, queda -18.6R; ES +0.045R (t 2.18). Robustez: semanal 4.77, sem 2020 4.12, 2019-22 4.49 / 2023-26 2.35,
+  custos x2 4.12, alta 4.14 / baixa 2.39. Prop 35. Ranking 69.4.
+- #857 #817 com #854 e #855: PASSA 2891 (7.0/sem), win 59.0%, +0.104R, t 4.85, +37.7%/ano (77% da #474), +3.1%/mes, todos os anos
+  >= +13.6% (2024), pior mes -9.4%, melhor +17.8%, 70.8% meses positivos, queda -20.4R, stop mediano 115 pts (max 441, 0.3% > 250);
+  ES +0.045R (t 2.23, win 59.9%). Robustez: semanal 4.86, sem 2020 4.17, 2019-22 4.46 / 2023-26 2.47, custos x2 4.18, alta 4.22 /
+  baixa 2.40. Prop 34. Ranking 69.8. Pernas: noite 1125 win 65.0%, rutura 1144 win 58.2%, IBS 528 win 47.5%, virada 94 win 62.8%.
+Leitura: o 1.o fecho em lucro depois de falhar o impulso sobe o win nas duas pernas sem custar R. A #857 e a melhor win rate com
+lucro >= 70% da #474 (59.0%, antes #850 57.6%), falta 1 ponto para os 60%. A perna IBS (47.5%) e agora o que prende o win; a 2.a metade
+(2023-26 t 2.47) e o regime de baixa continuam fracos. Nada muda na demo sem o OK do Antonio.
 
 ## Noite de testes 26-12-2026, sessao 00:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
 Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #850 (#817 com
