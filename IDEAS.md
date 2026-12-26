@@ -3949,3 +3949,20 @@ passa; nao tem TP fixo:
   intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-tp2; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~873 testes no NQ; mais testes = mais desconfianca; mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
+Resultados #870-#873 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #868: win 61.6%, +0.103R, t 4.75,
++37.2%/ano, pior ano +18.0%; IBS #321 ^teto: 528, win 47.5%, +0.150R; rutura #854: 1144, win 58.2%, +0.132R, t 3.29):
+- #870 nq-ibs-allreg-fpc-manha-1h: REPROVADA 492 (1.2/sem), win 52.6%, +0.106R, t 2.00, +6.5%/ano, pior ano -3.2% (2026), pior mes -7.0%,
+  stop mediano 199 pts; ES +0.103R/460. Prop 7. Na carteira (^teto): 524, win 49.2%, +0.133R: +1.7 pontos de win por -0.017R.
+- #871 #868 com a IBS do #870: PASSA 2887 (7.0/sem), win 61.9%, +0.100R, t 4.65, +36.0%/ano (73% da #474), +3.0%/mes, TODOS os anos
+  >= +19.5% (2025), pior mes -9.6%, melhor +17.4%, 71.9% meses positivos (media), queda -16.3R, stop mediano 115 pts (max 441, 0.3% > 250);
+  ES +0.048R (t 2.36, win 63.0%). Robustez (mesmo calculo para a #868 entre parenteses): t semanal 4.70 (4.77), sem 2020 3.97 (4.04),
+  2019-22 4.26 / 2023-26 2.40 (4.45 / 2.35), custos x2 3.99 (4.09), alta 4.02 / baixa 2.35 (4.06 / 2.48). Prop 35. Ranking 70.0 (6.o).
+- #872 rg2l-trava-meiodia-fpc-tp2: REPROVADA 1144 (2.8/sem), win 58.2%, +0.059R, t 1.94, pior ano -12.7% (2020), pior mes -6.5%, queda
+  -18.6R, stop 62 pts; saidas stop 449, trava 279, tempo 256, alvo 160; long +0.054R (59%), short +0.068R (57%); ES +0.003R. Prop 40.
+- #873 #868 com a rutura #872: PASSA mas PIOR 2891, win 61.6%, +0.074R, t 3.89, +26.9%/ano (55% da #474: falha o lucro), pior ano +6.6%,
+  pior mes -9.8%, 66.7% meses positivos; ES +0.035R (t 1.89). Robustez: semanal 3.82, sem 2020 3.21, 2019-22 3.89 / 2023-26 1.74, custos
+  x2 3.15, alta 3.21 / baixa 2.20. Prop 34.
+Leitura: a #871 empata com a #868 (+0.3 pontos de win, melhor pior ano, menos lucro e t): a IBS ja nao e onde se ganha win. O TP fixo
+2R na rutura (pedido prop) tira 55% da vantagem com o MESMO win: as 160 trades que chegam a 2R nao pagam as que deixavam de correr
+alem disso. Para a Lucid, um TP fixo de ~100-125 pts nesta rutura nao serve; ou TP largo (5R, #745) ou sem TP. A #868 continua a base.
+Nada muda na demo sem o OK do Antonio.

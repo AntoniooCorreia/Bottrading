@@ -3990,3 +3990,18 @@ def tom_curto_trava_fpc(m1):
 tom_curto_trava_fpc.be = 1.0
 tom_curto_trava_fpc.trava = 0.5
 IDEIAS.update({"noite-reg-trava-fpc-abertura": noite_reg_trava_fpc_abertura, "tom-curto-trava-fpc": tom_curto_trava_fpc})
+
+
+def rg2l_trava_meiodia_fpc_tp2(m1):
+    """#872 (2026-12-26): = #854 rg2l-trava-meiodia-fpc com take profit fixo a 2R da entrada (pedido prop: TP obrigatorio, RR 1:2)."""
+    out = []
+    for s in rg2l_trava_meiodia_fpc(m1):
+        (i, lado, e, st, al, fim) = s[:6]
+        r = abs(e - st)
+        out.append((i, lado, e, st, e + lado * 2.0 * r if r > 0 else al, fim) + tuple(s[6:]))
+    return out
+
+
+rg2l_trava_meiodia_fpc_tp2.be = 1.0
+rg2l_trava_meiodia_fpc_tp2.trava = 0.5
+IDEIAS.update({"rg2l-trava-meiodia-fpc-tp2": rg2l_trava_meiodia_fpc_tp2})
