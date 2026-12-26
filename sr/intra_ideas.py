@@ -4056,3 +4056,33 @@ def noite_baixa_trava_fpc_abertura(m1):
 noite_baixa_trava_fpc_abertura.be = 0.5
 noite_baixa_trava_fpc_abertura.trava = 0.2
 IDEIAS.update({"noite-baixa-trava-fpc-abertura": noite_baixa_trava_fpc_abertura})
+# ---------------------------------------------------------------- #880/#881 filtros de entrada na base #868 (26-12-2026, 02:33)
+def rg2l_trava_meiodia_fpc_sem_fomc(m1):
+    """#880 (2026-12-26): = #854 rg2l-trava-meiodia-fpc sem trades nos dias de decisao programada do FOMC (regra do #605)."""
+    from .swing_ideas import FOMC_DATES
+    T = tempo(m1)
+    datas = set(pd.DatetimeIndex(pd.to_datetime(FOMC_DATES)).as_unit(m1.index.unit).asi8)
+    return [s for s in rg2l_trava_meiodia_fpc(m1) if T["dia"][s[0]] not in datas]
+
+
+rg2l_trava_meiodia_fpc_sem_fomc.be = 1.0
+rg2l_trava_meiodia_fpc_sem_fomc.trava = 0.5
+
+
+def noite_reg_trava_fpc_abertura_diaqueda(m1):
+    """#881 (2026-12-26): = #866 noite-reg-trava-fpc-abertura so nos dias em que a sessao cash fechou em queda (fecho da vela das
+    15:59 abaixo da abertura da vela das 9:30 desse dia). A entrada e na abertura das 16:00: as duas velas ja fecharam."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    k930 = np.nonzero(mins == 570)[0]
+    k1559 = np.nonzero(mins == 959)[0]
+    ab = dict(zip(dia[k930], o[k930]))
+    fe = dict(zip(dia[k1559], c[k1559]))
+    ok = {d for d, v in fe.items() if d in ab and v < ab[d]}
+    return [s for s in noite_reg_trava_fpc_abertura(m1) if dia[s[0]] in ok]
+
+
+noite_reg_trava_fpc_abertura_diaqueda.be = 0.5
+noite_reg_trava_fpc_abertura_diaqueda.trava = 0.2
+IDEIAS.update({"rg2l-trava-meiodia-fpc-sem-fomc": rg2l_trava_meiodia_fpc_sem_fomc,
+               "noite-reg-trava-fpc-abertura-diaqueda": noite_reg_trava_fpc_abertura_diaqueda})
