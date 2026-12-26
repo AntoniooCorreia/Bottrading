@@ -4022,3 +4022,25 @@ mercado, que o projeto ja usa como detetor de sorte) como filtro de ENTRADA nas 
   intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-es; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~879 testes no NQ; o filtro ES ja foi visto a funcionar no #761 (nao e cego); mais testes = mais desconfianca; so a demo prova.
+
+## Noite de testes 26-12-2026, sessao 02:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #868 (win 61.6%, +37.2%/ano,
+76% da #474, todos os anos >= +18%; fraca na 2.a metade t 2.34 e em baixa t 2.47). A 02:18 testa o ES como filtro de entrada na
+rutura e na IBS. Esta sessao nao mexe em saidas: dois filtros de ENTRADA com fundamento em pernas que a 02:18 nao toca do mesmo modo,
+sem parametro novo, sem grelha:
+- **#880 rg2l-trava-meiodia-fpc-sem-fomc** = #854 rg2l-trava-meiodia-fpc sem trades nos dias de decisao programada do FOMC
+  (FOMC_DATES de sr/swing_ideas.py; a regra do #605). Fundamento: Lucca e Moench 2015 (o mercado fica parado/a derivar ate ao
+  comunicado das 14:00) e o comunicado as 14:00 com a conferencia as 14:30 inverte o dia muitas vezes: uma rutura da manha segurada ate
+  as 15:55 apanha esse ruido. O #605 tirou ~-0.14R por trade dos dias de FOMC na #473; o filtro nunca foi posto na rutura atual (#854).
+  AVISO: o filtro ja foi visto a funcionar no #605 (nao e cego; resultado inflacionado). Intraday, serve a Lucid.
+- **#881 noite-reg-trava-fpc-abertura-diaqueda** = #866 noite-reg-trava-fpc-abertura com UMA mudanca: so entra as 16:00 se a sessao
+  cash desse dia fechou em queda (fecho da vela das 15:59 abaixo da abertura da vela das 9:30). Fundamento: reversao de curto prazo
+  por quem da liquidez (Nagel 2012) e a correlacao negativa entre o retorno da sessao cash e o da noite seguinte (Branch e Ma 2012;
+  "tug of war" de Lou, Polk e Skouras 2019): a venda do dia deixa preco para recuperar durante a noite; depois de um dia de subida a
+  noite tende a devolver. Contra: corta ~metade das trades da perna de win mais alto (perde lucro na carteira).
+- **#882 carteira #868 com a rutura #880** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-sem-fomc; max 3. Compara com a #868.
+- **#883 carteira #868 com #880 e #881** = intra:noite-reg-trava-fpc-abertura-diaqueda^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-sem-fomc; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~883 testes no NQ; mais testes = mais desconfianca; so a demo prova.
