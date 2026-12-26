@@ -3742,3 +3742,31 @@ Resultados #850-#853 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136
 Leitura: a saida do meio-dia passa inteira para a carteira de win mais alto (#850: 57.6% com 78% do lucro da #474, todos os anos
 positivos); o filtro de Londres nao soma ao meio-dia. Faltam ~2.4 pontos de win para os 60%; a 2.a metade (2023-26, t 2.33) e o regime
 de baixa (t 2.15) sao os pontos fracos. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 00:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #850 (#817 com
+rg2l-trava-meiodia: win 57.6%, +38.1%/ano, 78% da #474). Faltam ~2.4 pontos de win. As duas pernas que pesam (rutura 1144 trades,
+win 56.8%; noite 1125, win 62.3%) ainda perdem muitas trades que estiveram "a meio" sem nunca ligar a trava. Ideia nova (grep no
+IDEAS.md: o "first profitable close" de Connors so foi testado na perna IBS diaria #319/#322, nunca DENTRO do dia nas pernas
+intraday): a trade que ja falhou o seu impulso (esta em perda a uma hora fixa) deixa de ser uma trade de momento e passa a ser uma
+aposta de reversao; sai no 1.o fecho de 5m com lucro >= +0.2R (o valor da trava do #815, sem parametro novo; >= 0.2R para o ganho
+cobrir os custos e contar como vitoria). Parametros fixos, sem grelha:
+- **#854 rg2l-trava-meiodia-fpc** = #844 rg2l-trava-meiodia (rutura Globex 9:30-11:00, stop no extremo, teto 0.4 ATR, trava +1R ->
+  +0.5R, sai as 12:00 se parada em lucro) + UMA regra: se as 12:00 a trade esta aberta, sem trava e EM PERDA (fecho das 11:59 pior
+  que a entrada), sai na abertura da vela seguinte ao 1.o fecho de 5m (velas que acabam em :x4/:x9) depois das 12:00 com lucro
+  >= +0.2R; senao segue (stop / trava / 15:55). Fundamento: o momento intraday concentra-se na 1.a meia hora e na ultima (Gao, Han,
+  Li e Zhou 2018); uma rutura que as 12:00 esta abaixo da entrada falhou (falha de aceitacao, Dalton) e o que sobra e ruido a volta
+  do nivel rompido; recuperar ate +0.2R e sair transforma parte das saidas das 15:55 em perda em ganhos pequenos (win sobe).
+  Contra: algumas destas recuperam e andam ate +1R / 15:55.
+- **#855 noite-reg-trava-fpc** = #815 noite-reg-trava (long 16:00 com NQ acima da media de 200 fechos das 16:00, stop 0.5 ATR
+  diario, trava +0.5R -> +0.2R, sai na abertura das 9:30) + UMA regra: na abertura das 3:00 NY (abertura do cash europeu) se a
+  trade esta aberta, sem trava e em perda (fecho das 2:59 abaixo da entrada), sai na abertura da vela seguinte ao 1.o fecho de 5m
+  depois das 3:00 com lucro >= +0.2R; senao segue ate as 9:30. Fundamento: a deriva da noite e procura das horas asiaticas e
+  europeias (Lou, Polk e Skouras 2019; Barclay e Hendershott 2003); uma noite que chega a Londres em perda nao teve essa procura e
+  o resto e ruido ate aos dados das 8:30; sair no 1.o ganho cobre os custos e sobe o win. Contra: a hora 8:25-9:30 ainda rende (#822).
+- **#856 carteira #817 com #854** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-meiodia-fpc; max 3. Compara com a #850.
+- **#857 carteira #817 com #854 e #855** = intra:noite-reg-trava-fpc^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~857 testes no NQ; mais testes = mais desconfianca; e mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
