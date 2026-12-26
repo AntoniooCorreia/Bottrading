@@ -4292,3 +4292,32 @@ def rompe_tarde_2l_es(m1):
 
 
 IDEIAS.update({"rompe-tarde-2l-es": rompe_tarde_2l_es})
+
+
+def _rg_es_tp100_896(m1):
+    """Sinais e stop da #761 (rg-es-confirma); TP = 100 pts da entrada (escala do outro mercado), nunca mais de 2R; stop fixo; 15:55."""
+    alvo = 100.0 * _esc(m1)
+    out = []
+    for (i, lado, e, st, al, j) in rg_es_confirma(m1):
+        r = abs(e - st)
+        if r <= 0:
+            continue
+        d = min(alvo, 2.0 * r)
+        out.append((i, lado, e, st, e + lado * d, j))
+    return out
+
+
+def rg_es_tp100(m1):
+    """#896 (2026-12-26): #761 com TP fixo de 100 pts (no maximo 2R): o formato prop pedido (TP ~100 pts, RR 1:1 a 1:2)."""
+    return _rg_es_tp100_896(m1)
+
+
+def rg_es_tp100_trava(m1):
+    """#897 (2026-12-26): = #896 com a trava do #807 (a +1R o stop passa para entrada + 0.5R)."""
+    return _rg_es_tp100_896(m1)
+
+
+rg_es_tp100_trava.be = 1.0
+rg_es_tp100_trava.trava = 0.5
+
+IDEIAS.update({"rg-es-tp100": rg_es_tp100, "rg-es-tp100-trava": rg_es_tp100_trava})

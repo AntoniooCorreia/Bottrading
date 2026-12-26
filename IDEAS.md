@@ -4230,3 +4230,14 @@ com mais espaco. Sem parametro novo: 100 pts e 1:2 sao os numeros do pedido.
   corta trades que iam ao alvo.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~897 testes no NQ; o formato prop curto ja falhou 15+ vezes; mais testes = mais desconfianca; so a demo prova.
+Resultados #896-#897 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #761: 449, win 40.1%, +0.252R,
+t 3.04; #890/#891 stop <= 50: t 0.85/0.75):
+- #896 rg-es-tp100: REPROVADA 449 (1.1/sem), win 45.7%, +0.128R, t 2.15, +7.2%/ano, pior ano -7.2% (2020), pior mes -4.8%, 58.5% meses
+  positivos (media), queda -13.6R, stop mediano 52 pts (cabe em 1 MNQ); saidas stop 221, alvo 162, tempo 66; long 284 +0.172R, short
+  165 +0.052R; ES +0.038R (t 0.75). Prop 49/100.
+- #897 rg-es-tp100-trava: REPROVADA 449, win 55.0%, +0.112R, t 2.18, +6.3%/ano, pior ano -12.1% (2020), pior mes -4.3%, 57.4% meses
+  positivos (media), queda -17.3R; saidas stop 184, alvo 112, trava 110, tempo 43; ES -0.008R. Prop 49/100.
+Leitura: o TP de 100 pts (RR <= 1:2) e o formato prop curto mais perto de passar ate hoje (t ~2.2, contra < 1 com stop <= 50), mas
+corta metade do R da #761 (+0.252R -> +0.128R): a vantagem da rutura confirmada esta nos dias de tendencia que vao alem dos 100 pts.
+A trava sobe o win 9 pontos e nao muda o t. Nao ha estrategia provada no formato pedido; a #761 (TP 5R) continua a referencia prop.
+Nada muda na demo sem o OK do Antonio.
