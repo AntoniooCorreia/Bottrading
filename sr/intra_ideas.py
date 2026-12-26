@@ -3808,3 +3808,63 @@ def rg2l_trava_londres_meiodia(m1):
 rg2l_trava_londres_meiodia.be = 1.0
 rg2l_trava_londres_meiodia.trava = 0.5
 IDEIAS.update({"rg2l-trava-londres-meiodia": rg2l_trava_londres_meiodia})
+
+
+# ---------------------------------------------------------------- #854/#855 1.o fecho em lucro depois de falhar o impulso (26-12-2026, 00:18)
+def _fpc_depois(sinais, m1, hora, be, trava_r, alvo_fpc=0.2):
+    """Para cada sinal (i, lado, e, st, al, fim): na 1.a vela com mins == hora entre i e fim, se a trade continua aberta (stop nunca
+    tocado), sem trava (nunca chegou a +be R) e o fecho da vela anterior esta em perda, sai na abertura da vela seguinte ao 1.o
+    fecho de 5m (mins % 5 == 4) depois dessa hora com lucro >= alvo_fpc R. So usa velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins = T["mins"]
+    n = len(c)
+    out = []
+    for s in sinais:
+        (i, lado, e, st, al, fim) = s[:6]
+        r = abs(e - st)
+        fim_n = min(int(fim), n)
+        hk = np.nonzero(mins[i:fim_n] == hora)[0]
+        if r <= 0 or len(hk) == 0:
+            out.append(s)
+            continue
+        j = i + int(hk[0])
+        if j - 1 < i:
+            out.append(s)
+            continue
+        if lado == 1:
+            parou = l[i:j].min() <= st
+            travou = h[i:j].max() >= e + be * r
+        else:
+            parou = h[i:j].max() >= st
+            travou = l[i:j].min() <= e - be * r
+        if parou or travou or (c[j - 1] - e) * lado >= 0:
+            out.append(s)
+            continue
+        novo = fim
+        for k in range(j, fim_n - 1):
+            if mins[k] % 5 == 4 and (c[k] - e) * lado >= alvo_fpc * r:
+                novo = k + 1
+                break
+        out.append((i, lado, e, st, al, novo) + tuple(s[6:]))
+    return out
+
+
+def rg2l_trava_meiodia_fpc(m1):
+    """#854: = #844 rg2l-trava-meiodia; se as 12:00 a trade esta aberta, sem trava e em perda, sai no 1.o fecho de 5m com
+    lucro >= +0.2R (abertura da vela seguinte)."""
+    return _fpc_depois(rg2l_trava_meiodia(m1), m1, 720, 1.0, 0.5)
+
+
+rg2l_trava_meiodia_fpc.be = 1.0
+rg2l_trava_meiodia_fpc.trava = 0.5
+
+
+def noite_reg_trava_fpc(m1):
+    """#855: = #815 noite-reg-trava; se as 3:00 NY a trade esta aberta, sem trava (+0.5R) e em perda, sai no 1.o fecho de 5m
+    com lucro >= +0.2R (abertura da vela seguinte); senao segue ate as 9:30."""
+    return _fpc_depois(noite_reg(m1), m1, 180, 0.5, 0.2)
+
+
+noite_reg_trava_fpc.be = 0.5
+noite_reg_trava_fpc.trava = 0.2
+IDEIAS.update({"rg2l-trava-meiodia-fpc": rg2l_trava_meiodia_fpc, "noite-reg-trava-fpc": noite_reg_trava_fpc})
