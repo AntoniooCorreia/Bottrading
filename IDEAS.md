@@ -3829,3 +3829,29 @@ Resultados #858-#861 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136
 Leitura: o volume (da vela da rutura ou da noite) nao separa as ruturas falsas do NQ: o win da perna fica a 55-56% (vs 56.8% do #844)
 e as carteiras perdem lucro sem ganhar win. Ao contrario da cripto (#197), no NQ o volume nao ajuda. A #850 continua a de win mais alto
 com lucro >= 70% da #474. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 01:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #857 (#817 com o 1.o fecho em
+lucro depois de falhar o impulso na rutura e na noite: win 59.0%, +37.7%/ano, 77% da #474). Falta 1 ponto. A 00:18 escreveu que a
+perna IBS (swing:nq-ibs-cash-allreg-1h^teto, 528 trades, win 47.5%) e agora o que prende o win. A trava na IBS ja falhou (#820: corta o
+ressalto grande) e a saida no 1.o fecho das 16:00 acima da entrada (#322, win 53%) nunca foi posta na base atual. Ideia nova (grep no
+IDEAS.md: o "1.o fecho em lucro so depois de falhar" das #854/#855 nunca foi aplicado a IBS), parametros fixos, sem grelha:
+- **#862 nq-ibs-allreg-fpc-falha-1h** = #321 nq-ibs-cash-allreg-1h (long no fecho das 16:00 com IBS cash < 0.2, sai no fecho das
+  16:00 com IBS > 0.7 ou 115 velas de 1h, stop 3 ATR de 1h no motor) + UMA regra: se no fecho das 16:00 do dia SEGUINTE a trade
+  continua aberta e esta EM PERDA (fecho abaixo do fecho da vela de sinal), sai no 1.o fecho de 1h a partir dai com lucro >= 0.6 ATR(14)
+  de 1h da vela de sinal (= +0.2R do stop de 3 ATR, o valor das #854/#855; sem parametro novo). Senao segue igual. Fundamento: o
+  ressalto de uma liquidacao de fim de dia vem sobretudo na manha seguinte (Connors/Alvarez; a vencedora mediana da perna dura ~1 dia);
+  uma que passado um dia inteiro ainda esta abaixo da entrada falhou o ressalto e o resto e ruido ate ao stop ou as 115 velas; sair no
+  1.o ganho que paga os custos transforma parte dessas em pequenas vitorias (como #854: +1.4 pontos de win sem perder R). Contra:
+  algumas destas so ressaltam no 2.o-3.o dia e vao ate IBS > 0.7. Nota: o preco de referencia e o fecho da vela de sinal (como #322).
+- **#863 carteira #857 com a perna IBS da #862** = intra:noite-reg-trava-fpc^teto + swing:nq-ibs-allreg-fpc-falha-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Compara com a #857.
+- **#864 carteira #857 com a perna IBS da #322** = intra:noite-reg-trava-fpc^teto + swing:nq-ibs-fpc-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Fundamento: o "first profitable close" de Connors (sai no 1.o fecho
+  das 16:00 acima da entrada) subiu o win da IBS de 47.5% para 53% (#322) e as outras 3 pernas ja tem win >= 58%. Contra: o #322 perde
+  as vencedoras grandes (+0.114R vs +0.150R).
+- **#865 carteira #857 sem a perna IBS** = intra:noite-reg-trava-fpc^teto + intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc;
+  max 3. Medida: a IBS e a unica perna com win < 58%; tirar a perna mede se o win passa dos 60% e quanto lucro se perde (tem de ficar
+  >= 70% da #474 para servir o objetivo). Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~865 testes no NQ; mais testes = mais desconfianca; mexer outra vez na carteira escolhida pelo resultado infla o dev; so a demo prova.
