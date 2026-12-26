@@ -4173,3 +4173,10 @@ ES e a do #761/#876), duas formas fixadas antes de correr (os dois extremos que 
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~891 testes no NQ; o filtro do ES ja foi visto a funcionar (#761, #876): o resultado nao e cego; mais testes = mais
 desconfianca; so a demo prova.
+- **#892 rompe-tarde-2l-es** (registado 03:40, antes de correr) = #513 rompe-tarde-2l (1.o fecho de 5m entre 14:30 e 15:30 fora do
+  range do dia 9:30-14:30, segue; stop no extremo desde as 14:30 +-1 tick; salta se > 0.4 ATR; sai 15:55) com UMA mudanca: so entra se
+  o ES ja fechou (1m) para la do SEU range 9:30-14:30 no mesmo sentido desde as 14:30 ate a vela do sinal. Fundamento: o #513 vinha de
+  Baltussen, Da, Lammers e Martens 2021 (a cobertura de gama dos market makers e o rebalanceamento dos ETFs alavancados empurram o
+  preco na ultima hora); essa cobertura esta sobretudo nas opcoes do S&P (SPX/ES), por isso um movimento da ultima hora so do NQ, sem o
+  ES, nao e esse fluxo. A mesma logica de confirmacao do #876. Stop pequeno (~35 pts no #513), fecha no dia: serve a Lucid.
+  Contra: o #513 era -0.003R (t -0.04) e o ES -0.084R; o filtro teria de acrescentar muito mais do que no #876.
