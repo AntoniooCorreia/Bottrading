@@ -4194,3 +4194,23 @@ Leitura: o ES melhora o formato prop curto (+0.036R -> +0.069R com TP 1.5R; +0.0
 stop <= 50 pts e TP fixo a rutura Globex nao tem vantagem, mesmo confirmada. Os longs pagam e os shorts nao; NAO filtrar por isso
 (seria escolher pelo resultado). O formato prop pedido (stop <= 50, RR 1:1-1:2) continua sem estrategia; a #761 (stop <= 100, TP 5R)
 e a #879 continuam as referencias. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 04:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #879 (win 64.0%, +34.2%/ano,
+69.8% da #474, pior ano +13.9%, MAS pior mes -8.4%: falha o "meses negativos nunca abaixo de -3%" do ranking, e 33% das trades com
+TP/no dia: prop 29). As ultimas sessoes mexeram em filtros de entrada; esta mexe em REGRAS DE RISCO ja usadas no projeto (sem
+parametro novo, sem grelha) e na perna de rutura que o Antonio aceita para a prop (com TP):
+- **#893 carteira #879 com a rutura #761 em vez da #876** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-es-1h^teto
+  + intra:tom-curto-trava^teto + intra:rg-es-confirma; max 3. Fundamento: o Antonio nao quer trades sem take profit e a #761 (a mesma
+  rutura Globex confirmada pelo ES, stop <= 100, TP 5R) passou sozinha (t 3.04) e e a 1.a do ranking prop. Contra: win 40% puxa o win
+  da carteira para baixo dos 60%.
+- **#894 carteira #879 com paragem mensal a -3R** = a #879 igual com mix_lab --mes-stop 3 (nao abre trades no resto do mes depois de
+  -3R fechados no mes; o 3 e o da C20 / portfolio.py --month-stop 3, fixado em 2026-11-18). Fundamento: o objetivo do Antonio e o
+  ranking pedem meses nunca abaixo de -3%; os maus meses da #879 (-8.4%) sao sequencias de perdas em regimes de volatilidade (perdas
+  correlacionadas), e parar corta a cauda. Contra: tambem corta as recuperacoes no mesmo mes (os meses maus podem acabar positivos).
+- **#895 carteira #879 com saida parcial a +1R** = a #879 com mix_lab --parcial 1.0 (fecha metade a +1R e stop do resto na entrada;
+  so pernas intra; caminho escrito no CLAUDE.md para subir o win rate). Fundamento: as pernas intra da #879 tem trava/fpc mas nao
+  parcial; a metade a +1R transforma parte das trades que voltam para tras em ganhos. Contra: corta a cauda dos grandes ganhos
+  (R/trade pode cair abaixo dos 70% da #474).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~895 testes no NQ; mais testes = mais desconfianca; so a demo prova.
