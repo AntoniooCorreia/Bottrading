@@ -3783,3 +3783,28 @@ def rg2l_trava_meiodia(m1):
 rg2l_trava_meiodia.be = 1.0
 rg2l_trava_meiodia.trava = 0.5
 IDEIAS.update({"rg2l-trava-cedo": rg2l_trava_cedo, "rg2l-trava-meiodia": rg2l_trava_meiodia})
+
+
+# ---------------------------------------------------------------- #851 (noite de testes 26-12-2026, 00:03)
+def rg2l_trava_londres_meiodia(m1):
+    """#851: = #844 rg2l-trava-meiodia so no sentido da sessao europeia (regra do #847: fecho das 9:29 NY - abertura das 3:00 NY;
+    long se > 0, short se < 0). So usa dados ate as 9:29 para o filtro e ate as 11:59 para a saida do meio-dia."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    p3 = _primeiro(mins, dia, 180)
+    k929 = np.nonzero(mins == 569)[0]
+    f929 = {dia[k]: c[k] for k in k929}
+    mex = {d: f929[d] - o[i] for d, i in p3.items() if d in f929}
+    out = []
+    for s in rg2l_trava_meiodia(m1):
+        v = mex.get(dia[s[0]])
+        if v is None or not np.isfinite(v) or v == 0:
+            continue
+        if (s[1] == 1 and v > 0) or (s[1] == -1 and v < 0):
+            out.append(s)
+    return out
+
+
+rg2l_trava_londres_meiodia.be = 1.0
+rg2l_trava_londres_meiodia.trava = 0.5
+IDEIAS.update({"rg2l-trava-londres-meiodia": rg2l_trava_londres_meiodia})

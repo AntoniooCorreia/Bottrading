@@ -3723,3 +3723,22 @@ alto e win 53%), nunca a base de win mais alto (#817: win 56.0%, +38.9%/ano, 79%
   e a #849 (#819 + #847: win 53.2%, t 5.29). Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~853 testes no NQ; mais testes = mais desconfianca; e combinar pernas ja escolhidas pelo resultado infla o dev; so a demo prova.
+Resultados #850-#853 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #817: win 56.0%, +38.9%/ano;
+#844: 1144, win 56.8%, +0.137R; #845: win 54.5%, t 5.28, +42.3%/ano):
+- #850 #817 com rg2l-trava-meiodia: PASSA 2891 (7.0/sem), win 57.6%, +0.105R, t 4.86, +38.1%/ano (78% da #474), todos os anos positivos
+  (pior +11.1% em 2024), pior mes -7.9%, 67.7% meses positivos, queda -20.6R, stop mediano 115 pts (max 441, 0.3% > 250); ES +0.041R
+  (t 1.97). Robustez: t semanal 4.88, sem 2020 4.12, 2019-22 4.63 / 2023-26 2.33, custos x2 4.20, alta 4.42 / baixa 2.15. Prop 34.
+  2.o no Ranking (70.9; #827 71.4). Melhor win rate com lucro >= 70% da #474 ate agora (antes #817 56.0%).
+- #851 rg2l-trava-londres-meiodia: PASSA 912 (2.2/sem), win 55.9%, +0.150R, t 3.20, todos os anos positivos (pior +0.7% em 2025), pior mes
+  -5.0%, queda -16.3R, stop 58 pts; long +0.163R (58%), short +0.130R (53%); saidas stop 374, trava 271, tempo 267; ES +0.055R (t 1.19).
+  Robustez: t semanal 3.42, sem 2020 3.23, 2019-22 2.42 / 2023-26 2.10, custos x2 2.68, alta 2.67 / baixa 1.76. Prop 40.
+  Nao somam: face ao #844 o win desce (56.8 -> 55.9%) e corta 20% das trades.
+- #852 #817 com #851: PASSA 2659 (6.4/sem), win 57.3%, +0.107R, t 4.72, +35.5%/ano (72%), pior ano +5.4%, pior mes -11.8%, 71.9% meses
+  positivos, queda -25.7R; ES +0.050R (t 2.31). Robustez: semanal 4.72, sem 2020 3.88, 2019-22 4.49 / 2023-26 2.27, custos x2 4.11, alta
+  4.22 / baixa 2.19. Prop 34. Pior que a #850.
+- #853 #819 com #851: PASSA 2659 (6.4/sem), win 54.0%, +0.120R, t 5.16, +39.7%/ano (81%), pior ano +12.3%, pior mes -11.0%, 70.8% meses
+  positivos, queda -23.0R; ES +0.059R (t 2.66). Robustez: semanal 5.11, sem 2020 4.30, 2019-22 4.51 / 2023-26 2.86, custos x2 4.56, alta
+  4.73 / baixa 2.21. Prop 36. Pior que a #845.
+Leitura: a saida do meio-dia passa inteira para a carteira de win mais alto (#850: 57.6% com 78% do lucro da #474, todos os anos
+positivos); o filtro de Londres nao soma ao meio-dia. Faltam ~2.4 pontos de win para os 60%; a 2.a metade (2023-26, t 2.33) e o regime
+de baixa (t 2.15) sao os pontos fracos. Nada muda na demo sem o OK do Antonio.
