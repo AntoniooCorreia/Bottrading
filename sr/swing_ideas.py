@@ -905,6 +905,33 @@ def ibs_cash_allreg_1h(b: pd.DataFrame) -> pd.Series:
     return pd.Series(pos, index=b.index)
 
 
+
+# ---------------- NQ 2026-12-26 sessao 01:03 (agente, registada em IDEAS.md antes de correr): #862 ----------------
+
+def ibs_allreg_fpc_falha_1h(b: pd.DataFrame) -> pd.Series:
+    """#862, 1h NY. #321 (long no fecho das 16:00 com IBS cash < 0.2; sai no fecho das 16:00 com IBS > 0.7 ou 115 velas) + UMA
+    regra: se no fecho das 16:00 do dia seguinte a trade continua aberta e o fecho esta abaixo do fecho da vela de sinal, sai no
+    1.o fecho de 1h a partir dai com lucro >= 0.6 ATR(14) de 1h da vela de sinal (+0.2R do stop de 3 ATR). Stop 3 ATR (motor)."""
+    from .swing import atr as _atr
+    ibs, last = _ibs_cash(b)
+    c = b["close"].to_numpy()
+    a = _atr(b)
+    pos, cur, held, px, alvo, falhou, n16 = np.zeros(len(b), dtype=int), 0, 0, np.nan, np.nan, False, 0
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if last[i]:
+                n16 += 1
+                if n16 == 1 and c[i] < px:
+                    falhou = True
+            if (last[i] and ibs[i] > 0.7) or held >= 115 or (falhou and c[i] >= alvo):
+                cur = 0
+        elif last[i] and ibs[i] < 0.2:
+            cur, held, px, falhou, n16 = 1, 0, c[i], False, 0
+            alvo = px + 0.6 * a[i] if np.isfinite(a[i]) else np.inf
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
 # ---------------- NQ 2026-12-04 sessao 4 (agente, registadas em IDEAS.md antes de correr): #322-#325 ----------------
 
 def ibs_fpc_allreg_1h(b: pd.DataFrame) -> pd.Series:
@@ -1184,6 +1211,7 @@ IDEAS = {
     "nq-ibs-pop-short-cash-1h": (ibs_pop_short_cash_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-cash-allreg-1h": (ibs_cash_allreg_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-fpc-allreg-1h": (ibs_fpc_allreg_1h, "1h", 3.0, 0.0, 0),
+    "nq-ibs-allreg-fpc-falha-1h": (ibs_allreg_fpc_falha_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-hivol-1h": (ibs_hivol_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-overnight-1h": (ibs_overnight_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-tp1-allreg-1h": (ibs_cash_allreg_1h, "1h", 3.0, 1.0, 0),
