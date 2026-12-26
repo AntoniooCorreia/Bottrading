@@ -4068,3 +4068,23 @@ sem parametro novo, sem grelha:
   intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-sem-fomc; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~883 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #880-#883 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #868: 2891, win 61.6%, +0.103R,
+t 4.75, +37.2%/ano, pior ano +18.0%; #854: 1144, win 58.2%, +0.132R, t 3.29; #866: 1125, win 71.5%, +0.032R). Robustez com o calculo
+desta sessao (regime = fecho das 16:00 de ontem vs media de 200; nao igual ao das sessoes anteriores no regime):
+- #880 rg2l-trava-meiodia-fpc-sem-fomc: PASSA 1107 (2.7/sem), win 57.7%, +0.132R, t 3.22, stop mediano 62 pts (cabe em 1 MNQ), pior ano
+  -1.3% (2020), pior mes -6.5%, melhor +14.1%, 52% meses positivos (irregular), queda -16.3R; long +0.128R (59%), short +0.139R (56%);
+  ES +0.050R (t 1.24, win 59.4%). Robustez: semanal 3.45, sem 2020 3.45, 2019-22 2.39 / 2023-26 2.17, custos x2 2.66, alta 3.07 / baixa
+  1.26. Prop 42. = #854: os 37 dias de FOMC ja nao custam nada na rutura com trava e saidas do meio-dia (no #473 davam -0.14R).
+- #881 noite-reg-trava-fpc-abertura-diaqueda: REPROVADA 502 (1.2/sem), win 69.7%, +0.007R, t 0.23, stop mediano 136 pts, pior ano -3.2%;
+  ES -0.016R. Prop 0. A noite depois de um dia cash em queda NAO e melhor (a reversao de liquidez dia -> noite nao aparece no NQ).
+  Por subtracao a noite depois de dias de subida e melhor que a media; NAO testar isso agora (seria escolher pelo resultado).
+- #882 #868 com a rutura #880: PASSA 2854 (6.9/sem), win 61.5%, +0.103R, t 4.70, +36.6%/ano (75% da #474), +3.05%/mes, todos os anos
+  >= +17.4% (2024), pior mes -9.8%, melhor +17.7%, 69.8% meses positivos (media), queda -16.1R, stop mediano 116 pts (max 441, 0.3% > 250);
+  ES +0.053R (t 2.56, win 62.6%). Robustez: semanal 4.74, sem 2020 3.98, 2019-22 4.39 / 2023-26 2.35, custos x2 4.06, alta 4.17 / baixa
+  1.99. Prop 36. Ranking 69.5 (12.o). = #868.
+- #883 #868 com #880 e #881: PASSA mas PIOR 2231 (5.4/sem), win 58.2%, +0.118R, t 4.39, +33.0%/ano (67% da #474: falha o lucro), pior ano
+  +12.3%, pior mes -7.6%, 67.7% meses positivos, queda -26.1R, stop mediano 106 pts; ES +0.059R. Robustez: semanal 4.46, sem 2020 3.96,
+  2019-22 3.75 / 2023-26 2.50, custos x2 3.81, alta 3.75 / baixa 2.06. Prop 36. Ranking 70.8 (4.o, pelo pior mes mais pequeno).
+Leitura: nenhum dos dois filtros de entrada ajuda. Sem FOMC = igual (a rutura atual ja nao sofre nesses dias). A noite so depois de dias
+em queda perde a vantagem toda e tira o win da carteira para baixo dos 60%. A #868 continua a base; a #879 (02:18, ES na rutura e na
+IBS: win 64.0%, 69.8% do lucro) e a candidata mais robusta. Nada muda na demo sem o OK do Antonio.
