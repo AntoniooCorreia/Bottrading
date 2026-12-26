@@ -3919,3 +3919,33 @@ Leitura: PRIMEIRA carteira a cumprir o objetivo realista do CLAUDE.md: win >= 60
 (+18%), 1 MNQ. Mas e a 4.a mudanca seguida de saidas nas mesmas pernas (trava, meio-dia, 1.o ganho, 1.o ganho apos 9:30), escolhidas
 com o resultado do dev: o win esta inflacionado e a 2.a metade (2023-26 t 2.34) e o regime de baixa (t 2.47) continuam fracos. A perna
 da noite sozinha e +0.03R (t 1.58): o win alto vem de saidas pequenas. So a demo prova. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 01:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #868 (win 61.6%, +37.2%/ano,
+76% da #474, todos os anos >= +18%; pernas: noite 1125 win 71.6%, rutura 1144 win 58.2%, IBS 528 win 47.5%, virada 94 win 62.8%).
+A IBS continua a perna de win mais baixo e a 01:03 mostrou que sair dela depois de um dia inteiro em perda (#862) tira lucro. A 01:18
+mostrou o "tug of war" na noite (#866: noites em perda as 9:30 recuperam +0.2R na 1.a hora e meia de NY muitas vezes). A IBS entra
+as 16:00 e tambem atravessa a noite: o mesmo mecanismo deve valer na manha seguinte. Duas linhas, parametros fixos, sem grelha:
+- **#870 nq-ibs-allreg-fpc-manha-1h** = #862 com UMA mudanca: o teste de "falhou" passa do fecho das 16:00 do dia seguinte para o
+  fecho da vela de 1h das 8:00 NY (acaba as 9:00, a ultima vela fechada antes da abertura do cash) da 1.a manha depois da entrada.
+  Ou seja: #321 (long no fecho das 16:00 com IBS cash < 0.2; sai no fecho das 16:00 com IBS > 0.7 ou 115 velas; stop 3 ATR de 1h) +
+  se no fecho das 9:00 da manha seguinte a trade continua aberta e o fecho esta abaixo do fecho da vela de sinal, sai no 1.o fecho
+  de 1h a partir dai com lucro >= 0.6 ATR(14) de 1h da vela de sinal (+0.2R); senao segue igual. Fundamento: Lou, Polk e Skouras
+  2019 / Branch e Ma 2012 (os retornos da noite e os da sessao cash tem correlacao negativa: clientelas diferentes); uma compra de
+  liquidacao que a noite ainda empurrou para baixo tende a ser comprada na sessao cash seguinte, e sair no 1.o ganho que paga os
+  custos transforma parte das perdas em pequenas vitorias. Diferente do #862 (que esperava um dia inteiro e ja so apanhava as
+  falhadas de verdade). Contra: tambem corta ressaltos de 2-3 dias que comecam com uma noite em perda.
+- **#871 carteira #868 com a IBS do #870** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-allreg-fpc-manha-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Compara com a #868.
+Pedido ativo do Antonio (CLAUDE.md, prop firm): SL curto e TP ~100 pts (1:1 a 1:2), "nao quero trades sem take profit". A perna da
+rutura da base (#854: win 58.2%, +0.132R, stop mediano 62 pts, intraday, fecha antes das 16:00) e a unica perna com stop curto que
+passa; nao tem TP fixo:
+- **#872 rg2l-trava-meiodia-fpc-tp2** = #854 rg2l-trava-meiodia-fpc com UMA mudanca: take profit fixo a 2R da entrada (stop mediano
+  62 pts -> TP ~124 pts, RR 1:2, o topo do que o Antonio pediu). O resto igual (trava +1R -> +0.5R, saida das 12:00 parada em
+  lucro, 1.o fecho >= +0.2R depois de falhar as 12:00, 15:55). Fundamento: compatibilidade com a Lucid (TP obrigatorio); a 2R a
+  maioria das saidas ja e trava/tempo, por isso mede quanto da vantagem vem dos dias de tendencia > 2R. Contra: #759/#803 mostraram
+  que cortar a cauda da rutura custa R.
+- **#873 carteira #868 com a rutura #872** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-tp2; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~873 testes no NQ; mais testes = mais desconfianca; mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
