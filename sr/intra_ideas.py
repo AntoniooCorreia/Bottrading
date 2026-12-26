@@ -4056,3 +4056,38 @@ def noite_baixa_trava_fpc_abertura(m1):
 noite_baixa_trava_fpc_abertura.be = 0.5
 noite_baixa_trava_fpc_abertura.trava = 0.2
 IDEIAS.update({"noite-baixa-trava-fpc-abertura": noite_baixa_trava_fpc_abertura})
+
+
+# ---------------- NQ 2026-12-26 sessao 02:18 (agente, registada em IDEAS.md antes de correr): #876 ----------------
+
+def _filtro_outro_globex(m1, sinais):
+    """Regra do #761: mantem so os sinais em que o outro mercado (ES para o NQ) ja fechou (1m) para la do SEU maximo (long) /
+    minimo (short) da sessao Globex desse dia, desde as 9:30 ate a vela antes da entrada. So velas ja fechadas."""
+    T = tempo(m1)
+    X = _outro(m1)
+    xc = X["close"].to_numpy()
+    xgh, xgl = _globex(X, T)
+    mins, dia = T["mins"], T["dia"]
+    out = []
+    for (i, lado, e, st, al, j) in sinais:
+        k0 = i - 1
+        while k0 > 0 and dia[k0 - 1] == dia[i] and mins[k0 - 1] >= 570:
+            k0 -= 1
+        seg = slice(k0, i)
+        if i - k0 <= 0:
+            continue
+        if lado == 1 and np.nanmax(xc[seg] - xgh[seg]) > 0:
+            out.append((i, lado, e, st, al, j))
+        elif lado == -1 and np.nanmin(xc[seg] - xgl[seg]) < 0:
+            out.append((i, lado, e, st, al, j))
+    return out
+
+
+def rg2l_trava_meiodia_fpc_es(m1):
+    """#876 (2026-12-26): = #854 rg2l-trava-meiodia-fpc so quando o ES ja fechou para la do seu nivel Globex no mesmo sentido."""
+    return _filtro_outro_globex(m1, rg2l_trava_meiodia_fpc(m1))
+
+
+rg2l_trava_meiodia_fpc_es.be = 1.0
+rg2l_trava_meiodia_fpc_es.trava = 0.5
+IDEIAS.update({"rg2l-trava-meiodia-fpc-es": rg2l_trava_meiodia_fpc_es})

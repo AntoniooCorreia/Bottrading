@@ -4022,3 +4022,27 @@ mercado, que o projeto ja usa como detetor de sorte) como filtro de ENTRADA nas 
   intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-es; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~879 testes no NQ; o filtro ES ja foi visto a funcionar no #761 (nao e cego); mais testes = mais desconfianca; so a demo prova.
+Resultados #876-#879 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #868: 2891, win 61.6%, +0.103R,
+t 4.75, +37.2%/ano, pior ano +18.0%; #854: 1144, win 58.2%, +0.132R, t 3.29; #321: 528, win 47.5%, +0.150R):
+- #876 rg2l-trava-meiodia-fpc-es: PASSA 582 (1.4/sem), win 58.9%, +0.184R, t 3.10, stop mediano 64 pts (cabe em 1 MNQ), pior ano -8.6%
+  (2020), pior mes -4.6%, queda -12.9R; longs 357 +0.167R win 60.5%, shorts 225 +0.211R win 56.4%; ES +0.060R (t 1.23, win 59.2%). O
+  filtro corta metade das ruturas e sobe o R por trade +0.05R (+39%) com o mesmo win: as ruturas so do NQ eram as piores (como no #761).
+- #877 nq-ibs-cash-allreg-es-1h: REPROVADA por t 2.98 (< 3.0) 387 (0.94/sem), win 54% (antes 47.5%), +0.189R (antes +0.150R), stop
+  mediano 204 pts, +9.1%/ano, pior ano -0.7% (2026), pior mes -7.0%; ES +0.142R. Melhora tudo face ao #321 mas fica 0.02 abaixo da fasquia.
+- #878 #868 com a rutura #876: PASSA 2329 (5.6/sem), win 62.6%, +0.109R, t 4.62, +31.7%/ano (65% da #474: FALHA o lucro pedido), pior
+  ano +12.3% (2024), pior mes -8.4%, 71.9% meses positivos; ES +0.057R (t 2.61). Robustez: semanal 4.68, sem 2020 3.89, 2019-22 4.65 /
+  2023-26 2.01, custos x2 4.11, alta 3.69 / baixa 2.79.
+- #879 #868 com #876 e #877: PASSA 2206 (5.3/sem), **win 64.0%**, +0.124R, t 5.12, +34.2%/ano (69.8% da #474: no limite dos 70%),
+  +2.85%/mes, TODOS os anos >= +13.9% (2025), pior mes -8.4%, melhor +15.6%, 75.0% meses positivos, queda -13.7R (#868 -16.3R), stop
+  mediano 127 pts (max 331, 0.3% > 250: cabe em 1 MNQ); ES +0.060R (t 2.71, win 63.7%). Robustez (mesmo calculo para a #868 entre
+  parenteses): t semanal 5.37 (5.02), sem 2020 4.39 (4.06), 2019-22 4.86 / 2023-26 2.51 (4.46 / 2.34), custos x2 4.61 (4.09), alta 4.29 /
+  baixa 2.80 (4.13 / 2.37). Melhor que a #868 em TODAS as medidas de robustez, mas com menos trades e menos lucro (-3%/ano). Pernas:
+  noite 1125 win 71.6%, IBS-ES 405 (com teto) win 50.6% +0.244R t 3.29, virada 94 win 62.8%, rutura-ES 582 win 58.9%.
+Leitura: a confirmacao do ES e o 1.o filtro de ENTRADA (nao de saida) que melhora a carteira: sobe o R das duas pernas e o win da
+carteira para 64.0% (o mais alto com t >= 5), e a 2.a metade e o regime de baixa ficam menos fracos. Contra: a IBS-ES sozinha nao
+passa (t 2.98), o filtro ja tinha sido visto a funcionar no #761 (nao e cego) e o lucro fica no limite dos 70%. So a demo prova.
+Nada muda na demo sem o OK do Antonio.
+Nota prop firm (sr/prop.py, Lucid Flex 50K): #876 38/100 (fecha sempre no dia, mas ~67 semanas ate passar, queda 11.5R > 10R, sem TP),
+#877 32, #878 28, #879 29 (so 33% das trades fecham no dia; queda 14.5R > 10R; sem SL+TP na entrada). Consistencia: #879 MEDIA (75%
+meses positivos, mas pior mes -8.4%); #876 MEDIA (57% meses positivos).
+Ranking (ranking.py): #879 71.4 = 2.o (empata em pontos com a #827, o win mais alto do Top 3: 64.0%).
