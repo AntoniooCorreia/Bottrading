@@ -3795,3 +3795,20 @@ ao #844, parametros fixos (1.5x e 20 sao os do #197; 1.0x = acima do normal), se
   intra:rg2l-trava-meiodia-volnoite; max 3. Fixadas antes de ver as pernas. Compara com a #850 (win 57.6%, t 4.86, +38.1%/ano).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~861 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #858-#861 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #844: 1144, win 56.8%,
++0.137R, t 3.41; #850: win 57.6%, +0.105R, t 4.86, +38.1%/ano):
+- #858 rg2l-trava-meiodia-rvol: REPROVADA 105 (0.26/sem), win 55.2%, +0.169R, t 1.20, pior ano -4.3% (2026), pior mes -2.0%, stop 77 pts;
+  long +0.300R (76%), short +0.097R (44%); saidas tempo 47, stop 39, trava 19; ES +0.091R (t 0.86). Prop 40. O volume 1.5x na vela da
+  rutura (mesma hora, 20 dias) so deixa 9% das ruturas (a 1.a vela das 9:30 ja tem o volume do dia) e o win nao sobe.
+- #860 rg2l-trava-meiodia-volnoite: REPROVADA 394 (0.96/sem), win 55.8%, +0.147R, t 1.98, pior ano -4.4% (2022), pior mes -4.8%, stop
+  68 pts; long +0.077R (58%), short +0.225R (53%); saidas stop 164, tempo 120, trava 110; ES +0.038R (t 0.52). Prop 38. So 34% das
+  noites ficam acima da media de 20 dias (o volume tem picos) e nessas a rutura nao e melhor.
+- #859 #850 com #858: PASSA mas PIOR 1852 (4.5/sem), win 57.9%, +0.089R, t 3.68, +20.6%/ano (42% da #474), pior ano -8.0% (2026), pior
+  mes -7.8%, 68% meses positivos, queda -20.3R, stop mediano 145 pts (max 324); ES +0.051R (t 2.28). Robustez: t semanal 3.60, sem 2020
+  2.37, 2019-22 4.19 / 2023-26 1.26, custos x2 3.32, alta 3.19 / baixa 1.44. Prop 15.
+- #861 #850 com #860: PASSA mas PIOR 2141 (5.2/sem), win 57.6%, +0.096R, t 3.99, +25.7%/ano (52% da #474), todos os anos positivos (pior
+  +4.3% em 2022), pior mes -9.1%, 74% meses positivos, queda -19.2R, stop mediano 137 pts (max 441); ES +0.046R (t 2.03). Robustez: t
+  semanal 4.30, sem 2020 2.97, 2019-22 4.03 / 2023-26 1.83, custos x2 3.55, alta 3.76 / baixa 1.10. Prop 26.
+Leitura: o volume (da vela da rutura ou da noite) nao separa as ruturas falsas do NQ: o win da perna fica a 55-56% (vs 56.8% do #844)
+e as carteiras perdem lucro sem ganhar win. Ao contrario da cripto (#197), no NQ o volume nao ajuda. A #850 continua a de win mais alto
+com lucro >= 70% da #474. Nada muda na demo sem o OK do Antonio.

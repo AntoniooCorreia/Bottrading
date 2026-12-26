@@ -3808,3 +3808,55 @@ def rg2l_trava_londres_meiodia(m1):
 rg2l_trava_londres_meiodia.be = 1.0
 rg2l_trava_londres_meiodia.trava = 0.5
 IDEIAS.update({"rg2l-trava-londres-meiodia": rg2l_trava_londres_meiodia})
+
+
+# ---------------------------------------------------------------- #858/#860 volume na rutura (noite de testes 26-12-2026, 00:33)
+def _rvol5_sessao(m1, T):
+    """Por (dia NY, bloco de 5m): volume do bloco / media do volume do MESMO bloco nos 20 dias anteriores com esse bloco
+    (so dias ja passados). Devolve dict {(dia, bloco): rvol}. So 9:30-11:00."""
+    mins, dia = T["mins"], T["dia"]
+    v = m1["volume"].to_numpy()
+    j = (mins >= 570) & (mins < 660)
+    df = pd.DataFrame({"d": dia[j], "b": mins[j] // 5, "v": v[j]}).groupby(["b", "d"])["v"].sum().reset_index()
+    df = df.sort_values(["b", "d"])
+    df["m"] = df.groupby("b")["v"].transform(lambda s: s.shift(1).rolling(20).mean())
+    df["r"] = df["v"] / df["m"]
+    return {(d, b): r for d, b, r in zip(df["d"], df["b"], df["r"])}
+
+
+def rg2l_trava_meiodia_rvol(m1):
+    """#858: = #844 rg2l-trava-meiodia so se a vela de 5m do sinal (a que fecha fora do range Globex; acaba na vela antes da entrada)
+    teve volume >= 1.5x a media da mesma vela de 5m nos 20 dias anteriores."""
+    T = tempo(m1)
+    mins, dia = T["mins"], T["dia"]
+    rv = _rvol5_sessao(m1, T)
+    out = []
+    for s in rg2l_trava_meiodia(m1):
+        k = s[0] - 1   # ultima vela de 1m do bloco de 5m do sinal
+        r = rv.get((dia[k], mins[k] // 5))
+        if r is not None and np.isfinite(r) and r >= 1.5:
+            out.append(s)
+    return out
+
+
+rg2l_trava_meiodia_rvol.be = 1.0
+rg2l_trava_meiodia_rvol.trava = 0.5
+
+
+def rg2l_trava_meiodia_volnoite(m1):
+    """#860: = #844 rg2l-trava-meiodia so nos dias de negociacao em que o volume Globex (18:00 -> 9:29 NY) >= a media do volume
+    Globex dos 20 dias de negociacao anteriores. O volume da noite fica fechado as 9:29 (antes de qualquer sinal)."""
+    T = tempo(m1)
+    mins, tday = T["mins"], T["tday"]
+    v = m1["volume"].to_numpy()
+    g = (mins >= 1080) | (mins < 570)
+    G = pd.Series(v[g]).groupby(tday[g]).sum().sort_index()
+    ok = G >= G.shift(1).rolling(20).mean()
+    bons = set(G.index[ok.to_numpy()])
+    out = [s for s in rg2l_trava_meiodia(m1) if tday[s[0]] in bons]
+    return out
+
+
+rg2l_trava_meiodia_volnoite.be = 1.0
+rg2l_trava_meiodia_volnoite.trava = 0.5
+IDEIAS.update({"rg2l-trava-meiodia-rvol": rg2l_trava_meiodia_rvol, "rg2l-trava-meiodia-volnoite": rg2l_trava_meiodia_volnoite})
