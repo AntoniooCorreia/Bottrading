@@ -3855,3 +3855,29 @@ IDEAS.md: o "1.o fecho em lucro so depois de falhar" das #854/#855 nunca foi apl
   >= 70% da #474 para servir o objetivo). Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~865 testes no NQ; mais testes = mais desconfianca; mexer outra vez na carteira escolhida pelo resultado infla o dev; so a demo prova.
+
+## Noite de testes 26-12-2026, sessao 01:18 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #857 (win 59.0%, +37.7%/ano,
+77% da #474; pernas: noite 1125 win 65.0%, rutura 1144 win 58.2%, IBS 528 win 47.5%, virada 94 win 62.8%). A 01:03 mexe na IBS; esta
+sessao mexe nas DUAS pernas que a 01:03 nao toca (noite e virada do mes), com a mesma regra ja fixada nas #854/#855 ("1.o fecho de 5m
+com lucro >= +0.2R depois de a trade falhar o impulso"; sem parametro novo de lucro), sem grelha:
+- **#866 noite-reg-trava-fpc-abertura** = #855 noite-reg-trava-fpc + UMA regra: se na abertura das 9:30 (saida normal) a trade continua
+  aberta, nunca tocou o stop, nunca chegou a +0.5R (sem trava) e o fecho das 9:29 esta abaixo da entrada, NAO sai as 9:30: sai na
+  abertura da vela seguinte ao 1.o fecho de 5m entre 9:30 e 10:59 com lucro >= +0.2R, ou na abertura das 11:00 (fim da janela da
+  rutura) se nao chegar la; stop igual (0.5 ATR diario). Fundamento: "tug of war" (Lou, Polk e Skouras 2019; Branch e Ma 2012): os
+  retornos da noite e os da sessao cash tem correlacao negativa (quem compra de noite e quem vende de dia sao clientelas diferentes);
+  uma noite que acaba em perda tende a ser devolvida na 1.a hora e meia de NY, e a saida no 1.o ganho que paga os custos transforma
+  parte das saidas das 9:30 em perda em pequenas vitorias. Contra: a abertura de NY e a hora mais volatil (mais stops) e o gap fill
+  como estrategia propria falhou (#730, alvo >= 1R; aqui o alvo e so +0.2R).
+- **#867 tom-curto-trava-fpc** = #816 tom-curto-trava (long 16:00 do ultimo dia de bolsa do mes, sai 16:00 do 3.o dia do mes seguinte,
+  stop 0.5 ATR diario, trava +1R -> +0.5R) + UMA regra: no fecho das 16:00 do 1.o dia de bolsa do mes novo (o 1.o fecho cash depois da
+  entrada), se a trade continua aberta, sem trava e em perda (fecho das 15:59 abaixo da entrada), sai na abertura da vela seguinte ao
+  1.o fecho de 5m depois disso com lucro >= +0.2R; senao segue igual. Fundamento: o fluxo da virada do mes (salarios/fundos de pensao)
+  concentra-se no ultimo dia e no 1.o dia do mes (Ogden 1990; Etula, Rinne, Suominen e Vaittinen 2020); se no fim do 1.o dia o preco
+  ainda esta abaixo da entrada o fluxo nao apareceu e o resto e ruido. Perna pequena (~94 trades: so conta dentro da carteira).
+- **#868 carteira #857 com #866** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Compara com a #857.
+- **#869 carteira #857 com #866 e #867** = intra:noite-reg-trava-fpc-abertura^teto + swing:nq-ibs-cash-allreg-1h^teto +
+  intra:tom-curto-trava-fpc^teto + intra:rg2l-trava-meiodia-fpc; max 3. Fixadas antes de ver as pernas.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~869 testes no NQ; mais testes = mais desconfianca; mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
