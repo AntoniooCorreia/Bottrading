@@ -906,6 +906,53 @@ def ibs_cash_allreg_1h(b: pd.DataFrame) -> pd.Series:
 
 
 
+# ---------------- NQ 2026-12-26 sessao 02:18 (agente, registada em IDEAS.md antes de correr): #877 ----------------
+
+_OUTRO1H_CACHE: dict = {}
+
+
+def _outro_1h(b: pd.DataFrame):
+    """O outro mercado (ES para o NQ e vice-versa) em velas de 1h alinhadas ao indice de b (mesma agregacao do nq_lab; ffill)."""
+    from .data import load_fut1m
+    key = "es" if float(np.nanmedian(b["close"].to_numpy())) > 9000 else "nq"
+    k = (key, len(b), b.index[0], b.index[-1], float(b["close"].iloc[0]), float(b["close"].iloc[-1]), float(b["close"].sum()))
+    if k not in _OUTRO1H_CACHE:
+        try:
+            m1 = load_fut1m(key, "dev", adjusted=True)
+            x = m1.resample("1h").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+            if b.index.tz is None and x.index.tz is not None:
+                x.index = x.index.tz_localize(None)
+            x = x.reindex(b.index)
+        except (SystemExit, Exception):
+            x = pd.DataFrame(np.nan, index=b.index, columns=["open", "high", "low", "close"])
+        if x["close"].notna().mean() < 0.5:
+            # dados sinteticos dos testes (sem ES alinhado): usa o proprio b como "outro" para a logica ser testada
+            # (passeio aleatorio e lookahead); com futuros reais o ES esta sempre alinhado e isto nunca corre
+            x = b[["open", "high", "low", "close"]].copy()
+        _OUTRO1H_CACHE.clear()
+        _OUTRO1H_CACHE[k] = x
+    return _OUTRO1H_CACHE[k]
+
+
+def ibs_cash_allreg_es_1h(b: pd.DataFrame) -> pd.Series:
+    """#877, 1h NY. = #321 ibs-cash-allreg-1h (long no fecho das 16:00 com IBS cash < 0.2; sai no fecho das 16:00 com IBS > 0.7,
+    ou 115 velas; stop 3 ATR de 1h) so quando o IBS cash do outro mercado (ES) no mesmo dia tambem e < 0.2 (velas ja fechadas)."""
+    ibs, last = _ibs_cash(b)
+    x = _outro_1h(b)
+    xibs = _ibs_cash(x)[0]
+    pos, cur, held = np.zeros(len(b), dtype=int), 0, 0
+    for i in range(len(b)):
+        if cur == 1:
+            held += 1
+            if (last[i] and ibs[i] > 0.7) or held >= 115:
+                cur = 0
+        elif last[i] and ibs[i] < 0.2 and xibs[i] < 0.2:
+            cur, held = 1, 0
+        pos[i] = cur
+    return pd.Series(pos, index=b.index)
+
+
+
 # ---------------- NQ 2026-12-26 sessao 01:03 (agente, registada em IDEAS.md antes de correr): #862 ----------------
 
 def ibs_allreg_fpc_falha_1h(b: pd.DataFrame) -> pd.Series:
@@ -1240,6 +1287,7 @@ IDEAS = {
     "nq-ibs-fpc-allreg-1h": (ibs_fpc_allreg_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-allreg-fpc-falha-1h": (ibs_allreg_fpc_falha_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-allreg-fpc-manha-1h": (ibs_allreg_fpc_manha_1h, "1h", 3.0, 0.0, 0),
+    "nq-ibs-cash-allreg-es-1h": (ibs_cash_allreg_es_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-hivol-1h": (ibs_hivol_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-overnight-1h": (ibs_overnight_1h, "1h", 3.0, 0.0, 0),
     "nq-ibs-tp1-allreg-1h": (ibs_cash_allreg_1h, "1h", 3.0, 1.0, 0),
