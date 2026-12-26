@@ -3855,3 +3855,22 @@ IDEAS.md: o "1.o fecho em lucro so depois de falhar" das #854/#855 nunca foi apl
   >= 70% da #474 para servir o objetivo). Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~865 testes no NQ; mais testes = mais desconfianca; mexer outra vez na carteira escolhida pelo resultado infla o dev; so a demo prova.
+Resultados #862-#865 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #857: win 59.0%, +0.104R, t 4.85,
++37.7%/ano, pior ano +13.6%; perna IBS da #857: 528, win 47.5%, +0.150R):
+- #862 nq-ibs-allreg-fpc-falha-1h: REPROVADA 497 (1.2/sem), win 52.3%, +0.095R, t 1.83, +5.9%/ano, pior ano -7.9% (2024), pior mes -7.0%,
+  stop mediano 200 pts (31% > 250; max 1022); ES +0.084R/467. Robustez: semanal 1.92, sem 2020 1.03, 2019-22 1.82 / 2023-26 0.72. Prop 7.
+  Na carteira (^teto): 529, win 49.0%, +0.125R (vs 47.5% / +0.150R): +1.5 pontos de win por -0.025R.
+- #863 #857 com a IBS da #862: PASSA mas PIOR 2892 (7.0/sem), win 59.3%, +0.100R, t 4.69, +36.0%/ano (73% da #474), pior ano +12.5%,
+  pior mes -10.5%, 70.8% meses positivos, queda -21.4R, stop mediano 115 pts (max 441, 0.3% > 250); ES +0.041R (t 2.03). Robustez:
+  semanal 4.97, sem 2020 4.03, 2019-22 4.29 / 2023-26 2.41, custos x2 4.03, alta 4.05 / baixa 2.27. Prop 33. Ranking 69.0.
+- #864 #857 com a IBS da #322: PASSA 2876 (7.0/sem), win 59.5%, +0.103R, t 4.80, +36.9%/ano (75% da #474), todos os anos >= +20.0% (2024),
+  pior mes -10.1%, 65% meses positivos, queda -18.7R, stop mediano 115 pts (max 441, 0.3% > 250); ES +0.046R (t 2.24, win 60.2%).
+  Robustez: semanal 5.03, sem 2020 4.15, 2019-22 4.49 / 2023-26 2.38, custos x2 4.13, alta 4.12 / baixa 2.16. Prop 36. Ranking 68.9.
+  Perna IBS #322 ^teto: 513, win 49.7%, +0.142R.
+- #865 #857 sem a perna IBS: PASSA 2363 (5.7/sem), win 61.6%, +0.094R, t 4.20, +27.8%/ano (57% da #474: FALHA o lucro pedido), pior ano
+  +8.4% (2025), pior mes -8.5%, queda -17.7R, stop mediano 101 pts; ES +0.029R (t 1.34). Robustez: semanal 4.44, sem 2020 3.87, 2019-22
+  3.84 / 2023-26 2.14, custos x2 3.50, alta 3.73 / baixa 1.78. Prop 36.
+Leitura: a saida "first profitable close" de Connors (#322) na IBS e a melhor troca: a #864 sobe o win para 59.5% com 75% do lucro da
+#474 e o melhor pior ano da familia (+20%), mas e so +0.5 pontos face a #857. Sair cedo das IBS que falham o 1.o dia (#862) tira lucro.
+Sem a IBS passa-se os 60% (61.6%) mas o lucro cai para 57% da #474: a IBS paga ~9%/ano que nenhuma perna de win alto substitui ainda.
+Proximo passo com fundamento: uma perna nova intraday de win >= 65% e R positivo para trocar a IBS. Nada muda na demo sem o OK do Antonio.
