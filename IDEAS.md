@@ -4088,3 +4088,24 @@ desta sessao (regime = fecho das 16:00 de ontem vs media de 200; nao igual ao da
 Leitura: nenhum dos dois filtros de entrada ajuda. Sem FOMC = igual (a rutura atual ja nao sofre nesses dias). A noite so depois de dias
 em queda perde a vantagem toda e tira o win da carteira para baixo dos 60%. A #868 continua a base; a #879 (02:18, ES na rutura e na
 IBS: win 64.0%, 69.8% do lucro) e a candidata mais robusta. Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 03:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #879 (win 64.0%, +34.2%/ano,
+69.8% da #474, todos os anos >= +13.9%; o ES como filtro de entrada na rutura e na IBS foi o 1.o filtro de entrada que ajudou). A perna
+que falta confirmar com o ES e a de mais trades e win mais alto: a noite (#866, 1125 trades, win 71.6%, +0.032R), hoje filtrada so pelo
+regime do proprio NQ (fecho das 16:00 acima da media de 200 fechos das 16:00). Uma hipotese, duas formas fixadas antes de correr
+(sem grelha, mesma media de 200, sem parametro novo):
+- **#884 noite-reg-trava-fpc-abertura-esreg** = #866 com UMA mudanca: so entra se TAMBEM o ES fechou as 16:00 acima da media dos seus
+  200 fechos das 16:00 (os dois mercados em regime de alta). Fundamento: a deriva da noite e um premio pago a quem segura o risco do
+  mercado inteiro (Boyarchenko, Larsen e Whelan 2023, "The Overnight Drift": a deriva vem do inventario dos dealers nos futuros do S&P;
+  Cooper, Cliff e Gulen 2008); quando so o NQ esta em alta e o ES nao (subida estreita, so tecnologia) o premio e menos fiavel.
+  Contra: NQ e ES estao no mesmo regime ~90% dos dias; corta poucas trades e pode nao mudar nada.
+- **#886 noite-esreg-trava-fpc-abertura** = #866 com o regime medido no ES EM VEZ do NQ (ES acima da sua media de 200; o NQ pode estar
+  abaixo). Mesmo fundamento levado ao fim: se o premio e do mercado inteiro, o regime certo e o do mercado largo (ES). Ganha as noites
+  em que o NQ caiu mais que o ES (2022, inicio de 2025) e perde as de subida so da tecnologia. Contra: o NQ abaixo da media de 200 ja
+  mostrou noites sem vantagem (#874: -0.043R).
+- **#885 carteira #879 com a noite #884** = intra:noite-reg-trava-fpc-abertura-esreg^teto + swing:nq-ibs-cash-allreg-es-1h^teto +
+  intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc-es; max 3. Compara com a #879.
+- **#887 carteira #879 com a noite #886** = intra:noite-esreg-trava-fpc-abertura^teto + o resto da #879; max 3.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~887 testes no NQ; o ES ja foi visto a ajudar na #879 (a hipotese nao e cega); mais testes = mais desconfianca; so a demo prova.
