@@ -3770,3 +3770,28 @@ cobrir os custos e contar como vitoria). Parametros fixos, sem grelha:
   intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3. Fixadas antes de ver as pernas.
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~857 testes no NQ; mais testes = mais desconfianca; e mexer outra vez nas saidas das pernas ja escolhidas infla o dev; so a demo prova.
+
+## Noite de testes 26-12-2026, sessao 00:33 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #850 (#817 com
+rg2l-trava-meiodia: win 57.6%, +38.1%/ano). Medido nas trades da #850 ja no painel (sem teste novo): a rutura #844 (1144 trades, win
+56.8%, 157R) tem 455 stops inteiros; a noite (1125, win 62.6%) e a IBS (528, win 47.5%). A 00:18 mexe nas SAIDAS das trades que
+falharam; esta sessao ataca a ENTRADA da rutura com uma informacao que nunca foi usada no NQ: o VOLUME (grep no IDEAS.md: o filtro de
+volume so foi testado em cripto, #197/#200-#203, onde foi a unica mudanca que tirou ruturas falsas). Dois filtros, cada um UMA mudanca
+ao #844, parametros fixos (1.5x e 20 sao os do #197; 1.0x = acima do normal), sem grelha:
+- **#858 rg2l-trava-meiodia-rvol** = #844 so se a vela de 5m que rompe (a do sinal) teve volume >= 1.5x a media do volume da MESMA
+  vela de 5m (mesma hora NY) nos 20 dias de bolsa anteriores (volume relativo por hora, para tirar a forma em U do volume do dia).
+  Fundamento: uma rutura verdadeira precisa de participantes novos (institucionais) a empurrar o preco para fora do valor aceite da
+  noite; uma rutura de pouco volume e muitas vezes so stops a disparar sem seguimento (Dalton, "Mind over Markets": "low volume
+  breakouts fail"; Karpoff 1987: volume e tamanho do movimento andam juntos; o #197 em cripto subiu t 2.45 -> 3.34). Contra: corta
+  muitas trades (~1/3 ficam) e a 1.a vela das 9:30 ja tem volume enorme.
+- **#859 carteira #850 com #858** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-meiodia-rvol; max 3.
+- **#860 rg2l-trava-meiodia-volnoite** = #844 so nos dias em que o volume da sessao Globex (18:00 -> 9:29 NY, dia de negociacao do
+  sinal) foi >= a media do volume Globex dos 20 dias de negociacao anteriores. Fundamento: uma noite com volume acima do normal traz
+  informacao nova (noticias, dados, Europa; Barclay e Hendershott 2003) e o range Globex dessa noite e um valor "aceite" com
+  participacao; romper um range feito com volume e romper um nivel real; romper um range de noite morta (pouca gente) e ruido.
+  Diferente dos filtros de range/ATR da noite (#476-#480) e do sentido de Londres (#847): aqui so conta a participacao.
+- **#861 carteira #850 com #860** = intra:noite-reg-trava^teto + swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto +
+  intra:rg2l-trava-meiodia-volnoite; max 3. Fixadas antes de ver as pernas. Compara com a #850 (win 57.6%, t 4.86, +38.1%/ano).
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~861 testes no NQ; mais testes = mais desconfianca; so a demo prova.
