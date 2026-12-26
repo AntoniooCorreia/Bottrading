@@ -3966,3 +3966,23 @@ Leitura: a #871 empata com a #868 (+0.3 pontos de win, melhor pior ano, menos lu
 2R na rutura (pedido prop) tira 55% da vantagem com o MESMO win: as 160 trades que chegam a 2R nao pagam as que deixavam de correr
 alem disso. Para a Lucid, um TP fixo de ~100-125 pts nesta rutura nao serve; ou TP largo (5R, #745) ou sem TP. A #868 continua a base.
 Nada muda na demo sem o OK do Antonio.
+
+## Noite de testes 26-12-2026, sessao 02:03 (agente; registado ANTES de correr; futuros reais 2019-2026, custos MNQ, ES confirmacao)
+Objetivo (CLAUDE.md): win rate >= 60% com lucro >= 70% da #474 (+34%/ano), pior ano > 0, 1 MNQ. Base: #868 (win 61.6%, +37.2%/ano,
+76% da #474, todos os anos >= +18%). Pontos fracos escritos nas sessoes 01:18/01:33: regime de BAIXA (t 2.47) e 2.a metade (t 2.34).
+Em baixa (NQ abaixo da media de 200 fechos das 16:00) a perna da noite nao opera: a carteira so tem rutura + IBS. A noite sem regime
+ja falhou com a saida simples das 9:30 (#445 noite-bear-dip -0.032R), mas nunca com as saidas de win alto que a #866 juntou (trava
++0.5R -> +0.2R, 1.o ganho >= +0.2R depois das 3:00 se em perda, e o "tug of war" depois das 9:30 ate as 11:00). Sem parametro novo
+(tudo ja fixado nos #815/#855/#866), uma linha, sem grelha:
+- **#874 noite-baixa-trava-fpc-abertura** = #866 noite-reg-trava-fpc-abertura com UMA mudanca: o regime passa ao contrario (so nos
+  dias em que o fecho das 16:00 esta ABAIXO da media dos 200 fechos das 16:00). Long na abertura das 16:00 (seg-qui), stop 0.5 ATR
+  diario, trava +0.5R -> +0.2R, 1.o fecho de 5m >= +0.2R depois das 3:00 se em perda, e se em perda as 9:29 espera ate ao 1.o fecho
+  de 5m >= +0.2R ate as 11:00. Fundamento: o premio da noite existe tambem fora das subidas (Cliff, Cooper e Gulen 2008; Kelly e
+  Clark 2011: quase todo o premio das acoes dos EUA e ganho fora do horario) e o "tug of war" (Lou, Polk e Skouras 2019) e mais forte
+  em mercados nervosos (mais clientelas a vender de dia); com as saidas de win alto, as noites em perda devem recuperar +0.2R na 1.a
+  hora e meia de NY. Contra: em baixa a volatilidade da noite e maior (mais stops de 0.5 ATR) e o #445 perdeu.
+- **#875 carteira #868 + #874** = intra:noite-reg-trava-fpc-abertura^teto + intra:noite-baixa-trava-fpc-abertura^teto +
+  swing:nq-ibs-cash-allreg-1h^teto + intra:tom-curto-trava^teto + intra:rg2l-trava-meiodia-fpc; max 3 (= a noite nos dois regimes).
+  Compara com a #868 (sobretudo o t no regime de baixa e na 2.a metade). Fixada antes de ver a perna.
+Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
+AVISO: ~875 testes no NQ; mais testes = mais desconfianca; so a demo prova.
