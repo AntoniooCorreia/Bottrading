@@ -4160,3 +4160,80 @@ noite_esreg_trava_fpc_abertura.be = 0.5
 noite_esreg_trava_fpc_abertura.trava = 0.2
 IDEIAS.update({"noite-reg-trava-fpc-abertura-esreg": noite_reg_trava_fpc_abertura_esreg,
                "noite-esreg-trava-fpc-abertura": noite_esreg_trava_fpc_abertura})
+
+
+# ---------------- NQ 2026-12-26 sessao 03:18 (agente, registada em IDEAS.md antes de correr): #888 ----------------
+
+def _meiodia_generico_888(sinais, m1, be=1.0):
+    """Regra do #844 para qualquer lista de sinais: na vela das 12:00 NY, se a trade continua aberta (stop nunca tocado), nunca
+    chegou a +be R e o fecho das 11:59 esta em lucro, sai na abertura das 12:00. So velas ja fechadas ate as 11:59."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    n = len(c)
+    out = []
+    for (i, lado, e, st, al, fim) in sinais:
+        r = abs(e - st)
+        j = i
+        while j < n and j < fim and dia[j] == dia[i] and mins[j] < 720:
+            j += 1
+        if r <= 0 or j >= n or j >= fim or dia[j] != dia[i] or mins[j] != 720 or j - 1 < i:
+            out.append((i, lado, e, st, al, fim))
+            continue
+        if lado == 1:
+            parou = l[i:j].min() <= st
+            travou = h[i:j].max() >= e + be * r
+        else:
+            parou = h[i:j].max() >= st
+            travou = l[i:j].min() <= e - be * r
+        if not parou and not travou and (c[j - 1] - e) * lado > 0:
+            fim = j
+        out.append((i, lado, e, st, al, fim))
+    return out
+
+
+def _es_lidera_sinais_888(m1, teto=0.4, sair=955):
+    """#888: 9:30-11:00, 1.o fecho de 5m em que o outro mercado (ES) fecha para la do SEU nivel Globex enquanto o NQ ainda nao teve
+    nenhum fecho de 5m para la do seu (no mesmo sentido) e continua dentro -> entra no NQ na abertura seguinte nesse sentido.
+    Stop no extremo do NQ desde as 9:30 +-1 tick; salta se o risco > teto x ATR diario. 1 por dia. So velas ja fechadas."""
+    T, o, h, l, c = _base(m1)
+    mins, dia = T["mins"], T["dia"]
+    a = _atr_d(m1, T)
+    f = mapa_fim(T, sair)
+    gh, gl = _globex(m1, T)
+    X = _outro(m1)
+    xc = X["close"].to_numpy()
+    xgh, xgl = _globex(X, T)
+    out, feito, lo, hi, nq_cima, nq_baixo = [], set(), {}, {}, set(), set()
+    n = len(c)
+    for k in np.nonzero((mins >= 570) & (mins < 660))[0]:
+        d = dia[k]
+        lo[d] = min(lo.get(d, 1e18), l[k]); hi[d] = max(hi.get(d, -1e18), h[k])
+        if (mins[k] + 1) % 5:
+            continue
+        # estado do NQ ate esta vela (inclusive)
+        nq_ja_cima = d in nq_cima or (np.isfinite(gh[k]) and c[k] > gh[k])
+        nq_ja_baixo = d in nq_baixo or (np.isfinite(gl[k]) and c[k] < gl[k])
+        if d not in feito and k + 1 < n and np.isfinite(a[k]):
+            if not nq_ja_cima and np.isfinite(xgh[k]) and np.isfinite(xc[k]) and xc[k] > xgh[k]:
+                feito.add(d); stop = lo[d] - 0.25
+                if 0 < o[k + 1] - stop <= teto * a[k]:
+                    out.append((k + 1, 1, o[k + 1], stop, NAN, f[k + 1]))
+            elif not nq_ja_baixo and np.isfinite(xgl[k]) and np.isfinite(xc[k]) and xc[k] < xgl[k]:
+                feito.add(d); stop = hi[d] + 0.25
+                if 0 < stop - o[k + 1] <= teto * a[k]:
+                    out.append((k + 1, -1, o[k + 1], stop, NAN, f[k + 1]))
+        if nq_ja_cima:
+            nq_cima.add(d)
+        if nq_ja_baixo:
+            nq_baixo.add(d)
+    return out
+
+
+def rg_es_lidera(m1):
+    """#888 (2026-12-26): o ES rompe o seu nivel Globex primeiro e o NQ ainda nao -> entra no NQ; saidas do #854."""
+    return _fpc_depois(_meiodia_generico_888(_es_lidera_sinais_888(m1), m1, 1.0), m1, 720, 1.0, 0.5)
+
+
+rg_es_lidera.be = 1.0
+rg_es_lidera.trava = 0.5
+IDEIAS.update({"rg-es-lidera": rg_es_lidera})

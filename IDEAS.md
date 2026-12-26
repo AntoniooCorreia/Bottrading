@@ -4143,3 +4143,15 @@ uma perna NOVA de entrada (mais trades com a mesma vantagem = mais lucro), com a
   + intra:rg2l-trava-meiodia-fpc-es + intra:rg-es-lidera; max 3. Fixada antes de ver a perna. Compara com a #879 (lucro: >= 70% da #474?).
 Reportar: win rate, R/trade, t, trades/semana, %/ano, pior ano/mes, stop mediano, ES, nota prop firm. Robustez completa se passar.
 AVISO: ~889 testes no NQ; mais testes = mais desconfianca; so a demo prova.
+Resultados #888-#889 (2019-2026, futuros MNQ com custos; #474: win 46.7%, +0.136R, t 5.19, +49%/ano; #879: 2206, win 64.0%, +0.124R,
+t 5.12, +34.2%/ano, pior ano +13.9%; #876: 582, win 58.9%, +0.184R):
+- #888 rg-es-lidera: REPROVADA 432 (1.06/sem), win 55.3%, -0.026R, t -0.45, -1.4%/ano, pior ano -8.9% (2023), pior mes -4.8%, queda
+  -26.4R, stop mediano 46 pts (cabe no SL <= 50 do pedido prop); saidas stop 187, trava 135, tempo 110; longs 258 +0.098R win 60.5%,
+  shorts 174 -0.209R win 47.7% (NAO filtrar so longs agora: seria escolher pelo resultado); ES -0.091R (t -1.73). Prop 23/100.
+- #889 #879 + #888: PASSA mas PIOR 2636 (6.4/sem), win 62.6%, +0.099R, t 4.45, +32.7%/ano (67% da #474), +2.72%/mes, todos os anos
+  >= +11.7% (2026), pior mes -9.4%, melhor +16.3%, 72.9% meses positivos (media), queda -16.0R, stop mediano 116 pts (0.3% > 250);
+  ES +0.026R (t 1.27). Robustez (#879 refeita com o mesmo calculo entre parenteses): t semanal 4.08 (4.83), sem 2020 3.74 (4.39),
+  2019-22 4.45 / 2023-26 1.93 (4.86 / 2.51), custos x2 3.73 (4.61), alta 3.42 / baixa 2.90 (4.29 / 2.80). Prop 32. Ranking 68.9 (18.o).
+Leitura: o lead-lag ES -> NQ nao existe a esta escala (fechos de 5m): quando o ES rompe e o NQ ainda nao, o NQ nao segue mais vezes
+do que devolve. A vantagem do #876 vem de os DOIS mercados romperem (confirmacao), nao de o ES liderar. A #879 continua a candidata
+mais robusta. Nada muda na demo sem o OK do Antonio.
